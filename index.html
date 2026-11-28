@@ -7724,15 +7724,20 @@ if (fbOn){
       var days=[]; cand.forEach(function(m){ var d=cairoDay(m.time); if(days.indexOf(d)<0) days.push(d) });
       var all=[], rem=null;
       for(var i=0;i<days.length;i++){ var r=await get("fixtures?date="+days[i]+"&timezone=Africa/Cairo"); all=all.concat(r.list); if(r.rem!=null) rem=r.rem }
-      var tr=dict(), upd=0, miss=[];
+      var dd=dict(), upd=0, miss=[];
+      function trn(n){ var x=dd(n); if(x!==n) return x; try{ return window.arTeam(n)||n }catch(e){ return n } }
+      function nz(x){ return String(x||"").toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/(^|\s)ال/g,"$1").replace(/\b(fc|afc|cf|ac|as|sc|cd|ud|fk|sk|nadi)\b|نادي|فريق/g,"").replace(/[^a-z0-9\u0600-\u06FF]/g,"") }
+      function sim(a,b){ a=nz(a); b=nz(b); if(!a||!b) return 0; if(a===b) return 1; var sh=a.length<b.length?a:b, lg=a.length<b.length?b:a; return (sh.length>=4&&lg.indexOf(sh)>-1)?0.8:0 }
+      function best(local,api){ return Math.max(sim(local,trn(api)),sim(local,api)) }
       cand.forEach(function(m){
         var mt=new Date(m.time).getTime();
-        var f=all.find(function(x){
-          if(m.fid&&x.fixture.id===m.fid) return true;
-          if(Math.abs(new Date(x.fixture.date).getTime()-mt)>4*36e5) return false;
-          var h=x.teams.home.name,a=x.teams.away.name;
-          return (normN(m.home)===normN(tr(h))&&normN(m.away)===normN(tr(a)))||(normN(m.home)===normN(h)&&normN(m.away)===normN(a));
-        });
+        var f=all.find(function(x){ return m.fid&&x.fixture.id===m.fid });
+        if(!f){
+          var near=all.filter(function(x){ return Math.abs(new Date(x.fixture.date).getTime()-mt)<=3*36e5 });
+          var sc=near.map(function(x){ return {x:x, v:best(m.home,x.teams.home.name)+best(m.away,x.teams.away.name), dt:Math.abs(new Date(x.fixture.date).getTime()-mt)} }).sort(function(p,q){ return q.v-p.v || p.dt-q.dt });
+          if(sc.length&&sc[0].v>=1.6) f=sc[0].x;
+          else if(sc.length&&sc[0].v>=0.8&&sc[0].dt<=10*60000&&(sc.length===1||sc[1].v<0.8||sc[1].dt>10*60000)) f=sc[0].x;
+        }
         if(!f){ miss.push(m.home+" × "+m.away); return }
         var st=f.fixture.status.short;
         var isLive=["1H","HT","2H","ET","BT","P","INT","LIVE","SUSP"].indexOf(st)>-1, fin=["FT","AET","PEN"].indexOf(st)>-1;
@@ -7745,7 +7750,7 @@ if (fbOn){
       });
       if(upd) aSave();
       var n=cnt().n;
-      say("آخر تحديث "+hhmm(Date.now())+" · اتحدّثت "+upd+" مباراة"+(miss.length?" · ما اتطابقتش: "+miss.join("، "):"")+" · طلبات اليوم من هنا: "+n+(rem!=null?" · المتبقي في خطتك: "+rem:""));
+      say("آخر تحديث "+hhmm(Date.now())+" · الـAPI رجّعت "+all.length+" مباراة · اتحدّثت "+upd+(miss.length?" · ما اتطابقتش "+miss.length+": "+miss.slice(0,6).join("، ")+(miss.length>6?" …":""):"")+" · طلبات اليوم من هنا: "+n+(rem!=null?" · المتبقي في خطتك: "+rem:""));
     }catch(e){ say("تعذّر التحديث: "+(e&&e.message||e)) }
     finally{ busy=false }
   }
