@@ -1691,6 +1691,9 @@ a.ln-card:active{transform:scale(.99)}
       <textarea id="fxDict" spellcheck="false" style="min-height:130px"></textarea>
       <div class="bar"><button class="p" id="fxGo">سحب مباريات اليوم</button><button id="fxDet">جلب التشكيلات والأحداث</button><button id="fxSv">حفظ المفتاح والقاموس</button></div>
       <p class="note" id="fxMsg"></p>
+      <div class="bar" style="margin-top:10px"><button class="p" id="fxLiveBtn" type="button">🔄 حدّث النتائج الآن</button></div>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px;margin-top:8px"><input id="fxAuto" type="checkbox" style="width:auto"> تحديث تلقائي كل 5 دقائق أثناء المباريات (والأدمن مفتوح)</label>
+      <p class="note" id="fxLiveMsg" style="margin-top:6px"></p>
     </div>
     <div class="box" id="fxBox">
       <h2>🔄 تحديث المباريات (<span id="fxCnt">0</span>)</h2>
@@ -7688,6 +7691,80 @@ if (fbOn){
   var sb=document.getElementById("sdSi");
   if(sb){ sb.addEventListener("mouseenter",function(){sdHover=1; sdStopT()}); sb.addEventListener("mouseleave",function(){sdHover=0; sdSSig=""; if(sb.firstChild) buildSt()}) }
   setTimeout(window.sideSync,300);
+})();
+</script>
+<script>
+/* ===== تحديث نتائج المباريات من API-Football: زر يدوي + تلقائي كل 5 دقائق أثناء المباريات ===== */
+(function(){
+  var busy=false, CAP=60;
+  function say(t){ var e=document.getElementById("fxLiveMsg"); if(e) e.textContent=t }
+  function cairoDay(d){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date(d)) }
+  function hhmm(d){ return new Date(d).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}) }
+  function cnt(){ var t=cairoDay(Date.now()), o={d:t,n:0}; try{ var x=JSON.parse(localStorage.getItem("sk_fxcnt")||"null"); if(x&&x.d===t) o=x }catch(e){} return o }
+  function bump(){ var o=cnt(); o.n++; try{ localStorage.setItem("sk_fxcnt",JSON.stringify(o)) }catch(e){} return o.n }
+  function act(m,now){ var t=new Date(m.time).getTime(); return !m.ended && now>=t-5*60000 && now<=t+165*60000 }
+  async function get(path){
+    var k=document.getElementById("fxKey").value.trim(); if(!k) throw new Error("اكتب مفتاح API في خانة المفتاح");
+    var r=await fetch(FX_BASE+path,{headers:{"x-apisports-key":k}}); bump();
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    var d=await r.json();
+    if(d.errors&&(Array.isArray(d.errors)?d.errors.length:Object.keys(d.errors).length)) throw new Error(JSON.stringify(d.errors));
+    var rem=null; try{ rem=r.headers.get("x-ratelimit-requests-remaining") }catch(e){}
+    return {list:d.response||[],rem:rem};
+  }
+  function dict(){ var m={}; document.getElementById("fxDict").value.split("\n").forEach(function(l){ var i=l.indexOf("="); if(i>0) m[l.slice(0,i).trim().toLowerCase()]=l.slice(i+1).trim() }); return function(n){ return m[String(n||"").trim().toLowerCase()]||n } }
+  async function live(auto){
+    if(busy) return; busy=true;
+    try{
+      var now=Date.now();
+      var cand=auto?MATCHES.filter(function(m){return act(m,now)}):MATCHES.filter(function(m){return Math.abs(now-new Date(m.time).getTime())<=36*36e5});
+      if(!cand.length){ if(!auto) say("مفيش مباريات قريبة تتحدّث"); return }
+      if(auto&&cnt().n>=CAP){ say("وصلت للحد اليومي ("+CAP+" طلب) — التحديث التلقائي واقف لبكرة"); return }
+      if(!auto){ try{ localStorage.setItem("sk_fxkey",document.getElementById("fxKey").value.trim()) }catch(e){} say("جاري التحديث…") }
+      var days=[]; cand.forEach(function(m){ var d=cairoDay(m.time); if(days.indexOf(d)<0) days.push(d) });
+      var all=[], rem=null;
+      for(var i=0;i<days.length;i++){ var r=await get("fixtures?date="+days[i]+"&timezone=Africa/Cairo"); all=all.concat(r.list); if(r.rem!=null) rem=r.rem }
+      var tr=dict(), upd=0, miss=[];
+      cand.forEach(function(m){
+        var mt=new Date(m.time).getTime();
+        var f=all.find(function(x){
+          if(m.fid&&x.fixture.id===m.fid) return true;
+          if(Math.abs(new Date(x.fixture.date).getTime()-mt)>4*36e5) return false;
+          var h=x.teams.home.name,a=x.teams.away.name;
+          return (normN(m.home)===normN(tr(h))&&normN(m.away)===normN(tr(a)))||(normN(m.home)===normN(h)&&normN(m.away)===normN(a));
+        });
+        if(!f){ miss.push(m.home+" × "+m.away); return }
+        var st=f.fixture.status.short;
+        var isLive=["1H","HT","2H","ET","BT","P","INT","LIVE","SUSP"].indexOf(st)>-1, fin=["FT","AET","PEN"].indexOf(st)>-1;
+        if(!m.fid) m.fid=f.fixture.id;
+        if(!isLive&&!fin) return;
+        var ch=false, gh=f.goals.home, ga=f.goals.away;
+        if(gh!=null&&ga!=null&&(String(m.scoreHome)!==String(gh)||String(m.scoreAway)!==String(ga))){ m.scoreHome=gh; m.scoreAway=ga; ch=true }
+        if(fin&&!m.ended){ m.ended=true; ch=true }
+        if(ch) upd++;
+      });
+      if(upd) aSave();
+      var n=cnt().n;
+      say("آخر تحديث "+hhmm(Date.now())+" · اتحدّثت "+upd+" مباراة"+(miss.length?" · ما اتطابقتش: "+miss.join("، "):"")+" · طلبات اليوم من هنا: "+n+(rem!=null?" · المتبقي في خطتك: "+rem:""));
+    }catch(e){ say("تعذّر التحديث: "+(e&&e.message||e)) }
+    finally{ busy=false }
+  }
+  function tick(){
+    try{
+      var a=document.getElementById("fxAuto"); if(!a||!a.checked) return;
+      if(typeof fbUser==="undefined"||!fbUser) return;
+      if(!document.getElementById("fxKey").value.trim()) return;
+      var now=Date.now(); if(!MATCHES.some(function(m){return act(m,now)})) return;
+      var last=+localStorage.getItem("sk_fxlast")||0; if(now-last<5*60000-2000) return;
+      localStorage.setItem("sk_fxlast",String(now)); live(true);
+    }catch(e){}
+  }
+  var a=document.getElementById("fxAuto"), b=document.getElementById("fxLiveBtn");
+  try{ a.checked=localStorage.getItem("sk_fxauto")!=="0" }catch(e){}
+  a.onchange=function(){ try{ localStorage.setItem("sk_fxauto",a.checked?"1":"0") }catch(e){} say(a.checked?"التحديث التلقائي شغّال: كل 5 دقائق أثناء المباريات (بحد أقصى "+CAP+" طلب في اليوم).":"التحديث التلقائي مقفول.") };
+  b.onclick=function(){ live(false) };
+  setInterval(tick,30000);
+  window.fxLiveNow=live;
 })();
 </script>
 </body>
