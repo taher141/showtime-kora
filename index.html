@@ -7855,7 +7855,7 @@ if (fbOn){
 })();
 </script>
 <script>
-/* تبديل أسماء الفرق (الكروت الرئيسية + السلايدر) بين العربي والإنجليزي كل 25 ثانية */
+/* تبديل أسماء الفرق (الكروت الرئيسية + السلايدر) بين العربي والإنجليزي كل 10 ثواني */
 (function(){
   var showEn=false, cache={sig:"",map:null}, busy=false;
   function map(){
@@ -7891,7 +7891,7 @@ if (fbOn){
   });
   var cb=document.getElementById("nsOn");
   if(cb) cb.onchange=function(){ SETTINGS.nameSwap=cb.checked; if(!cb.checked) showEn=false; try{ persistSettings() }catch(e){} apply() };
-  setInterval(tick,25000);
+  setInterval(tick,10000);
   window.nsToggle=function(){ showEn=!showEn; apply() };
   apply();
 })();
