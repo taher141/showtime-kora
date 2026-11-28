@@ -1389,6 +1389,16 @@ a.ln-card:active{transform:scale(.99)}
 #admin .row:has(.cpy){grid-template-areas:"num num num num num m" "u u u u u u" "n t c p . d"}
 #admin .qrow:has(.cpy){grid-template-areas:"u u u u u" "n t c p m"}
 #admin #libRows .csrc .row,#admin #libRows .csrc .row:has(.cpy){grid-template-areas:"num num num num m" "u u u u u" "n t c p d"}
+/* ===== (تعديل) فوتر الكارت أصغر شوية ===== */
+.mc-info{padding:3px 10px;gap:8px}
+.mc-info>div{min-height:24px;padding:1px 0;font-size:12px}
+.mc-info .ml .mi svg{width:13px;height:13px}
+.mc-info .msep{height:14px}
+.mc-info .bein img{height:12px}
+.mc-info .bein b{font-size:11px}
+.mc-info .mch .chl{height:13px}
+@media(max-width:640px){.mc-info>div{font-size:10.5px;min-height:22px}.mc-info .ml .mi svg{width:12px;height:12px}.mc-info .bein img{height:11px}.mc-info .bein b{font-size:10px}.mc-info .msep{height:12px}}
+@media(min-width:1024px){.mc-info>div{font-size:14px;min-height:36px}.mc-info .ml .mi svg{width:15px;height:15px}.mc-info .bein img{height:14px}.mc-info .bein b{font-size:13px}.mc-info .msep{height:16px}}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 </head>
@@ -1538,10 +1548,10 @@ a.ln-card:active{transform:scale(.99)}
         <div><label>شعار الثاني (رابط أو مسار)</label><input id="aal" class="l"><label>أو ارفع صورة الشعار من جهازك</label><input type="file" accept="image/*" data-t="aal"></div>
         <div><label>الدوري</label><input id="aleague"></div>
         <div><label>موعد المباراة</label><input id="atime" type="datetime-local" class="l"></div>
-        <div><label>القناة الناقلة (تظهر تحت الفريق الأول على اليمين)</label><input id="achan" placeholder="مثال: beIN Sports 1"></div>
         <div style="display:none"><label>المعلّق (يظهر تحت التوقيت مع أيقونة مايك)</label><input id="acomm" placeholder="مثال: عصام الشوالي"></div>
         <div><label>نتيجة الفريق الأول</label><input id="asch" type="number" inputmode="numeric" min="0" class="l"></div>
         <div><label>نتيجة الفريق الثاني</label><input id="asca" type="number" inputmode="numeric" min="0" class="l"></div>
+        <div style="grid-column:1/-1"><label>القناة الناقلة (تظهر في فوتر الكارت)</label><input id="achan" placeholder="مثال: beIN Sports 1"></div>
         <div style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px"><input id="aended" type="checkbox" style="width:auto"> انتهت المباراة (تظهر بالنتيجة في الخارج وتختفي كلمة مباشر)</label></div>
         <div style="grid-column:1/-1"><label>نص يظهر مكان زر "مباشر" (اختياري)</label><input id="anote" placeholder="مثال: البث بعد قليل"><p class="note">لو كتبت هنا نصاً يظهر بدل الزر مهما كان الوقت، وسيبه فاضياً ليشتغل تلقائياً (قبل الموعد بـ 9 ساعات يظهر زر مباشر). ولو أضفت رابط بث، يتحول الكارت تلقائياً إلى "مباشر" وتفتح البث عند حلول موعد المباراة حتى لو النص موجود.</p></div>
       </div>
