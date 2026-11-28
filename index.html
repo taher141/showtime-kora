@@ -1361,6 +1361,16 @@ a.ln-card:active{transform:scale(.99)}
 .sds-r .tn{justify-content:flex-start;text-align:start}
 .sds-r .tn b{font-size:14px;font-weight:800}
 .sds-tb{max-height:346px}
+/* ===== (تعديل) أيقونات الدوريات فوق بالعرض بدل العمود الجانبي، واللوحة بعرض الإطار كله ===== */
+.sds{flex-direction:column}
+.sds-rail{width:auto;flex:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:8px;padding:8px 12px;border:0;border-bottom:1px solid var(--bd2);scrollbar-width:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.sds-rail::-webkit-scrollbar{display:none}
+.sds-ic{width:40px;height:40px;padding:3px}
+.sds-p{flex:1;min-height:0}
+.sds-t{font-size:14px;padding:8px 12px 6px}
+.sds-r{grid-template-columns:24px minmax(0,1fr) 28px 32px 38px}
+.sds-r .tn b{font-size:15px}
+.sds-tb{max-height:346px}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 </head>
@@ -7595,16 +7605,15 @@ if (fbOn){
     var srcs=cs.map(function(c){var i=c.querySelector("img");return i?(i.getAttribute("src")?1:0):0}).join("");
     var sig=cs.map(function(c){return c.dataset.league}).join("|")+"#"+sdSel+"#"+JSON.stringify(SETTINGS.stand||null)+"#"+srcs;
     if(sig===sdSSig&&box.firstChild) return; sdSSig=sig; box.innerHTML="";
-    var h=el("div","sdh"); h.appendChild(el("span","","ترتيب الدوريات")); box.appendChild(h);
     if(!cs.length){box.appendChild(el("div","sd-empty","لا توجد دوريات")); return}
     var withT=cs.filter(function(c){return findTable(c.dataset.league)});
     if(!sdSel||!cs.some(function(c){return c.dataset.league===sdSel})) sdSel=(withT[0]||cs[0]).dataset.league;
     else if(!sdUser&&withT.length&&!findTable(sdSel)) sdSel=withT[0].dataset.league;
-    var wrap=el("div","sds"), rail=el("div","sds-rail"), pan=el("div","sds-p");
+    var wrap=el("div","sds"), rail=el("div","sds-rail"), pan=el("div","sds-p"), moved=false;
     cs.forEach(function(c){
       var n=c.dataset.league, b=el("button","sds-ic"+(n===sdSel?" on":"")+(findTable(n)?"":" nt")); b.type="button"; b.title=n; b.setAttribute("aria-label",n);
       var ci=c.querySelector("img"); if(ci){var im=document.createElement("img"); im.alt=""; im.src=ci.currentSrc||ci.src||""; b.appendChild(im)}
-      b.onclick=function(){sdSel=n; sdUser=1; buildSt()}; rail.appendChild(b);
+      b.onclick=function(){ if(moved){moved=false;return} sdSel=n; sdUser=1; buildSt() }; rail.appendChild(b);
     });
     var cur=cs.find(function(c){return c.dataset.league===sdSel}), tb=findTable(sdSel);
     var t=el("div","sds-t"); var ci2=cur&&cur.querySelector("img"); if(ci2&&(ci2.currentSrc||ci2.src)){var li=document.createElement("img"); li.alt=""; li.src=ci2.currentSrc||ci2.src; t.appendChild(li)} t.appendChild(el("span","",sdSel)); pan.appendChild(t); if(rotList().length>1){var pgr=el("div","sds-pg"); pgr.appendChild(document.createElement("i")); pan.appendChild(pgr)}
@@ -7622,7 +7631,16 @@ if (fbOn){
       pan.appendChild(tw);
 
     }
-    wrap.appendChild(pan); wrap.appendChild(rail); box.appendChild(wrap);
+    wrap.appendChild(rail); wrap.appendChild(pan); box.appendChild(wrap);
+    (function(){
+      var dn=false,sx=0,sl=0;
+      rail.addEventListener("pointerdown",function(e){ if(e.pointerType!=="mouse") return; dn=true; moved=false; sx=e.clientX; sl=rail.scrollLeft });
+      rail.addEventListener("pointermove",function(e){ if(!dn) return; var dx=e.clientX-sx; if(Math.abs(dx)>4) moved=true; rail.scrollLeft=sl-dx });
+      ["pointerup","pointerleave"].forEach(function(ev){ rail.addEventListener(ev,function(){dn=false}) });
+      rail.addEventListener("wheel",function(e){ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&rail.scrollWidth>rail.clientWidth){ var d=getComputedStyle(rail).direction==="rtl"?-1:1; rail.scrollLeft+=d*e.deltaY; e.preventDefault() } },{passive:false});
+      var on=rail.querySelector(".on");
+      if(on){ var rr=rail.getBoundingClientRect(), br=on.getBoundingClientRect(); rail.scrollLeft+=(br.left+br.width/2)-(rr.left+rr.width/2) }
+    })();
     sdSchedule();
     if(!retry&&srcs.indexOf("0")>-1){retry=1;setTimeout(function(){sdSSig="";sideSync()},2500)}
   }
