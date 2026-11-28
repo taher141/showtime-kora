@@ -1355,6 +1355,12 @@ a.ln-card:active{transform:scale(.99)}
 .sds-r .tn{justify-content:flex-end;text-align:start}
 .sds-r .tn b{flex:0 1 auto}
 @media(min-width:1024px){#stage.sdon{grid-template-columns:minmax(190px,290px) minmax(0,700px) minmax(190px,290px);max-width:1320px}}
+/* ===== (تعديل) الاسم يمين وأكبر، وبدون شعارات في جدول الترتيب الجانبي ===== */
+.sds-r{grid-template-columns:22px minmax(0,1fr) 24px 28px 32px;height:32px;gap:4px}
+.sds-r.h{height:26px}
+.sds-r .tn{justify-content:flex-start;text-align:start}
+.sds-r .tn b{font-size:14px;font-weight:800}
+.sds-tb{max-height:346px}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 </head>
@@ -7605,15 +7611,13 @@ if (fbOn){
     if(!tb){ pan.appendChild(el("div","sd-empty","لا يوجد ترتيب مسجل لهذا الدوري")) }
     else{
       var u=stUnpack(tb), zc=[]; try{zc=stZones(u).z}catch(e){}
-      var tw=el("div","sds-tb"), hd=el("div","sds-r h"); ["#","لعب","ف","نقاط","الفريق"].forEach(function(x,i){hd.appendChild(el("span",i===4?"tn":"",x))}); tw.appendChild(hd);
+      var tw=el("div","sds-tb"), hd=el("div","sds-r h"); ["#","الفريق","لعب","ف","نقاط"].forEach(function(x,i){hd.appendChild(el("span",i===1?"tn":"",x))}); tw.appendChild(hd);
       u.r.forEach(function(r,i){
         var row=el("div","sds-r"); if(zc[i]) row.style.borderInlineStartColor=zc[i];
         var nmAr=window.arTeam(r[0]);
-        row.appendChild(el("span","",i+1)); row.appendChild(el("span","",r[1])); row.appendChild(el("span","",r[5]==null?"—":r[5])); row.appendChild(el("span","pt",r[6]));
-        var tn=el("span","tn"); tn.appendChild(el("b","",nmAr));
-        var lg=""; try{lg=typeof tlLogo==="function"?(tlLogo(nmAr)||tlLogo(r[0])):""}catch(e){}
-        if(lg){var im=document.createElement("img"); im.alt=""; im.loading="lazy"; try{loadLogo(im,lg,function(){im.remove()})}catch(e){im.remove()} tn.appendChild(im)}
-        row.appendChild(tn); tw.appendChild(row);
+        row.appendChild(el("span","",i+1));
+        var tn=el("span","tn"); tn.appendChild(el("b","",nmAr)); row.appendChild(tn);
+        row.appendChild(el("span","",r[1])); row.appendChild(el("span","",r[5]==null?"—":r[5])); row.appendChild(el("span","pt",r[6])); tw.appendChild(row);
       });
       pan.appendChild(tw);
 
