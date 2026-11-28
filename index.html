@@ -1399,6 +1399,11 @@ a.ln-card:active{transform:scale(.99)}
 .mc-info .mch .chl{height:13px}
 @media(max-width:640px){.mc-info>div{font-size:10.5px;min-height:22px}.mc-info .ml .mi svg{width:12px;height:12px}.mc-info .bein img{height:11px}.mc-info .bein b{font-size:10px}.mc-info .msep{height:12px}}
 @media(min-width:1024px){.mc-info>div{font-size:14px;min-height:36px}.mc-info .ml .mi svg{width:15px;height:15px}.mc-info .bein img{height:14px}.mc-info .bein b{font-size:13px}.mc-info .msep{height:16px}}
+/* ===== (تعديل) تبديل أسماء الفرق عربي/إنجليزي ===== */
+.mc-n,#sl .sl-n{transition:opacity .25s ease}
+body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
+.mc-n.nen,#sl .sl-n.nen{direction:ltr;unicode-bidi:isolate;font-size:.88em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.mc-n,#sl .sl-n{transition:none}}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 </head>
@@ -1603,6 +1608,7 @@ a.ln-card:active{transform:scale(.99)}
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="slOn" style="width:22px;height:22px;padding:0"> إظهار سلايدر المباريات في الموقع</label>
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="sdNOn" style="width:22px;height:22px;padding:0"> إظهار عمود الأخبار جنب السلايدر (اللاب فقط)</label>
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="sdSOn" style="width:22px;height:22px;padding:0"> إظهار عمود جدول الترتيب جنب السلايدر (اللاب فقط)</label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="nsOn" style="width:22px;height:22px;padding:0"> تبديل أسماء الفرق عربي/إنجليزي كل 25 ثانية (الكروت والسلايدر)</label>
       <p class="note" style="margin-top:0">بيعرض مباريات اليوم (والمباشرة) في كروت كبيرة بتتحرك لوحدها يمين وشمال، وبيظهر بس لما «البث الرئيسي» يكون مقفول. لو شلت العلامة بيختفي.</p>
     </div>
     <div class="box">
@@ -7770,6 +7776,48 @@ if (fbOn){
   b.onclick=function(){ live(false) };
   setInterval(tick,30000);
   window.fxLiveNow=live;
+})();
+</script>
+<script>
+/* تبديل أسماء الفرق (الكروت الرئيسية + السلايدر) بين العربي والإنجليزي كل 25 ثانية */
+(function(){
+  var showEn=false, cache={sig:"",map:null}, busy=false;
+  function map(){
+    var d=document.getElementById("fxDict"), raw=d?d.value:"";
+    var sig=raw.length+"|"+Object.keys(TL_DICT).length; if(cache.sig===sig) return cache.map;
+    var m=new Map();
+    Object.keys(TL_DICT).forEach(function(ar){ var en=String(TL_DICT[ar][0]).split("|")[0]; if(en) m.set(normN(ar),en) });
+    raw.split("\n").forEach(function(l){ var i=l.indexOf("="); if(i>0){ var en=l.slice(0,i).trim(), ar=l.slice(i+1).trim(); if(en&&ar&&/[\u0600-\u06FF]/.test(ar)&&!/[\u0600-\u06FF]/.test(en)) m.set(normN(ar),en) } });
+    cache={sig:sig,map:m}; return m;
+  }
+  function on(){ return typeof SETTINGS==="undefined"||SETTINGS.nameSwap!==false }
+  function apply(){
+    try{
+      var cb=document.getElementById("nsOn"); if(cb) cb.checked=on();
+      var en=showEn&&on(), mp=en?map():null;
+      document.querySelectorAll(".mcard:not(.fxc) .mc-n, #sl .sl-n").forEach(function(el){
+        if(!el.dataset.ar) el.dataset.ar=el.textContent;
+        var ar=el.dataset.ar;
+        if(en){ var e=mp.get(normN(ar)); if(e){ if(el.textContent!==e) el.textContent=e; el.classList.add("nen"); return } }
+        if(el.textContent!==ar) el.textContent=ar; el.classList.remove("nen");
+      });
+    }catch(e){}
+  }
+  function tick(){
+    if(busy||document.hidden) return;
+    if(!on()){ if(showEn){ showEn=false; apply() } return }
+    busy=true; document.body.classList.add("nsfade");
+    setTimeout(function(){ showEn=!showEn; apply(); document.body.classList.remove("nsfade"); busy=false },270);
+  }
+  ["render","slSync"].forEach(function(n){
+    var f=window[n]; if(typeof f!=="function") return;
+    window[n]=function(){ var r=f.apply(this,arguments); apply(); return r };
+  });
+  var cb=document.getElementById("nsOn");
+  if(cb) cb.onchange=function(){ SETTINGS.nameSwap=cb.checked; if(!cb.checked) showEn=false; try{ persistSettings() }catch(e){} apply() };
+  setInterval(tick,25000);
+  window.nsToggle=function(){ showEn=!showEn; apply() };
+  apply();
 })();
 </script>
 </body>
