@@ -1373,6 +1373,22 @@ a.ln-card:active{transform:scale(.99)}
 .sds-tb{max-height:346px}
 /* ===== (تعديل) تصغير خط أسماء الفرق في جدول الترتيب الجانبي شوية ===== */
 .sds-r .tn b{font-size:13.5px}
+/* ===== (تعديل) فوتر الكارت: البطولة كاملة يمين + فاصل + لوجو القناة يسار (بدون المعلق) ===== */
+.mc-info{display:flex!important;align-items:center;justify-content:center;gap:10px;padding:6px 12px}
+.mc-info>div{flex:0 1 auto;border:0!important;padding:2px 0;min-height:30px}
+.mc-info .ml{min-width:0}
+.mc-info .ml .t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;text-align:start;font-weight:700}
+.mc-info .ml .mi{display:inline-flex;flex:none;color:var(--team)}
+.mc-info .ml .mi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mc-info .mch{flex:none;gap:5px}
+.mc-info .mch .chl{height:16px;width:auto;max-width:44px;object-fit:contain}
+.mc-info .msep{flex:none;width:1px;height:18px;background:var(--mc-ib,#e5e7eb)}
+/* ===== (تعديل) أزرار تحريك السيرفرات ▲ ▼ ===== */
+#admin .row>.mv{grid-area:m;display:inline-flex;gap:4px;justify-self:end;align-self:center}
+#admin .row>.mv button{padding:2px 8px;min-width:30px;font-size:12px;line-height:1.4}
+#admin .row:has(.cpy){grid-template-areas:"num num num num num m" "u u u u u u" "n t c p . d"}
+#admin .qrow:has(.cpy){grid-template-areas:"u u u u u" "n t c p m"}
+#admin #libRows .csrc .row,#admin #libRows .csrc .row:has(.cpy){grid-template-areas:"num num num num m" "u u u u u" "n t c p d"}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 </head>
@@ -1523,7 +1539,7 @@ a.ln-card:active{transform:scale(.99)}
         <div><label>الدوري</label><input id="aleague"></div>
         <div><label>موعد المباراة</label><input id="atime" type="datetime-local" class="l"></div>
         <div><label>القناة الناقلة (تظهر تحت الفريق الأول على اليمين)</label><input id="achan" placeholder="مثال: beIN Sports 1"></div>
-        <div><label>المعلّق (يظهر تحت التوقيت مع أيقونة مايك)</label><input id="acomm" placeholder="مثال: عصام الشوالي"></div>
+        <div style="display:none"><label>المعلّق (يظهر تحت التوقيت مع أيقونة مايك)</label><input id="acomm" placeholder="مثال: عصام الشوالي"></div>
         <div><label>نتيجة الفريق الأول</label><input id="asch" type="number" inputmode="numeric" min="0" class="l"></div>
         <div><label>نتيجة الفريق الثاني</label><input id="asca" type="number" inputmode="numeric" min="0" class="l"></div>
         <div style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px"><input id="aended" type="checkbox" style="width:auto"> انتهت المباراة (تظهر بالنتيجة في الخارج وتختفي كلمة مباشر)</label></div>
@@ -2200,7 +2216,7 @@ function teamsRow(el, m, mid){
   const r = document.createElement("div");
   r.className = "tr";
   let midEl = mid;
-  const cm = (m.commentator || "").trim();
+  const cm = "";
   if (cm) r.classList.add("hc");
   if (cm){
     midEl = document.createElement("div");
@@ -2318,28 +2334,32 @@ function mcMid(m, st, note){
   if (soon) w.appendChild(soon);
   return w;
 }
-function mcInfoRow(m){
-  const info = document.createElement("div"); info.className = "mc-info";
-  [["📺", m.channel], ["🎙️", m.commentator], ["🏆", m.league]].forEach(([e, v]) => {
-    const c = document.createElement("div");
-    const ic = document.createElement("span"); ic.textContent = e;
-    const t = document.createElement("span"); t.className = "t";
-    const txt = (v && String(v).trim()) || "";
-    if (e === "📺" && /^\s*bein\b/i.test(txt)){
-      t.className = "t sb bein";
-      const im = document.createElement("img"); im.src = BEIN_LOGO; im.alt = "beIN SPORTS";
-      t.appendChild(im);
-      const rest = txt.replace(/^bein\s*(sports?)?\s*/i, "");
-      if (rest){ const b = document.createElement("b"); b.textContent = rest; t.appendChild(b); }
-      c.append(t);
-    } else {
-      t.textContent = txt || "غير معروف";
-      c.append(ic, t);
-    }
-    info.appendChild(c);
-  });
-  return info;
+const MC_TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+function mcInfoFill(info, m){
+  const lgn = (m.league && String(m.league).trim()) || "", chn = (m.channel && String(m.channel).trim()) || "";
+  const L = document.createElement("div"); L.className = "ml";
+  const ic = document.createElement("span"); ic.className = "mi"; ic.innerHTML = MC_TROPHY;
+  const lt = document.createElement("span"); lt.className = "t"; lt.textContent = lgn || (chn ? "" : "غير معروف");
+  L.append(ic, lt); info.appendChild(L);
+  if (!chn) return;
+  const sp = document.createElement("i"); sp.className = "msep"; info.appendChild(sp);
+  const C = document.createElement("div"); C.className = "mch";
+  const t = document.createElement("span"); t.className = "t";
+  if (/^\s*bein\b/i.test(chn)){
+    t.className = "t sb bein";
+    const im = document.createElement("img"); im.src = BEIN_LOGO; im.alt = "beIN SPORTS"; t.appendChild(im);
+    const rest = chn.replace(/^bein\s*(sports?)?\s*/i, "");
+    if (rest){ const bb = document.createElement("b"); bb.textContent = rest; t.appendChild(bb); }
+    C.append(t);
+  } else {
+    let u = ""; try { const ch = allCh().find(c => String(c.name || "").trim().toLowerCase() === chn.toLowerCase()); if (ch) u = logoUrl(chLogo(ch)); } catch (e) {}
+    if (u){ const im = document.createElement("img"); im.src = u; im.alt = ""; im.className = "chl"; C.append(im); }
+    else { const e1 = document.createElement("span"); e1.textContent = "📺"; C.append(e1); }
+    t.textContent = chn; C.append(t);
+  }
+  info.appendChild(C);
 }
+function mcInfoRow(m){ const info = document.createElement("div"); info.className = "mc-info"; mcInfoFill(info, m); return info; }
 
 /* ===== شكل الكروت: كلاسيك / ستاديوم ===== */
 const NC_BALL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%23000' stroke-width='6'/%3E%3Cpath d='M50 30l18 13-7 21H39l-7-21z' fill='%23000'/%3E%3C/svg%3E";
@@ -2373,7 +2393,7 @@ function ncWrap(el, m, st, note){
     p.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span>شاهد المباراة</span>';
     bot.appendChild(p);
   }
-  const cells = Array.from(inf.children).slice(0, 2).filter(c => !/غير معروف/.test(c.textContent));
+  const cells = Array.from(inf.querySelectorAll(".mch")).filter(c => !/غير معروف/.test(c.textContent));
   cells.forEach(c => { c.className = "nc-chip"; bot.appendChild(c); });
   if (!cells.length && !bot.firstChild){ const c = document.createElement("div"); c.className = "nc-chip"; c.textContent = "🏆 " + ln.textContent; bot.appendChild(c); }
   inf.remove();
@@ -2386,25 +2406,7 @@ function mcCard(m, i){
   el.className = "mcard" + (st === "ended" ? " end" : (isLive(m) ? "" : " soon"));
   const top = document.createElement("div"); top.className = "mc-top";
   top.append(mcTeam(m.home, m.homeLogo), mcMid(m, st, note), mcTeam(m.away, m.awayLogo));
-  const info = document.createElement("div"); info.className = "mc-info";
-  [["📺", m.channel], ["🎙️", m.commentator], ["🏆", m.league]].forEach(([e, v]) => {
-    const c = document.createElement("div");
-    const ic = document.createElement("span"); ic.textContent = e;
-    const t = document.createElement("span"); t.className = "t";
-    const txt = (v && String(v).trim()) || "";
-    if (e === "📺" && /^\s*bein\b/i.test(txt)){
-      t.className = "t sb bein";
-      const im = document.createElement("img"); im.src = BEIN_LOGO; im.alt = "beIN SPORTS";
-      t.appendChild(im);
-      const rest = txt.replace(/^bein\s*(sports?)?\s*/i, "");
-      if (rest){ const b = document.createElement("b"); b.textContent = rest; t.appendChild(b); }
-      c.append(t);
-    } else {
-      t.textContent = txt || "غير معروف";
-      c.append(ic, t);
-    }
-    info.appendChild(c);
-  });
+  const info = document.createElement("div"); info.className = "mc-info"; mcInfoFill(info, m);
   el.append(top, info);
   if (st !== "ended" && ((st === "open" && !note) || (isCountdown(m) && hasSrc(m)))){
     el.classList.add("click");
@@ -4613,6 +4615,19 @@ function addCp(btn, row, urlSel, nameSel){
   q.type = "button"; q.className = "pst"; q.textContent = "لصق"; q.title = "لصق السيرفر المنسوخ هنا";
   q.onclick = () => pasteServer(row, urlSel, nameSel);
   btn.after(c); c.after(q);
+  const mv = document.createElement("span"); mv.className = "mv";
+  [["▲", -1, "تحريك لأعلى"], ["▼", 1, "تحريك لأسفل"]].forEach(([tx, d, ti]) => {
+    const bn = document.createElement("button"); bn.type = "button"; bn.textContent = tx; bn.title = ti;
+    bn.onclick = () => {
+      const cls = row.classList[0], par = row.parentNode;
+      const sib = d < 0 ? row.previousElementSibling : row.nextElementSibling;
+      if (!par || !sib || !sib.classList.contains(cls)) return;
+      if (d < 0) par.insertBefore(row, sib); else par.insertBefore(sib, row);
+      const card = row.closest(".chc"); if (card && typeof libSum === "function") libSum(card);
+    };
+    mv.appendChild(bn);
+  });
+  row.appendChild(mv);
   return c;
 }
 /* عند لصق رابط منسوخ بالزرار في أي خانة رابط في الأدمن: يتطبق معاه القص (والاسم لو الخانة فاضية) */
@@ -4972,7 +4987,7 @@ $("#asave").onclick = () => {
     homeLogo: logoUrl($("#ahl").value), awayLogo: logoUrl($("#aal").value),
     league: $("#aleague").value.trim(),
     channel: $("#achan").value.trim(),
-    commentator: $("#acomm").value.trim(),
+    commentator: "",
     time: $("#atime").value ? new Date($("#atime").value).toISOString() : "",
     ended: $("#aended").checked,
     note: $("#anote").value.trim(),
@@ -6746,10 +6761,7 @@ function fxCard(r){
   const th = mcTeam(m.home, m.homeLogo), ta = mcTeam(m.away, m.awayLogo); th.dataset.team = m.home; ta.dataset.team = m.away;
   top.append(th, mcMid(mm, "soon", tbc ? "الموعد مبدئي" : ""), ta);
   const info = document.createElement("div"); info.className = "mc-info";
-  [["📺", ""], ["🎙️", ""], ["🏆", m.league]].forEach(([e, v]) => {
-    const c = document.createElement("div"), ic = document.createElement("span"), t = document.createElement("span");
-    ic.textContent = e; t.className = "t"; t.textContent = v || "غير معروف"; c.append(ic, t); info.appendChild(c);
-  });
+  mcInfoFill(info, {league: m.league, channel: ""});
   const a = document.createElement("div"); a.className = "fxa";
   const sm = document.createElement("small"); sm.textContent = has ? "✓ مضافة في المباريات" : (tbc ? "الموعد لسه بيتأكد" : "");
   const bt = document.createElement("button"); bt.type = "button"; bt.textContent = "تحديث";
