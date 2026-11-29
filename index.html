@@ -1462,6 +1462,16 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
   .sdn-t{font-size:12px;line-height:1.5}
   .sdn-m,.sdn-tag{font-size:10px}
 }
+/* ===== (تعديل) كرت الفرق في صفحة المشاهدة: كحلي بدل الأبيض + الشعارات في دايرة بيضا ===== */
+#wt.m{background:var(--card2);border:1px solid var(--bd);box-shadow:0 5px 14px rgba(0,0,0,.35)}
+#wt .tr{background:var(--card);border:1px solid var(--bd)}
+#wt .n,#wt .sc,#wt .tt2,#wt .sb.ch{color:var(--text)}
+#wt .sb{color:var(--team)}
+#wt .x{color:var(--muted)}
+#wt .lgw{background:#fff;border-radius:50%;box-shadow:0 0 0 1px var(--bd)}
+#wt .lgw .lg{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
+/* ===== (تعديل) اسم الفريق بالإنجليزي في الكروت الرئيسية: أكبر على اللاب ===== */
+@media(min-width:641px){.mc-n.nen{font-size:20px}}
 </style>
 </head>
 <body>
@@ -2976,7 +2986,7 @@ function openMatch(i){
   mq.m = null; mq.sel = -1; { const q0 = $("#mq"); if (q0){ q0.innerHTML = ""; q0.classList.add("hide"); } }
   (m.sources || []).forEach((s, k) => {
     const b = document.createElement("button");
-    b.textContent = s.name || ("سيرفر " + (k + 1));
+    b.textContent = srvLabel(s.name, m.channel, k);
     b.onclick = () => { srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
     srv.appendChild(b);
   });
@@ -3119,6 +3129,15 @@ function loadLib(k){
   return libP[k];
 }
 
+/* اسم السيرفر للزائر: لو الاسم هو اسم القناة (أو "اسم القناة - سيرفر N") يتعرض "سيرفر رقم" بالترتيب */
+function srvLabel(name, chan, k){
+  const nm = String(name || "").trim();
+  if (!nm) return "سيرفر " + (k + 1);
+  const key = nm.toLowerCase(), lib = Array.isArray(SETTINGS.lib) ? SETTINGS.lib : [];
+  const names = [chan].concat(lib.map(c => c && c.name)).filter(Boolean).map(x => String(x).trim().toLowerCase());
+  if (names.some(n => key === n || key.indexOf(n + " - سيرفر") === 0)) return "سيرفر " + (k + 1);
+  return nm;
+}
 const MSG_FAIL = "تعذر تشغيل هذا السيرفر، جرّب سيرفراً آخر";
 const MSG_AUTO = "تعذر تشغيل الرابط جوه الموقع: السيرفر غالبًا مش بيدعم https أو بيمنع التشغيل من موقع تاني (CORS)";
 
@@ -5150,7 +5169,7 @@ $("#asave").onclick = () => {
     while (qs.length > 1 && !qs[qs.length - 1].url && !qs[qs.length - 1].n) qs.pop();
     const f = qs.find(q => q.url);
     if (!f) return;
-    const sv = {name: c.querySelector(".sn").value.trim() || "سيرفر " + (i + 1), url: f.url, qs};
+    const sv = {name: srvLabel(c.querySelector(".sn").value, m.channel, m.sources.length), url: f.url, qs};
     if (f.crop) sv.crop = f.crop;
     m.sources.push(sv);
   });
@@ -5200,6 +5219,7 @@ function libSrvName(base, used){
   while (used.has(libKey(nm))){ k++; nm = base + " - سيرفر " + k; }
   used.add(libKey(nm)); return nm;
 }
+function libNextName(used, n){ let nm = "سيرفر " + n; while (used.has(libKey(nm))){ n++; nm = "سيرفر " + n; } used.add(libKey(nm)); return nm; }
 function libCard(c){
   c = c || {};
   const card = document.createElement("div");
@@ -5528,9 +5548,10 @@ function libFillMatch(c, auto){
     const us = [...card.querySelectorAll(".qrow .u")].map(i => normUrl(i.value)).filter(Boolean);
     if (!us.length) card.remove(); else { us.forEach(u => have.add(u)); used.add(libKey(card.querySelector(".sn").value)); }
   });
+  let cnt = document.querySelectorAll("#arows .srvc").length;
   const miss = c.sources.filter(sv => { if (have.has(sv.url)) return false; have.add(sv.url); return true; });
   libChunks(miss).forEach(ch => {
-    aRow({name: libSrvName(c.name, used), qs: ch.map(sv => { const q = {n: sv.name, url: sv.url}; if (sv.crop) q.crop = sv.crop; return q; })});
+    aRow({name: libNextName(used, ++cnt), qs: ch.map(sv => { const q = {n: sv.name, url: sv.url}; if (sv.crop) q.crop = sv.crop; return q; })});
     if (auto){ const cards = document.querySelectorAll("#arows .srvc"); cards[cards.length - 1].dataset.lib = "1"; }
   });
   if (!document.querySelector("#arows .srvc")) aRow();
