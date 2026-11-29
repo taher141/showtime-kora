@@ -1293,7 +1293,7 @@ a.ln-card:active{transform:scale(.99)}
 /* ===== (تعديل) لاب فقط: عمود أخبار يمين + السلايدر/البث وسط + عمود ترتيب يسار ===== */
 #stage,#stC{display:contents}
 .sdb{display:none}
-@media(min-width:1024px){
+@media(min-width:700px){
   #stage.sdon{display:grid;grid-template-columns:minmax(190px,260px) minmax(0,700px) minmax(190px,260px);gap:16px;max-width:1260px;margin:0 auto;padding:0 12px;align-items:stretch;justify-content:center}
   #stage.sdon #stC{display:block;min-width:0;min-height:450px}
   #stage.sdon .sdb{display:block;position:relative;min-width:0}
@@ -1412,6 +1412,47 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
 :root[data-theme=light] .bein img.tp{background:#0b1220;border-radius:8px;padding:3px 8px}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
+<style>
+/* ===== موبايل/تابلت: أخبار + ترتيب جنب السلايدر ===== */
+@media(max-width:699px){
+  #stage.sdon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:8px;padding:0 12px;margin:0 0 10px}
+  #stage.sdon #stC{display:block;grid-column:1/-1;grid-row:1;margin-inline:-12px;min-width:0}
+  #stage.sdon #sdN{grid-column:1;grid-row:2}
+  #stage.sdon #sdS{grid-column:2;grid-row:2}
+  #stage.sdon .sdb{display:block;position:relative;min-width:0;height:400px}
+  #stage.sdon .sdb.off{display:none}
+  #stage.sdon:has(#sdN.off) #sdS,#stage.sdon:has(#sdS.off) #sdN{grid-column:1/-1}
+}
+@media(min-width:700px) and (max-width:1023px){
+  #stage.sdon{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:8px;max-width:none;padding:0 8px}
+  #stage.sdon #stC{min-height:400px}
+  #stage.sdon #sl{height:400px}
+  #stage.sdon .slw .sl-lg{width:70px!important;height:70px!important}
+  #stage.sdon .slw .sl-row .sl-tm{min-height:150px;gap:6px}
+  #stage.sdon .slw .sl-n{font-size:12px;padding:3px 8px}
+  #stage.sdon .slw .sl-time{font-size:16px;padding:4px 14px;min-width:88px}
+  #stage.sdon .slw .sl-time.rs{font-size:18px}
+  #stage.sdon .slw .sl-btn{font-size:13px;padding:8px 12px}
+  #stage.sdon .slw .sl-btn.off{font-size:12px;padding:5px 12px}
+}
+@media(max-width:1023px){
+  .sdi{border-radius:14px}
+  .sds-r{grid-template-columns:18px minmax(0,1fr) 20px 26px 28px;gap:2px;padding:0 5px;height:28px;font-size:11px}
+  .sds-r.h{height:24px;font-size:10px}
+  .sds-r .tn b{font-size:12px}
+  .sds-t{font-size:12.5px;padding:6px 8px 4px;gap:5px}
+  .sds-t img{width:18px;height:18px}
+  .sds-ic{width:34px;height:34px}
+  .sds-rail{padding:6px 8px;gap:6px}
+  .sds-pg{margin:0 8px 4px}
+  .sds-tb{flex:1 1 auto;min-height:0;max-height:none}
+  .sdn-l{padding:6px;gap:6px}
+  .sdn-i{padding:7px 8px}
+  .sdn-i img{height:70px}
+  .sdn-t{font-size:12px;line-height:1.5}
+  .sdn-m,.sdn-tag{font-size:10px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -1612,8 +1653,8 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
     <div class="box" id="slBox">
       <h2>🎞️ سلايدر المباريات (فوق الكروت)</h2>
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="slOn" style="width:22px;height:22px;padding:0"> إظهار سلايدر المباريات في الموقع</label>
-      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="sdNOn" style="width:22px;height:22px;padding:0"> إظهار عمود الأخبار جنب السلايدر (اللاب فقط)</label>
-      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="sdSOn" style="width:22px;height:22px;padding:0"> إظهار عمود جدول الترتيب جنب السلايدر (اللاب فقط)</label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="sdNOn" style="width:22px;height:22px;padding:0"> إظهار عمود الأخبار جنب السلايدر (لاب وموبايل)</label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="sdSOn" style="width:22px;height:22px;padding:0"> إظهار عمود جدول الترتيب جنب السلايدر (لاب وموبايل)</label>
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="nsOn" style="width:22px;height:22px;padding:0"> تبديل أسماء الفرق عربي/إنجليزي كل 25 ثانية (الكروت والسلايدر)</label>
       <p class="note" style="margin-top:0">بيعرض مباريات اليوم (والمباشرة) في كروت كبيرة بتتحرك لوحدها يمين وشمال، وبيظهر بس لما «البث الرئيسي» يكون مقفول. لو شلت العلامة بيختفي.</p>
     </div>
@@ -7674,7 +7715,7 @@ if (fbOn){
 /* أعمدة اللاب: أخبار (يمين) + ترتيب (يسار) جنب السلايدر/البث الرئيسي */
 (function(){
   var sdSel="", sdNSig="", sdSSig="", retry=0, sdUser=0, sdT=null, sdHover=0;
-  var mq=window.matchMedia("(min-width:1024px)");
+  var mq={matches:true};
   var _rev=null,_revT=0;
   window.arTeam=function(n){ try{ var now=Date.now(); if(!_rev||now-_revT>10000){_rev=window.fxRev();_revT=now} var a=_rev.get(window.fxNm(n)); return a||n }catch(e){return n} };
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
