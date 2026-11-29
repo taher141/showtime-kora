@@ -1384,17 +1384,15 @@ a.ln-card:active{transform:scale(.99)}
 .mc-info .mch .chl{height:16px;width:auto;max-width:44px;object-fit:contain}
 .mc-info .msep{flex:none;width:1px;height:18px;background:var(--mc-ib,#e5e7eb)}
 /* ===== (تعديل) مكتبة الروابط: قايمة القنوات على اليمين + سيرفرات القناة المختارة بس ===== */
-#libWrap{--og:#fb923c}
-#libChList{display:none}
-#libWrap.split{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start}
-#libWrap.split #libChList{display:flex;flex-direction:column;gap:6px;position:sticky;top:calc(var(--atabsH,0px) + var(--libSH,0px) + 8px);max-height:calc(100vh - 150px);overflow-y:auto;padding:2px}
-#libChList button{display:flex;flex-direction:column;gap:2px;text-align:right;padding:8px 9px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;line-height:1.3;cursor:pointer;word-break:break-word}
-#libChList button small{font-size:10.5px;font-weight:600;color:var(--muted)}
+#libWrap,#libStripWrap{--og:#fb923c}
+#libChList{display:none;gap:6px;overflow-x:auto;padding:8px 2px;margin-top:2px;border-top:1px solid var(--bd2);scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab}
+#libChList::-webkit-scrollbar{display:none}
+#libStripWrap.hasch #libChList{display:flex}
+#libChList button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 13px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#libChList button small{font-size:10px;font-weight:600;color:var(--muted)}
 #libChList button.empty small{color:var(--amb)}
 #libChList button.on{border-color:var(--og);color:var(--og);background:color-mix(in srgb,var(--og) 14%,var(--card));box-shadow:0 0 0 1px var(--og)}
-#libWrap.split #libRows .chh2>button{padding:8px 9px;font-size:12.5px}
-#libWrap.split #libRows .alrow{flex-direction:column}
-#libWrap.split #libRows .alrow .gsel{max-width:100%}
+#libChList button.on small{color:var(--og)}
 /* ===== (تعديل) أزرار تحريك السيرفرات ▲ ▼ ===== */
 #admin .row>.mv{grid-area:m;display:inline-flex;gap:4px;justify-self:end;align-self:center}
 #admin .row>.mv button{padding:2px 8px;min-width:30px;font-size:12px;line-height:1.4}
@@ -1715,13 +1713,13 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
     <div class="box" id="libBox">
       <h2>🔗 مكتبة الروابط</h2>
       <p class="note" style="margin-top:0">مخزن لروابط القنوات: لكل قناة اسمها وعدد من السيرفرات. مش بتظهر للزوار كقائمة، هي بس مخزن ليك. من صفحة «إضافة مباراة» تقدر تسحب سيرفرات أي قناة للمباراة بضغطة، أو تخليها تتضاف تلقائي أول ما تكتب اسم القناة الناقلة. «تجربة» بتشغّل الرابط في المعاينة.</p>
-      <div id="libStripWrap"><div class="league-strip" id="libStrip" role="list"></div></div>
+      <div id="libStripWrap"><div class="league-strip" id="libStrip" role="list"></div><div id="libChList" role="list"></div></div>
       <div id="libGBar" class="hide"></div>
       <input type="file" id="libGFile" accept="image/*" hidden>
       <div id="libSRow"><input id="libSearch" placeholder="بحث باسم القناة..."><button type="button" id="libShowAll" title="إظهار كل القنوات من كل المجموعات">📋 كل القنوات</button><button type="button" id="libGNew" title="إضافة مجموعة جديدة">+ مجموعة</button></div>
       <div id="libGAdd" class="hide"><input id="libGName" placeholder="اسم المجموعة الجديدة"><button type="button" class="p" id="libGOk">إضافة</button></div>
       <p class="note" style="margin:6px 0 0">قايمة اختيار القنوات هنا هي نفس قايمة «القناة الناقلة» في إضافة مباراة بالظبط. أول مرة بتفتح المكتبة بتتملي بكل القنوات، وضيف الروابط واضغط «حفظ المكتبة».</p>
-      <div id="libWrap" style="margin-top:12px"><div id="libChList"></div><div id="libRows"></div></div>
+      <div id="libWrap" style="margin-top:12px"><div id="libRows"></div></div>
       <div class="bar"><button id="libAdd">+ إضافة قناة</button><button id="libAll">+ كل القنوات من القايمة</button><button class="p" id="libSave">حفظ المكتبة</button></div>
     </div>
     <div class="box">
@@ -5349,10 +5347,12 @@ function libChips(){
     b.querySelector(".lc").textContent = o.k + "/" + o.n;
   });
 }
+var libLastSel = null;
 function libListBuild(){
-  const w = $("#libWrap"), l = $("#libChList"); if (!w || !l) return;
-  const sh = $("#libStripWrap"); w.style.setProperty("--libSH", (sh ? sh.offsetHeight : 0) + "px");
+  const l = $("#libChList"); if (!l) return;
+  const sl = l.scrollLeft;
   l.innerHTML = "";
+  let on = null;
   libVis.forEach(card => {
     const d = libCardData(card), n = d.sources.length, b = document.createElement("button");
     b.type = "button"; b.className = (card === libSelCard ? "on " : "") + (n ? "" : "empty");
@@ -5360,9 +5360,26 @@ function libListBuild(){
     const s = document.createElement("small"); s.textContent = n ? n + (n === 1 ? " رابط" : " روابط") : "فاضية";
     b.append(t, s);
     b.onclick = () => { libSelCard = card; libApplyView(); };
+    if (card === libSelCard) on = b;
     l.appendChild(b);
   });
+  l.scrollLeft = sl;
+  if (on && libSelCard !== libLastSel){
+    libLastSel = libSelCard;
+    requestAnimationFrame(() => {
+      const br = on.getBoundingClientRect(), lr = l.getBoundingClientRect();
+      l.scrollBy({left: (br.left + br.width / 2) - (lr.left + lr.width / 2), behavior: "smooth"});
+    });
+  }
 }
+/* سحب شريط القنوات بالماوس */
+(function(){
+  const st = $("#libChList"); let x0 = 0, sl = 0, down = false, moved = false;
+  st.addEventListener("pointerdown", e => { if (e.pointerType === "touch") return; down = true; moved = false; x0 = e.clientX; sl = st.scrollLeft; });
+  window.addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) moved = true; if (moved) st.scrollLeft = sl - dx; });
+  window.addEventListener("pointerup", () => { down = false; });
+  st.addEventListener("click", e => { if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+})();
 function libApplyView(){
   const q = libKey($("#libSearch").value);
   $("#libShowAll").classList.toggle("on", libShowAll);
@@ -5377,7 +5394,7 @@ function libApplyView(){
   libVis = vis;
   if (split && !vis.includes(libSelCard)) libSelCard = vis[0] || null;
   document.querySelectorAll("#libRows .chc").forEach(card => { card.style.display = card._show && (!split || card === libSelCard) ? "" : "none"; });
-  $("#libWrap").classList.toggle("split", split && vis.length > 0);
+  $("#libStripWrap").classList.toggle("hasch", split && vis.length > 0);
   libListBuild();
   libChips();
   const bar = $("#libGBar");
