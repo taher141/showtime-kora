@@ -1495,6 +1495,8 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
 @keyframes lgkbn{0%{transform:translateY(-.8em);animation-timing-function:cubic-bezier(.55,0,1,.45)}45%{transform:translateY(0);animation-timing-function:cubic-bezier(0,.55,.45,1)}100%{transform:translateY(-.8em)}}
 @keyframes lgkhit{0%,42%{transform:scaleY(1)}47%{transform:scaleY(.82)}56%,100%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.splg .lgkw,.splg .lgbb{animation:none!important}}
+/* ===== (تعديل) لوجو البث الأساسي: الخلفية على قد الاسم بالظبط (الحجم بيتحسب من سلايدر حجم اللوجو) ===== */
+.splg[data-id="main"] .lgm{width:max-content;margin-inline:auto;padding:.12em .22em .1em;border-radius:.42em}
 </style>
 </head>
 <body>
@@ -3901,14 +3903,24 @@ function SmartPlayer(root, o){
       if (!l.on && !admin){ el.style.display = "none"; return; }
       const w = Math.max(24, vr.w * l.w / 100);
       el.style.display = "block"; el.style.width = w + "px";
+      let head = 0;
+      if (l.id === "main"){
+        const m = el.querySelector(".lgm");
+        if (m){
+          m.style.fontSize = "100px"; m.style.width = "max-content";
+          const nat = m.offsetWidth;
+          if (nat > 0){ const fs = 100 * w / nat; m.style.fontSize = fs + "px"; head = fs * .7; }
+        }
+      }
       el.style.opacity = l.on ? l.o / 100 : .3;
       el.classList.toggle("ed", admin); el.classList.toggle("sel", admin && LGS.length > 1 && l.id === lgSel);
       const h = el.offsetHeight || w * 299 / 900;
       const cx = Math.min(Math.max(vr.l + vr.w * l.x / 100, vr.l + w / 2), vr.l + vr.w - w / 2);
-      const cy = Math.min(Math.max(vr.t + vr.h * l.y / 100, vr.t + h / 2), vr.t + vr.h - h / 2);
+      const cy = Math.min(Math.max(vr.t + vr.h * l.y / 100, vr.t + h / 2 + head), vr.t + vr.h - h / 2);
       el.style.transform = "translate(" + Math.max(0, cx - w / 2) + "px," + Math.max(0, cy - h / 2) + "px)";
     });
   }
+  if (document.fonts){ try{ document.fonts.load("800 20px Cairo").then(() => applyLg()); document.fonts.ready.then(() => applyLg()); }catch(e){} }
   function lgRender(){
     const sig = LGS.map(l => l.id + (l.src ? l.src.length + l.src.slice(-16) : "")).join("|");
     if (sig !== lgSig){
