@@ -2092,9 +2092,9 @@ function bcFail(){ if (bcRetry >= 3) return; bcRetry++; clearTimeout(bcRetryT); 
 /* جودات البث الرئيسي (حتى 3): بيانات قديمة (رابط واحد) بتتحول لأول جودة */
 function qsOf(c){
   c = c || {};
-  let qs = Array.isArray(c.qs) ? c.qs.slice(0, 3) : [{url: c.url, crop: c.crop}];
+  let qs = Array.isArray(c.qs) ? c.qs.slice(0, 3) : [{url: c.url, crop: c.crop, lg: c.lg}];
   while (qs.length < 3) qs.push({});
-  return qs.map(q => { q = q || {}; const o = {n: String(q.n || "").trim(), url: normUrl(q.url || "")}; if (q.crop) o.crop = q.crop; return o; });
+  return qs.map(q => { q = q || {}; const o = {n: String(q.n || "").trim(), url: normUrl(q.url || "")}; if (q.crop) o.crop = q.crop; if (q.lg && typeof q.lg === "object") o.lg = q.lg; return o; });
 }
 function bcQs(){ return qsOf(SETTINGS.bc); }
 function bcKey(){ const c = SETTINGS.bc || {}; if (!c.on) return ""; const qs = bcQs(); return qs.some(q => q.url) ? JSON.stringify(qs) : ""; }
@@ -2152,13 +2152,21 @@ function bcPlay(i){
   bcQRender();
   const onFail = () => bcQFail(i);
   bcKill = spRun(p, q.url, {
-    crop: q.crop, admin: adminUi(), bar: $("#spBarBc"), tools: $("#spToolsBc"), muted: true, onFail,
+    crop: q.crop, lg: q.lg, admin: adminUi(), bar: $("#spBarBc"), tools: $("#spToolsBc"), muted: true, onFail,
     onSave: crop => {
       const n = Object.assign({}, SETTINGS.bc);
-      const nq = bcQs().map(x => { const o = {n: x.n, url: x.url}; if (x.crop) o.crop = x.crop; return o; });
+      const nq = bcQs().map(x => { const o = {n: x.n, url: x.url}; if (x.crop) o.crop = x.crop; if (x.lg) o.lg = x.lg; return o; });
       if (crop) nq[i].crop = crop; else delete nq[i].crop;
       n.qs = nq; n.url = nq[0].url;
       if (nq[0].crop) n.crop = nq[0].crop; else delete n.crop;
+      SETTINGS.bc = n; bcSig = bcKey(); persistSettings();
+      return true;
+    },
+    onSaveLg: lg => {
+      const n = Object.assign({}, SETTINGS.bc);
+      const nq = bcQs().map(x => { const o = {n: x.n, url: x.url}; if (x.crop) o.crop = x.crop; if (x.lg) o.lg = x.lg; return o; });
+      if (lg) nq[i].lg = lg; else delete nq[i].lg;
+      n.qs = nq; n.url = nq[0].url;
       SETTINGS.bc = n; bcSig = bcKey(); persistSettings();
       return true;
     }
@@ -3476,6 +3484,9 @@ function SmartPlayer(root, o){
   try { const pv = JSON.parse(localStorage.getItem("sp_view_pos") || "null"); if (pv && isFinite(pv.x) && isFinite(pv.y)) vpos = {x: Math.min(1, Math.max(0, +pv.x)), y: Math.min(1, Math.max(0, +pv.y))}; } catch (e) {}
   try { const sv = localStorage.getItem("sp_view"); if (sv === "fit" || sv === "fill") V = sv; } catch (e) {}
   let mode = o.kind;                       /* page | hls | video */
+  /* شعار الرابط ده لوحده (مكان وحجم الشعار الرئيسي) — لو مفيش بيستخدم المكان العام */
+  let linkLg = (o.lg && typeof o.lg === "object") ? spLgOne(o.lg, SP_LG_BASE) : null;
+  const lgFix = arr => { if (linkLg){ const m = arr.find(x => x.id === "main"); if (m) ["x","y","w","o"].forEach(k => { m[k] = linkLg[k]; }); } return arr; };
   /* قص ثابت لكل موقع (iframe): بيتحفظ باسم دومين الرابط ويتطبق على كل روابط نفس الموقع بس */
   const HK = mode === "page" ? spHost(o.url) : "";
   const cachedGC = () => { try { const c = JSON.parse(localStorage.getItem("sk_settings") || "null"); const v = c && c.crops && c.crops[HK]; return (v && typeof v === "object") ? v : null; } catch (e) { return null; } };
@@ -3877,7 +3888,7 @@ function SmartPlayer(root, o){
   let VR = null;   /* مساحة الفيديو الفعلية جوه الحاوية {l,t,w,h} — الكلام بيتثبت عليها مش على الحاوية كلها */
   const ovRect = () => { const W = root.clientWidth, H = root.clientHeight; return (VR && VR.w > 20 && VR.h > 20) ? VR : {l: 0, t: 0, w: W, h: H}; };
   /* ---------- اللوجوهات ---------- */
-  let LGS = spLgsClean(), lgSel = "main", lgDirty = false, lgSig = "";
+  let LGS = lgFix(spLgsClean()), lgSel = "main", lgDirty = false, lgSig = "";
   const lgBy = id => LGS.find(x => x.id === id) || LGS[0];
   const lgEsc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function lgBuild(l){
@@ -3934,6 +3945,8 @@ function SmartPlayer(root, o){
     const box = tools.querySelector("[data-lglist]"); if (!box) return;
     const nm = (l, i) => (i + 1) + " — " + (l.id === "main" ? "اللوجو الأساسي (ثابت)" : l.id === "brand" ? "لوجو ShowTime Kora (يغطي لوجو البث)" : l.id === "anim2" ? "لوجو متحرك" : "لوجو صورة");
     box.innerHTML = LGS.map((l, i) => '<div style="display:flex;gap:6px;margin:4px 0;align-items:center"><input type="checkbox" data-lgon data-id="' + l.id + '"' + (l.on ? ' checked' : '') + ' title="إظهار / إخفاء هذا اللوجو للكل (يتحفظ فوراً)" style="width:24px;height:24px;flex:none;margin:0"><button type="button" data-a="lgsel" data-id="' + l.id + '" class="' + (l.id === lgSel ? "p" : "") + '" style="flex:1;text-align:right">' + (l.id === lgSel ? "✔ " : "") + nm(l, i) + (l.on ? "" : " — مخفي") + '</button>' + (l.id === "main" || l.id === "brand" ? "" : '<button type="button" class="d" data-a="lgdel" data-id="' + l.id + '">🗑</button>') + '</div>').join("");
+    const st = tools.querySelector("[data-lgst]");
+    if (st){ st.textContent = linkLg ? "✓ الشعار الرئيسي محفوظ لهذا الرابط لوحده (مكان وحجم خاص بيه)" : "الرابط ده بيستخدم المكان العام — حرّك الشعار واضغط «حفظ» عشان يتثبت له مكان خاص"; st.className = "spn" + (linkLg ? " ok" : ""); }
     const ab = tools.querySelector('[data-a="lgaddanim"]'); if (ab){ const has = LGS.some(l => l.id === "anim2"); ab.disabled = has; ab.style.opacity = has ? .5 : 1; }
   }
   function syncLg(){
@@ -3959,17 +3972,32 @@ function SmartPlayer(root, o){
     applyLg(); syncLg(); lgList(); saveLg();
   }
   function lgSelect(id){ if (lgSel === id) return; lgSel = id; applyLg(); syncLg(); lgList(); }
-  function saveLg(){
+  function saveLg(linkToo){
     const prev = SETTINGS.lgs, prevLg = SETTINGS.lg;
-    SETTINGS.lgs = LGS.map(l => { const c = Object.assign({}, l); if (c.id === "brand") delete c.src; return c; }); delete SETTINGS.lg;
+    const gm = spLgsClean().find(x => x.id === "main");   /* المكان العام للأساسي (لسه ما اتغيرش) */
+    SETTINGS.lgs = LGS.map(l => { const c = Object.assign({}, l); if (c.id === "brand") delete c.src; if (c.id === "main" && o.onSaveLg && gm) ["x","y","w","o"].forEach(k => { c[k] = gm[k]; }); return c; }); delete SETTINGS.lg;
     let size = 0; try { size = JSON.stringify(SETTINGS).length; } catch (e) {}
     if (size > 900000){
       if (prev === undefined) delete SETTINGS.lgs; else SETTINGS.lgs = prev;
       if (prevLg !== undefined) SETTINGS.lg = prevLg;
       say("⚠ حجم الصور كبير على قاعدة البيانات — احذف لوجو أو استخدم صورة أصغر", "err"); return;
     }
+    if (linkToo && o.onSaveLg){
+      const m = lgBy("main"), r2 = v => Math.round(v * 100) / 100, obj = {x: r2(m.x), y: r2(m.y), w: r2(m.w), o: r2(m.o)};
+      if (o.onSaveLg(obj) === false){ say("تعذر حفظ الشعار لهذا الرابط", "err"); return; }
+      linkLg = spLgOne(obj, SP_LG_BASE);
+    }
     lgDirty = false; persistSettings(); syncLg(); lgList();
-    say("✓ تم حفظ اللوجوهات — بتظهر لكل الزوار على كل البثوث", "ok");
+    say(linkToo && o.onSaveLg ? (o.savedMsg || "✓ تم حفظ مكان وحجم الشعار الرئيسي لهذا الرابط لوحده — بيظهر للزوار على الرابط ده بس") : "✓ تم حفظ اللوجوهات", "ok");
+  }
+  function unlinkLg(){
+    if (!o.onSaveLg) return;
+    if (o.onSaveLg(null) === false) return say("تعذر الرجوع للمكان العام", "err");
+    linkLg = null;
+    const g = spLgsClean().find(x => x.id === "main"), l = lgBy("main");
+    if (g && l) ["x","y","w","o"].forEach(k => { l[k] = g[k]; });
+    lgDirty = false; applyLg(); syncLg(); lgList();
+    say("✓ الرابط ده رجع للمكان العام للشعار", "ok");
   }
   function resetLg(){
     const l = lgBy(lgSel); Object.assign(l, spLgDef(l)); lgChanged();
@@ -4067,7 +4095,7 @@ function SmartPlayer(root, o){
     const cy = Math.min(Math.max(vr.t + vr.h * OV.y / 100, vr.t + h / 2), vr.t + vr.h - h / 2);
     ov.style.transform = "translate(" + Math.max(0, cx - w / 2) + "px," + Math.max(0, cy - h / 2) + "px)";
   }
-  function refreshOv(){ if (!admin){ OV = spOvClean(SETTINGS.ov); LGS = spLgsClean(); lgSel = "main"; lgRender(); } applyOv(); }
+  function refreshOv(){ if (!admin){ OV = spOvClean(SETTINGS.ov); LGS = lgFix(spLgsClean()); lgSel = "main"; lgRender(); } applyOv(); }
   SP_OV_LIST.push(refreshOv);
   function syncOv(){
     if (!tools) return;
@@ -4288,15 +4316,16 @@ function SmartPlayer(root, o){
       '<div class="spf"><label class="spc"><input type="checkbox" data-o="b"> خلفية داكنة ورا الكتابة</label><label class="spc">اللون <input type="color" data-o="c"></label></div>' +
       '<div class="spr" style="margin-top:8px"><button type="button" class="p" data-a="ovsave">💾 حفظ النص للزوار</button><button type="button" class="d" data-a="ovdel">🗑 حذف النص</button></div>' +
       '</details>';
-    h += '<details open><summary>🖼 اللوجوهات على شاشة البث (ثابتة لكل الروابط)</summary>' +
+    h += '<details open><summary>🖼 اللوجوهات على شاشة البث (الأساسي بيتحفظ لكل رابط لوحده)</summary>' +
       '<div class="spn" style="margin-top:6px">اللوجو رقم 1 هو الأساسي (فوق يمين) وهو متحرك، وعلامة الصح جنب كل لوجو تخفيه أو تظهره للكل فوراً، وتقدر تضيف لوجو متحرك تاني (رقم 2) ولوجوهات صور. اسحب أي لوجو بصباعك، وكبّره وصغّره بإصبعين (أو عجلة الماوس). المكان والحجم بنسبة من البث فيتكبر معاه في ملء الشاشة.</div>' +
       '<div data-lglist></div>' +
+      '<div class="spn" data-lgst style="margin:6px 0"></div>' +
       '<div data-lg></div>' +
       '<div class="spf"><label class="spc"><input type="checkbox" data-l="on"> إظهار اللوجو المختار للزوار</label></div>' +
       '<div class="spr" style="margin-top:8px"><button type="button" data-a="lgaddanim">➕ إضافة لوجو متحرك ثاني (رقم 2)</button></div>' +
       '<div class="spf" style="margin-top:8px"><span class="spn">➕ إضافة لوجو صورة (PNG بخلفية شفافة أحسن)</span><input type="file" accept="image/*" data-a="lgfile"></div>' +
       '<div class="spf"><input type="text" data-a="lgurl" placeholder="أو الصق رابط صورة https://..." style="direction:ltr"><button type="button" data-a="lgaddurl">إضافة</button></div>' +
-      '<div class="spr" style="margin-top:8px"><button type="button" class="p" data-a="lgsave">💾 حفظ اللوجوهات للزوار</button><button type="button" class="d" data-a="lgreset">↺ المكان الافتراضي للمختار</button></div>' +
+      '<div class="spr" style="margin-top:8px"><button type="button" class="p" data-a="lgsave">💾 حفظ اللوجوهات للزوار</button><button type="button" class="d" data-a="lgreset">↺ المكان الافتراضي للمختار</button><button type="button" class="d" data-a="lgunlink">↺ رجّع الرابط ده للمكان العام</button></div>' +
       '</details>';
     tools.innerHTML = h;
 
@@ -4373,7 +4402,8 @@ function SmartPlayer(root, o){
         case "lgsel": lgSelect(b.dataset.id); break;
         case "lgaddanim": lgAddAnim(); break;
         case "lgdel": lgDel(b.dataset.id); break;
-        case "lgsave": saveLg(); break;
+        case "lgsave": saveLg(true); break;
+        case "lgunlink": unlinkLg(); break;
         case "lgreset": resetLg(); break;
         case "lgaddurl": {
           const inp = tools.querySelector('input[data-a="lgurl"]'), u = (inp && inp.value || "").trim();
@@ -4581,9 +4611,10 @@ function spPreview(r, sel, saveBtn){
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
-    crop: r._crop, admin: true, tools: $("#spToolsA"),
+    crop: r._crop, lg: r._lg, admin: true, tools: $("#spToolsA"),
     savedMsg: "✓ اتحفظ على السيرفر ده — اضغط «" + (saveBtn || "حفظ المباراة") + "» لتثبيته للزوار",
-    onSave: crop => { if (crop) r._crop = crop; else delete r._crop; return true; }
+    onSave: crop => { if (crop) r._crop = crop; else delete r._crop; return true; },
+    onSaveLg: lg => { if (lg) r._lg = lg; else delete r._lg; return true; }
   });
   curKill = () => inst.destroy();
 }
@@ -4596,7 +4627,7 @@ function spRun(p, raw, opt){
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
-    crop: opt.crop, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, muted: opt.muted, onFail: opt.onFail
+    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail
   });
   return () => inst.destroy();
 }
@@ -4613,13 +4644,22 @@ function tvPlay(c, k, tp){
   const s = chSrcs(c)[k]; if (!s) return;
   stop(); spTok++;
   const kill = spRun(tp, s.url, {
-    crop: s.crop, admin: adminUi(), bar: $("#spBarTv"), tools: $("#spToolsTv"),
+    crop: s.crop, lg: s.lg, admin: adminUi(), bar: $("#spBarTv"), tools: $("#spToolsTv"),
     onSave: crop => {
       const ch = Array.isArray(SETTINGS.channels) ? SETTINGS.channels.find(x => x.name === c.name) : null;
       const sr = ch && (ch.sources || []).find(y => y.url === s.url);
       if (!sr){ toast("القنوات لسه على القائمة الافتراضية — احفظها من لوحة الأدمن (تبويب القنوات) الأول ثم أعد المحاولة"); return false; }
       if (crop) sr.crop = crop; else delete sr.crop;
       s.crop = sr.crop;
+      persistSettings();
+      return true;
+    },
+    onSaveLg: lg => {
+      const ch = Array.isArray(SETTINGS.channels) ? SETTINGS.channels.find(x => x.name === c.name) : null;
+      const sr = ch && (ch.sources || []).find(y => y.url === s.url);
+      if (!sr){ toast("القنوات لسه على القائمة الافتراضية — احفظها من لوحة الأدمن (تبويب القنوات) الأول ثم أعد المحاولة"); return false; }
+      if (lg) sr.lg = lg; else delete sr.lg;
+      s.lg = sr.lg;
       persistSettings();
       return true;
     }
@@ -4632,12 +4672,20 @@ function tvPlay(c, k, tp){
 function nbaPlay(x, url, p, card){
   stop(); spTok++;
   const kill = spRun(p, url, {
-    crop: x.crop, admin: adminUi(), bar: card.querySelector(".spbar"), tools: card.querySelector(".sptools"),
+    crop: x.crop, lg: x.lg, admin: adminUi(), bar: card.querySelector(".spbar"), tools: card.querySelector(".sptools"),
     onSave: crop => {
       const g = (SETTINGS.nba || []).find(y => y.home === x.home && y.away === x.away && (y.url || "") === (x.url || ""));
       if (!g){ toast("تعذر الحفظ: احفظ مباريات NBA من لوحة الأدمن الأول"); return false; }
       if (crop) g.crop = crop; else delete g.crop;
       x.crop = g.crop;
+      persistSettings();
+      return true;
+    },
+    onSaveLg: lg => {
+      const g = (SETTINGS.nba || []).find(y => y.home === x.home && y.away === x.away && (y.url || "") === (x.url || ""));
+      if (!g){ toast("تعذر الحفظ: احفظ مباريات NBA من لوحة الأدمن الأول"); return false; }
+      if (lg) g.lg = lg; else delete g.lg;
+      x.lg = g.lg;
       persistSettings();
       return true;
     }
@@ -4720,16 +4768,30 @@ function spPlay(m, k, p, qi){
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
     crop: q.crop,
+    lg: q.lg,
     admin: adminUi(),
     onFail,
     onSave: crop => {
       const cur = spFindMatch(m), sr = cur && (cur.sources || [])[k];
       if (!sr){ toast("تعذر الحفظ: المباراة غير موجودة"); return false; }
-      const nq = qsOf(sr).map(x => { const o = {n: x.n, url: x.url}; if (x.crop) o.crop = x.crop; return o; });
+      const nq = qsOf(sr).map(x => { const o = {n: x.n, url: x.url}; if (x.crop) o.crop = x.crop; if (x.lg) o.lg = x.lg; return o; });
       if (crop) nq[qi].crop = crop; else delete nq[qi].crop;
       sr.qs = nq;
       const f = nq.find(x => x.url) || nq[0];
       sr.url = f.url; if (f.crop) sr.crop = f.crop; else delete sr.crop;
+      if (f.lg) sr.lg = f.lg; else delete sr.lg;
+      aSave();
+      return true;
+    },
+    onSaveLg: lg => {
+      const cur = spFindMatch(m), sr = cur && (cur.sources || [])[k];
+      if (!sr){ toast("تعذر الحفظ: المباراة غير موجودة"); return false; }
+      const nq = qsOf(sr).map(x => { const o = {n: x.n, url: x.url}; if (x.crop) o.crop = x.crop; if (x.lg) o.lg = x.lg; return o; });
+      if (lg) nq[qi].lg = lg; else delete nq[qi].lg;
+      sr.qs = nq;
+      const f = nq.find(x => x.url) || nq[0];
+      sr.url = f.url; if (f.crop) sr.crop = f.crop; else delete sr.crop;
+      if (f.lg) sr.lg = f.lg; else delete sr.lg;
       aSave();
       return true;
     }
@@ -4785,26 +4847,28 @@ async function copyServer(row, urlSel, nameSel){
   const nm = nameSel && row.querySelector(nameSel);
   if (nm && nm.value.trim()) clip.name = nm.value.trim();
   if (row._crop && typeof row._crop === "object") clip.crop = JSON.parse(JSON.stringify(row._crop));
+  if (row._lg && typeof row._lg === "object") clip.lg = JSON.parse(JSON.stringify(row._lg));
   try { localStorage.setItem("sk_srvclip", JSON.stringify(clip)); } catch (e) {}
   const ok = await copyText(url);
-  toast(ok ? (clip.crop ? "تم نسخ السيرفر مع إعدادات القص" : "تم نسخ الرابط") : "تعذّر النسخ");
+  toast(ok ? ((clip.crop || clip.lg) ? "تم نسخ السيرفر مع إعدادات القص والشعار" : "تم نسخ الرابط") : "تعذّر النسخ");
 }
 async function pasteServer(row, urlSel, nameSel){
   let clip = null;
   try { clip = JSON.parse(localStorage.getItem("sk_srvclip") || "null"); } catch (e) {}
   let txt = "";
   try { txt = ((await navigator.clipboard.readText()) || "").trim(); } catch (e) {}
-  let url, name, crop;
+  let url, name, crop, lg;
   if (txt && !(clip && txt === clip.url)) url = txt;
-  else if (clip && clip.url){ url = clip.url; name = clip.name; crop = clip.crop; }
+  else if (clip && clip.url){ url = clip.url; name = clip.name; crop = clip.crop; lg = clip.lg; }
   else { toast("انسخ سيرفر الأول"); return; }
   const u = row.querySelector(urlSel); if (!u) return;
   u.value = url;
   u.dispatchEvent(new Event("input", {bubbles: true}));
   if (crop) row._crop = JSON.parse(JSON.stringify(crop));
+  if (lg) row._lg = JSON.parse(JSON.stringify(lg));
   const nm = nameSel && name && row.querySelector(nameSel);
   if (nm && !nm.value.trim()) nm.value = name;
-  toast(crop ? "تم لصق السيرفر مع إعدادات القص" : "تم لصق الرابط");
+  toast((crop || lg) ? "تم لصق السيرفر مع إعدادات القص والشعار" : "تم لصق الرابط");
 }
 function addCp(btn, row, urlSel, nameSel){
   const c = document.createElement("button");
@@ -4844,10 +4908,11 @@ document.addEventListener("paste", ev => {
   const row = el.closest("#bcBox, .row, .mrow, .nrow");
   if (row){
     if (clip.crop) row._crop = JSON.parse(JSON.stringify(clip.crop));
+    if (clip.lg) row._lg = JSON.parse(JSON.stringify(clip.lg));
     const nm = clip.name && row.querySelector(".n, .sn");
     if (nm && !nm.value.trim()) nm.value = clip.name;
   }
-  toast(clip.crop ? "تم لصق السيرفر مع إعدادات القص" : "تم لصق الرابط");
+  toast((clip.crop || clip.lg) ? "تم لصق السيرفر مع إعدادات القص والشعار" : "تم لصق الرابط");
 }, true);
 
 /* ===== Firebase ===== */
@@ -5069,6 +5134,7 @@ function bcQRow(q, k){
   r.querySelector(".u").value = q.url || "";
   if (k === 0) r.querySelector(".u").id = "bcUrl";
   if (q.crop) r._crop = q.crop;
+  if (q.lg && typeof q.lg === "object") r._lg = q.lg;
   r.querySelector(".tst").onclick = () => { spPreview(r, ".u", "حفظ البث"); $("#atp").scrollIntoView({behavior: "smooth", block: "center"}); };
   addCp(r.querySelector(".tst"), r, ".u", ".n");
   return r;
@@ -5084,10 +5150,12 @@ $("#bcSave").onclick = () => {
   const qs = [...$("#bcQRows").children].map(r => {
     const o = {n: r.querySelector(".n").value.trim(), url: normUrl(r.querySelector(".u").value)};
     if (r._crop) o.crop = r._crop;
+    if (r._lg) o.lg = r._lg;
     return o;
   });
   const o = {on: $("#bcOn").checked, name: $("#bcName2").value.trim(), qs, url: qs[0] ? qs[0].url : ""};
   if (qs[0] && qs[0].crop) o.crop = qs[0].crop;
+  if (qs[0] && qs[0].lg) o.lg = qs[0].lg;
   SETTINGS.bc = o; persistSettings();
 };
 $("#msave").onclick = () => {
@@ -5140,6 +5208,7 @@ function aRow(src){
     r.querySelector(".n").value = q.n || "";
     r.querySelector(".u").value = q.url || "";
     if (q.crop && typeof q.crop === "object") r._crop = q.crop;
+    if (q.lg && typeof q.lg === "object") r._lg = q.lg;
     r.querySelector(".tst").onclick = () => { spPreview(r); $("#atp").scrollIntoView({behavior:"smooth", block:"center"}); };
     addCp(r.querySelector(".tst"), r, ".u", ".n");
     card.appendChild(r);
@@ -5199,6 +5268,7 @@ $("#asave").onclick = () => {
     const qs = [...c.querySelectorAll(".qrow")].map(r => {
       const o = {n: r.querySelector(".n").value.trim(), url: normUrl(r.querySelector(".u").value)};
       if (r._crop) o.crop = r._crop;
+      if (r._lg) o.lg = r._lg;
       return o;
     });
     while (qs.length > 1 && !qs[qs.length - 1].url && !qs[qs.length - 1].n) qs.pop();
@@ -5206,6 +5276,7 @@ $("#asave").onclick = () => {
     if (!f) return;
     const sv = {name: srvLabel(c.querySelector(".sn").value, m.channel, m.sources.length), url: f.url, qs};
     if (f.crop) sv.crop = f.crop;
+    if (f.lg) sv.lg = f.lg;
     m.sources.push(sv);
   });
   const inf = infoFromForm(); if (inf) m.info = inf;
@@ -5226,6 +5297,7 @@ function libSrcRow(card, x){
   r.querySelector(".sn").value = x.name || "";
   r.querySelector(".su").value = x.url || "";
   if (x.crop && typeof x.crop === "object") r._crop = x.crop;
+  if (x.lg && typeof x.lg === "object") r._lg = x.lg;
   r.querySelector(".st2").onclick = () => { spPreview(r, ".su", "حفظ المكتبة"); $("#atp").scrollIntoView({behavior:"smooth", block:"center"}); };
   addCp(r.querySelector(".st2"), r, ".su", ".sn");
   r.querySelector(".d").onclick = () => { r.remove(); libSum(card); };
@@ -5290,6 +5362,7 @@ function libCardData(card){
     sources: [...card.querySelectorAll(".csrc .row")].map(r => {
       const o = {name: r.querySelector(".sn").value.trim(), url: normUrl(r.querySelector(".su").value)};
       if (r._crop) o.crop = r._crop;
+      if (r._lg) o.lg = r._lg;
       return o;
     }).filter(x => x.url)
   };
@@ -5586,7 +5659,7 @@ function libFillMatch(c, auto){
   let cnt = document.querySelectorAll("#arows .srvc").length;
   const miss = c.sources.filter(sv => { if (have.has(sv.url)) return false; have.add(sv.url); return true; });
   libChunks(miss).forEach(ch => {
-    aRow({name: libNextName(used, ++cnt), qs: ch.map(sv => { const q = {n: sv.name, url: sv.url}; if (sv.crop) q.crop = sv.crop; return q; })});
+    aRow({name: libNextName(used, ++cnt), qs: ch.map(sv => { const q = {n: sv.name, url: sv.url}; if (sv.crop) q.crop = sv.crop; if (sv.lg) q.lg = sv.lg; return q; })});
     if (auto){ const cards = document.querySelectorAll("#arows .srvc"); cards[cards.length - 1].dataset.lib = "1"; }
   });
   if (!document.querySelector("#arows .srvc")) aRow();
@@ -5637,8 +5710,9 @@ function libApplyAll(card){
   jobs.forEach(([m, add]) => {
     const used = new Set((m.sources || []).map(x => libKey(x.name)));
     m.sources = (m.sources || []).concat(libChunks(add).map(ch => {
-      const o = {name: libSrvName(cd.name, used), url: ch[0].url, qs: ch.map(sv => { const q = {n: sv.name || "", url: sv.url}; if (sv.crop) q.crop = sv.crop; return q; })};
+      const o = {name: libSrvName(cd.name, used), url: ch[0].url, qs: ch.map(sv => { const q = {n: sv.name || "", url: sv.url}; if (sv.crop) q.crop = sv.crop; if (sv.lg) q.lg = sv.lg; return q; })};
       if (ch[0].crop) o.crop = ch[0].crop;
+      if (ch[0].lg) o.lg = ch[0].lg;
       return o;
     }));
   });
@@ -6140,6 +6214,7 @@ function addNbaRow(g){
   r.querySelector(".nn").value = g.note || "";
   r.querySelector(".ed").checked = !!g.ended;
   if (g.crop && typeof g.crop === "object") r._crop = g.crop;
+  if (g.lg && typeof g.lg === "object") r._lg = g.lg;
   r.querySelector(".soonq").onclick = () => { const n = r.querySelector(".nn"); n.value = n.value ? "" : "المباراة بعد قليل"; };
   r.querySelector(".tst").onclick = () => { spPreview(r, ".u", "حفظ مباريات NBA"); $("#atp").scrollIntoView({behavior:"smooth", block:"center"}); };
   addCp(r.querySelector(".tst"), r, ".u");
@@ -6155,7 +6230,7 @@ $("#nadd").onclick = () => addNbaRow();
 $("#nsave").onclick = () => {
   SETTINGS.nbaIcon = $("#nicon").value.trim();
   SETTINGS.nba = [...document.querySelectorAll("#nrows .nrow")]
-    .map(r => { const o = {home: r.querySelector(".h").value.trim(), away: r.querySelector(".a").value.trim(), url: normUrl(r.querySelector(".u").value), note: r.querySelector(".nn").value.trim(), ended: r.querySelector(".ed").checked}; if (r._crop) o.crop = r._crop; return o; })
+    .map(r => { const o = {home: r.querySelector(".h").value.trim(), away: r.querySelector(".a").value.trim(), url: normUrl(r.querySelector(".u").value), note: r.querySelector(".nn").value.trim(), ended: r.querySelector(".ed").checked}; if (r._crop) o.crop = r._crop; if (r._lg) o.lg = r._lg; return o; })
     .filter(x => x.url || x.home || x.away);
   persistSettings();
 };
@@ -6393,6 +6468,7 @@ function addSrcRow(card, x){
   r.querySelector(".sn").value = x.name || "";
   r.querySelector(".su").value = x.url || "";
   if (x.crop && typeof x.crop === "object") r._crop = x.crop;
+  if (x.lg && typeof x.lg === "object") r._lg = x.lg;
   r.querySelector(".st2").onclick = () => { spPreview(r, ".su", "حفظ القنوات"); $("#atp").scrollIntoView({behavior:"smooth", block:"center"}); };
   addCp(r.querySelector(".st2"), r, ".su", ".sn");
   r.querySelector(".d").onclick = () => r.remove();
@@ -6540,7 +6616,7 @@ $("#chSave").onclick = () => {
         color: card.querySelector(".cc").value,
         logo: logoUrl(card.querySelector(".cl").value),
         sources: [...card.querySelectorAll(".csrc .row")]
-          .map(r => { const o = {name: r.querySelector(".sn").value.trim(), url: normUrl(r.querySelector(".su").value)}; if (r._crop) o.crop = r._crop; return o; })
+          .map(r => { const o = {name: r.querySelector(".sn").value.trim(), url: normUrl(r.querySelector(".su").value)}; if (r._crop) o.crop = r._crop; if (r._lg) o.lg = r._lg; return o; })
           .filter(y => y.url)
       };
       if (x.name) chans.push(x);
