@@ -1383,6 +1383,18 @@ a.ln-card:active{transform:scale(.99)}
 .mc-info .mch{flex:none;gap:5px}
 .mc-info .mch .chl{height:16px;width:auto;max-width:44px;object-fit:contain}
 .mc-info .msep{flex:none;width:1px;height:18px;background:var(--mc-ib,#e5e7eb)}
+/* ===== (تعديل) مكتبة الروابط: قايمة القنوات على اليمين + سيرفرات القناة المختارة بس ===== */
+#libWrap{--og:#fb923c}
+#libChList{display:none}
+#libWrap.split{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start}
+#libWrap.split #libChList{display:flex;flex-direction:column;gap:6px;position:sticky;top:calc(var(--atabsH,0px) + var(--libSH,0px) + 8px);max-height:calc(100vh - 150px);overflow-y:auto;padding:2px}
+#libChList button{display:flex;flex-direction:column;gap:2px;text-align:right;padding:8px 9px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;line-height:1.3;cursor:pointer;word-break:break-word}
+#libChList button small{font-size:10.5px;font-weight:600;color:var(--muted)}
+#libChList button.empty small{color:var(--amb)}
+#libChList button.on{border-color:var(--og);color:var(--og);background:color-mix(in srgb,var(--og) 14%,var(--card));box-shadow:0 0 0 1px var(--og)}
+#libWrap.split #libRows .chh2>button{padding:8px 9px;font-size:12.5px}
+#libWrap.split #libRows .alrow{flex-direction:column}
+#libWrap.split #libRows .alrow .gsel{max-width:100%}
 /* ===== (تعديل) أزرار تحريك السيرفرات ▲ ▼ ===== */
 #admin .row>.mv{grid-area:m;display:inline-flex;gap:4px;justify-self:end;align-self:center}
 #admin .row>.mv button{padding:2px 8px;min-width:30px;font-size:12px;line-height:1.4}
@@ -1709,7 +1721,7 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
       <div id="libSRow"><input id="libSearch" placeholder="بحث باسم القناة..."><button type="button" id="libShowAll" title="إظهار كل القنوات من كل المجموعات">📋 كل القنوات</button><button type="button" id="libGNew" title="إضافة مجموعة جديدة">+ مجموعة</button></div>
       <div id="libGAdd" class="hide"><input id="libGName" placeholder="اسم المجموعة الجديدة"><button type="button" class="p" id="libGOk">إضافة</button></div>
       <p class="note" style="margin:6px 0 0">قايمة اختيار القنوات هنا هي نفس قايمة «القناة الناقلة» في إضافة مباراة بالظبط. أول مرة بتفتح المكتبة بتتملي بكل القنوات، وضيف الروابط واضغط «حفظ المكتبة».</p>
-      <div id="libRows" style="margin-top:12px"></div>
+      <div id="libWrap" style="margin-top:12px"><div id="libChList"></div><div id="libRows"></div></div>
       <div class="bar"><button id="libAdd">+ إضافة قناة</button><button id="libAll">+ كل القنوات من القايمة</button><button class="p" id="libSave">حفظ المكتبة</button></div>
     </div>
     <div class="box">
@@ -5209,7 +5221,7 @@ function libCard(c){
   libFillGsel(card);
   card.addEventListener("pointerdown", () => { document.querySelectorAll("#libRows .chc.sel").forEach(x => { if (x !== card) x.classList.remove("sel"); }); card.classList.add("sel"); });
   card.querySelector(".gsel").onchange = () => { card.dataset.g = card.querySelector(".gsel").value; if (!libShowAll) libOpenG = libGroupOfCard(card); libApplyView(); };
-  card.querySelector(".crm").onclick = () => { if (confirm("تحذف القناة دي من المكتبة؟ (المباريات اللي اتضافت بيها قبل كده مش هتتأثر)")){ card.remove(); libNames(); } };
+  card.querySelector(".crm").onclick = () => { if (confirm("تحذف القناة دي من المكتبة؟ (المباريات اللي اتضافت بيها قبل كده مش هتتأثر)")){ const i = libVis.indexOf(card); card.remove(); libSelCard = libVis[i + 1] || libVis[i - 1] || null; libNames(); libApplyView(); } };
   card.querySelector(".cadd").onclick = () => libSrcRow(card);
   card.querySelector(".ap").onclick = () => libApplyAll(card);
   const src = (c.sources || []).filter(x => x && (x.url || "").trim());
@@ -5233,7 +5245,7 @@ function libCollect(){
   return [...document.querySelectorAll("#libRows .chc")].map(libCardData).filter(c => c.name || c.sources.length);
 }
 /* ===== مجموعات المكتبة: أيقونات بتفتح وتقفل قنوات كل مجموعة ===== */
-var libOpenG = "", LIBG = {}, LIBGRP = [], libShowAll = false;
+var libOpenG = "", LIBG = {}, LIBGRP = [], libShowAll = false, libVis = [], libSelCard = null;
 const LIB_GSTYLE = {"beIN Sports":["beIN","#5b2a86"],"ON Sport":["ON","#c9342a"],"Abu Dhabi Sports":["AD","#a8812a"],"Starzplay":["STARZ","#1f2937"],"UAE":["UAE","#0e7c4a"],"Qatar":["QA","#8a1538"],"Kuwait, Oman & Bahrain":["GCC","#1d6fb8"],"Egypt":["EG","#b91c1c"],"Maghreb":["MG","#0f766e"],"Iraq & Jordan":["IQ·JO","#4b5563"],"Other":["TV","#475569"]};
 function libBadge(g){
   let hh = 0; for (const ch of String(g)) hh = (hh * 31 + ch.charCodeAt(0)) % 360;
@@ -5337,15 +5349,36 @@ function libChips(){
     b.querySelector(".lc").textContent = o.k + "/" + o.n;
   });
 }
+function libListBuild(){
+  const w = $("#libWrap"), l = $("#libChList"); if (!w || !l) return;
+  const sh = $("#libStripWrap"); w.style.setProperty("--libSH", (sh ? sh.offsetHeight : 0) + "px");
+  l.innerHTML = "";
+  libVis.forEach(card => {
+    const d = libCardData(card), n = d.sources.length, b = document.createElement("button");
+    b.type = "button"; b.className = (card === libSelCard ? "on " : "") + (n ? "" : "empty");
+    const t = document.createElement("span"); t.textContent = d.name || "قناة جديدة";
+    const s = document.createElement("small"); s.textContent = n ? n + (n === 1 ? " رابط" : " روابط") : "فاضية";
+    b.append(t, s);
+    b.onclick = () => { libSelCard = card; libApplyView(); };
+    l.appendChild(b);
+  });
+}
 function libApplyView(){
   const q = libKey($("#libSearch").value);
   $("#libShowAll").classList.toggle("on", libShowAll);
   $("#libShowAll").textContent = libShowAll ? "📋 إخفاء الكل" : "📋 كل القنوات";
+  const split = !libShowAll, vis = [];
   document.querySelectorAll("#libRows .chc").forEach(card => {
     const nm = card.querySelector(".cn").value, hay = libKey(nm + " " + card.querySelector(".al").value);
     const show = q ? hay.includes(q) : (libShowAll || !nm.trim() || libGroupOfCard(card) === libOpenG);
-    card.style.display = show ? "" : "none";
+    if (show) vis.push(card);
+    card._show = show;
   });
+  libVis = vis;
+  if (split && !vis.includes(libSelCard)) libSelCard = vis[0] || null;
+  document.querySelectorAll("#libRows .chc").forEach(card => { card.style.display = card._show && (!split || card === libSelCard) ? "" : "none"; });
+  $("#libWrap").classList.toggle("split", split && vis.length > 0);
+  libListBuild();
   libChips();
   const bar = $("#libGBar");
   if (!libOpenG || q || libShowAll){ bar.classList.add("hide"); bar.innerHTML = ""; return; }
@@ -5393,7 +5426,7 @@ function libNames(){
   libChips();
 }
 function fillLib(){
-  LIBG = Object.assign({}, SETTINGS.libG || {}); libOpenG = ""; libShowAll = false; $("#libSearch").value = "";
+  LIBG = Object.assign({}, SETTINGS.libG || {}); libOpenG = ""; libShowAll = false; libSelCard = null; $("#libSearch").value = "";
   LIBGRP = Array.isArray(SETTINGS.libGrp) && SETTINGS.libGrp.length ? SETTINGS.libGrp.slice() : CHANNELS.map(g => g[0]);
   libStripBuild();
   $("#libRows").innerHTML = "";
@@ -5410,8 +5443,8 @@ function libImportAll(){
   toast(n ? "اتضاف " + n + " قناة من قايمة القنوات، ضيف روابطها واضغط حفظ المكتبة" : "كل القنوات موجودة بالفعل في المكتبة");
 }
 $("#libAll").onclick = libImportAll;
-$("#libRows").addEventListener("input", e => { const cc = e.target.closest && e.target.closest(".chc"); if (cc) libSum(cc); clearTimeout(window._libCT); window._libCT = setTimeout(libChips, 300); });
-$("#libAdd").onclick = () => { const c = libCard({g: libOpenG}); c.scrollIntoView({behavior:"smooth", block:"center"}); c.querySelector(".cn").focus(); };
+$("#libRows").addEventListener("input", e => { const cc = e.target.closest && e.target.closest(".chc"); if (cc) libSum(cc); clearTimeout(window._libCT); window._libCT = setTimeout(() => { libChips(); libListBuild(); }, 300); });
+$("#libAdd").onclick = () => { const c = libCard({g: libOpenG}); libSelCard = c; libApplyView(); c.scrollIntoView({behavior:"smooth", block:"center"}); c.querySelector(".cn").focus(); };
 $("#libSave").onclick = () => {
   const l = libCollect();
   if (l.some(c => !c.name)){ toast("في قناة من غير اسم، اكتب اسمها أو احذفها"); return; }
