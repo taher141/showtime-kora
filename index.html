@@ -1415,13 +1415,12 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
 <style>
 /* ===== موبايل/تابلت: أخبار + ترتيب جنب السلايدر ===== */
 @media(max-width:699px){
-  #stage.sdon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:8px;padding:0 12px;margin:0 0 10px}
-  #stage.sdon #stC{display:block;grid-column:1/-1;grid-row:1;margin-inline:-12px;min-width:0}
-  #stage.sdon #sdN{grid-column:1;grid-row:2}
-  #stage.sdon #sdS{grid-column:2;grid-row:2}
-  #stage.sdon .sdb{display:block;position:relative;min-width:0;height:400px}
-  #stage.sdon .sdb.off{display:none}
-  #stage.sdon:has(#sdN.off) #sdS,#stage.sdon:has(#sdS.off) #sdN{grid-column:1/-1}
+  #sdM{display:none}
+  #sdM.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:16px 0 8px}
+  #sdM .sdb{display:block;position:relative;min-width:0;height:400px}
+  #sdM .sdb.off{display:none}
+  #sdM:has(#sdN.off) #sdS,#sdM:has(#sdS.off) #sdN{grid-column:1/-1}
+  body.sdm-st .league-strip-wrap,body.sdm-st #stand{display:none!important}
 }
 @media(min-width:700px) and (max-width:1023px){
   #stage.sdon{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:8px;max-width:none;padding:0 8px}
@@ -1523,6 +1522,7 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
       <h2 class="st">ترتيب الدوريات والبطولات</h2>
       <div class="stlist" id="stList"></div>
     </section>
+    <div id="sdM"></div>
   </section>
 
   <section id="watch" class="hide">
@@ -7715,7 +7715,7 @@ if (fbOn){
 /* أعمدة اللاب: أخبار (يمين) + ترتيب (يسار) جنب السلايدر/البث الرئيسي */
 (function(){
   var sdSel="", sdNSig="", sdSSig="", retry=0, sdUser=0, sdT=null, sdHover=0;
-  var mq={matches:true};
+  var mq={matches:true}, mm=window.matchMedia("(max-width:699px)");
   var _rev=null,_revT=0;
   window.arTeam=function(n){ try{ var now=Date.now(); if(!_rev||now-_revT>10000){_rev=window.fxRev();_revT=now} var a=_rev.get(window.fxNm(n)); return a||n }catch(e){return n} };
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -7800,14 +7800,21 @@ if (fbOn){
     var a=document.getElementById("sdNOn"), b=document.getElementById("sdSOn");
     if(a) a.checked=nOn; if(b) b.checked=sOn;
     var homeOn=!document.getElementById("home").classList.contains("hide")&&document.getElementById("admin").classList.contains("hide")&&mode==="home";
-    var on=mq.matches&&homeOn&&(nOn||sOn);
-    st.classList.toggle("sdon",on);
+    var on=mq.matches&&homeOn&&(nOn||sOn), mob=mm.matches;
+    var M=document.getElementById("sdM"), cN=document.getElementById("sdN"), cS=document.getElementById("sdS");
+    if(M){
+      if(mob){ if(cN.parentNode!==M) M.appendChild(cN); if(cS.parentNode!==M) M.appendChild(cS) }
+      else { if(cN.parentNode!==st) st.insertBefore(cN,st.firstChild); if(cS.parentNode!==st) st.appendChild(cS) }
+      M.classList.toggle("on",on&&mob);
+    }
+    document.body.classList.toggle("sdm-st",!!(on&&mob&&sOn));
+    st.classList.toggle("sdon",on&&!mob);
     document.getElementById("sdN").classList.toggle("off",!nOn);
     document.getElementById("sdS").classList.toggle("off",!sOn);
     if(!on){ sdStopT(); return }
     if(nOn) buildNews(); if(sOn){ buildSt(); if(!sdT&&!sdHover) sdSchedule() } else sdStopT();
   };
-  if(mq.addEventListener) mq.addEventListener("change",function(){window.sideSync()});
+  if(mm.addEventListener) mm.addEventListener("change",function(){window.sideSync()});
   var a=document.getElementById("sdNOn"), b=document.getElementById("sdSOn");
   if(a) a.onchange=function(){SETTINGS.sideNews=a.checked; persistSettings()};
   if(b) b.onchange=function(){SETTINGS.sideSt=b.checked; persistSettings()};
