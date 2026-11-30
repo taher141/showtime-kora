@@ -3142,7 +3142,7 @@ function streamKindRaw(u){
   if (/\.flv$/.test(path)) return {k:"mpegts", u, t:"flv"};
   /* بعض سيرفرات IPTV تقدم TS من ملف PHP مع extension=ts بدل امتداد .ts في المسار */
   if (/(?:[?&])extension=(?:ts|m2ts)(?:[&#]|$)/i.test(u) ||
-      (/(?:[?&])stream=\\d+(?:[&#]|$)/i.test(u) && /\\.php(?:[?#]|$)/i.test(path) && /(?:[?&])mac=/i.test(u))) {
+      (/(?:[?&])stream=\d+(?:[&#]|$)/i.test(u) && /\.php(?:[?#]|$)/i.test(path) && /(?:[?&])mac=/i.test(u))) {
     return {k:"mpegts", u, t:"mpegts"};
   }
   /* رابط http بدون امتداد (زي روابط IPTV): يتجرّب كبث فيديو تلقائيًا بدل ما يتفتح كصفحة */
@@ -3270,11 +3270,17 @@ function mountStream(raw, p, o){
       if (!mpegts.isSupported()){ fail("هذا المتصفح لا يدعم تشغيل بث TS/FLV، جرّب متصفحاً آخر أو رابط HLS"); return; }
       const m = mpegts.createPlayer({type: s.t, isLive: true, url: s.u}, {enableWorker: true, liveBufferLatencyChasing: true});
       m.attachMediaElement(v);
-      m.on(mpegts.Events.ERROR, () => fail());
+      m.on(mpegts.Events.ERROR, (type, detail, info) => {
+        const t = String(type || "غير معروف");
+        const d = String(detail || "غير معروف");
+        const code = info && info.code ? " | code: " + String(info.code) : "";
+        const msg = info && info.msg ? " | " + String(info.msg).slice(0, 180) : "";
+        fail("خطأ بث TS — " + t + " / " + d + code + msg);
+      });
       m.load();
       try { const r = m.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
       kill = () => { try { m.pause(); m.unload(); m.detachMediaElement(); m.destroy(); } catch (e) {} stopVideo(); };
-    }).catch(() => fail());
+    }).catch(e => fail("تعذر تحميل مكتبة تشغيل TS: " + String(e && e.message || e || "خطأ غير معروف")));
   } else if (s.k === "whep"){
     if (!window.RTCPeerConnection){ fail("هذا المتصفح لا يدعم WebRTC"); }
     else {
@@ -6729,7 +6735,13 @@ function mountRadio(raw, p){
         if (!mpegts.isSupported()){ fail("هذا المتصفح لا يدعم تشغيل بث TS/FLV، جرّب متصفحاً آخر أو رابط HLS"); return; }
         const m = mpegts.createPlayer({type: s.t, isLive: true, url: real}, {enableWorker: true, liveBufferLatencyChasing: true});
         m.attachMediaElement(a);
-        m.on(mpegts.Events.ERROR, () => fail());
+        m.on(mpegts.Events.ERROR, (type, detail, info) => {
+          const t = String(type || "غير معروف");
+          const d = String(detail || "غير معروف");
+          const code = info && info.code ? " | code: " + String(info.code) : "";
+          const msg = info && info.msg ? " | " + String(info.msg).slice(0, 180) : "";
+          fail("خطأ بث TS — " + t + " / " + d + code + msg);
+        });
         m.load();
         try { const r = m.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
         kill = () => { try { m.pause(); m.unload(); m.detachMediaElement(); m.destroy(); } catch (e) {} stopA(); };
