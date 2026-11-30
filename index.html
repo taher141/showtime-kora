@@ -1414,6 +1414,11 @@ a.ln-card:active{transform:scale(.99)}
 #admin .row:has(.cpy){grid-template-areas:"num num num num num m" "u u u u u u" "n t c p . d"}
 #admin .qrow:has(.cpy){grid-template-areas:"u u u u u" "n t c p m"}
 #admin #libRows .csrc .row,#admin #libRows .csrc .row:has(.cpy){grid-template-areas:"num num num num m" "u u u u u" "n t c p d"}
+/* خانة الاسم أصغر، ومفتاح "انتظار" في المساحة اللي فضلت */
+#admin #libRows .csrc .row,#admin #libRows .csrc .row:has(.cpy){grid-template-columns:78px minmax(0,1fr) auto auto auto auto;grid-template-areas:"num num num num num m" "u u u u u u" "n w t c p d"}
+#admin #libRows .csrc .row>.wt{grid-area:w;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;font-size:12px;line-height:1.2;cursor:pointer;color:var(--text);background:var(--card)}
+#admin #libRows .csrc .row>.wt input{width:16px;height:16px;margin:0;accent-color:var(--og)}
+#admin #libRows .csrc .row>.wt:has(input:checked){border-color:var(--og);color:var(--og);font-weight:700}
 /* ===== (تعديل) فوتر الكارت أصغر شوية ===== */
 .mc-info{padding:3px 10px;gap:8px}
 .mc-info>div{min-height:24px;padding:1px 0;font-size:12px}
@@ -3132,8 +3137,11 @@ function fixHttp(u, k){
   return "https://" + u.slice(7);
 }
 function streamKind(u){
+  const hold = /#wait\s*$/i.test(u || "");
+  if (hold) u = u.replace(/#wait\s*$/i, "");
   const r = streamKindRaw(u);
   if (r && r.u) r.u = fixHttp(r.u, r.k);
+  if (r && hold && r.k === "iframe" && r.u) r.u += "#wait";
   return r;
 }
 function streamKindRaw(u){
@@ -3698,16 +3706,19 @@ function SmartPlayer(root, o){
     f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");   /* من غير fullscreen: ملء الشاشة من زرارنا بس عشان الكلام يفضل ظاهر */
     f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     if (admin || hasRegion()) f.setAttribute("scrolling", "no");
-    f.src = o.url;
-    /* الصفحة المدمجة بتعرض مشغّلها صغير أول ثواني قبل ما يكبر: نخفيها ورا شاشة سودا بدوّارة لحد ما تخلص */
-    f.style.visibility = "hidden";
+    /* اختياري لكل رابط: لو الرابط آخره #wait، نخفي الصفحة المدمجة ورا دوّارة لحد ما مشغّلها الصغير يكبر. الروابط العادية ما بتتأثرش */
+    const hold = /#wait\s*$/i.test(o.url || "");
+    f.src = hold ? o.url.replace(/#wait\s*$/i, "") : o.url;
     const old = root.querySelector(".spwait"); if (old) old.remove();
-    const wait = document.createElement("div"); wait.className = "spwait"; wait.innerHTML = "<i></i>";
-    root.appendChild(wait);
-    let shown = false;
-    const reveal = () => { if (shown) return; shown = true; f.style.visibility = ""; wait.remove(); };
-    f.addEventListener("load", () => setTimeout(reveal, SP_FRAME_HOLD));
-    setTimeout(reveal, SP_FRAME_HOLD + 6000);
+    if (hold){
+      f.style.visibility = "hidden";
+      const wait = document.createElement("div"); wait.className = "spwait"; wait.innerHTML = "<i></i>";
+      root.appendChild(wait);
+      let shown = false;
+      const reveal = () => { if (shown) return; shown = true; f.style.visibility = ""; wait.remove(); };
+      f.addEventListener("load", () => setTimeout(reveal, SP_FRAME_HOLD));
+      setTimeout(reveal, SP_FRAME_HOLD + 6000);
+    }
     fx.appendChild(f);
     apply();
   }
@@ -5374,9 +5385,10 @@ function libSrcRow(card, x){
   x = x || {};
   const r = document.createElement("div");
   r.className = "row";
-  r.innerHTML = '<input class="sn" placeholder="اسم السيرفر"><input class="su l" placeholder="رابط البث (أي نوع أو كود iframe)"><button type="button" class="st2">تجربة</button><button type="button" class="d">حذف</button>';
+  r.innerHTML = '<input class="sn" placeholder="الاسم"><input class="su l" placeholder="رابط البث (أي نوع أو كود iframe)"><label class="wt" title="للروابط اللي بتفتح كصفحة: إخفاء المشغّل الصغير ورا دوّارة لحد ما يكبر"><input type="checkbox" class="wc"><span>انتظار</span></label><button type="button" class="st2">تجربة</button><button type="button" class="d">حذف</button>';
   r.querySelector(".sn").value = x.name || "";
-  r.querySelector(".su").value = x.url || "";
+  r.querySelector(".su").value = (x.url || "").replace(/#wait\s*$/i, "");
+  r.querySelector(".wc").checked = /#wait\s*$/i.test(x.url || "");
   if (x.crop && typeof x.crop === "object") r._crop = x.crop;
   if (x.lg && typeof x.lg === "object") r._lg = x.lg;
   r.querySelector(".st2").onclick = () => { spPreview(r, ".su", "حفظ المكتبة"); $("#atp").scrollIntoView({behavior:"smooth", block:"center"}); };
@@ -5442,6 +5454,7 @@ function libCardData(card){
     aliases: card.querySelector(".al").value.split(/[,،;\n]+/).map(x => x.trim()).filter(Boolean),
     sources: [...card.querySelectorAll(".csrc .row")].map(r => {
       const o = {name: r.querySelector(".sn").value.trim(), url: normUrl(r.querySelector(".su").value)};
+      const wc = r.querySelector(".wc"); if (o.url && wc && wc.checked) o.url += "#wait";
       if (r._crop) o.crop = r._crop;
       if (r._lg) o.lg = r._lg;
       return o;
