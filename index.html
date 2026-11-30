@@ -1425,6 +1425,15 @@ a.ln-card:active{transform:scale(.99)}
 #admin #libRows .csrc .row>.wt:has(input:checked){border-color:var(--og);color:var(--og);font-weight:700}
 /* كارت المباراة المباشرة: إطار ذهبي بتوهّج خفيف (نفس ألوان إطار السلايدر) */
 .mcard.islive,.mcard.nc.islive:not(.fxc),.mframe .mcard.islive:not(.fxc),.mframe .mcard.nc.islive:not(.fxc){border:2px solid #fbbf24!important;box-shadow:0 0 0 1px rgba(251,191,36,.28),0 0 18px rgba(251,191,36,.42)!important}
+/* مفتاح الانتظار في باقي صفوف الروابط (البث الرئيسي / المباريات / القنوات): في الخانة الفاضية جنب الأزرار */
+#admin .row:has(.cpy){grid-template-columns:66px auto auto auto minmax(0,1fr) auto;grid-template-areas:"num num num num num m" "u u u u u u" "n t c p w d";gap:4px}
+#admin .row.qrow:has(.cpy){grid-template-areas:"u u u u u u" "n t c p w m"}
+#admin .row:has(.cpy)>button{padding:6px 7px}
+#admin .row:has(.cpy)>.wt{grid-area:w;justify-self:start;display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid var(--bd);border-radius:8px;font-size:12px;line-height:1.2;cursor:pointer;color:var(--text);background:var(--card);white-space:nowrap}
+#admin .row:has(.cpy)>.wt input{width:15px;height:15px;margin:0;accent-color:var(--og)}
+#admin .row:has(.cpy)>.wt .wtt{display:none}
+@media(min-width:560px){#admin .row:has(.cpy)>.wt .wtt{display:inline}#admin .row:has(.cpy)>.wt .wti{display:none}}
+#admin .row:has(.cpy)>.wt:has(input:checked){border-color:var(--og);color:var(--og);font-weight:700}
 /* ===== (تعديل) فوتر الكارت أصغر شوية ===== */
 .mc-info{padding:3px 10px;gap:8px}
 .mc-info>div{min-height:24px;padding:1px 0;font-size:12px}
@@ -5225,12 +5234,34 @@ $("#nwsave").onclick = () => {
   SETTINGS.news = $("#snews").value.split(/\n+/).map(x => x.trim()).filter(Boolean).join("\n");
   persistSettings();
 };
+/* مفتاح ⏳ انتظار: العلامة بتتحفظ كـ #wait في آخر الرابط (وبتظهر كخانة في كل أماكن إدخال الروابط) */
+const WAIT_RE = /#wait\s*$/i;
+function wtStrip(u){ return String(u || "").replace(WAIT_RE, "").trim(); }
+function wtMake(on){
+  const lb = document.createElement("label"); lb.className = "wt";
+  lb.title = "انتظار: إخفاء المشغّل الصغير ورا دوّارة 4 ثواني (للروابط اللي بتفتح كصفحة)";
+  lb.innerHTML = '<input type="checkbox" class="wc"><span class="wti">⏳</span><span class="wtt">انتظار</span>';
+  lb.querySelector(".wc").checked = !!on;
+  return lb;
+}
+function wtAttach(r, uSel){
+  const inp = r.querySelector(uSel); if (!inp || r.querySelector(".wt")) return;
+  const on = WAIT_RE.test(inp.value || "");
+  inp.value = wtStrip(inp.value);
+  r.appendChild(wtMake(on));
+}
+function wtVal(r, uSel){
+  const inp = r.querySelector(uSel), wc = r.querySelector(".wc");
+  const typed = WAIT_RE.test(inp.value || ""), u = normUrl(wtStrip(inp.value));
+  return (u && ((wc && wc.checked) || typed)) ? u + "#wait" : u;
+}
 function bcQRow(q, k){
   const r = document.createElement("div");
   r.className = "row";
   r.innerHTML = '<input class="n" placeholder="اسم الجودة (مثال: FHD)"><input class="u l" placeholder="https://..."><button type="button" class="tst">تجربة</button>';
   r.querySelector(".n").value = q.n || "";
   r.querySelector(".u").value = q.url || "";
+  wtAttach(r, ".u");
   if (k === 0) r.querySelector(".u").id = "bcUrl";
   if (q.crop) r._crop = q.crop;
   if (q.lg && typeof q.lg === "object") r._lg = q.lg;
@@ -5247,7 +5278,7 @@ function fillBc(){
 $("#bcOn").onchange = () => { SETTINGS.bc = Object.assign({}, SETTINGS.bc, {on: $("#bcOn").checked}); persistSettings(); };
 $("#bcSave").onclick = () => {
   const qs = [...$("#bcQRows").children].map(r => {
-    const o = {n: r.querySelector(".n").value.trim(), url: normUrl(r.querySelector(".u").value)};
+    const o = {n: r.querySelector(".n").value.trim(), url: wtVal(r, ".u")};
     if (r._crop) o.crop = r._crop;
     if (r._lg) o.lg = r._lg;
     return o;
@@ -5306,6 +5337,7 @@ function aRow(src){
     r.innerHTML = '<input class="n" placeholder="اسم الجودة (مثال: FHD)"><input class="u l" placeholder="رابط البث: m3u8 / mpd / mp4 / ts / embed / iframe / WebRTC"><button type="button" class="tst">تجربة</button>';
     r.querySelector(".n").value = q.n || "";
     r.querySelector(".u").value = q.url || "";
+    wtAttach(r, ".u");
     if (q.crop && typeof q.crop === "object") r._crop = q.crop;
     if (q.lg && typeof q.lg === "object") r._lg = q.lg;
     r.querySelector(".tst").onclick = () => { spPreview(r); $("#atp").scrollIntoView({behavior:"smooth", block:"center"}); };
@@ -5365,7 +5397,7 @@ $("#asave").onclick = () => {
   if (!m.home || !m.away || !m.time){ toast("اكتب اسمي الفريقين وحدّد الموعد"); return; }
   document.querySelectorAll("#arows .srvc").forEach((c, i) => {
     const qs = [...c.querySelectorAll(".qrow")].map(r => {
-      const o = {n: r.querySelector(".n").value.trim(), url: normUrl(r.querySelector(".u").value)};
+      const o = {n: r.querySelector(".n").value.trim(), url: wtVal(r, ".u")};
       if (r._crop) o.crop = r._crop;
       if (r._lg) o.lg = r._lg;
       return o;
@@ -5754,11 +5786,11 @@ function libFillMatch(c, auto){
   if (!c || !c.sources.length) return 0;
   const have = new Set(), used = new Set();
   document.querySelectorAll("#arows .srvc").forEach(card => {
-    const us = [...card.querySelectorAll(".qrow .u")].map(i => normUrl(i.value)).filter(Boolean);
+    const us = [...card.querySelectorAll(".qrow .u")].map(i => wtStrip(normUrl(i.value))).filter(Boolean);
     if (!us.length) card.remove(); else { us.forEach(u => have.add(u)); used.add(libKey(card.querySelector(".sn").value)); }
   });
   let cnt = document.querySelectorAll("#arows .srvc").length;
-  const miss = c.sources.filter(sv => { if (have.has(sv.url)) return false; have.add(sv.url); return true; });
+  const miss = c.sources.filter(sv => { const k = wtStrip(sv.url); if (have.has(k)) return false; have.add(k); return true; });
   libChunks(miss).forEach(ch => {
     aRow({name: libNextName(used, ++cnt), qs: ch.map(sv => { const q = {n: sv.name, url: sv.url}; if (sv.crop) q.crop = sv.crop; if (sv.lg) q.lg = sv.lg; return q; })});
     if (auto){ const cards = document.querySelectorAll("#arows .srvc"); cards[cards.length - 1].dataset.lib = "1"; }
@@ -5797,18 +5829,26 @@ $("#achan").addEventListener("change", () => { clearTimeout(libAT); libAuto(); }
 function libApplyAll(card){
   const cd = libCardData(card);
   if (!cd.name || !cd.sources.length){ toast("اكتب اسم القناة وضيف سيرفر واحد على الأقل"); return; }
-  const jobs = [];
+  const jobs = [], libMap = new Map(cd.sources.map(s => [wtStrip(s.url), s.url]));
+  const wantOf = u => libMap.get(wtStrip(u));
   MATCHES.forEach(m => {
     if (m.ended || !m.channel) return;
     const r = libMatch(m.channel);
     if (!r.c || libKey(r.c.name) !== libKey(cd.name)) return;
-    const have = new Set((m.sources || []).flatMap(sv => qsOf(sv).map(q => q.url)).filter(Boolean));
-    const add = cd.sources.filter(sv => !have.has(sv.url));
-    if (add.length) jobs.push([m, add]);
+    const have = new Set((m.sources || []).flatMap(sv => qsOf(sv).map(q => wtStrip(q.url))).filter(Boolean));
+    const add = cd.sources.filter(sv => !have.has(wtStrip(sv.url)));
+    let upd = 0;
+    (m.sources || []).forEach(sv => qsOf(sv).forEach(q => { const w = wantOf(q.url); if (w !== undefined && w !== q.url) upd++; }));
+    if (add.length || upd) jobs.push([m, add, upd]);
   });
-  if (!jobs.length){ toast("مفيش مباريات قناتها «" + cd.name + "» ومحتاجة سيرفرات"); return; }
-  if (!confirm("هتتضاف سيرفرات «" + cd.name + "» الناقصة لـ " + jobs.length + " مباراة. تكمل؟")) return;
+  if (!jobs.length){ toast("مفيش مباريات قناتها «" + cd.name + "» ومحتاجة سيرفرات أو تحديث"); return; }
+  const nAdd = jobs.reduce((s, j) => s + j[1].length, 0), nUpd = jobs.reduce((s, j) => s + j[2], 0);
+  if (!confirm("«" + cd.name + "»: هيتضاف " + nAdd + " رابط ناقص وهتتحدّث علامة الانتظار في " + nUpd + " رابط، على " + jobs.length + " مباراة. تكمل؟")) return;
   jobs.forEach(([m, add]) => {
+    (m.sources || []).forEach(sv => {
+      if (Array.isArray(sv.qs)) sv.qs.forEach(q => { const w = wantOf(q.url); if (w !== undefined && w !== q.url) q.url = w; });
+      const w2 = wantOf(sv.url); if (w2 !== undefined && w2 !== sv.url) sv.url = w2;
+    });
     const used = new Set((m.sources || []).map(x => libKey(x.name)));
     m.sources = (m.sources || []).concat(libChunks(add).map(ch => {
       const o = {name: libSrvName(cd.name, used), url: ch[0].url, qs: ch.map(sv => { const q = {n: sv.name || "", url: sv.url}; if (sv.crop) q.crop = sv.crop; if (sv.lg) q.lg = sv.lg; return q; })};
@@ -6606,6 +6646,7 @@ function addSrcRow(card, x){
   r.innerHTML = '<input class="sn" placeholder="اسم السيرفر"><input class="su l" placeholder="رابط البث (أي نوع أو كود iframe)"><button type="button" class="st2">تجربة</button><button type="button" class="d">حذف</button>';
   r.querySelector(".sn").value = x.name || "";
   r.querySelector(".su").value = x.url || "";
+  wtAttach(r, ".su");
   if (x.crop && typeof x.crop === "object") r._crop = x.crop;
   if (x.lg && typeof x.lg === "object") r._lg = x.lg;
   r.querySelector(".st2").onclick = () => { spPreview(r, ".su", "حفظ القنوات"); $("#atp").scrollIntoView({behavior:"smooth", block:"center"}); };
@@ -6755,7 +6796,7 @@ $("#chSave").onclick = () => {
         color: card.querySelector(".cc").value,
         logo: logoUrl(card.querySelector(".cl").value),
         sources: [...card.querySelectorAll(".csrc .row")]
-          .map(r => { const o = {name: r.querySelector(".sn").value.trim(), url: normUrl(r.querySelector(".su").value)}; if (r._crop) o.crop = r._crop; if (r._lg) o.lg = r._lg; return o; })
+          .map(r => { const o = {name: r.querySelector(".sn").value.trim(), url: wtVal(r, ".su")}; if (r._crop) o.crop = r._crop; if (r._lg) o.lg = r._lg; return o; })
           .filter(y => y.url)
       };
       if (x.name) chans.push(x);
