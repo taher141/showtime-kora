@@ -715,6 +715,9 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spview.dim{opacity:.4}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spview:active{transform:scale(.95);cursor:grabbing}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spview svg{color:var(--team);width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
+.sp .spwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:4;pointer-events:none}
+.sp .spwait i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--team);animation:spwt .8s linear infinite}
+@keyframes spwt{to{transform:rotate(360deg)}}
 /* شكل أنيق موحّد لزرّ ملء الشاشة وزرّ (أصلي/تكبير/ممتد): زجاجي داكن بحدّ بلون الفريق */
 :is(#player,#atp,#tvp,#bcp,.np).sp .spful{width:38px;height:38px;border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;opacity:.92;transition:opacity .15s,transform .15s,background .2s,box-shadow .2s}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spful svg{width:19px;height:19px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--team) 70%,transparent))}
@@ -3121,6 +3124,8 @@ function toEmbed(u){
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
 /* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
 const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 2, manifestLoadingTimeOut: 15000, levelLoadingTimeOut: 15000, fragLoadingTimeOut: 25000};
+/* كام مللي ثانية نفضل مخفيين الصفحة المدمجة بعد ما تتحمّل (لو لسه بيظهر المشغّل الصغير زوّدها، ولو بقت بطيئة قلّلها) */
+const SP_FRAME_HOLD = 2500;
 function fixHttp(u, k){
   if (location.protocol !== "https:" || !/^http:\/\//i.test(u)) return u;
   if (STREAM_PROXY && /^(hls|video|mpegts|dash)$/.test(k)) return STREAM_PROXY.replace(/\/+$/, "") + "/?u=" + encodeURIComponent(u);
@@ -3694,6 +3699,15 @@ function SmartPlayer(root, o){
     f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     if (admin || hasRegion()) f.setAttribute("scrolling", "no");
     f.src = o.url;
+    /* الصفحة المدمجة بتعرض مشغّلها صغير أول ثواني قبل ما يكبر: نخفيها ورا شاشة سودا بدوّارة لحد ما تخلص */
+    f.style.visibility = "hidden";
+    const old = root.querySelector(".spwait"); if (old) old.remove();
+    const wait = document.createElement("div"); wait.className = "spwait"; wait.innerHTML = "<i></i>";
+    root.appendChild(wait);
+    let shown = false;
+    const reveal = () => { if (shown) return; shown = true; f.style.visibility = ""; wait.remove(); };
+    f.addEventListener("load", () => setTimeout(reveal, SP_FRAME_HOLD));
+    setTimeout(reveal, SP_FRAME_HOLD + 6000);
     fx.appendChild(f);
     apply();
   }
