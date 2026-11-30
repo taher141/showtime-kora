@@ -1414,11 +1414,17 @@ a.ln-card:active{transform:scale(.99)}
 #admin .row:has(.cpy){grid-template-areas:"num num num num num m" "u u u u u u" "n t c p . d"}
 #admin .qrow:has(.cpy){grid-template-areas:"u u u u u" "n t c p m"}
 #admin #libRows .csrc .row,#admin #libRows .csrc .row:has(.cpy){grid-template-areas:"num num num num m" "u u u u u" "n t c p d"}
-/* خانة الاسم أصغر، ومفتاح "انتظار" في المساحة اللي فضلت */
-#admin #libRows .csrc .row,#admin #libRows .csrc .row:has(.cpy){grid-template-columns:78px minmax(0,1fr) auto auto auto auto;grid-template-areas:"num num num num num m" "u u u u u u" "n w t c p d"}
-#admin #libRows .csrc .row>.wt{grid-area:w;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;font-size:12px;line-height:1.2;cursor:pointer;color:var(--text);background:var(--card)}
-#admin #libRows .csrc .row>.wt input{width:16px;height:16px;margin:0;accent-color:var(--og)}
+/* خانة الاسم أصغر، ومفتاح "انتظار" في نفس صف الأزرار (أيقونة بس على الموبايل) */
+#admin #libRows .csrc .row,#admin #libRows .csrc .row:has(.cpy){grid-template-columns:66px minmax(0,1fr) auto auto auto auto;grid-template-areas:"num num num num num m" "u u u u u u" "n w t c p d";gap:4px}
+#admin #libRows .csrc .row>button{padding:6px 7px}
+#admin #libRows .csrc .row>input.sn{padding:5px 6px;font-size:12px}
+#admin #libRows .csrc .row>.wt{grid-area:w;justify-self:start;display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid var(--bd);border-radius:8px;font-size:12px;line-height:1.2;cursor:pointer;color:var(--text);background:var(--card);white-space:nowrap}
+#admin #libRows .csrc .row>.wt input{width:15px;height:15px;margin:0;accent-color:var(--og)}
+#admin #libRows .csrc .row>.wt .wtt{display:none}
+@media(min-width:560px){#admin #libRows .csrc .row>.wt .wtt{display:inline}#admin #libRows .csrc .row>.wt .wti{display:none}}
 #admin #libRows .csrc .row>.wt:has(input:checked){border-color:var(--og);color:var(--og);font-weight:700}
+/* كارت المباراة المباشرة: إطار ذهبي بتوهّج خفيف (نفس ألوان إطار السلايدر) */
+.mcard.islive{border:2px solid #fbbf24!important;box-shadow:0 0 0 1px rgba(251,191,36,.28),0 0 18px rgba(251,191,36,.42)!important}
 /* ===== (تعديل) فوتر الكارت أصغر شوية ===== */
 .mc-info{padding:3px 10px;gap:8px}
 .mc-info>div{min-height:24px;padding:1px 0;font-size:12px}
@@ -2611,7 +2617,7 @@ function ncWrap(el, m, st, note){
 function mcCard(m, i){
   const st = stateOf(m), note = noteOf(m);
   const el = document.createElement("div");
-  el.className = "mcard" + (st === "ended" ? " end" : (isLive(m) ? "" : " soon"));
+  el.className = "mcard" + (st === "ended" ? " end" : (isLive(m) ? " islive" : " soon"));
   const top = document.createElement("div"); top.className = "mc-top";
   top.append(mcTeam(m.home, m.homeLogo), mcMid(m, st, note), mcTeam(m.away, m.awayLogo));
   const info = document.createElement("div"); info.className = "mc-info"; mcInfoFill(info, m);
@@ -3129,8 +3135,8 @@ function toEmbed(u){
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
 /* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
 const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 2, manifestLoadingTimeOut: 15000, levelLoadingTimeOut: 15000, fragLoadingTimeOut: 25000};
-/* كام مللي ثانية نفضل مخفيين الصفحة المدمجة بعد ما تتحمّل (لو لسه بيظهر المشغّل الصغير زوّدها، ولو بقت بطيئة قلّلها) */
-const SP_FRAME_HOLD = 2500;
+/* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 4 ثواني */
+const SP_FRAME_HOLD = 4000;
 function fixHttp(u, k){
   if (location.protocol !== "https:" || !/^http:\/\//i.test(u)) return u;
   if (STREAM_PROXY && /^(hls|video|mpegts|dash)$/.test(k)) return STREAM_PROXY.replace(/\/+$/, "") + "/?u=" + encodeURIComponent(u);
@@ -3716,8 +3722,7 @@ function SmartPlayer(root, o){
       root.appendChild(wait);
       let shown = false;
       const reveal = () => { if (shown) return; shown = true; f.style.visibility = ""; wait.remove(); };
-      f.addEventListener("load", () => setTimeout(reveal, SP_FRAME_HOLD));
-      setTimeout(reveal, SP_FRAME_HOLD + 6000);
+      setTimeout(reveal, SP_FRAME_HOLD);
     }
     fx.appendChild(f);
     apply();
@@ -4655,7 +4660,9 @@ function SmartPlayer(root, o){
 
 /* معاينة سيرفر داخل لوحة الأدمن (زر "تجربة"): نفس المشغّل بأدواته، والقص يُحفظ مع السيرفر عند "حفظ المباراة" */
 function spPreview(r, sel, saveBtn){
-  const p = $("#atp"), raw = r.querySelector(sel || ".u").value;
+  const p = $("#atp"), wc = r.querySelector(".wc");
+  let raw = r.querySelector(sel || ".u").value;
+  if (wc && wc.checked && raw.trim()) raw = raw.trim() + "#wait";
   stop();
   const url = normUrl(raw), s = url ? streamKind(url) : null;
   if (!s || (s.k !== "hls" && s.k !== "video" && s.k !== "iframe")){ curKill = mountStream(raw, p); return; }
@@ -5385,7 +5392,7 @@ function libSrcRow(card, x){
   x = x || {};
   const r = document.createElement("div");
   r.className = "row";
-  r.innerHTML = '<input class="sn" placeholder="الاسم"><input class="su l" placeholder="رابط البث (أي نوع أو كود iframe)"><label class="wt" title="للروابط اللي بتفتح كصفحة: إخفاء المشغّل الصغير ورا دوّارة لحد ما يكبر"><input type="checkbox" class="wc"><span>انتظار</span></label><button type="button" class="st2">تجربة</button><button type="button" class="d">حذف</button>';
+  r.innerHTML = '<input class="sn" placeholder="الاسم"><input class="su l" placeholder="رابط البث (أي نوع أو كود iframe)"><label class="wt" title="انتظار: إخفاء المشغّل الصغير ورا دوّارة 4 ثواني (للروابط اللي بتفتح كصفحة)"><input type="checkbox" class="wc"><span class="wti">⏳</span><span class="wtt">انتظار</span></label><button type="button" class="st2">تجربة</button><button type="button" class="d">حذف</button>';
   r.querySelector(".sn").value = x.name || "";
   r.querySelector(".su").value = (x.url || "").replace(/#wait\s*$/i, "");
   r.querySelector(".wc").checked = /#wait\s*$/i.test(x.url || "");
@@ -5892,7 +5899,7 @@ function aList(){
   sorted.forEach(({m, i}) => {
     const st = stateOf(m), note = noteOf(m);
     const d = document.createElement("div");
-    d.className = "mcard fxc" + (st === "ended" ? " end" : (isLive(m) ? "" : " soon"));
+    d.className = "mcard fxc" + (st === "ended" ? " end" : (isLive(m) ? " islive" : " soon"));
     const top = document.createElement("div"); top.className = "mc-top";
     top.append(mcTeam(m.home, m.homeLogo), mcMid(m, st, note), mcTeam(m.away, m.awayLogo));
     const a = document.createElement("div"); a.className = "fxa";
