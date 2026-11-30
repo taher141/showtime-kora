@@ -3140,6 +3140,11 @@ function streamKindRaw(u){
   if (/\.(mp4|m4v|webm|ogg|ogv|mov)$/.test(path)) return {k:"video", u};
   if (/\.(ts|m2ts)$/.test(path)) return {k:"mpegts", u, t:"mpegts"};
   if (/\.flv$/.test(path)) return {k:"mpegts", u, t:"flv"};
+  /* بعض سيرفرات IPTV تقدم TS من ملف PHP مع extension=ts بدل امتداد .ts في المسار */
+  if (/(?:[?&])extension=(?:ts|m2ts)(?:[&#]|$)/i.test(u) ||
+      (/(?:[?&])stream=\\d+(?:[&#]|$)/i.test(u) && /\\.php(?:[?#]|$)/i.test(path) && /(?:[?&])mac=/i.test(u))) {
+    return {k:"mpegts", u, t:"mpegts"};
+  }
   /* رابط http بدون امتداد (زي روابط IPTV): يتجرّب كبث فيديو تلقائيًا بدل ما يتفتح كصفحة */
   if (location.protocol === "https:" && /^http:\/\//.test(low) && !/\.(html?|php|aspx?|jsp|cgi|js)$/.test(path) && !/(youtu\.be|youtube\.com)/.test(low)) return {k:"auto", u};
   return {k:"iframe", u};
