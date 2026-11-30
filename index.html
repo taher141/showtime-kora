@@ -3119,6 +3119,8 @@ function toEmbed(u){
 /* بروكسي روابط http: ضع هنا رابط سيرفر البروكسي (https) بعد ما ترفعه، مثال: "https://proxy.example.com"
    لو فاضي: روابط http بتتحوّل لـ https زي الأول (بتشتغل بس لو السيرفر بيدعم https) */
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
+/* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
+const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 2, manifestLoadingTimeOut: 15000, levelLoadingTimeOut: 15000, fragLoadingTimeOut: 25000};
 function fixHttp(u, k){
   if (location.protocol !== "https:" || !/^http:\/\//i.test(u)) return u;
   if (STREAM_PROXY && /^(hls|video|mpegts|dash)$/.test(k)) return STREAM_PROXY.replace(/\/+$/, "") + "/?u=" + encodeURIComponent(u);
@@ -3247,7 +3249,7 @@ function mountStream(raw, p, o){
     loadLib("hls").then(() => {
       if (dead) return;
       if (Hls.isSupported()){
-        const h = new Hls();
+        const h = new Hls(HLS_CFG);
         let net = 0, med = 0;
         h.loadSource(s.u); h.attachMedia(v);
         h.on(Hls.Events.ERROR, (e, d) => {
@@ -3665,7 +3667,7 @@ function SmartPlayer(root, o){
     if (dead) return;
     if (ok && window.Hls && Hls.isSupported()){
       let net = 0, med = 0;
-      hls = new Hls({enableWorker: true, lowLatencyMode: true});
+      hls = new Hls(HLS_CFG);
       hls.on(Hls.Events.ERROR, (e, d) => {
         if (!d.fatal) return;
         if (d.type === Hls.ErrorTypes.NETWORK_ERROR && net++ < 2){ hls.startLoad(); return; }
