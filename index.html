@@ -715,6 +715,18 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spview.dim{opacity:.4}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spview:active{transform:scale(.95);cursor:grabbing}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spview svg{color:var(--team);width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
+/* شكل أنيق موحّد لزرّ ملء الشاشة وزرّ (أصلي/تكبير/ممتد): زجاجي داكن بحدّ بلون الفريق */
+:is(#player,#atp,#tvp,#bcp,.np).sp .spful{width:38px;height:38px;border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;opacity:.92;transition:opacity .15s,transform .15s,background .2s,box-shadow .2s}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spful svg{width:19px;height:19px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--team) 70%,transparent))}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spful:hover{opacity:1;background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spful:active{transform:scale(.92)}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spview{border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78))}
+.srvt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.srvt span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--bd);color:var(--muted)}
+.srvt span.ok{border-color:#22c55e;color:#22c55e}
+.srvt span.bad{border-color:#ef4444;color:#ef4444}
+.srvt span.unk{border-color:var(--amb);color:var(--amb)}
+#aTestAll{margin:0 0 10px}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .splgs{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -3019,11 +3031,12 @@ function openMatch(i){
   mq.m = null; mq.sel = -1; { const q0 = $("#mq"); if (q0){ q0.innerHTML = ""; q0.classList.add("hide"); } }
   (m.sources || []).forEach((s, k) => {
     const b = document.createElement("button");
-    b.textContent = srvLabel(s.name, m.channel, k);
-    b.onclick = () => { srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
+    b.dataset.k = k; b.textContent = srvLabel(s.name, m.channel, k);
+    b.onclick = () => { if (!srvAutoFlag) delete srvBad[mKey(m)]; srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
     srv.appendChild(b);
   });
-  const first = srv.querySelector("button");
+  let first = srv.querySelector("button");
+  { const sv = lsGet()[mKey(m)], sb = sv != null && srv.querySelector('button[data-k="' + sv + '"]'); if (sb) first = sb; }
   if (first) first.click(); else playUrl("");
   const noStream = !hasSrc(m) && hasInfo(m);
   $("#player").classList.toggle("hide", noStream); $("#srv").classList.toggle("hide", noStream);
@@ -3082,7 +3095,7 @@ document.querySelectorAll("#menu button[data-m]").forEach(b => b.onclick = () =>
 
 /* ===== مشغّل البث الشامل: m3u8 / mpd / mp4 / ts / flv / embed / iframe / WebRTC(WHEP) ===== */
 let curKill = null;
-function stop(){ if (curKill){ try { curKill(); } catch (e) {} curKill = null; } try { clearInterval(mq.T); } catch (e) {} }
+function stop(){ try { wlOff(); } catch (e) {} if (curKill){ try { curKill(); } catch (e) {} curKill = null; } try { clearInterval(mq.T); } catch (e) {} }
 
 /* لو الرابط بلا امتداد واضح اكتب نوعه قبله، مثال: hls:https://site/live/1  أو  ts:https://site/live/1 */
 const STREAM_PREFIX = /^(hls|dash|mpd|mp4|ts|flv|iframe|embed|webrtc|whep):(?!\/\/)/i;
@@ -4711,7 +4724,7 @@ var mq = {m: null, k: 0, sel: -1, bad: [0, 0, 0], ok: false, T: null};
 function mqRender(){
   const el = $("#mq"); if (!el) return;
   const src = mq.m && (mq.m.sources || [])[mq.k], qs = src ? qsOf(src) : [];
-  if (!src || qs.filter(q => q.url).length < 2){ el.classList.add("hide"); el.innerHTML = ""; return; }
+  if (!src || qs.filter(q => q.url).length < 1){ el.classList.add("hide"); el.innerHTML = ""; return; }
   el.classList.remove("hide"); el.innerHTML = "";
   qs.forEach((q, i) => {
     const has = !!q.url, on = i === mq.sel, bad = has && mq.bad[i];
@@ -4742,19 +4755,60 @@ function mqFail(i){
   for (let j = i + 1; j < 3; j++){
     if (qs[j].url && !mq.bad[j]){ toast("تم التحويل لجودة " + bcLbl(qs[j], j), 3500); spPlay(mq.m, mq.k, $("#player"), j); return; }
   }
-  mqRender();
+  srvAuto(mq.k);
 }
+/* لو كل جودات السيرفر وقفت: يتحول تلقائيًا للسيرفر اللي بعده (ويفتكر الواقعين عشان ما يلفّش في دايرة) */
+var srvBad = {}, srvAutoFlag = false;
+function srvAuto(k){
+  const m = mq.m; if (!m) return;
+  const key = mKey(m), bad = (srvBad[key] = srvBad[key] || {}), list = m.sources || [];
+  bad[k] = 1;
+  for (let n = 1; n <= list.length; n++){
+    const j = (k + n) % list.length;
+    if (bad[j] || !qsOf(list[j]).some(q => q.url)) continue;
+    const b = document.querySelector('#srv button[data-k="' + j + '"]');
+    if (!b) continue;
+    toast("السيرفر وقف، تم التحويل تلقائيًا لـ " + b.textContent, 3500);
+    srvAutoFlag = true; try { b.click(); } finally { srvAutoFlag = false; }
+    return;
+  }
+  mqRender();
+  toast("كل السيرفرات واقفة حاليًا، جرّب بعد شوية", 4000);
+}
+/* تذكّر آخر سيرفر اشتغل لكل مباراة (على جهاز المشاهد) */
+function lsGet(){ try { return JSON.parse(localStorage.getItem("sk_ls") || "{}") || {}; } catch (e) { return {}; } }
+function lsSet(key, k){
+  const o = lsGet(); delete o[key]; o[key] = k;
+  const ks = Object.keys(o); if (ks.length > 60) delete o[ks[0]];
+  try { localStorage.setItem("sk_ls", JSON.stringify(o)); } catch (e) {}
+}
+/* منع انطفاء الشاشة أثناء المشاهدة */
+var wlk = null;
+async function wlOn(){
+  try {
+    if (!navigator.wakeLock || wlk || document.hidden) return;
+    wlk = await navigator.wakeLock.request("screen");
+    wlk.addEventListener("release", () => { wlk = null; });
+  } catch (e) { wlk = null; }
+}
+function wlOff(){ try { if (wlk){ wlk.release(); wlk = null; } } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && mq.ok) wlOn(); });
 function mqWatch(){
   clearInterval(mq.T);
   let last = -1, n = 0;
   mq.T = setInterval(() => {
     const v = document.querySelector("#player video");
-    if (!v || document.hidden || v.ended){ n = 0; return; }
+    if (!v){
+      const f = document.querySelector("#player iframe");
+      if (f && !mq.ok){ f._t = f._t || Date.now(); if (Date.now() - f._t > 4000){ mq.ok = true; mqRender(); lsSet(mKey(mq.m), mq.k); wlOn(); } }
+      n = 0; return;
+    }
+    if (document.hidden || v.ended){ n = 0; return; }
     const t = v.currentTime;
-    if (!mq.ok && !v.paused && v.readyState >= 3 && t > last && last >= 0){ mq.ok = true; mqRender(); }
+    if (!mq.ok && !v.paused && v.readyState >= 3 && t > last && last >= 0){ mq.ok = true; mqRender(); lsSet(mKey(mq.m), mq.k); wlOn(); }
     const stuck = t === last && (v.readyState < 3 || !v.paused);
     n = stuck ? n + 1 : 0; last = t;
-    if (n >= 26){ n = 0; mqFail(mq.sel); }
+    if (n >= (mq.ok ? 26 : 14)){ n = 0; mqFail(mq.sel); }
   }, 1000);
 }
 /* يشغّل سيرفر مباراة بالمشغّل الذكي (أو بالقديم لو النوع غير مدعوم). qi = رقم الجودة (فاضي = الجودة المحفوظة أو أول جودة) */
@@ -5743,6 +5797,24 @@ function centerIn(row, el, smooth){
 let aOpenDay = null;
 const wdFmt = new Intl.DateTimeFormat("ar", {weekday:"long"}), dateFmt = new Intl.DateTimeFormat("ar", {day:"numeric", month:"numeric"});
 function dayKey(t){ const d = new Date(t), z = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); }
+/* فحص سريع لرابط سيرفر من المتصفح: شغال / لا يعمل / غير مؤكد (لو المتصفح ما قدرش يتأكد بسبب CORS) */
+async function pingUrl(raw){
+  const url = normUrl(raw); if (!url) return "none";
+  const s = streamKind(url);
+  if (!s || /^(iframe|nobrowser|whep|auto)$/.test(s.k)) return "skip";
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
+  try {
+    const r = await fetch(s.u, {signal: ac.signal, cache: "no-store"});
+    if (!r.ok) return "bad";
+    if (r.body && r.body.getReader){
+      const rd = r.body.getReader(), x = await rd.read();
+      try { rd.cancel(); } catch (e) {}
+      if (x.done || !x.value || !x.value.length) return "bad";
+    }
+    return "ok";
+  } catch (e) { return ac.signal.aborted ? "bad" : "unk"; }
+  finally { clearTimeout(tm); try { ac.abort(); } catch (e) {} }
+}
 function aList(){
   $("#acnt").textContent = MATCHES.length;
   const box = $("#alist");
@@ -5755,6 +5827,13 @@ function aList(){
   const keys = [...new Set(sorted.map(r => dayKey(r.m.time)))];
   const tk = dayKey(Date.now()), tmk = dayKey(Date.now() + 864e5);
   if (aOpenDay === null || (aOpenDay !== "" && !keys.includes(aOpenDay))) aOpenDay = keys.includes(tk) ? tk : (keys.find(k => k > tk) || keys[0]);
+  const tall = document.createElement("button"); tall.type = "button"; tall.id = "aTestAll"; tall.className = "ed"; tall.textContent = "فحص سيرفرات اليوم المفتوح";
+  tall.onclick = async () => {
+    tall.disabled = true;
+    for (const c of box.querySelectorAll(".dayb:not(.hide) .mcard.fxc")){ if (c._test) await c._test(); }
+    tall.disabled = false;
+  };
+  box.appendChild(tall);
   const row = document.createElement("div"); row.className = "dayrow"; box.appendChild(row);
   const bodies = {};
   keys.forEach(k => {
@@ -5792,8 +5871,21 @@ function aList(){
     sm.textContent = [(m.sources || []).length + " سيرفر", m.note ? "نص: " + m.note : ""].filter(Boolean).join(" · ");
     const ed = document.createElement("button"); ed.type = "button"; ed.className = "ed"; ed.textContent = "تعديل";
     const rm = document.createElement("button"); rm.type = "button"; rm.className = "d rm"; rm.textContent = "حذف";
-    a.append(sm, ed, rm);
+    const tb = document.createElement("button"); tb.type = "button"; tb.className = "ed"; tb.textContent = "فحص";
+    a.append(sm, tb, ed, rm);
     d.append(top, mcInfoRow(m), a); ncWrap(d, m, st, note);
+    const res = document.createElement("div"); res.className = "srvt"; d.appendChild(res);
+    const runTest = async () => {
+      tb.disabled = true; tb.textContent = "جارٍ الفحص…"; res.innerHTML = "";
+      const list = m.sources || [], T = {ok: "✅ شغال", bad: "❌ لا يعمل", unk: "⚠️ غير مؤكد", skip: "— غير قابل للفحص", none: "فاضي"};
+      const chips = list.map((s, k) => { const c = document.createElement("span"); c.textContent = srvLabel(s.name, m.channel, k) + " · …"; res.appendChild(c); return c; });
+      await Promise.all(list.map(async (s, k) => {
+        const q = qsOf(s).find(x => x.url), r = q ? await pingUrl(q.url) : "none";
+        chips[k].textContent = srvLabel(s.name, m.channel, k) + " · " + T[r]; chips[k].className = r;
+      }));
+      tb.disabled = false; tb.textContent = "فحص";
+    };
+    tb.onclick = runTest; d._test = runTest;
     ed.onclick = () => {
       editing = i;
       $("#ahome").value = m.home; $("#aaway").value = m.away;
