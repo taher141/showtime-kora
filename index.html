@@ -4871,6 +4871,23 @@ function spPlay(m, k, p, qi){
   const q = qs[qi], url = normUrl(q.url);
   const s = streamKind(url);
   const onFail = () => mqFail(qi);
+  /* صفحة LIVE الخاصة بـ aflam4you.php ليست ملف فيديو مباشر؛ افتح الصفحة الأصلية داخل إطار مستقل
+     بدون sandbox حتى يعمل زر LIVE والسكريبتات وطلبات الصفحة كما تعمل عند فتح الرابط في المتصفح. */
+  if (s.k === "iframe" && /^https?:\/\/channel\.aflam4you\.net\/zzremb472\.php(?:[?#]|$)/i.test(s.u)){
+    p.innerHTML = "";
+    p.classList.remove("rdbox");
+    const f = document.createElement("iframe");
+    f.src = s.u;
+    f.title = "مشغل البث المباشر";
+    f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+    f.allowFullscreen = true;
+    f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+    f.setAttribute("loading", "eager");
+    f.style.cssText = "width:100%;height:100%;border:0;background:#000;display:block";
+    p.appendChild(f);
+    curKill = () => { try { f.src = "about:blank"; f.remove(); } catch(e) {} };
+    return;
+  }
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe"){ curKill = mountStream(q.url, p, {onFail}); mqWatch(); return; }
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
