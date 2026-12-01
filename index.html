@@ -252,7 +252,6 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .cm{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;font-size:15px;font-weight:800;color:var(--ctx);max-width:150px;line-height:1.3}
 .cm svg{width:16px;height:16px;flex:none;color:var(--acc)}
 .tm{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
-.tr>.mcx{align-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:150px;text-align:center}
 .tr>.tr-mid,.tr>.mc,.tr>.ns,.tr>.sc,.tr>.lv,.tr>.x,.tr>.mid{align-self:center}
 .lgw{width:38px;height:38px;flex:none;position:relative}
 .lgw .lg{position:absolute;inset:0;width:100%;height:100%}
@@ -287,6 +286,29 @@ main{max-width:960px;margin:0 auto;padding:16px}
 #player video,#player iframe{width:100%;height:100%;border:0;background:#000}
 /* مشغّل قبل البث: نفس إطار #player الأسود، فيه رسالة وعد تنازلي وشريط تحكم زي مشغّل الفيديو */
 #player{position:relative}
+.pvb.vid{background:#000;justify-content:flex-start}
+.pvb.vid .pvb-mid{margin-top:2px;gap:2px}
+.pvb .pvtxt{position:absolute;left:14px;right:14px;z-index:2;font-weight:800;line-height:1.35;text-shadow:0 2px 12px rgba(0,0,0,.95);pointer-events:none}
+.pvtxt.pv-t{top:94px}.pvtxt.pv-m{top:50%;transform:translateY(-50%)}.pvtxt.pv-b{bottom:62px}
+.pvtxt.pv-l{text-align:left}.pvtxt.pv-c{text-align:center}.pvtxt.pv-r{text-align:right}
+.pvtxt.pv-s1{font-size:14px}.pvtxt.pv-s2{font-size:16px}.pvtxt.pv-s3{font-size:21px}
+.pvb.vid .pvb-msg{display:none}
+.pvpos{display:grid;grid-template-columns:repeat(3,44px);gap:6px;margin:6px 0 4px}
+.pvpos button{width:44px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--in);cursor:pointer;padding:0}
+#admin .pvpos button{background:var(--in);border:1px solid var(--bd);border-radius:8px}
+#admin .pvpos button.on{background:var(--team);border-color:var(--team);box-shadow:0 0 0 2px color-mix(in srgb,var(--team) 35%,transparent)}
+.pvprev{position:relative;width:100%;max-width:420px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:radial-gradient(120% 90% at 50% 38%,color-mix(in srgb,var(--team) 22%,#111) 0%,#111 62%,#000 100%);margin-top:6px}
+.pvprev span{position:absolute;left:14px;right:14px;font-weight:800;line-height:1.35;text-shadow:0 2px 12px rgba(0,0,0,.95)}
+.pvprev span.pv-t{top:38px}.pvprev span.pv-m{top:50%;transform:translateY(-50%)}.pvprev span.pv-b{bottom:14px}
+.pvprev span.pv-l{text-align:left}.pvprev span.pv-c{text-align:center}.pvprev span.pv-r{text-align:right}
+.pvprev span.pv-s1{font-size:12px}.pvprev span.pv-s2{font-size:14px}.pvprev span.pv-s3{font-size:17px}
+.pvprev .pvpcd{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:16px;font-weight:800;color:#fff;opacity:.75}
+@media(max-width:699px){.pvtxt.pv-t{top:82px}.pvtxt.pv-s1{font-size:12px}.pvtxt.pv-s2{font-size:14px}.pvtxt.pv-s3{font-size:18px}}
+.pvb.vid .pvb-bar{margin-top:auto}
+.pvb .pvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;border:0;z-index:0}
+.pvb.vid::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.12) 42%,rgba(0,0,0,.72))}
+.pvb.vid .pvb-top,.pvb.vid .pvb-mid,.pvb.vid .pvb-bar{position:relative;z-index:1}
+.pvb.vid .pvb-msg,.pvb.vid .pvb-lbl,.pvb.vid .pvb-cd{text-shadow:0 2px 12px rgba(0,0,0,.95)}
 .pvb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;font-family:Cairo,Tahoma,"Segoe UI",Arial,sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 38%,color-mix(in srgb,var(--team) 22%,#111) 0%,#111 62%,#000 100%);overflow:hidden}
 .pvb-top{display:flex;padding:10px 12px}
 .pvb-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
@@ -666,6 +688,35 @@ footer{color:var(--muted);font-size:13px;padding:22px 16px;border-top:1px solid 
 #dtl .sbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--card2)}
 #dtl .sbar i{display:block;background:var(--team)}
 #dtl .pl:last-child,#dtl .ev:last-child,#dtl .stt:last-child{border-bottom:0}
+/* التشكيلة على ملعب */
+#dtl .dp.lu.lup{display:block;padding:12px}
+.lph{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lpt{display:flex;align-items:center;gap:6px;min-width:0;font-weight:800;font-size:14px;color:var(--text)}
+.lpt i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--team)}
+.lpt.a i{background:#ef4444}
+.lpt b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lpt small{color:var(--muted);font-size:12px;font-weight:700;direction:ltr}
+.lpp{position:relative;width:100%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1px solid var(--bd);color:rgba(255,255,255,.34);background:radial-gradient(120% 52% at 50% -4%,rgba(255,255,255,.075),rgba(255,255,255,0) 62%),radial-gradient(95% 55% at 50% 108%,rgba(0,0,0,.42),rgba(0,0,0,0) 62%),repeating-linear-gradient(0deg,#0f3b2a 0 12.5%,#0c3425 12.5% 25%)}
+.lpl{position:absolute;inset:0;width:100%;height:100%}
+.lpl.lph2{display:none}
+.lpm{position:absolute;left:var(--vx);top:var(--vy);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;pointer-events:none;z-index:1}
+.lpm b{position:relative;display:block;width:31px;height:31px;color:var(--team)}
+.lpm.a b{color:#ef4444}
+.lpm b svg{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.lpm b i{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);font-style:normal;font-weight:900;font-size:10.5px;line-height:1;letter-spacing:-.4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.lpm span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:700;color:#fff;line-height:1.45;padding:0 5px;border-radius:999px;background:rgba(3,14,10,.55);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.lpb{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.lpc h4{margin:0 0 2px;font-size:14px;color:var(--team)}
+.lpc.a h4{color:#ef4444}
+@media(max-width:420px){.lpb{gap:8px}.lpm{width:66px}.lpm span{font-size:9px;padding:0 3px;letter-spacing:-.2px}.lpm b{width:28px;height:28px}.lpm b i{font-size:9.5px}}
+@media(min-width:700px){
+  .lpp{aspect-ratio:3/2;background:repeating-linear-gradient(90deg,#0f3b2a 0 12.5%,#0c3425 12.5% 25%)}
+  .lpl{display:none}.lpl.lph2{display:block}
+  .lpm{left:var(--hx);top:var(--hy);width:86px;gap:4px}
+  .lpm b{width:36px;height:36px}
+  .lpm b i{font-size:12px}
+  .lpm span{font-size:12px}
+}
 @media(max-width:420px){#dtl .dp.lu{gap:8px}#dtl .pl{font-size:13px}}
 #admin,#admin #apanel{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
 #admin #apanel>*,#admin .box,#admin #alist{min-width:0;max-width:100%}
@@ -1462,7 +1513,7 @@ a.ln-card:active{transform:scale(.99)}
 .mc-info .ml .mi{display:inline-flex;flex:none;color:var(--team)}
 .mc-info .ml .mi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mc-info .mch{flex:none;gap:5px}
-.mc-info .mch .chl{height:16px;width:auto;max-width:44px;object-fit:contain}
+.mc-info .mch .chl{height:26px;width:auto;max-width:64px;object-fit:contain}
 .mc-info .msep{flex:none;width:1px;height:18px;background:var(--mc-ib,#e5e7eb)}
 /* ===== (تعديل) مكتبة الروابط: قايمة القنوات على اليمين + سيرفرات القناة المختارة بس ===== */
 #libWrap,#libStripWrap{--og:#fb923c}
@@ -1507,7 +1558,7 @@ a.ln-card:active{transform:scale(.99)}
 .mc-info .msep{height:14px}
 .mc-info .bein img{height:12px}
 .mc-info .bein b{font-size:11px}
-.mc-info .mch .chl{height:13px}
+.mc-info .mch .chl{height:20px}
 @media(max-width:640px){.mc-info>div{font-size:10.5px;min-height:22px}.mc-info .ml .mi svg{width:12px;height:12px}.mc-info .bein img{height:11px}.mc-info .bein b{font-size:10px}.mc-info .msep{height:12px}}
 @media(min-width:1024px){.mc-info>div{font-size:14px;min-height:36px}.mc-info .ml .mi svg{width:15px;height:15px}.mc-info .bein img{height:14px}.mc-info .bein b{font-size:13px}.mc-info .msep{height:16px}}
 /* ===== (تعديل) تبديل أسماء الفرق عربي/إنجليزي ===== */
@@ -1516,10 +1567,11 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
 .mc-n.nen,#sl .sl-n.nen{direction:ltr;unicode-bidi:isolate;font-size:.88em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.mc-n,#sl .sl-n{transition:none}}
 #tvList button .chl.wd{width:auto;height:28px;max-width:88px;padding:0;background:transparent;box-shadow:none;border-radius:8px}
-.sb.bein img.pl{height:17px;width:auto}
-.mc-info .bein img.pl{height:19px;width:auto}
-.sb.bein img.tp{height:22px}
-.mc-info .bein img.tp{height:25px}
+.sb.bein img.pl{height:26px;width:auto}
+.mc-info .bein img.pl{height:28px;width:auto}
+.sb.bein img.tp{height:28px}
+img.pl.sq{object-fit:contain;background:#fff;border-radius:5px;padding:1px}
+.mc-info .bein img.tp{height:32px}
 :root[data-theme=light] .bein img.tp{background:#0b1220;border-radius:8px;padding:3px 8px}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
@@ -1774,6 +1826,7 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
         <div><label>نتيجة الفريق الثاني</label><input id="asca" type="number" inputmode="numeric" min="0" class="l"></div>
         <div style="grid-column:1/-1"><label>القناة الناقلة (تظهر في فوتر الكارت)</label><input id="achan" placeholder="مثال: beIN Sports 1"></div>
         <div style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px"><input id="aended" type="checkbox" style="width:auto"> انتهت المباراة (تظهر بالنتيجة في الخارج وتختفي كلمة مباشر)</label></div>
+        <div style="grid-column:1/-1"><label>فيديو قبل المباراة لهذه المباراة بس (اختياري) — ياخد الأولوية على الفيديو الثابت</label><input id="apv" class="l" placeholder="https://...mp4 أو رابط يوتيوب" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="note">سيبه فاضي والفيديو الثابت من الإعدادات هو اللي يشتغل.</p></div>
         <div style="grid-column:1/-1"><label>نص يظهر مكان زر "مباشر" (اختياري)</label><input id="anote" placeholder="مثال: البث بعد قليل"><p class="note">لو كتبت هنا نصاً يظهر بدل الزر مهما كان الوقت، وسيبه فاضياً ليشتغل تلقائياً (قبل الموعد بـ 9 ساعات يظهر زر مباشر). ولو أضفت رابط بث، يتحول الكارت تلقائياً إلى "مباشر" وتفتح البث عند حلول موعد المباراة حتى لو النص موجود.</p></div>
       </div>
       <details id="adet" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--team)">تفاصيل المباراة: التشكيلات والأحداث والإحصائيات (اختياري)</summary>
@@ -1843,6 +1896,24 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
       <input id="sfb" class="l" placeholder="https://facebook.com/yourpage">
       <label>البريد الإلكتروني للمراسلة (جيميل)، وعند الضغط عليه يفتح الزائر صفحة كتابة رسالة في جيميل</label>
       <input id="smail" type="email" class="l" placeholder="name@gmail.com" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:16px 0 8px"><input type="checkbox" id="pvOn" style="width:22px;height:22px;padding:0"> فيديو قبل المباراة في المشغل (بدل الموسيقى)</label>
+      <p class="note" style="margin-top:0">لما تكون العلامة مفعّلة، الفيديو ده بيشتغل في المشغل قبل أي بث بستين دقيقة (من T-60 لـ T-10) وفوقه النص والعد التنازلي، والموسيقى بتقف. أول ما البث يبدأ الفيديو بيتشال لوحده.</p>
+      <label>رابط الفيديو (mp4 مباشر أو يوتيوب). سيبه فاضي والموسيقى هتفضل زي ما هي</label>
+      <input id="pvUrl" class="l" placeholder="https://...mp4" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label>النص اللي يظهر فوق الفيديو</label>
+      <input id="pvTxt" placeholder="سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق">
+      <div class="g2">
+        <div><label>لون النص</label><input id="pvCol" type="color" value="#ffffff" style="width:76px;height:40px;padding:3px;cursor:pointer"></div>
+        <div><label>حجم النص</label><select id="pvSize"><option value="1">صغير</option><option value="2" selected>متوسط</option><option value="3">كبير</option></select></div>
+      </div>
+      <label>مكان النص جوه الفيديو</label>
+      <div id="pvPos" class="pvpos">
+        <button type="button" data-p="tl" title="فوق يمين"></button><button type="button" data-p="tc" title="فوق نص" class="on"></button><button type="button" data-p="tr" title="فوق شمال"></button>
+        <button type="button" data-p="ml" title="وسط يمين"></button><button type="button" data-p="mc" title="وسط"></button><button type="button" data-p="mr" title="وسط شمال"></button>
+        <button type="button" data-p="bl" title="تحت يمين"></button><button type="button" data-p="bc" title="تحت نص"></button><button type="button" data-p="br" title="تحت شمال"></button>
+      </div>
+      <label>معاينة مباشرة</label>
+      <div id="pvPrev" class="pvprev"><b class="pvpcd" dir="ltr">09:41</b><span class="pv-t pv-c pv-s2"></span></div>
       <div class="bar"><button class="p" id="ssave">حفظ الإعدادات</button></div>
     </div>
     <div class="box">
@@ -2000,7 +2071,7 @@ let MATCHES = [
 ];
 
 /* إعدادات الموقع (تُعدَّل من الأدمن): day = النص بجانب "جدول المباريات"، wa = واتساب، fb = فيسبوك */
-let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:""};
+let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2};
 
 /* ===== ملفات البيانات التلقائية (data/schedule.json و data/standings.json): بتتقرا لما الصفحة تفتح، وأي ملف ناقص أو بايظ بيتجاهل بصمت.
    المباريات بتتدمج في الذاكرة بس (مش بتتحفظ على Firebase) وما بتلمسش أي مباراة اتعدّلت من الأدمن، والترتيب بيتدمج فوق اللي في Firebase. لما الأدمن يفتح كل ده بيتشال. ===== */
@@ -2069,6 +2140,12 @@ function dfOff(){
    مفيش طلبات خالص لو مفيش ماتش شغال أو التبويب مخفي. أي نتيجة كتبتها بإيدك مش بتتغير، والتحديث في الذاكرة بس (مش بيتحفظ على Firebase) وبيتشال لما الأدمن يفتح. ===== */
 var LV = {upd: [], busy: false, next: 0, timer: null};
 const LV_EVERY = 60000;
+const LV_KEY = "sk_lv";
+/* آخر نتيجة/دقيقة وصلت من المصدر بتتحفظ في المتصفح بس (مش على Firebase) عشان ماترجعش 0-0 بعد الريفرش */
+function lvKeep(u){ const now = Date.now(); return u && u.h && u.a && now - (u.at || 0) < (u.state === "post" ? 12 * 36e5 : 6 * 36e5); }
+function lvSave(){ try { LV.upd = LV.upd.filter(lvKeep); localStorage.setItem(LV_KEY, JSON.stringify({v: 1, l: LV.upd})); } catch (e) {} }
+function lvLoad(){ try { const j = JSON.parse(localStorage.getItem(LV_KEY) || "null"); if (j && Array.isArray(j.l)) LV.upd = j.l.filter(lvKeep); } catch (e) {} }
+try { lvLoad(); } catch (e) {}
 /* ESPN مابيغطيش الدوري المصري وكأس عاصمة مصر، فبنسأل TheSportsDB (livescore) عنهم بس */
 const LV_SDB = {"الدوري المصري": "4829", "كأس عاصمة مصر": "5185"};
 /* أسماء الأندية المصرية بالإنجليزي زي ما TheSportsDB بيكتبها (نفس قاموس ملف fetch-data) */
@@ -2086,7 +2163,16 @@ function lvSet(m, u){
   if (!m._lv){ m._lv = 1; m._lvb = {ended: m.ended}; }
   if (m.scoreHome !== u.sh || m.scoreAway !== u.sa){ m.scoreHome = u.sh; m.scoreAway = u.sa; ch = true; }
   if (u.state === "post"){ if (!m.ended){ m.ended = true; ch = true; } if (m._live){ m._live = false; ch = true; } }
-  else { if (!m._live){ m._live = true; ch = true; } if (u.min && (m._min !== u.min || !m._minAt)){ m._min = u.min; m._minAt = u.at || Date.now(); ch = true; } }
+  else {
+    if (!m._live){ m._live = true; ch = true; }
+    /* آخر لحظة المصدر نفسه ردّ فيها (حتى لو من غير دقيقة): العدّ المحلي مابيعدّيهاش */
+    m._pollAt = u.at || Date.now();
+    if (u.min){
+      if (m._min !== u.min || !m._minAt){ m._min = u.min; m._minAt = u.at || Date.now(); ch = true; }
+      if (/^\d/.test(u.min)){ if (m._htAt){ delete m._htAt; ch = true; } }
+      else if (!m._htAt) m._htAt = u.at || Date.now();
+    }
+  }
   try {
     if (Number.isInteger(tkPh) && Number.isInteger(tkPa) && (tkPh !== u.sh || tkPa !== u.sa)) tkPush(m, "goal", tkPh, tkPa, u.min);
     if (u.state === "post" && !tkWas) tkPush(m, "ft");
@@ -2096,6 +2182,7 @@ function lvSet(m, u){
 function lvIngest(u){
   const i = LV.upd.findIndex(x => x.h === u.h && x.a === u.a);
   if (i >= 0) LV.upd[i] = u; else LV.upd.push(u);
+  try { lvSave(); } catch (e) {}
   /* وقت الماتش: بنطابق على الفريقين + إن الماتش بدأ فعلاً وفي نفس اليوم تقريباً (TheSportsDB مابيدّيش وقت البداية في livescore) */
   const m = MATCHES.find(x => x && normN(x.home) === u.h && normN(x.away) === u.a && Math.abs(new Date(x.time) - u.t) < 864e5);
   return !!(m && lvSet(m, u));
@@ -2107,8 +2194,8 @@ function lvReapply(){
 }
 function lvOff(){
   TK.log = [];
-  MATCHES.forEach(m => { if (m && m._lv){ m.scoreHome = null; m.scoreAway = null; if (m._lvb && m._lvb.ended === undefined) delete m.ended; delete m._lv; delete m._lvb; delete m._live; delete m._min; delete m._minAt; } });
-  LV.upd = [];
+  MATCHES.forEach(m => { if (m && m._lv){ m.scoreHome = null; m.scoreAway = null; if (m._lvb && m._lvb.ended === undefined) delete m.ended; delete m._lv; delete m._lvb; delete m._live; delete m._min; delete m._minAt; delete m._pollAt; delete m._htAt; delete m._shown; } });
+  /* LV.upd مش بيتفضّى: النتيجة والدقيقة بيرجعوا زي ما هما أول ما الأدمن يتقفل (في الذاكرة وفي المتصفح بس) */
 }
 function lvMin(st){
   const n = String(st.type && st.type.name || "");
@@ -2216,7 +2303,7 @@ function eiMap(j, m){
   } catch (e) {}
   const col = r => {
     const pl = (r.roster || []).filter(x => x && x.athlete && x.athlete.displayName);
-    const fmt1 = x => ({n: x.jersey, name: x.athlete.displayName});
+    const fmt1 = x => ({n: x.jersey, name: x.athlete.displayName, pos: (x.position && x.position.abbreviation) || ""});
     const st = pl.filter(x => x.starter).sort((x, y) => (parseInt(x.formationPlace, 10) || 99) - (parseInt(y.formationPlace, 10) || 99)).map(fmt1);
     const sb = pl.filter(x => !x.starter).map(fmt1);
     const fm = typeof r.formation === "string" ? r.formation : (r.formation && (r.formation.displayName || r.formation.name)) || "";
@@ -2353,7 +2440,7 @@ function dfLoad(){
     render();
   }).catch(() => {});
 }
-(function(){ const o = openAdmin; openAdmin = function(){ dfOff(); try { eiOff(); } catch (e) {} try { dfxLoad(); } catch (e) {} return o.apply(this, arguments); }; })();
+(function(){ const o = openAdmin; openAdmin = function(){ dfOff(); try { eiOff(); } catch (e) {} try { dfxLoad(); } catch (e) {} try { pvFormFill(); } catch (e) {} return o.apply(this, arguments); }; })();
 
 const $ = s => document.querySelector(s);
 const fmt = new Intl.DateTimeFormat("ar", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
@@ -2383,30 +2470,55 @@ function preOpen(m){
   return left > 0 && left <= PRE_OPEN_MIN*60000;
 }
 function streamOn(m){ return Date.now() >= new Date(m.time).getTime() - COUNTDOWN_MIN*60000; }
-/* دقيقة المباراة: بتتحدّث كل دقيقة محلياً من آخر دقيقة وصلت من المصدر، فمابتختفيش بين تحديث والتاني ولا لو التحديث رجّع دقيقة فاضية.
-   لو مفيش أي دقيقة وصلت (المصدر مش بيغطي الماتش) بتتقدّر من ميعاد البداية */
+/* دقيقة المباراة: مصدر واحد للحقيقة = آخر دقيقة وصلت من المصدر ومعاها وقتها. العدّ المحلي منها بس، ومابيسبقش آخر لحظة المصدر ردّ فيها،
+   ومابيرجعش لورا أبداً. ولو المصدر مابيدّيش دقيقة خالص (مش بيغطي الماتش) بس ساعتها بنقدّر من ميعاد البداية. */
+function luMv(v){
+  const t = String(v || "").trim();
+  if (!t) return null;
+  if (!/^\d/.test(t)) return 45.99;
+  const g = /^(\d+)(?:'|\s*\+\s*(\d+))?/.exec(t);
+  if (!g) return null;
+  return +g[1] + (g[2] ? Math.min(+g[2], 99) / 100 : 0);
+}
 function liveMin(m){
   if (!m || m.ended || !(isLive(m) || m._live)) return "";
   const now = Date.now();
-  if (m._min){
-    if (!/^\d/.test(m._min)) return m._min;
-    const g = /^(\d+)'?(?:\s*\+\s*(\d+))?/.exec(m._min);
+  const keep = v => {
+    if (!v) return v;
+    const a = luMv(v), b = luMv(m._shown);
+    if (a !== null && b !== null && a < b) return m._shown;
+    m._shown = v;
+    return v;
+  };
+  const raw = String(m._min || "");
+  if (raw){
+    if (!/^\d/.test(raw)) return keep(raw);
+    const g = /^(\d+)'?(?:\s*\+\s*(\d+))?/.exec(raw);
     if (g){
-      const d = Math.max(0, Math.floor((now - (m._minAt || now)) / 60000)), b = +g[1];
-      if (g[2]) return b + "+" + (+g[2] + d) + "'";
+      const b = +g[1], at = m._minAt || now, pat = m._pollAt || at;
+      /* بنعدّ محلياً من وقت ما الدقيقة دي وصلت، وبس لحد آخر مرة المصدر ردّ فيها — فمابنسبقش المصدر ومابنخرفش */
+      const d = Math.max(0, Math.min(Math.floor((now - at) / 60000), Math.floor((now - pat) / 60000)));
+      if (g[2]){ const x = +g[2] + d; return keep(x > 9 ? (b <= 45 ? "استراحة" : b + "+9'") : b + "+" + x + "'"); }
       const v = b + d;
-      if (b <= 45 && v > 45) return "45+" + (v - 45) + "'";
-      if (b > 45 && b <= 90 && v > 90) return "90+" + (v - 90) + "'";
-      return v + "'";
+      if (b <= 45 && v > 45){ const x = v - 45; return keep(x > 8 ? "استراحة" : "45+" + x + "'"); }
+      if (b > 45 && b <= 90 && v > 90) return keep("90+" + Math.min(v - 90, 10) + "'");
+      return keep(v + "'");
     }
-    return m._min;
+    return keep(raw);
+  }
+  const fin = v => v > 90 ? "90+" + Math.min(v - 90, 10) + "'" : v + "'";
+  if (m._htAt){
+    const k = Math.floor((now - m._htAt - 15 * 60000) / 60000);
+    if (k < 0) return keep("استراحة");
+    return keep(fin(46 + k));
   }
   const t = new Date(m.time).getTime(); if (isNaN(t) || now < t) return "";
+  /* تقدير من ميعاد البداية لما مفيش أي دقيقة من المصدر: شوط أول 45 + حوالي دقيقتين، استراحة حوالي 15، والشوط التاني بيبدأ من 46 */
   const e = Math.floor((now - t) / 60000) + 1;
-  if (e <= 45) return e + "'";
-  if (e <= 60) return "استراحة";
-  const v = e - 15;
-  return v > 90 ? "90+" + (v - 90) + "'" : v + "'";
+  if (e <= 45) return keep(e + "'");
+  if (e <= 47) return keep("45+" + (e - 45) + "'");
+  if (e <= 62) return keep("استراحة");
+  return keep(fin(Math.max(46, e - 17)));
 }
 function isLive(m){
   return stateOf(m) === "open" && !noteOf(m) && Date.now() >= new Date(m.time).getTime();
@@ -2793,7 +2905,7 @@ try {
   const bcMo = new MutationObserver(() => { try { bcSync(); } catch (e) {} try { slSync(); } catch (e) {} });
   ["#home", "#admin"].forEach(q => { const e = $(q); if (e) bcMo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
 } catch (e) {}
-function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:""}, d || {}); try { dfStand(); } catch (e) {} applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
+function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2}, d || {}); try { dfStand(); } catch (e) {} applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
 
 /* ===== بطاقات المباريات ===== */
 function logoUrl(t){
@@ -2894,7 +3006,7 @@ function chFill(box, name){
   if (lg === LOGO_ON){ lg = LOGO_ON_T; tp = true; } else if (lg === LOGO_THM){ lg = LOGO_THM_T; tp = true; }
   const u = logoUrl(lg); if (!u) return false;
   const im = document.createElement("img"); im.alt = name; im.decoding = "async"; im.className = tp ? "pl tp" : "pl";
-  im.addEventListener("load", () => { if (!tp && im.naturalWidth && im.naturalWidth / im.naturalHeight < 2) im.style.cssText = "height:18px;width:18px;object-fit:contain;background:#fff;border-radius:5px;padding:1px"; });
+  im.addEventListener("load", () => { if (!tp && im.naturalWidth && im.naturalWidth / im.naturalHeight < 2) im.classList.add("sq"); });
   box.appendChild(im);
   const rest = chSuffix(name);
   if (rest){ const b = document.createElement("b"); b.textContent = rest; box.appendChild(b); }
@@ -2963,13 +3075,8 @@ function teamsRow(el, m, mid){
     c.appendChild(t);
     midEl.append(mid, c);
   }
-  /* هيدر صفحة المباراة: لوجو/اسم القناة في النص تحت علامة × بدل ما يكون تحت اسم الفريق الأول */
-  let chIn = false;
-  if (midEl && midEl.classList && midEl.classList.contains("x") && m.channel && String(m.channel).trim()){
-    const sb = teamBox("", null, m.channel, true).querySelector(".sb");
-    if (sb){ const w = document.createElement("div"); w.className = "mcx"; w.append(midEl, sb); midEl = w; chIn = true; }
-  }
-  r.append(teamBox(m.home, m.homeLogo, chIn ? "" : m.channel, true), midEl, teamBox(m.away, m.awayLogo, m.league));
+  /* هيدر صفحة المباراة: لوجو/اسم القناة تحت اسم الفريق الأول، واسم البطولة تحت اسم الفريق التاني (زي الأصل) */
+  r.append(teamBox(m.home, m.homeLogo, m.channel, true), midEl, teamBox(m.away, m.awayLogo, m.league));
   el.appendChild(r);
 }
 function xNode(){
@@ -3567,23 +3674,57 @@ const mKey = m => [m.home, m.away, m.time].join("|");
 function setHash(h){ if (DEMO) return; try { history.replaceState(null, "", location.pathname + location.search + h); } catch (e) {} }
 var PRE = {t: null, m: null};
 /* ===== مشغّل "قبل البث": شكل مشغّل حقيقي (نفس إطار #player وشريط تحكم زي مشغّل الفيديو) فيه الرسالة والعد التنازلي، وموسيقى هادية متولّدة جوه المتصفح (WebAudio، من غير ملفات ولا حقوق) ===== */
+/* فيديو ما قبل المباراة: رابط خاص بالمباراة (الأولوية) أو الفيديو الثابت من الإعدادات، والاتنين بيتحفظوا في إعدادات الموقع بس */
+function pvUrl(m){
+  let u = m && m.pv ? String(m.pv).trim() : "";
+  if (!u && SETTINGS.pvOn && SETTINGS.pvUrl) u = String(SETTINGS.pvUrl).trim();
+  return u ? logoUrl(u) : "";
+}
+function pvEmbed(u){
+  const yt = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i.exec(u);
+  if (yt) return {iframe: true, src: "https://www.youtube.com/embed/" + yt[1] + "?autoplay=1&mute=1&loop=1&playlist=" + yt[1] + "&controls=0&modestbranding=1&playsinline=1&rel=0"};
+  return {iframe: false, src: u};
+}
 function pvDraw(pl, m, t0){
   pl.innerHTML = "";
   const box = document.createElement("div"); box.className = "pvb";
+  const vurl = pvUrl(m);
   const ic = on => on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  box.innerHTML = '<div class="pvb-top"><span class="pvb-tag"><i></i>قريباً</span></div>' +
+  box.innerHTML = (vurl ? '<video class="pvv" playsinline muted loop preload="auto" aria-hidden="true"></video>' : '') + '<div class="pvb-top"><span class="pvb-tag"><i></i>قريباً</span></div>' +
     '<div class="pvb-mid"><div class="pvb-msg"></div><div class="pvb-lbl">يبدأ البث بعد</div><div class="pvb-cd" dir="ltr"></div></div>' +
     '<div class="pvb-hint hide">اضغط لتشغيل الصوت</div>' +
     '<div class="pvb-bar"><button type="button" class="pvb-snd" aria-label="الصوت"></button><div class="pvb-prog"><b></b></div><span class="pvb-time" dir="ltr"></span></div>';
-  box.querySelector(".pvb-msg").textContent = "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق";
+  box.querySelector(".pvb-msg").textContent = (SETTINGS.pvTxt && String(SETTINGS.pvTxt).trim()) || "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق";
+  const pvMsg = (SETTINGS.pvTxt && String(SETTINGS.pvTxt).trim()) || "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق";
+  if (vurl){
+    /* النص بيتحط طبقة لوحده جوه الفيديو عشان مكانه ولونه وحجمه يتحكموا من الأدمن */
+    const tx = document.createElement("div");
+    const pp = String(SETTINGS.pvPos || "tc");
+    tx.className = "pvtxt pv-" + pp[0] + " pv-" + (pp[1] || "c") + " pv-s" + (SETTINGS.pvSize || 2);
+    tx.style.color = SETTINGS.pvColor || "#ffffff";
+    tx.textContent = pvMsg;
+    box.appendChild(tx);
+  }
+  if (vurl){ box.classList.add("vid"); const e = pvEmbed(vurl); const v = box.querySelector(".pvv");
+    if (e.iframe){ const f = document.createElement("iframe"); f.className = "pvv"; f.src = e.src; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.setAttribute("frameborder", "0"); v.replaceWith(f); }
+    else { v.src = e.src; try { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (x) {} }
+  }
   pl.appendChild(box);
   const snd = box.querySelector(".pvb-snd"), hint = box.querySelector(".pvb-hint");
   const paint = () => { snd.innerHTML = ic(PM.want); snd.classList.toggle("off", !PM.want); hint.classList.toggle("hide", !(PM.want && PM.blocked)); };
-  snd.onclick = () => { PM.want = !PM.want; try { sessionStorage.setItem("sk_pm", PM.want ? "1" : "0"); } catch (e) {} if (PM.want) pmStart(paint); else pmMute(); paint(); };
-  box.onclick = e => { if (PM.want && PM.blocked && !e.target.closest(".pvb-snd")){ pmStart(paint); paint(); } };
+  snd.onclick = () => {
+    PM.want = !PM.want; try { sessionStorage.setItem("sk_pm", PM.want ? "1" : "0"); } catch (e) {}
+    if (vurl){ const v = box.querySelector(".pvv"); if (v && v.tagName === "VIDEO"){ v.muted = !PM.want; if (PM.want){ const p = v.play(); if (p && p.catch) p.catch(() => {}); } } paint(); return; }
+    if (PM.want) pmStart(paint); else pmMute(); paint();
+  };
+  box.onclick = e => { if (vurl) return; if (PM.want && PM.blocked && !e.target.closest(".pvb-snd")){ pmStart(paint); paint(); } };
   const start = Date.now(), total = Math.max(1, t0 - Math.min(start, t0 - 50 * 6e4));
   PM.want = (() => { try { return sessionStorage.getItem("sk_pm") !== "0"; } catch (e) { return true; } })();
-  pmStart(paint); paint();
+  if (vurl){
+    /* الفيديو بيبدأ صامت (شرط المتصفح للتشغيل التلقائي) والموسيقى بتقف؛ الصوت بيتفتح من زرار الصوت */
+    try { pmStop(); } catch (e) {}
+    PM.want = false; PM.blocked = false; paint();
+  } else { pmStart(paint); paint(); }
   const cd = box.querySelector(".pvb-cd"), bar = box.querySelector(".pvb-prog b"), tm = box.querySelector(".pvb-time");
   return () => {
     if (!box.isConnected) return;
@@ -3598,17 +3739,17 @@ function pmChord(c, t){
   notes.forEach((f, k) => {
     [-4, 4].forEach(dt => {
       const o = PM.ctx.createOscillator(), g = PM.ctx.createGain();
-      o.type = k < 2 ? "sine" : "triangle"; o.frequency.value = f; o.detune.value = dt;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k < 2 ? .16 : .07, t + 2.6); g.gain.setValueAtTime(k < 2 ? .16 : .07, t + 5.4); g.gain.linearRampToValueAtTime(0, t + 9.5);
-      o.connect(g); g.connect(PM.bus); o.start(t); o.stop(t + 9.6);
+      o.type = "sine"; o.frequency.value = f; o.detune.value = dt;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k < 2 ? .075 : .03, t + 3.4); g.gain.setValueAtTime(k < 2 ? .075 : .03, t + 7); g.gain.linearRampToValueAtTime(0, t + 12.5);
+      o.connect(g); g.connect(PM.bus); o.start(t); o.stop(t + 12.6);
       PM.nodes.push(o); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} PM.nodes = PM.nodes.filter(x => x !== o); };
     });
   });
   /* نغمة خفيفة مرّة كل فترة فوق الوتر */
   const pent = [523.25, 587.33, 659.25, 783.99, 880];
-  [1.5, 4.5].forEach(d => { if (Math.random() < .7){
+  [3.2].forEach(d => { if (Math.random() < .45){
     const o = PM.ctx.createOscillator(), g = PM.ctx.createGain(); o.type = "sine"; o.frequency.value = pent[Math.floor(Math.random() * pent.length)];
-    g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.05, t + d + .05); g.gain.exponentialRampToValueAtTime(.0008, t + d + 3.2);
+    g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.02, t + d + .12); g.gain.exponentialRampToValueAtTime(.0006, t + d + 3.8);
     o.connect(g); g.connect(PM.bus); o.start(t + d); o.stop(t + d + 3.3);
     PM.nodes.push(o); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} PM.nodes = PM.nodes.filter(x => x !== o); };
   } });
@@ -3620,18 +3761,18 @@ function pmStart(cb){
     if (!PM.ctx){
       const c = PM.ctx = new AC();
       PM.master = c.createGain(); PM.master.gain.value = 0;
-      const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = .4;
+      const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 880; lp.Q.value = .3;
       PM.bus = c.createGain();
-      const dl = c.createDelay(1); dl.delayTime.value = .42; const fb = c.createGain(); fb.gain.value = .38; const dlp = c.createBiquadFilter(); dlp.type = "lowpass"; dlp.frequency.value = 1800;
+      const dl = c.createDelay(1); dl.delayTime.value = .5; const fb = c.createGain(); fb.gain.value = .2; const dlp = c.createBiquadFilter(); dlp.type = "lowpass"; dlp.frequency.value = 1000;
       PM.bus.connect(lp); PM.bus.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(lp);
       lp.connect(PM.master); PM.master.connect(c.destination);
       let n = 0;
       pmChord(n++, c.currentTime + .1);
-      PM.timer = setInterval(() => { if (PM.ctx && PM.ctx.state === "running") pmChord(n++, PM.ctx.currentTime + .1); }, 8000);
+      PM.timer = setInterval(() => { if (PM.ctx && PM.ctx.state === "running") pmChord(n++, PM.ctx.currentTime + .1); }, 12000);
       if (!PM.vis){ PM.vis = true; document.addEventListener("visibilitychange", pmVis); window.addEventListener("pagehide", pmStop); }
     }
     const c = PM.ctx;
-    const ok = () => { PM.blocked = c.state !== "running"; if (!PM.blocked){ const t = c.currentTime; PM.master.gain.cancelScheduledValues(t); PM.master.gain.setTargetAtTime(.5, t, 1.2); } if (cb) cb(); };
+    const ok = () => { PM.blocked = c.state !== "running"; if (!PM.blocked){ const t = c.currentTime; PM.master.gain.cancelScheduledValues(t); PM.master.gain.setTargetAtTime(.22, t, 1.6); } if (cb) cb(); };
     if (c.state !== "running"){ const r = c.resume(); if (r && r.then) r.then(() => setTimeout(ok, 50), () => { PM.blocked = true; if (cb) cb(); }); else ok(); setTimeout(ok, 400); }
     else ok();
   } catch (e) { PM.blocked = true; if (cb) cb(); }
@@ -5891,8 +6032,40 @@ function persistSettings(){
 }
 $("#ssave").onclick = () => {
   SETTINGS.day = $("#sday").value.trim(); SETTINGS.wa = $("#swa").value.trim(); SETTINGS.fb = $("#sfb").value.trim(); SETTINGS.mail = $("#smail").value.trim();
+  SETTINGS.pvOn = !!$("#pvOn").checked; SETTINGS.pvUrl = $("#pvUrl").value.trim(); SETTINGS.pvTxt = $("#pvTxt").value.trim();
+  SETTINGS.pvColor = $("#pvCol").value || "#ffffff"; SETTINGS.pvSize = Number($("#pvSize").value) || 2;
+  const onp = $("#pvPos .on"); SETTINGS.pvPos = onp ? onp.dataset.p : "tc";
   persistSettings();
 };
+/* خانة الفيديو بتتملى من الإعدادات المحفوظة أول ما لوحة الأدمن تتفتح */
+/* معاينة مباشرة للنص جوه إطار الفيديو في الأدمن */
+function pvPrevUpd(){
+  try {
+    const p = $("#pvPrev"), sp = p && p.querySelector("span"); if (!sp) return;
+    const onp = $("#pvPos .on");
+    const pp = String(onp ? onp.dataset.p : "tc");
+    sp.className = "pv-" + pp[0] + " pv-" + (pp[1] || "c") + " pv-s" + (Number($("#pvSize").value) || 2);
+    sp.style.color = $("#pvCol").value || "#ffffff";
+    sp.textContent = ($("#pvTxt").value.trim()) || "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق";
+  } catch (e) {}
+}
+function pvFormFill(){
+  try {
+    const a = $("#pvOn"), b = $("#pvUrl"), c = $("#pvTxt"); if (!a) return;
+    a.checked = !!SETTINGS.pvOn; b.value = SETTINGS.pvUrl || ""; c.value = SETTINGS.pvTxt || "";
+    $("#pvCol").value = SETTINGS.pvColor || "#ffffff";
+    $("#pvSize").value = String(SETTINGS.pvSize || 2);
+    [].forEach.call(document.querySelectorAll("#pvPos button"), x => x.classList.toggle("on", x.dataset.p === (SETTINGS.pvPos || "tc")));
+    pvPrevUpd();
+  } catch (e) {}
+}
+try {
+  const pvw = $("#pvPos");
+  if (pvw){
+    pvw.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; [].forEach.call(pvw.querySelectorAll("button"), x => x.classList.toggle("on", x === b)); pvPrevUpd(); });
+    ["pvCol", "pvSize", "pvTxt"].forEach(id => { const el = $("#" + id); if (el){ el.addEventListener("input", pvPrevUpd); el.addEventListener("change", pvPrevUpd); } });
+  }
+} catch (e) {}
 $("#newsOn").onchange = () => { SETTINGS.newsOn = $("#newsOn").checked; persistSettings(); };
 $("#slOn").onchange = () => { SETTINGS.sliderOn = $("#slOn").checked; persistSettings(); };
 $("#nwsave").onclick = () => {
@@ -6015,7 +6188,7 @@ function aRow(src){
 }
 
 function aReset(){
-  ["ahome","aaway","ahl","aal","aleague","achan","acomm","atime","asch","asca","anote"].forEach(id => $("#" + id).value = "");
+  ["ahome","aaway","ahl","aal","aleague","achan","acomm","atime","asch","asca","anote","apv"].forEach(id => $("#" + id).value = "");
   $("#aended").checked = false;
   $("#arows").innerHTML = ""; aRow();
   infoToForm(null);
@@ -6056,6 +6229,7 @@ $("#asave").onclick = () => {
     time: $("#atime").value ? new Date($("#atime").value).toISOString() : "",
     ended: $("#aended").checked,
     note: $("#anote").value.trim(),
+    pv: $("#apv").value.trim(),
     scoreHome: $("#asch").value === "" ? null : Number($("#asch").value),
     scoreAway: $("#asca").value === "" ? null : Number($("#asca").value),
     sources: []
@@ -6633,7 +6807,7 @@ function aList(){
       $("#ahome").value = m.home; $("#aaway").value = m.away;
       $("#ahl").value = m.homeLogo || ""; $("#aal").value = m.awayLogo || "";
       $("#aleague").value = m.league || ""; $("#achan").value = m.channel || ""; $("#acomm").value = m.commentator || ""; $("#atime").value = toLocalInput(m.time);
-      $("#asch").value = (m.scoreHome ?? ""); $("#asca").value = (m.scoreAway ?? ""); $("#aended").checked = !!m.ended; $("#anote").value = m.note || ""; infoToForm(m.info);
+      $("#asch").value = (m.scoreHome ?? ""); $("#asca").value = (m.scoreAway ?? ""); $("#aended").checked = !!m.ended; $("#anote").value = m.note || ""; $("#apv").value = m.pv || ""; infoToForm(m.info);
       $("#arows").innerHTML = "";
       (m.sources && m.sources.length ? m.sources : [{}]).forEach(x => aRow(x));
       $("#aft").textContent = "تعديل مباراة";
@@ -6752,6 +6926,88 @@ function dEl(tag, cls, txt){
   if (txt !== undefined && txt !== null) e.textContent = txt;
   return e;
 }
+/* ===== التشكيلة على ملعب: الفريقين بأماكنهم حسب خطة اللعب، والبدلاء تحت كل فريق ===== */
+const LU_Y = {G: 0, GK: 0, SW: 1, CB: 1, CD: 1, D: 1, LB: 1, RB: 1, LCB: 1, RCB: 1, WB: 3, LWB: 3, RWB: 3, DM: 2, CDM: 2, CM: 3, M: 3, LM: 3, RM: 3, AM: 4, CAM: 4, LAM: 4, RAM: 4, W: 5, LW: 5, RW: 5, F: 5, CF: 5, ST: 5, SS: 4.6, FW: 5, LF: 5, RF: 5};
+function luBase(p){ return String(p.pos || "").toUpperCase().replace(/-?[LRC]$/, "") || ""; }
+function luSide(p){
+  const a = String(p.pos || "").toUpperCase();
+  if (/-L$/.test(a) || /^L/.test(a) && !/^LCB$/.test(a) || a === "LCB") return 0;
+  if (/-R$/.test(a) || /^R/.test(a)) return 2;
+  return 1;
+}
+function luLines(st, fm){
+  const n = st.length;
+  let cnt = String(fm || "").split("-").map(x => parseInt(x, 10)).filter(x => x > 0);
+  if (cnt.reduce((a, b) => a + b, 0) !== n - 1) cnt = n === 11 ? [4, 4, 2] : (function(){ const o = n - 1, a = Math.ceil(o / 3), b = Math.ceil((o - a) / 2); return [a, b, o - a - b].filter(x => x > 0); })();
+  const gk = st[0];
+  let rest = st.slice(1);
+  const hasPos = rest.every(p => p.pos && LU_Y[String(p.pos).toUpperCase()] !== undefined || LU_Y[luBase(p)] !== undefined);
+  if (hasPos){
+    const yv = p => { const a = String(p.pos).toUpperCase(); return LU_Y[a] !== undefined ? LU_Y[a] : LU_Y[luBase(p)]; };
+    rest = rest.map((p, i) => ({p: p, i: i})).sort((a, b) => (yv(a.p) - yv(b.p)) || (a.i - b.i)).map(o => o.p);
+  }
+  const lines = []; let k = 0;
+  cnt.forEach(c => { const ln = rest.slice(k, k + c); k += c; if (hasPos) ln.sort((a, b) => luSide(a) - luSide(b)); lines.push(ln); });
+  return {gk: gk, lines: lines};
+}
+function luShort(nm){
+  const t = String(nm || "").trim().split(/\s+/);
+  if (t.length <= 1) return t[0] || "";
+  const l = t[t.length - 1];
+  return l.length <= 2 && t.length > 2 ? t[t.length - 2] + " " + l : l;
+}
+/* بادج اللاعب: قميص باللون الأساسي للفريق (نفس var(--team) ونفس أحمر المباشر) ورقم اللاعب في نصه */
+const LU_SHIRT = '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M12.6 2.4 7 4.1 1.6 9.3l4.6 6.4 3.1-2.5v18.3c5.7 1.8 12 1.8 17.7 0V13.2l3.1 2.5 4.6-6.4-5.4-5.2-5.6-1.7Q18 6.6 12.6 2.4Z" fill="currentColor" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-linejoin="round"/><path d="M9.2 24.2v6.4c5.7 1.8 12 1.8 17.7 0v-6.4Z" fill="rgba(0,0,0,.16)"/><path d="M12.6 2.4Q18 6.6 23.4 2.4" fill="none" stroke="rgba(0,0,0,.34)" stroke-width="1.3" stroke-linecap="round"/></svg>';
+function luBadge(n){
+  const b = dEl("b");
+  b.innerHTML = LU_SHIRT;
+  b.appendChild(dEl("i", "", n === undefined || n === null ? "" : String(n)));
+  return b;
+}
+function luPitch(m, f){
+  const wrap = dEl("div", "lpw");
+  const head = dEl("div", "lph");
+  [[m.home, f.home, "h"], [m.away, f.away, "a"]].forEach(a => {
+    const t = dEl("span", "lpt " + a[2]); t.append(dEl("i"), dEl("b", "", dispTeam(a[0])), dEl("small", "", (a[1] && a[1].fm) || ""));
+    head.appendChild(t);
+  });
+  wrap.appendChild(head);
+  const pit = dEl("div", "lpp");
+  pit.innerHTML = '<svg class="lpl" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".45" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="2.6" width="94.8" height="144.8"/><line x1="2.6" y1="75" x2="97.4" y2="75"/><circle cx="50" cy="75" r="9.6"/><rect x="22" y="2.6" width="56" height="19.4"/><rect x="36" y="2.6" width="28" height="7.2"/><rect x="22" y="128" width="56" height="19.4"/><rect x="36" y="140.2" width="28" height="7.2"/><path d="M36 22a14 14 0 0 0 28 0M36 128a14 14 0 0 1 28 0M2.6 8.6a6 6 0 0 0 6-6M97.4 8.6a6 6 0 0 1-6-6M2.6 141.4a6 6 0 0 1 6 6M97.4 141.4a6 6 0 0 0-6 6"/></g><g fill="currentColor" stroke="none"><circle cx="50" cy="75" r=".8"/><circle cx="50" cy="14" r=".8"/><circle cx="50" cy="136" r=".8"/></g></svg><svg class="lpl lph2" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".45" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="2.6" width="144.8" height="94.8"/><line x1="75" y1="2.6" x2="75" y2="97.4"/><circle cx="75" cy="50" r="9.6"/><rect x="2.6" y="22" width="19.4" height="56"/><rect x="2.6" y="36" width="7.2" height="28"/><rect x="128" y="22" width="19.4" height="56"/><rect x="140.2" y="36" width="7.2" height="28"/><path d="M22 36a14 14 0 0 1 0 28M128 36a14 14 0 0 0 0 28M8.6 2.6a6 6 0 0 0-6 6M8.6 97.4a6 6 0 0 0-6-6M141.4 2.6a6 6 0 0 1 6 6M141.4 97.4a6 6 0 0 1 6-6"/></g><g fill="currentColor" stroke="none"><circle cx="75" cy="50" r=".8"/><circle cx="14" cy="50" r=".8"/><circle cx="136" cy="50" r=".8"/></g></svg>';
+  [[f.home, "h"], [f.away, "a"]].forEach(a => {
+    const lu = a[0]; if (!lu || !(lu.st || []).length) return;
+    const L = luLines(lu.st, lu.fm), isH = a[1] === "h", nl = L.lines.length;
+    const put = (p, depth, v) => {
+      /* depth: 0 = مرمى الفريق نفسه، 1 = ناحية الخصم. v: 0..1 (شمال الفريق = 0) */
+      const d = depth * 0.46 + 0.04;
+      const vv = isH ? v : 1 - v;
+      const e = dEl("div", "lpm " + a[1]);
+      /* موبايل: عمودي، الفريق الأول فوق. لابتوب: أفقي، الفريق الأول يمين */
+      const vx = isH ? 1 - vv : vv, vy = isH ? d : 1 - d;
+      const hx = isH ? 1 - d : d, hy = isH ? vv : 1 - vv;
+      e.style.cssText = "--vx:" + (vx * 100).toFixed(1) + "%;--vy:" + (vy * 100).toFixed(1) + "%;--hx:" + (hx * 100).toFixed(1) + "%;--hy:" + (hy * 100).toFixed(1) + "%";
+      e.appendChild(luBadge(p.n));
+      e.appendChild(dEl("span", "", luShort(p.name)));
+      pit.appendChild(e);
+    };
+    put(L.gk, 0, .5);
+    L.lines.forEach((ln, li) => { const depth = (li + 1) / (nl + .55); ln.forEach((p, i) => put(p, Math.min(.98, depth + .06), (i + 1) / (ln.length + 1))); });
+  });
+  wrap.appendChild(pit);
+  const bn = dEl("div", "lpb");
+  [[m.home, f.home, "h"], [m.away, f.away, "a"]].forEach(a => {
+    const c = dEl("div", "lpc " + a[2]);
+    const sb = (a[1] && a[1].sb) || [];
+    c.appendChild(dEl("h4", "", dispTeam(a[0]) + (a[1] && a[1].coach ? " · المدرب: " + a[1].coach : "")));
+    if (sb.length){
+      c.appendChild(dEl("div", "sb", "البدلاء"));
+      sb.forEach(p => { const r = dEl("div", "pl"); r.append(dEl("b", "", p.n === undefined || p.n === null ? "" : String(p.n)), dEl("span", "", p.name)); c.appendChild(r); });
+    }
+    bn.appendChild(c);
+  });
+  wrap.appendChild(bn);
+  return wrap;
+}
 function luCol(name, lu){
   const c = dEl("div"); c.appendChild(dEl("h4", "", name));
   const sub = [lu && lu.fm, lu && lu.coach && ("المدرب: " + lu.coach)].filter(Boolean).join(" · ");
@@ -6772,7 +7028,7 @@ function renderInfo(m){
   const head = [f.venue && ("الملعب: " + f.venue), f.referee && ("الحكم: " + f.referee)].filter(Boolean).join(" · ");
   if (head) box.appendChild(dEl("div", "dh", head));
   if ((f.home && (f.home.st || []).length) || (f.away && (f.away.st || []).length)){
-    const p = dEl("div", "dp lu"); p.append(luCol(m.home, f.home), luCol(m.away, f.away)); panels.push(["التشكيلة", p]);
+    const p = dEl("div", "dp lu lup"); p.appendChild(luPitch(m, f)); panels.push(["التشكيلة", p]);
   }
   if ((f.events || []).length){
     const p = dEl("div", "dp");
@@ -8786,6 +9042,7 @@ if (fbOn){
     if (a.classList.contains("hide") && DF.off){
       DF.off = false; LV.next = 0; stSig = ""; listSig = ""; lastSig = ""; slSig = "";
       try { dfApply(); } catch (e) {}
+      try { lvLoad(); lvReapply(); } catch (e) {}
       try { dfLoad(); } catch (e) {}
       try { lvTick(); } catch (e) {}
       try { render(); } catch (e) {}
