@@ -85,6 +85,28 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 #menu #themeRow button:hover{background:var(--c);transform:scale(1.1)}
 #menu #themeRow button.cur{border-color:var(--text);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--r,var(--c))}
 #menu #themeRow button.cur::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+#menu.srch{width:min(92vw,380px)}
+#msq{display:block;width:100%;box-sizing:border-box;background:var(--in);border:1px solid var(--bd);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;margin:0 0 6px}
+#msr{display:flex;flex-direction:column;gap:8px;padding:2px 0 6px}
+@media(min-width:641px){
+#msr .mcard{padding:10px 6px 0;border-radius:13px}
+#msr .mc-top{grid-template-columns:repeat(3,minmax(0,1fr))}
+#msr .mc-tm{gap:6px}
+#msr .mc-lg{width:62px;height:62px;border-radius:11px}
+#msr .mc-lg img{width:48px;height:48px}
+#msr .mc-lg .ph{font-size:22px}
+#msr .mc-n{font-size:12.5px;padding:0 2px 6px}
+#msr .mc-mid{height:62px;gap:7px}
+#msr .mc-big{font-size:21px}
+#msr .mc-big.tm{font-size:17px}
+#msr .mc-pill{font-size:11.5px;padding:2px 10px}
+#msr .mc-pill.cdn{font-size:12.5px}
+#msr .mc-info{margin-inline:0}
+#msr .mc-info>div{font-size:11.5px;padding:4px 3px;min-height:26px}
+#msr .mc-info>div>span:first-child{font-size:11px}
+#msr .mc-info .bein img{height:12px}
+#msr .mc-info .bein b{font-size:11px}
+}
 #menu .soon{color:var(--muted);font-size:14px;border-top:1px solid var(--bd);margin-top:4px}
 #admin{display:grid;gap:14px}
 #admin .box{background:var(--card);border-radius:12px;padding:14px}
@@ -1516,6 +1538,23 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
   .sdn-t{font-size:12px;line-height:1.5}
   .sdn-m,.sdn-tag{font-size:10px}
 }
+/* ===== موبايل بس (699px وأقل): جدول الترتيب بعرض الشاشة كله من غير عمود الأخبار، بخط وأعمدة أوسع. اللاب مش بيتأثر ===== */
+@media(max-width:699px){
+  #sdM #sdN{display:none!important}
+  #sdM:has(#sdS.off){display:none!important}
+  #sdM.on{grid-template-columns:minmax(0,1fr)}
+  #sdM .sdb{height:470px}
+  #sdM .sds-t{font-size:15px;padding:10px 14px 8px;gap:8px}
+  #sdM .sds-t img{width:22px;height:22px}
+  #sdM .sds-rail{padding:8px 14px}
+  #sdM .sds-tb{max-height:none}
+  #sdM .sds-r{grid-template-columns:28px minmax(0,1fr) 36px 40px 46px;gap:4px;padding:0 12px;height:36px;font-size:13px}
+  #sdM .sds-r.h{height:28px;font-size:12px}
+  #sdM .sds-r .tn{gap:8px}
+  #sdM .sds-r .tn b{font-size:14px;font-weight:800}
+  #sdM .sds-r .tn img{width:20px;height:20px}
+  #sdM .sds-r .pt{font-size:14px}
+}
 /* ===== (تعديل) كرت الفرق في صفحة المشاهدة: كحلي بدل الأبيض + الشعارات في دايرة بيضا ===== */
 #wt.m{background:var(--card2);border:1px solid var(--bd);box-shadow:0 5px 14px rgba(0,0,0,.35)}
 #wt .tr{background:var(--card);border:1px solid var(--bd)}
@@ -1562,6 +1601,8 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
     <button id="menuBtn" aria-label="القائمة"><i></i><i></i><i></i></button>
   </div>
   <div id="menu" class="hide">
+    <input type="search" id="msq" placeholder="ابحث عن فريق أو مباراة أو دوري" aria-label="بحث" autocomplete="off" enterkeyhint="search">
+    <div id="msr" class="hide"></div>
     <button data-m="admin" id="menuAdmin" class="hide">⚙️ لوحة الأدمن</button>
     <button data-m="home" class="on">الصفحة الرئيسية</button>
     <button data-m="live">البث المباشر</button>
@@ -1575,7 +1616,7 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
 </header>
 <div id="ov" class="hide"></div>
 
-<div class="tk hide" id="tk"><div class="tkl"><i></i><span class="tkt2"><b>أخبار</b><em>NEWS</em></span></div><div class="tkv" id="tkv"><div class="tkt" id="tkt"></div></div></div>
+<div class="tk hide" id="tk"><div class="tkl"><i></i><span class="tkt2"><b>نتائج</b><em>SCORES</em></span></div><div class="tkv" id="tkv"><div class="tkt" id="tkt"></div></div></div>
 <div id="stage"><aside id="sdN" class="sdb"><div class="sdi" id="sdNi"></div></aside><div id="stC">
 <div id="bc" class="hide">
     <div class="bch"><h2 id="bcName" class="hide"></h2><span class="bclive"><i></i>بث مباشر</span></div>
@@ -1780,11 +1821,11 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
       <div class="bar"><button class="p" id="ssave">حفظ الإعدادات</button></div>
     </div>
     <div class="box">
-      <h2>📰 شريط الأخبار (عاجل الآن)</h2>
-      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="newsOn" style="width:22px;height:22px;padding:0"> إظهار شريط الأخبار في الموقع</label>
-      <p class="note" style="margin-top:0">اكتب كل خبر في سطر مستقل. يظهر الشريط تحت الصورة ويلف باستمرار، ولو تركته فارغاً يختفي الشريط.</p>
-      <textarea id="snews" spellcheck="false" placeholder="خبر عاجل 1&#10;خبر عاجل 2" style="direction:rtl;font-family:inherit;font-size:14px;min-height:120px"></textarea>
-      <div class="bar"><button class="p" id="nwsave">حفظ الأخبار</button></div>
+      <h2>⚽ شريط النتائج المباشرة</h2>
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="newsOn" style="width:22px;height:22px;padding:0"> إظهار شريط النتائج المباشرة في الموقع</label>
+      <p class="note" style="margin-top:0">الشريط بيعرض تلقائياً كل هدف وكل نتيجة نهائية من تحديث النتائج المباشر، ولو مفيش ماتش شغال بيعرض آخر النتايج اللي خلصت. مفيش حاجة تكتبها.</p>
+      <textarea class="hide" id="snews" spellcheck="false" placeholder="خبر عاجل 1&#10;خبر عاجل 2" style="direction:rtl;font-family:inherit;font-size:14px;min-height:120px"></textarea>
+      <div class="bar"><button class="p hide" id="nwsave">حفظ الأخبار</button></div>
     </div>
     <div class="box">
       <h2>شاشات "أكثر من مباراة في وقت واحد"</h2>
@@ -1964,6 +2005,7 @@ function dfApply(){
       if (dfEmpty(m.homeLogo) && hl) m.homeLogo = hl;
       if (dfEmpty(m.awayLogo) && al) m.awayLogo = al;
       if (dfEmpty(m.league) && x.league) m.league = x.league;
+      if (dfEmpty(m.eid) && x.eid && x.eslug){ m.eid = String(x.eid); m.eslug = String(x.eslug); }
       ["channel", "commentator"].forEach(k => { if (dfEmpty(m[k]) && !dfEmpty(x[k])) m[k] = x[k]; });
       /* النتيجة النهائية: بتتكتب بس لو المباراة ملهاش أي نتيجة ولا علامة "انتهت" من عندك. نتيجة كتبتها بإيدك مش بتتغير */
       if (dfFinal(x) && dfEmpty(m.scoreHome) && dfEmpty(m.scoreAway) && !m.ended){ m.scoreHome = x.scoreHome; m.scoreAway = x.scoreAway; m.ended = true; }
@@ -2015,10 +2057,15 @@ function lvCands(){
 function lvSet(m, u){
   if (lvManual(m)) return false;
   let ch = false;
+  const tkPh = m.scoreHome, tkPa = m.scoreAway, tkWas = !!m.ended;
   if (!m._lv){ m._lv = 1; m._lvb = {ended: m.ended}; }
   if (m.scoreHome !== u.sh || m.scoreAway !== u.sa){ m.scoreHome = u.sh; m.scoreAway = u.sa; ch = true; }
   if (u.state === "post"){ if (!m.ended){ m.ended = true; ch = true; } if (m._live){ m._live = false; ch = true; } }
-  else { if (!m._live){ m._live = true; ch = true; } if (m._min !== u.min){ m._min = u.min; ch = true; } }
+  else { if (!m._live){ m._live = true; ch = true; } if (u.min && (m._min !== u.min || !m._minAt)){ m._min = u.min; m._minAt = u.at || Date.now(); ch = true; } }
+  try {
+    if (Number.isInteger(tkPh) && Number.isInteger(tkPa) && (tkPh !== u.sh || tkPa !== u.sa)) tkPush(m, "goal", tkPh, tkPa, u.min);
+    if (u.state === "post" && !tkWas) tkPush(m, "ft");
+  } catch (e) {}
   return ch;
 }
 function lvIngest(u){
@@ -2034,7 +2081,8 @@ function lvReapply(){
   return ch;
 }
 function lvOff(){
-  MATCHES.forEach(m => { if (m && m._lv){ m.scoreHome = null; m.scoreAway = null; if (m._lvb && m._lvb.ended === undefined) delete m.ended; delete m._lv; delete m._lvb; delete m._live; delete m._min; } });
+  TK.log = [];
+  MATCHES.forEach(m => { if (m && m._lv){ m.scoreHome = null; m.scoreAway = null; if (m._lvb && m._lvb.ended === undefined) delete m.ended; delete m._lv; delete m._lvb; delete m._live; delete m._min; delete m._minAt; } });
   LV.upd = [];
 }
 function lvMin(st){
@@ -2066,7 +2114,7 @@ async function lvTick(){
         const h = (c.competitors || []).find(x => x.homeAway === "home"), a = (c.competitors || []).find(x => x.homeAway === "away");
         if (!h || !a || !h.team || !a.team) continue;
         const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10); if (isNaN(sh) || isNaN(sa)) continue;
-        const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: Date.parse(ev.date || c.date), sh, sa, state, min: state === "in" ? lvMin(st) : ""};
+        const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: Date.parse(ev.date || c.date), sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now()};
         if (isNaN(u.t)) continue;
         if (lvIngest(u)) changed = true;
       }
@@ -2088,7 +2136,7 @@ async function lvTick(){
           const pr = String(e.strProgress || "").trim();
           const min = state === "in" ? (stt === "HT" ? "استراحة" : (pr && /^\d/.test(pr) ? pr + "'" : "")) : "";
           const ae = n => LV_EGN[n] || ar(n);
-          const u = {h: normN(ae(e.strHomeTeam)), a: normN(ae(e.strAwayTeam)), t: Date.now(), sh, sa, state, min};
+          const u = {h: normN(ae(e.strHomeTeam)), a: normN(ae(e.strAwayTeam)), t: Date.now(), sh, sa, state, min, at: Date.now()};
           if (lvIngest(u)) changed = true;
         } catch (x) {}
       }
@@ -2104,6 +2152,118 @@ function lvStart(){
   lvTick();
 }
 function dfGet(u){ return fetch(u, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null); }
+
+/* ===== تشكيلة المباراة + شريط الأحداث (من ESPN): بتتحمّل لما تفتح صفحة المباراة وبتتجدّد كل دقيقة طول ما المباراة شغالة والتبويب ظاهر.
+   التشكيلة بتظهر عادةً قبل البداية بساعة تقريباً. مفيش بيانات = مفيش حاجة بتظهر. كله في الذاكرة بس (مش بيتحفظ على Firebase) وبيتشال لما الأدمن يفتح،
+   وأي معلومات كتبتها بإيدك في المباراة (info) بتتقدّم على بيانات ESPN =====*/
+var EI = {cache: {}, link: {}, cur: null, timer: null, last: 0, busy: false, sig: {}};
+const EI_API = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
+function eiArName(en){ const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN; const a = rev && rev.get(nmf(en)); return a || String(en); }
+function eiDay(ms){ return fxCairo(ms).slice(0, 10).replace(/-/g, ""); }
+function eiFind(m){
+  if (m.eid && m.eslug) return Promise.resolve({id: String(m.eid), slug: String(m.eslug)});
+  const slug = LV_SLUG[m.league]; if (!slug) return Promise.resolve(null);
+  const key = mKey(m); if (EI.link[key] !== undefined) return Promise.resolve(EI.link[key]);
+  const t = new Date(m.time).getTime(); if (isNaN(t)) return Promise.resolve(null);
+  const days = []; [t, t - 864e5].forEach(x => { const d = eiDay(x); if (days.indexOf(d) < 0) days.push(d); });
+  const h = normN(m.home), a = normN(m.away);
+  return Promise.all(days.map(d => dfGet(EI_API + slug + "/scoreboard?dates=" + d))).then(rs => {
+    let hit = null;
+    rs.forEach(j => ((j && j.events) || []).forEach(ev => {
+      try {
+        const c = ev.competitions[0].competitors, ho = c.find(x => x.homeAway === "home"), aw = c.find(x => x.homeAway === "away");
+        const hn = normN(eiArName(ho.team.displayName)), an = normN(eiArName(aw.team.displayName));
+        if (hn === h && an === a && Math.abs(Date.parse(ev.date) - t) < 36e5 * 30) hit = ev.id;
+      } catch (e) {}
+    }));
+    const r = hit ? {id: String(hit), slug: slug} : null;
+    EI.link[key] = r; return r;
+  });
+}
+function eiMap(j, m){
+  const ros = (j && j.rosters) || [];
+  const hr = ros.find(r => r.homeAway === "home"), ar = ros.find(r => r.homeAway === "away");
+  if (!hr || !ar) return null;
+  let a = hr, b = ar;
+  try {
+    const n1 = normN(eiArName(hr.team.displayName)), n2 = normN(eiArName(ar.team.displayName));
+    if (n1 === normN(m.away) && n2 === normN(m.home)){ a = ar; b = hr; }
+  } catch (e) {}
+  const col = r => {
+    const pl = (r.roster || []).filter(x => x && x.athlete && x.athlete.displayName);
+    const fmt1 = x => ({n: x.jersey, name: x.athlete.displayName});
+    const st = pl.filter(x => x.starter).sort((x, y) => (parseInt(x.formationPlace, 10) || 99) - (parseInt(y.formationPlace, 10) || 99)).map(fmt1);
+    const sb = pl.filter(x => !x.starter).map(fmt1);
+    const fm = typeof r.formation === "string" ? r.formation : (r.formation && (r.formation.displayName || r.formation.name)) || "";
+    return st.length ? {fm: fm, st: st, sb: sb} : null;
+  };
+  const home = col(a), away = col(b);
+  const hid = String(a.team && a.team.id);
+  const ev = [];
+  ((j && j.keyEvents) || []).forEach(k => {
+    try {
+      const ty = String((k.type && k.type.type) || "");
+      let t = "", n = "";
+      if (/own-goal/.test(ty)){ t = "goal"; n = "عكسية"; }
+      else if (/^goal/.test(ty) || ty === "penalty---scored"){ t = "goal"; if (/^penalty/.test(ty)) n = "ركلة جزاء"; }
+      else if (ty === "yellow-card") t = "yellow";
+      else if (ty === "red-card" || ty === "yellow-red-card") t = "red";
+      else if (ty === "substitution") t = "sub";
+      if (!t) return;
+      const ps = k.participants || [];
+      const nm = i => (ps[i] && ps[i].athlete && ps[i].athlete.displayName) || "";
+      if (t === "sub" && nm(1)) n = "بدل " + nm(1);
+      if (!nm(0) && t !== "sub") return;
+      let mn = String((k.clock && k.clock.displayValue) || "").replace(/['’]/g, "").trim();
+      const cv = k.clock && Number(k.clock.value);
+      if (!mn && cv >= 0) mn = String(Math.floor(cv / 60));
+      if (!mn) return;
+      ev.push({min: mn, t: t, side: String(k.team && k.team.id) === hid ? 1 : 2, p: nm(0), n: n, _s: cv >= 0 ? cv : 0});
+    } catch (e) {}
+  });
+  ev.sort((x, y) => x._s - y._s); ev.forEach(x => { delete x._s; });
+  if (!home && !away && !ev.length) return null;
+  const o = {events: ev};
+  if (home || away){ o.home = home || {st: []}; o.away = away || {st: []}; }
+  return o;
+}
+function eiLive(m){ const t = new Date(m.time).getTime(), n = Date.now(); return !m.ended && n >= t && n < t + 200 * 60000; }
+function eiFetch(m){
+  if (EI.busy || DEMO || dfAdminOpen()) return Promise.resolve();
+  EI.busy = true; EI.last = Date.now();
+  return eiFind(m).then(l => l ? dfGet(EI_API + l.slug + "/summary?event=" + encodeURIComponent(l.id)) : null).then(j => {
+    if (!j || EI.cur !== m || dfAdminOpen()) return;
+    const o = eiMap(j, m), key = mKey(m), sig = o ? JSON.stringify(o) : "";
+    if (sig === (EI.sig[key] || "")) return;
+    EI.sig[key] = sig;
+    if (o) EI.cache[key] = o; else delete EI.cache[key];
+    renderInfo(m);
+    const ns = !hasSrc(m) && hasInfo(m); $("#player").classList.toggle("hide", ns); $("#srv").classList.toggle("hide", ns);
+  }).catch(() => {}).then(() => { EI.busy = false; });
+}
+function eiTick(){
+  const m = EI.cur;
+  if (!m || document.hidden || $("#watch").classList.contains("hide") || dfAdminOpen()) return;
+  const t = new Date(m.time).getTime(), n = Date.now(), gap = n - EI.last;
+  if (eiLive(m)){ if (gap >= 55000) eiFetch(m); }
+  else if (!m.ended && n < t && n > t - 90 * 60000 && !EI.cache[mKey(m)]){ if (gap >= 170000) eiFetch(m); }
+  else if (!m.ended && n >= t + 200 * 60000) return;
+}
+function eiOpen(m){
+  eiStop(); EI.cur = m;
+  eiFetch(m);
+  EI.timer = setInterval(eiTick, 30000);
+}
+function eiStop(){ if (EI.timer){ clearInterval(EI.timer); EI.timer = null; } EI.cur = null; }
+function eiOff(){ eiStop(); EI.cache = {}; EI.sig = {}; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) eiTick(); });
+function effInfo(m){
+  const f = m && m.info, o = m && EI.cache[mKey(m)];
+  if (!o) return f;
+  const has = x => x && (x.st || []).length;
+  return {venue: f && f.venue, referee: f && f.referee, home: f && has(f.home) ? f.home : o.home, away: f && has(f.away) ? f.away : o.away,
+    events: f && (f.events || []).length ? f.events : o.events, stats: f && f.stats};
+}
 
 /* ===== اقتراحات الأدمن: مباريات ملف البيانات بتظهر في "تحديث المباريات" تحت يومها، وانت اللي بتختار وتضيف. مفيش حاجة بتتضاف أو بتتحفظ من نفسها ===== */
 var DFX = {rows: [], ex: {}, at: 0, busy: false};
@@ -2123,7 +2283,7 @@ function dfxBuild(j){
       const iso = d.toISOString(); if (expired({time: iso})) return;
       const r = [fxCairo(d.getTime()), ar(x.home), ar(x.away), String(x.league).trim(), 0];
       const k = dfxKey(r); if (ex[k]) return;
-      ex[k] = {hl: x.homeLogo || "", al: x.awayLogo || "", ch: x.channel || "", cm: x.commentator || "", fin: dfFinal(x) ? [x.scoreHome, x.scoreAway] : null};
+      ex[k] = {hl: x.homeLogo || "", al: x.awayLogo || "", ch: x.channel || "", cm: x.commentator || "", fin: dfFinal(x) ? [x.scoreHome, x.scoreAway] : null, eid: x.eid ? String(x.eid) : "", es: x.eslug ? String(x.eslug) : ""};
       rows.push(r);
     } catch (e) {}
   });
@@ -2156,7 +2316,7 @@ function dfLoad(){
       else if (src && typeof src === "object") Object.keys(src).forEach(k => { if (Array.isArray(src[k])) src[k].forEach(x => { if (x && typeof x === "object") rows.push(Object.assign({}, x, {league: x.league || k})); }); });
       DF.sch = rows;
       try {
-        const slim = rows.map(x => { const o = {}; ["home", "away", "league", "time", "homeLogo", "awayLogo", "channel", "commentator", "scoreHome", "scoreAway", "ended"].forEach(k => { if (!dfEmpty(x[k])) o[k] = x[k]; }); return o; });
+        const slim = rows.map(x => { const o = {}; ["home", "away", "league", "time", "homeLogo", "awayLogo", "channel", "commentator", "scoreHome", "scoreAway", "ended", "eid", "eslug"].forEach(k => { if (!dfEmpty(x[k])) o[k] = x[k]; }); return o; });
         localStorage.setItem("sk_df_sch", JSON.stringify({t: Date.now(), r: slim}));
       } catch (e) {}
     }
@@ -2168,7 +2328,7 @@ function dfLoad(){
     render();
   }).catch(() => {});
 }
-(function(){ const o = openAdmin; openAdmin = function(){ dfOff(); try { dfxLoad(); } catch (e) {} return o.apply(this, arguments); }; })();
+(function(){ const o = openAdmin; openAdmin = function(){ dfOff(); try { eiOff(); } catch (e) {} try { dfxLoad(); } catch (e) {} return o.apply(this, arguments); }; })();
 
 const $ = s => document.querySelector(s);
 const fmt = new Intl.DateTimeFormat("ar", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
@@ -2189,6 +2349,39 @@ function noteOf(m){
   if (!n) return "";
   if (hasSrc(m) && Date.now() >= new Date(m.time).getTime()) return "";
   return n;
+}
+/* الدخول المبكر: لو المباراة ليها رابط بث، الكارت ينفع يتداس عليه قبل البداية بساعة. والبث نفسه ما بيتحمّل إلا قبل البداية بـ 10 دقائق */
+const PRE_OPEN_MIN = 60;
+function preOpen(m){
+  if (m.ended || !hasSrc(m)) return false;
+  const left = new Date(m.time).getTime() - Date.now();
+  return left > 0 && left <= PRE_OPEN_MIN*60000;
+}
+function streamOn(m){ return Date.now() >= new Date(m.time).getTime() - COUNTDOWN_MIN*60000; }
+/* دقيقة المباراة: بتتحدّث كل دقيقة محلياً من آخر دقيقة وصلت من المصدر، فمابتختفيش بين تحديث والتاني ولا لو التحديث رجّع دقيقة فاضية.
+   لو مفيش أي دقيقة وصلت (المصدر مش بيغطي الماتش) بتتقدّر من ميعاد البداية */
+function liveMin(m){
+  if (!m || m.ended || !(isLive(m) || m._live)) return "";
+  const now = Date.now();
+  if (m._min){
+    if (!/^\d/.test(m._min)) return m._min;
+    const g = /^(\d+)'?(?:\s*\+\s*(\d+))?/.exec(m._min);
+    if (g){
+      const d = Math.max(0, Math.floor((now - (m._minAt || now)) / 60000)), b = +g[1];
+      if (g[2]) return b + "+" + (+g[2] + d) + "'";
+      const v = b + d;
+      if (b <= 45 && v > 45) return "45+" + (v - 45) + "'";
+      if (b > 45 && b <= 90 && v > 90) return "90+" + (v - 90) + "'";
+      return v + "'";
+    }
+    return m._min;
+  }
+  const t = new Date(m.time).getTime(); if (isNaN(t) || now < t) return "";
+  const e = Math.floor((now - t) / 60000) + 1;
+  if (e <= 45) return e + "'";
+  if (e <= 60) return "استراحة";
+  const v = e - 15;
+  return v > 90 ? "90+" + (v - 90) + "'" : v + "'";
 }
 function isLive(m){
   return stateOf(m) === "open" && !noteOf(m) && Date.now() >= new Date(m.time).getTime();
@@ -2318,10 +2511,42 @@ function setLink(sel, h){
   if (h) a.href = h; else a.removeAttribute("href");
 }
 let lastNews = null;
+/* ===== شريط النتائج المباشرة (نفس الشريط بتاع الأخبار): بيتبني من نفس تحديث النتائج اللي الصفحة بتعمله، مفيش مصدر أخبار ولا نص من برّه.
+   كل هدف وكل نتيجة نهائية بتتضاف، وبيتشال أي حاجة من يوم قبل النهارده. لو مفيش ماتش شغال بيعرض آخر النتايج اللي خلصت =====*/
+var TK = {log: []};
+function tkDay(ms){ return fxCairo(ms).slice(0, 10); }
+function tkSc(m){ return m.scoreHome + " - " + m.scoreAway; }
+function tkOk(m){ return Number.isInteger(m.scoreHome) && Number.isInteger(m.scoreAway); }
+function tkPush(m, kind, ph, pa, min){
+  const now = Date.now();
+  TK.log = TK.log.filter(x => tkDay(x.t) === tkDay(now));
+  let x = "";
+  if (kind === "goal"){
+    const up = m.scoreHome > ph || m.scoreAway > pa;
+    const who = m.scoreHome > ph ? m.home : (m.scoreAway > pa ? m.away : "");
+    x = (up && who ? "جوووول لصالح " + who + "! " : "تعديل النتيجة: ") + m.home + " " + tkSc(m) + " " + m.away + (min ? " (" + min + ")" : "");
+  } else x = "نهاية المباراة: " + m.home + " " + tkSc(m) + " " + m.away;
+  const key = kind + "|" + mKey(m) + "|" + m.scoreHome + "-" + m.scoreAway;
+  if (TK.log.some(z => z.k === key)) return;
+  TK.log.unshift({k: key, t: now, x: x, m: mKey(m), f: kind === "ft"});
+  if (TK.log.length > 6) TK.log.length = 6;
+  try { applyNews(); } catch (e) {}
+}
+function tkItems(){
+  const now = Date.now(), lg = TK.log.filter(x => tkDay(x.t) === tkDay(now)), out = lg.map(x => x.x);
+  const live = MATCHES.filter(m => m && m._live && !m.ended && tkOk(m));
+  live.forEach(m => out.push("مباشر الآن: " + m.home + " " + tkSc(m) + " " + m.away));
+  if (!live.length){
+    MATCHES.filter(m => m && m.ended && tkOk(m) && !lg.some(x => x.f && x.m === mKey(m)) && now - new Date(m.time).getTime() < 36 * 36e5 && new Date(m.time).getTime() < now)
+      .sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 8)
+      .forEach(m => out.push("انتهت: " + m.home + " " + tkSc(m) + " " + m.away));
+  }
+  return out;
+}
 function applyNews(){
-  const raw = String(SETTINGS.news || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const raw = DEMO ? String(SETTINGS.news || "").split(/\n+/).map(x => x.trim()).filter(Boolean) : tkItems();
   const key = raw.join("\n"), tk = $("#tk");
-  if (!raw.length || SETTINGS.newsOn === false){ tk.classList.add("hide"); lastNews = null; return; }
+  if (!raw.length || (DEMO ? SETTINGS.newsOn === false : SETTINGS.newsOn !== true)){ tk.classList.add("hide"); lastNews = null; return; }
   tk.classList.remove("hide");
   if (key === lastNews) return;
   lastNews = key;
@@ -2795,7 +3020,7 @@ function mcMid(m, st, note){
     pill.classList.add("end"); pill.textContent = "انتهت المباراة";
   } else if (isLive(m) || m._live){
     big.textContent = score || "0 - 0"; big.classList.add("rs");
-    pill.classList.add("live"); pill.textContent = "جارية الآن" + (m._live && m._min ? " · " + m._min : "");
+    pill.classList.add("live"); pill.textContent = "جارية الآن" + (liveMin(m) ? " · " + liveMin(m) : "");
   } else if (isCountdown(m)){
     const t = new Date(m.time).getTime();
     pill.classList.add("cdn"); pill.dataset.t = t; pill.textContent = cdText(t - Date.now());
@@ -2887,7 +3112,7 @@ function mcCard(m, i){
   top.append(mcTeam(m.home, m.homeLogo), mcMid(m, st, note), mcTeam(m.away, m.awayLogo));
   const info = document.createElement("div"); info.className = "mc-info"; mcInfoFill(info, m);
   el.append(top, info);
-  if (st !== "ended" && ((st === "open" && !note) || (isCountdown(m) && hasSrc(m)))){
+  if (st !== "ended" && ((st === "open" && !note) || (preOpen(m) && (!note || isCountdown(m))))){
     el.classList.add("click");
     if (armedCard === i) el.classList.add("go");
     el.onclick = () => {
@@ -3116,7 +3341,7 @@ function slSlide(m, i){
   const head = document.createElement("div"); head.className = "sl-h";
   const lg = document.createElement("span"); lg.className = "sl-lg2"; lg.textContent = (m.league || "").trim();
   head.appendChild(lg);
-  if (live){ const b = document.createElement("span"); b.className = "bclive"; b.innerHTML = "<i></i>مباشر الآن"; if (m._live && m._min) b.appendChild(document.createTextNode(" · " + m._min)); head.appendChild(b); }
+  if (live){ const b = document.createElement("span"); b.className = "bclive"; b.innerHTML = "<i></i>مباشر الآن"; if (liveMin(m)) b.appendChild(document.createTextNode(" · " + liveMin(m))); head.appendChild(b); }
   else if (done){ const b = document.createElement("span"); b.className = "sl-end"; b.textContent = "انتهت"; head.appendChild(b); }
   const row = document.createElement("div"); row.className = "sl-row";
   row.append(slTeam(m.home, m.homeLogo), slTeam(m.away, m.awayLogo));
@@ -3260,6 +3485,7 @@ function refreshHome(){
 var listSig = "";   /* بصمة آخر قايمة اتعرضت: لو ما اتغيرتش مش بنعيد بناءها فاللوجوهات ما بتومضش */
 function render(){
   try { renderStand(); } catch (e) {}
+  try { applyNews(); } catch (e) {}
   try { slSync(); } catch (e) {}
   if (pendingWatch){
     const k = pendingWatch, i = MATCHES.findIndex(m => mKey(m) === k);
@@ -3294,6 +3520,8 @@ function render(){
 const WKEY = "sk_watch";
 const mKey = m => [m.home, m.away, m.time].join("|");
 function setHash(h){ if (DEMO) return; try { history.replaceState(null, "", location.pathname + location.search + h); } catch (e) {} }
+var PRE = {t: null, m: null};
+function preStop(){ if (PRE.t){ clearInterval(PRE.t); PRE.t = null; } PRE.m = null; }
 let pendingWatch = null;
 try { if (location.hash === "#watch") pendingWatch = sessionStorage.getItem(WKEY); } catch (e) {}
 if (pendingWatch) setTimeout(() => { pendingWatch = null; }, 12000);
@@ -3308,24 +3536,41 @@ function openMatch(i){
   const srv = $("#srv");
   srv.innerHTML = "";
   mq.m = null; mq.sel = -1; { const q0 = $("#mq"); if (q0){ q0.innerHTML = ""; q0.classList.add("hide"); } }
-  (m.sources || []).forEach((s, k) => {
-    const b = document.createElement("button");
-    b.dataset.k = k; b.textContent = srvLabel(s.name, m.channel, k);
-    b.onclick = () => { if (!srvAutoFlag) delete srvBad[mKey(m)]; srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
-    srv.appendChild(b);
-  });
-  let first = srv.querySelector("button");
-  { const sv = lsGet()[mKey(m)], sb = sv != null && srv.querySelector('button[data-k="' + sv + '"]'); if (sb) first = sb; }
-  if (first) first.click(); else playUrl("");
+  preStop();
+  const go = () => {
+    (m.sources || []).forEach((s, k) => {
+      const b = document.createElement("button");
+      b.dataset.k = k; b.textContent = srvLabel(s.name, m.channel, k);
+      b.onclick = () => { if (!srvAutoFlag) delete srvBad[mKey(m)]; srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
+      srv.appendChild(b);
+    });
+    let first = srv.querySelector("button");
+    { const sv = lsGet()[mKey(m)], sb = sv != null && srv.querySelector('button[data-k="' + sv + '"]'); if (sb) first = sb; }
+    if (first) first.click(); else playUrl("");
+  };
+  if (hasSrc(m) && !m.ended && !streamOn(m)){
+    /* قبل الميعاد: ولا رابط بيتحمّل ولا زرار سيرفر بيتبني. رسالة + عد تنازلي لحد ما البث يشتغل لوحده قبل البداية بـ 10 دقائق */
+    stop();
+    const pl = $("#player"), t0 = new Date(m.time).getTime() - COUNTDOWN_MIN*60000;
+    const draw = () => { pl.textContent = "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق"; pl.appendChild(document.createElement("br")); pl.appendChild(document.createTextNode("يبدأ البث بعد " + cdText(t0 - Date.now()))); };
+    draw();
+    PRE.m = m;
+    PRE.t = setInterval(() => {
+      if (PRE.m !== m || $("#watch").classList.contains("hide")){ preStop(); return; }
+      if (streamOn(m)){ preStop(); go(); return; }
+      draw();
+    }, 1000);
+  } else go();
   const noStream = !hasSrc(m) && hasInfo(m);
   $("#player").classList.toggle("hide", noStream); $("#srv").classList.toggle("hide", noStream);
   window.scrollTo(0, 0);
+  try { eiOpen(m); } catch (e) {}
 }
 
 function showHome(){
   try { sessionStorage.removeItem(WKEY); } catch (e) {}
-  pendingWatch = null; setHash("");
-  stop();
+  pendingWatch = null; setHash(""); try { eiStop(); } catch (e) {}
+  preStop(); stop();
   stopMulti(); $("#multi").classList.add("hide"); $("#nba").classList.add("hide"); stopTv();
   $("#admin").classList.add("hide");
   $("#player").innerHTML = "";
@@ -3338,7 +3583,7 @@ $("#back").onclick = showHome;
 /* تحديث تلقائي: يبدأ البث المباشر وحده عند حلول موعد المباراة (بدون تحديث الصفحة) */
 let lastSig = "";
 function sigNow(){
-  return mode + "|" + filter + "|" + MATCHES.map(m => [stateOf(m), isLive(m) ? 1 : 0, isCountdown(m) ? 1 : 0, noteOf(m), dayOffset(m)].join(",")).join(";");
+  return mode + "|" + filter + "|" + MATCHES.map(m => [stateOf(m), isLive(m) ? 1 : 0, isCountdown(m) ? 1 : 0, preOpen(m) ? 1 : 0, liveMin(m), noteOf(m), dayOffset(m)].join(",")).join(";");
 }
 function autoTick(){
   if (document.hidden) return;
@@ -3356,9 +3601,30 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) auto
 
 function menu(open){
   $("#menu").classList.toggle("hide", !open);
+  if (!open){ const q = $("#msq"); if (q && q.value){ q.value = ""; msRun(""); } }
   if (!open){ const r = $("#themeRow"); if (r){ r.classList.add("hide"); $("#themeBtn").setAttribute("aria-expanded", "false"); } }
   $("#ov").classList.toggle("hide", !open);
 }
+
+/* ===== بحث القايمة: بيدوّر في المباريات المضافة في الصفحة الرئيسية بس (فريق أو دوري أو قناة أو معلق). بيفلتر وانت بتكتب، ومفيش حاجة بتتكتب أو بتتحفظ، والبحث بيتمسح لما القايمة تتقفل =====*/
+function msFold(x){ return String(x || "").replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[ؤئ]/g, "ء").toLowerCase().replace(/\s+/g, " ").trim(); }
+function msRun(q){
+  const box = $("#msr"), menuEl = $("#menu"), t = msFold(q);
+  box.innerHTML = "";
+  if (!t){ box.classList.add("hide"); menuEl.classList.remove("srch"); return; }
+  const hit = (m, extra) => ("|" + msFold([m.home, m.away, m.league, m.channel, m.commentator, extra].join("|"))).indexOf(t) >= 0;
+  const out = [];
+  MATCHES.forEach((m, i) => { if (m && hit(m)) out.push({m: m, i: i}); });
+  out.sort((x, y) => new Date(x.m.time) - new Date(y.m.time));
+  menuEl.classList.add("srch"); box.classList.remove("hide");
+  if (!out.length){ box.appendChild(dEl("div", "soon", "مفيش مباريات بالاسم ده")); return; }
+  out.slice(0, 30).forEach(o => { try { box.appendChild(mcCard(o.m, o.i)); } catch (e) {} });
+}
+(function(){
+  let tm = null; const inp = $("#msq");
+  inp.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => msRun(inp.value), 120); });
+  $("#msr").addEventListener("click", () => { setTimeout(() => { if (!$("#watch").classList.contains("hide")) menu(false); }, 0); });
+})();
 $("#menuBtn").onclick = () => menu($("#menu").classList.contains("hide"));
 $("#ov").onclick = () => menu(false);
 document.querySelectorAll("#menu button[data-m]").forEach(b => b.onclick = () => {
@@ -5416,7 +5682,7 @@ function showPanel(){
   $("#apanel").style.display = "grid";
   $("#alogout").classList.toggle("hide", !fbOn);
   if (fbOn) $("#apub").textContent = "النشر مباشر: أي مباراة تحفظها أو تحذفها تظهر لكل الزوار فوراً من غير رفع ملفات. ويمكنك أيضاً تنزيل نسخة احتياطية من هنا.";
-  $("#sday").value = SETTINGS.day || ""; $("#swa").value = SETTINGS.wa || ""; $("#sfb").value = SETTINGS.fb || ""; $("#smail").value = SETTINGS.mail || ""; fillBc(); try { fillSt(); } catch (e) {} try { fillLn(); } catch (e) {} fillMulti(); fillNba(); fillCh(); fillRd(); fillLib(); $("#nicon").value = SETTINGS.nbaIcon || ""; $("#snews").value = SETTINGS.news || ""; $("#newsOn").checked = SETTINGS.newsOn !== false; $("#slOn").checked = SETTINGS.sliderOn !== false;
+  $("#sday").value = SETTINGS.day || ""; $("#swa").value = SETTINGS.wa || ""; $("#sfb").value = SETTINGS.fb || ""; $("#smail").value = SETTINGS.mail || ""; fillBc(); try { fillSt(); } catch (e) {} try { fillLn(); } catch (e) {} fillMulti(); fillNba(); fillCh(); fillRd(); fillLib(); $("#nicon").value = SETTINGS.nbaIcon || ""; $("#snews").value = SETTINGS.news || ""; $("#newsOn").checked = DEMO ? SETTINGS.newsOn !== false : SETTINGS.newsOn === true; $("#slOn").checked = SETTINGS.sliderOn !== false;
   if (pruneOld()) aSave();
   aReset(); aList();
   ajDirty = true;
@@ -5685,7 +5951,7 @@ $("#asave").onclick = () => {
     m.sources.push(sv);
   });
   const inf = infoFromForm(); if (inf) m.info = inf;
-  if (editing >= 0){ const o = MATCHES[editing] || {}; ["fid","hid","aid"].forEach(k => { if (o[k] != null) m[k] = o[k]; }); MATCHES[editing] = m; } else MATCHES.push(m);
+  if (editing >= 0){ const o = MATCHES[editing] || {}; ["fid","hid","aid","eid","eslug"].forEach(k => { if (o[k] != null) m[k] = o[k]; }); MATCHES[editing] = m; } else MATCHES.push(m);
   aSave(); aReset();
   Promise.all([checkLogo(m.homeLogo), checkLogo(m.awayLogo)]).then(r => { if (!r[0] || !r[1]) toast("تم الحفظ، لكن رابط الشعار لا يفتح كصورة. استخدم رابط صورة مباشر ينتهي بـ png أو jpg أو svg", 6000); });
 };
@@ -6351,7 +6617,7 @@ function infoToForm(f){
   if (f.venue || f.referee || f.home || f.away || (f.events || []).length || (f.stats || []).length) $("#adet").open = true;
 }
 function hasInfo(m){
-  const f = m && m.info;
+  const f = effInfo(m);
   return !!(f && ((f.home && (f.home.st || []).length) || (f.away && (f.away.st || []).length) || (f.events || []).length || (f.stats || []).length));
 }
 function dEl(tag, cls, txt){
@@ -6375,7 +6641,7 @@ function luCol(name, lu){
 }
 function renderInfo(m){
   const box = $("#dtl"); box.innerHTML = "";
-  const f = m.info; if (!f) return;
+  const f = effInfo(m); if (!f) return;
   const panels = [];
   const head = [f.venue && ("الملعب: " + f.venue), f.referee && ("الحكم: " + f.referee)].filter(Boolean).join(" · ");
   if (head) box.appendChild(dEl("div", "dh", head));
@@ -6404,16 +6670,11 @@ function renderInfo(m){
     panels.push(["الإحصائيات", p]);
   }
   if (!panels.length) return;
-  const tabs = dEl("div", "dtabs"); box.appendChild(tabs);
+  /* التشكيلة والأحداث (والإحصائيات لو موجودة) تحت بعض في صفحة واحدة: عنوان كل قسم بنفس شكل زرار التبويب النشط */
   panels.forEach(([lab, p]) => {
-    const b = dEl("button", "", lab);
-    b.onclick = () => {
-      tabs.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on");
-      panels.forEach(q => q[1].classList.add("hide")); p.classList.remove("hide");
-    };
-    tabs.appendChild(b); box.appendChild(p); p.classList.add("hide");
+    const t = dEl("div", "dtabs"), b = dEl("button", "on", lab); b.style.pointerEvents = "none"; t.appendChild(b);
+    box.append(t, p);
   });
-  tabs.firstChild.click();
 }
 
 /* ===== استيراد المباريات (لصق JSON أو سحب من API) ===== */
@@ -7524,6 +7785,7 @@ function fxM(r){
     const t = new Date(m.time).getTime(), o = MATCHES.find(x => normN(x.home) === normN(m.home) && normN(x.away) === normN(m.away) && Math.abs(new Date(x.time) - t) < 864e5);
     if (!m.homeLogo && e.hl) m.homeLogo = e.hl;
     if (!m.awayLogo && e.al) m.awayLogo = e.al;
+    if (e.eid && e.es){ m.eid = e.eid; m.eslug = e.es; }
     if (e.ch && !(o && o.channel)) m.channel = e.ch;
     if (e.cm && !(o && o.commentator)) m.commentator = e.cm;
     if (e.fin && !(o && (!dfEmpty(o.scoreHome) || !dfEmpty(o.scoreAway) || o.ended))){ m.scoreHome = e.fin[0]; m.scoreAway = e.fin[1]; m.ended = true; }
