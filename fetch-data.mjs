@@ -5,6 +5,7 @@
  * بيكتب ملفين جوه الريبو:
  *   data/schedule.json   المباريات (مقسّمة على البطولات)
  *   data/standings.json  جداول الترتيب
+ *   data/news.json       عناوين الأخبار (عنوان + رابط للمصدر بس، من غير نص الخبر)
  *
  * من غير أي مكتبات خارجية — Node 20 فيه fetch جاهز.
  * لو بطولة فشلت، باقي البطولات بتكمل عادي، والملف القديم بيتحفظ للبطولة دي
@@ -311,9 +312,10 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(ROOT, "data");
 const SCHEDULE_FILE = join(DATA_DIR, "schedule.json");
 const STANDINGS_FILE = join(DATA_DIR, "standings.json");
+const NEWS_FILE = join(DATA_DIR, "news.json");
 
 const TZ = "Africa/Cairo";
-const DAYS_BACK = 1;      // من إمبارح
+const DAYS_BACK = 2;      // من أول إمبارح، عشان النتايج النهائية توصل الصفحة لوحدها (الصفحة بتشيل اللي أقدم من يومين)
 const DAYS_AHEAD = 7;     // لحد ٧ أيام قدام
 const SDB_KEY = "123";    // مفتاح TheSportsDB المجاني
 const MIN_TABLE_ROWS = 8; // أقل من كده الجدول ناقص ومش بنكتبه
@@ -407,8 +409,9 @@ async function getJSON(url) {
 /*  commentator, note, scoreHome, scoreAway, sources}                  */
 /* time = 2026-12-05T20:00:00+02:00  (توقيت القاهرة + الفرق)            */
 /* ------------------------------------------------------------------ */
-const SKIP_ESPN = /POSTPONED|CANCELED|CANCELLED|ABANDONED|SUSPENDED|FORFEIT|FULL_TIME|FULL TIME/i;
-const SKIP_SDB = /finished|^ft$|^aet$|^pen$|postponed|cancel|abandon/i;
+const SKIP_ESPN = /POSTPONED|CANCELED|CANCELLED|ABANDONED|SUSPENDED|FORFEIT/i;   // المباريات دي مش بتتكتب خالص
+const SKIP_SDB = /postponed|cancel|abandon/i;
+const FIN_SDB = /finished|^ft$|^aet$|^pen$/i;                                   // خلصت: بتتكتب بنتيجتها النهائية
 
 /* اسم الفريق بالعربي من ملف ar-teams.mjs.
    لو الاسم مش موجود، أو قيمته UNRESOLVED، بيفضل الإنجليزي زي ما هو. */
@@ -431,7 +434,9 @@ function baseRow(comp, local) {
 function espnRow(ev, comp, fromDay, toDay) {
   const c = (ev.competitions && ev.competitions[0]) || {};
   const st = (c.status && c.status.type) || (ev.status && ev.status.type) || {};
-  if (st.completed === true || st.state === "post" || SKIP_ESPN.test(String(st.name || ""))) return null;
+  if (SKIP_ESPN.test(String(st.name || ""))) return null;
+  // المباراة اللي خلصت بتتكتب بنتيجتها النهائية (ended + scoreHome + scoreAway). اللي شغالة دلوقتي بتفضل من غير نتيجة، عشان الملف بيتحدّث كل ٣ ساعات ونتيجة قديمة تبان غلط.
+  const finished = st.completed === true || st.state === "post";
 
   const list = c.competitors || [];
   const h = list.find(x => x.homeAway === "home");
@@ -454,6 +459,13 @@ function espnRow(ev, comp, fromDay, toDay) {
   row.away = arTeam(away);
   row.homeLogo = (h.team && h.team.logo) || "";
   row.awayLogo = (a.team && a.team.logo) || "";
+  if (finished) {
+    const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10);
+    if (isNaN(sh) || isNaN(sa)) return null;
+    row.scoreHome = sh; row.scoreAway = sa; row.ended = true;
+    return row;
+  }
+  if (st.state === "in") return row;   // شغالة: بتظهر من غير نتيجة
   if (c.timeValid === false || st.name === "STATUS_TBD") row.note = "الموعد مبدئي";
   return row;
 }
@@ -461,7 +473,9 @@ function espnRow(ev, comp, fromDay, toDay) {
 function sdbRow(e, comp, fromDay, toDay) {
   if (!e) return null;
   if (e.strSport && e.strSport !== "Soccer") return null;
-  if (SKIP_SDB.test(String(e.strStatus || ""))) return null;
+  const stt = String(e.strStatus || "");
+  const fin = FIN_SDB.test(stt) && !SKIP_SDB.test(stt);
+  if (!fin && SKIP_SDB.test(stt)) return null;
   if (!e.strHomeTeam || !e.strAwayTeam) return null;
   if (/^TBD/i.test(e.strHomeTeam) || /^TBD/i.test(e.strAwayTeam)) return null;
 
@@ -482,6 +496,12 @@ function sdbRow(e, comp, fromDay, toDay) {
   row.away = arTeam(e.strAwayTeam);
   row.homeLogo = e.strHomeTeamBadge || "";
   row.awayLogo = e.strAwayTeamBadge || "";
+  if (fin) {
+    const sh = parseInt(e.intHomeScore, 10), sa = parseInt(e.intAwayScore, 10);
+    if (isNaN(sh) || isNaN(sa)) return null;
+    row.scoreHome = sh; row.scoreAway = sa; row.ended = true;
+    return row;
+  }
   if (!e.strTime || e.strTime === "00:00:00") row.note = "الموعد مبدئي";
   return row;
 }
@@ -524,6 +544,11 @@ async function fixturesFor(comp, days, fromDay, toDay) {
       for (const e of (j && j.events) || []) push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null);
       ok = 1;
       via = "TheSportsDB";
+      // النتايج الأخيرة (النسخة المجانية بترجّع مباراة أو اتنين بس، فده بيغطي جزء مش كله)
+      try {
+        const jp = await getJSON(`https://www.thesportsdb.com/api/v1/json/${SDB_KEY}/eventspastleague.php?id=${comp.sdb}`);
+        for (const e of (jp && jp.events) || []) push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null);
+      } catch (e) { errors.push("TheSportsDB past: " + ((e && e.message) || String(e))); }
     } catch (e) {
       errors.push("TheSportsDB: " + ((e && e.message) || String(e)));
     }
@@ -650,6 +675,72 @@ function stamp(body, updated) {
 }
 
 /* ------------------------------------------------------------------ */
+/* الأخبار — عنوان + رابط للمصدر + اسم المصدر، ومفيش نص خبر ولا صور       */
+/*                                                                      */
+/* المصدر: BBC Sport (كرة القدم). شروط الـ BBC لتغذيات RSS (فقرة 15):       */
+/*  - مسموح تعرض التغذية في موقعك بشرط ما تغيّرهاش وتذكر المصدر ("BBC Sport")*/
+/*    وماتستخدمش شعار الـ BBC.                                           */
+/*  - الاستخدام التجاري محتاج إذن منهم.                                   */
+/* عشان كده الملف بيكتب العنوان زي ما هو بالظبط، من غير ترجمة ولا تعديل.     */
+/* لو الموقع بيكسب فلوس (إعلانات مثلاً)، اطلب إذنهم أو اقفل الأخبار بـ        */
+/* NEWS_ENABLED = false وامسح data/news.json.                           */
+/* ------------------------------------------------------------------ */
+const NEWS_ENABLED = true;
+const NEWS_MAX = 8;
+const NEWS_MAX_AGE_DAYS = 3;
+const NEWS_SOURCES = [
+  { s: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/football/rss.xml" }
+];
+
+const xmlText = v => String(v || "")
+  .replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "")
+  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&apos;/g, "'")
+  .replace(/\s+/g, " ").trim();
+
+async function getText(url) {
+  let last = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(1200 * attempt);
+    let res;
+    try { res = await fetch(url, { headers: { "user-agent": UA, accept: "application/rss+xml, application/xml, text/xml" } }); }
+    catch (e) { last = new Error("network: " + ((e && e.message) || e)); continue; }
+    if (res.status === 429) { last = new Error("HTTP 429 (rate limited)"); continue; }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.text();
+  }
+  throw last || new Error("request failed");
+}
+
+async function newsFrom(src, now) {
+  const xml = await getText(src.url);
+  const out = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const b = m[1];
+    const t = xmlText((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
+    const l = xmlText((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
+    const d = Date.parse(xmlText((b.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]));
+    if (!t || !/^https:\/\//.test(l) || isNaN(d)) continue;
+    if (now - d > NEWS_MAX_AGE_DAYS * 864e5 || d - now > 864e5) continue;
+    out.push({ t, s: src.s, l, p: new Date(d).toISOString() });
+  }
+  return out;
+}
+
+function formatNews(updated, items) {
+  const body = items.length ? items.map(x => "    " + JSON.stringify(x)).join(",\n") + "\n" : "";
+  return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "items": [\n' + body + "  ]\n}\n";
+}
+
+async function previousNews() {
+  try {
+    const raw = await readFile(NEWS_FILE, "utf8");
+    const j = JSON.parse(raw);
+    return { raw, items: Array.isArray(j.items) ? j.items : [] };
+  } catch { return { raw: null, items: [] }; }
+}
+
+/* ------------------------------------------------------------------ */
 /* التشغيل                                                             */
 /* ------------------------------------------------------------------ */
 async function main() {
@@ -719,6 +810,29 @@ async function main() {
     await sleep(PAUSE);
   }
 
+  // الأخبار: لو المصدر وقع، بنسيب الملف القديم زي ما هو
+  let newsLine = "";
+  let newsBody = null, prevNews = null;
+  if (NEWS_ENABLED) {
+    prevNews = await previousNews();
+    let items = [], okSrc = 0;
+    for (const src of NEWS_SOURCES) {
+      try { items = items.concat(await newsFrom(src, now)); okSrc++; }
+      catch (e) { console.log(`• أخبار ${src.s}: فشل — ${(e && e.message) || e}`); }
+      await sleep(PAUSE);
+    }
+    if (okSrc) {
+      const seen = new Set();
+      items = items.filter(x => (seen.has(x.l) ? false : (seen.add(x.l), true)))
+        .sort((x, y) => (x.p < y.p ? 1 : x.p > y.p ? -1 : 0)).slice(0, NEWS_MAX);
+      newsBody = formatNews("__UPDATED__", items);
+      newsLine = `• أخبار: ${items.length} عنوان`;
+    } else {
+      newsLine = "• أخبار: المصدر وقع، الملف القديم اتحفظ";
+    }
+    console.log(newsLine);
+  }
+
   await mkdir(DATA_DIR, { recursive: true });
   const now2 = new Date().toISOString();
 
@@ -730,6 +844,12 @@ async function main() {
 
   await writeFile(SCHEDULE_FILE, schedUnchanged ? prev.rawSchedule : stamp(schedBody, now2), "utf8");
   await writeFile(STANDINGS_FILE, standUnchanged ? prev.rawStandings : stamp(standBody, now2), "utf8");
+
+  if (newsBody) {
+    const same = sameExceptUpdated(prevNews && prevNews.raw, newsBody);
+    await writeFile(NEWS_FILE, same ? prevNews.raw : stamp(newsBody, now2), "utf8");
+    console.log(`✓ ${NEWS_FILE}${same ? "  (مفيش تغيير)" : ""}`);
+  }
 
   const totalMatches = Object.values(competitions).reduce((n, a) => n + a.length, 0);
   console.log(`\n✓ ${SCHEDULE_FILE}${schedUnchanged ? "  (مفيش تغيير)" : ""}`);
