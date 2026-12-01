@@ -427,7 +427,7 @@ main{max-width:960px;margin:0 auto;padding:16px}
 #libRows .chh2 .cn{font-size:14px;font-weight:700;padding-top:7px;padding-bottom:7px}
 #libRows .chh2>button{padding:8px 14px;font-size:13.5px;white-space:nowrap;line-height:1.2}
 #admin .chh2 input.cc{width:46px;height:38px;padding:2px;cursor:pointer}
-.chl{width:30px;height:30px;flex:none;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+.chl{max-width:120px;max-height:34px;width:auto;height:auto;flex:none;object-fit:contain;background:transparent;border:0;border-radius:0;padding:0}
 #tvList button.lgo{padding:0;height:66px;justify-content:center;border:2px solid var(--c);background-repeat:no-repeat;background-position:center;background-size:contain;text-shadow:none}
 #tvList button.lgo .chl{display:none}
 #tvList button.lgo.on{border-color:#fff}
@@ -688,6 +688,34 @@ footer{color:var(--muted);font-size:13px;padding:22px 16px;border-top:1px solid 
 #dtl .sbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--card2)}
 #dtl .sbar i{display:block;background:var(--team)}
 #dtl .pl:last-child,#dtl .ev:last-child,#dtl .stt:last-child{border-bottom:0}
+/* الشريط الزمني للأحداث دقيقة بدقيقة */
+#dtl .dp.evp{padding:10px 10px 8px}
+.evl{position:relative;padding:2px 0}
+.evl::before{content:"";position:absolute;top:14px;bottom:14px;inset-inline-start:calc(6px + 44px + 8px + 13px);width:2px;border-radius:2px;background:linear-gradient(180deg,var(--bd),rgba(0,0,0,0));z-index:0}
+.evt{position:relative;display:grid;grid-template-columns:44px 26px minmax(0,auto) 1fr;align-items:center;column-gap:8px;padding:8px 6px;border-radius:12px}
+.evt .evs{justify-self:start}
+.evt+.evt{margin-top:2px}
+.evt .evm{font-size:12.5px;font-weight:800;color:var(--muted);direction:ltr;text-align:center;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.evt .evi{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1;background:var(--in);border:1.5px solid var(--bd);box-shadow:0 0 0 3px var(--card)}
+.evt .evb{min-width:0;display:flex;flex-direction:column;gap:1px}
+.evt .evb b{font-size:13.5px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evt .evb small{font-size:11.5px;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evt .evs{font-size:12.5px;font-weight:900;color:var(--onteam);background:var(--team);border-radius:8px;padding:3px 8px;direction:ltr;letter-spacing:.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.evt.g{background:linear-gradient(90deg,rgba(11,139,251,.16),rgba(0,0,0,0) 72%)}
+.evt.g .evi{background:var(--team);border-color:var(--team);color:var(--onteam);box-shadow:0 0 0 3px var(--card)}
+.evt.g .evb b{font-weight:900}
+.evt.y .evi{border-color:#f5c542}
+.evt.r .evi{border-color:#ef4444}
+.evt.s .evi{border-color:#38bdf8}
+.evt.a2 .evm{color:var(--text)}
+.evt.a2 .evb b{color:var(--text)}
+@media(min-width:700px){.evl{max-width:400px;margin:0 auto}}
+@media(max-width:699px){
+  .evt{grid-template-columns:40px 24px minmax(0,auto) 1fr;column-gap:6px;padding:7px 4px}
+  .evt .evi{width:24px;height:24px;font-size:11px}
+  .evt .evb b{font-size:13px}
+  .evl::before{inset-inline-start:calc(4px + 40px + 6px + 12px)}
+}
 /* التشكيلة على ملعب */
 #dtl .dp.lu.lup{display:block;padding:12px}
 .lph{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -1513,7 +1541,7 @@ a.ln-card:active{transform:scale(.99)}
 .mc-info .ml .mi{display:inline-flex;flex:none;color:var(--team)}
 .mc-info .ml .mi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mc-info .mch{flex:none;gap:5px}
-.mc-info .mch .chl{height:26px;width:auto;max-width:64px;object-fit:contain}
+.mc-info .mch .chl{height:auto;width:auto;max-width:150px;max-height:46px;object-fit:contain;background:transparent;border:0;padding:0}
 .mc-info .msep{flex:none;width:1px;height:18px;background:var(--mc-ib,#e5e7eb)}
 /* ===== (تعديل) مكتبة الروابط: قايمة القنوات على اليمين + سيرفرات القناة المختارة بس ===== */
 #libWrap,#libStripWrap{--og:#fb923c}
@@ -1558,7 +1586,7 @@ a.ln-card:active{transform:scale(.99)}
 .mc-info .msep{height:14px}
 .mc-info .bein img{height:12px}
 .mc-info .bein b{font-size:11px}
-.mc-info .mch .chl{height:20px}
+.mc-info .mch .chl{max-height:38px}
 @media(max-width:640px){.mc-info>div{font-size:10.5px;min-height:22px}.mc-info .ml .mi svg{width:12px;height:12px}.mc-info .bein img{height:11px}.mc-info .bein b{font-size:10px}.mc-info .msep{height:12px}}
 @media(min-width:1024px){.mc-info>div{font-size:14px;min-height:36px}.mc-info .ml .mi svg{width:15px;height:15px}.mc-info .bein img{height:14px}.mc-info .bein b{font-size:13px}.mc-info .msep{height:16px}}
 /* ===== (تعديل) تبديل أسماء الفرق عربي/إنجليزي ===== */
@@ -1567,12 +1595,14 @@ body.nsfade .mc-n,body.nsfade #sl .sl-n{opacity:0}
 .mc-n.nen,#sl .sl-n.nen{direction:ltr;unicode-bidi:isolate;font-size:.88em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.mc-n,#sl .sl-n{transition:none}}
 #tvList button .chl.wd{width:auto;height:28px;max-width:88px;padding:0;background:transparent;box-shadow:none;border-radius:8px}
-.sb.bein img.pl{height:26px;width:auto}
-.mc-info .bein img.pl{height:28px;width:auto}
-.sb.bein img.tp{height:28px}
-img.pl.sq{object-fit:contain;background:#fff;border-radius:5px;padding:1px}
-.mc-info .bein img.tp{height:32px}
-:root[data-theme=light] .bein img.tp{background:#0b1220;border-radius:8px;padding:3px 8px}
+.sb.bein img.pl{height:auto;width:auto;max-height:56px;max-width:230px;object-fit:contain;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;filter:none}
+.mc-info .bein img.pl{height:auto;width:auto;max-height:38px;max-width:190px;object-fit:contain;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;filter:none}
+.sb.bein img.tp{height:auto;max-height:56px;max-width:230px}
+img.pl.sq{object-fit:contain;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.tr .sb.bein img:not(.pl){height:28px;width:auto;max-width:200px;object-fit:contain;background:transparent;border:0;padding:0;box-shadow:none}
+.mc-info .mch .bein img{height:18px;width:auto;max-width:120px;object-fit:contain}
+.mc-info .bein img.tp{height:auto;max-height:38px;max-width:190px}
+:root[data-theme=light] .bein img.tp{background:transparent;border-radius:0;padding:0}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 <style>
@@ -2138,7 +2168,7 @@ function dfOff(){
 
 /* ===== النتيجة المباشرة: طول ما الصفحة مفتوحة وظاهرة وفي ماتش شغال، بنسأل ESPN كل دقيقة ونحدّث النتيجة والدقيقة مكانها.
    مفيش طلبات خالص لو مفيش ماتش شغال أو التبويب مخفي. أي نتيجة كتبتها بإيدك مش بتتغير، والتحديث في الذاكرة بس (مش بيتحفظ على Firebase) وبيتشال لما الأدمن يفتح. ===== */
-var LV = {upd: [], busy: false, next: 0, timer: null};
+var LV = {upd: [], busy: false, next: 0, sdbNext: 0, allNext: 0, timer: null};
 const LV_EVERY = 60000;
 const LV_KEY = "sk_lv";
 /* آخر نتيجة/دقيقة وصلت من المصدر بتتحفظ في المتصفح بس (مش على Firebase) عشان ماترجعش 0-0 بعد الريفرش */
@@ -2148,20 +2178,23 @@ function lvLoad(){ try { const j = JSON.parse(localStorage.getItem(LV_KEY) || "n
 try { lvLoad(); } catch (e) {}
 /* ESPN مابيغطيش الدوري المصري وكأس عاصمة مصر، فبنسأل TheSportsDB (livescore) عنهم بس */
 const LV_SDB = {"الدوري المصري": "4829", "كأس عاصمة مصر": "5185"};
+/* أسماء بطولات TheSportsDB بالإنجليزي → الاسم العربي اللي بيظهر في الكارت */
+const LV_SDBR = {"Egypt League Cup":"كأس عاصمة مصر","Egyptian Premier League":"الدوري المصري","Egypt Cup":"كأس مصر","Egypt Super Cup":"كأس السوبر المصري","Saudi King Cup":"كأس الملك","Saudi Pro League":"الدوري السعودي","CAF Champions League":"دوري أبطال أفريقيا","CAF Confederation Cup":"الكونفدرالية الأفريقية","AFC Champions League":"دوري أبطال آسيا النخبة","UEFA Champions League":"دوري أبطال أوروبا","UEFA Europa League":"الدوري الأوروبي","UEFA Europa Conference League":"دوري المؤتمرات الأوروبي","DFB-Pokal":"كأس ألمانيا","Copa del Rey":"كأس إسبانيا","Coppa Italia":"كأس إيطاليا","Coupe de France":"كأس فرنسا","Turkish Cup":"كأس تركيا","FA Cup":"كأس إنجلترا","League Cup":"كأس الرابطة الإنجليزية","Moroccan Botola":"الدوري المغربي","Tunisian Ligue 1":"الدوري التونسي","Algerian Ligue 1":"الدوري الجزائري","FIFA World Cup U17":"كأس العالم تحت ١٧"};
 /* أسماء الأندية المصرية بالإنجليزي زي ما TheSportsDB بيكتبها (نفس قاموس ملف fetch-data) */
 const LV_EGN = {"Abou Qir Fertilizers": "أبو قير للأسمدة", "Al Ittihad Alexandria": "الاتحاد السكندري", "Al-Mokawloon al-Arab": "المقاولون العرب", "Asyut Petroleum": "بترول أسيوط", "Ceramica Cleopatra": "سيراميكا كيلوباترا", "ENPPI": "إنبي", "El Gouna": "الجونة", "Ghazl El Mahalla": "غزل المحلة", "Modern Sport": "مودرن سبورت", "National Bank of Egypt": "البنك الأهلي", "Petrojet": "بتروجيت", "Pyramids": "بيراميدز", "Smouha": "سموحة", "Tala'ea El Gaish": "طلائع الجيش", "Wadi Degla": "وادي دجلة"};
 const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","دوري أبطال أوروبا":"uefa.champions","الدوري السعودي":"ksa.1","الدوري التركي":"tur.1","الدوري الأوروبي":"uefa.europa","دوري المؤتمرات الأوروبي":"uefa.europa.conf","كأس ألمانيا":"ger.dfb_pokal","كأس فرنسا":"fra.coupe_de_france","كأس إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","دوري أبطال آسيا النخبة":"afc.champions","دوري أبطال أفريقيا":"caf.champions","الكونفدرالية الأفريقية":"caf.confed","كأس العالم تحت ١٧":"fifa.world.u17"};
 function lvManual(m){ return !m._lv && (!dfEmpty(m.scoreHome) || !dfEmpty(m.scoreAway) || !!m.ended); }
 function lvCands(){
   const now = Date.now();
-  return MATCHES.filter(m => { if (!m || m.ended && !m._lv || (!LV_SLUG[m.league] && !LV_SDB[m.league]) || lvManual(m)) return false; const t = new Date(m.time).getTime(); return !isNaN(t) && now >= t - 10 * 6e4 && now <= t + 200 * 6e4; });
+  return MATCHES.filter(m => { if (!m || m.ended && !m._lv || lvManual(m)) return false; const t = new Date(m.time).getTime(); return !isNaN(t) && now >= t - 10 * 6e4 && now <= t + 200 * 6e4; });
 }
 function lvSet(m, u){
   if (lvManual(m)) return false;
   let ch = false;
   const tkPh = m.scoreHome, tkPa = m.scoreAway, tkWas = !!m.ended;
   if (!m._lv){ m._lv = 1; m._lvb = {ended: m.ended}; }
-  if (m.scoreHome !== u.sh || m.scoreAway !== u.sa){ m.scoreHome = u.sh; m.scoreAway = u.sa; ch = true; }
+  const sameSc = String(m.scoreHome) === String(u.sh) && String(m.scoreAway) === String(u.sa);
+  if (!sameSc){ m.scoreHome = u.sh; m.scoreAway = u.sa; ch = true; }
   if (u.state === "post"){ if (!m.ended){ m.ended = true; ch = true; } if (m._live){ m._live = false; ch = true; } }
   else {
     if (!m._live){ m._live = true; ch = true; }
@@ -2174,22 +2207,79 @@ function lvSet(m, u){
     }
   }
   try {
-    if (Number.isInteger(tkPh) && Number.isInteger(tkPa) && (tkPh !== u.sh || tkPa !== u.sa)) tkPush(m, "goal", tkPh, tkPa, u.min);
+    if (!sameSc && /^\d+$/.test(String(tkPh)) && /^\d+$/.test(String(tkPa))) tkPush(m, "goal", +tkPh, +tkPa, u.min);
     if (u.state === "post" && !tkWas) tkPush(m, "ft");
   } catch (e) {}
   return ch;
+}
+/* مطابقة حدث المصدر بكارت: الأسماء الأول، وبعدها احتياطي (نفس البطولة + نفس ميعاد البداية تقريباً + فريق واحد مرشح)
+   عشان أسماء ESPN الإنجليزي اللي مش في القاموس (زي Hertha Berlin) كانت بتضيّع الهدف على الكارت */
+function lvN(s){ return normN(s).replace(/[ٱ]/g, "ا").replace(/[ىي]/g, "ي").replace(/ة/g, "ه").replace(/[ؤئء]/g, "").replace(/ـ/g, ""); }
+/* تطبيع أعم لأي فريق: بيشيل "ال" في الأول وكلمات إنجليزية زيادة زي Town/FC/City، ويوحّد الهمزات والياء والتاء المربوطة والتشكيل */
+function lvN2(s){
+  let x = lvN(s).replace(/\b(town|fc|afc|cf|sc|club|city|united|utd|sporting|sport)\b/g, "");
+  x = x.replace(/^ال/, "");
+  return x;
+}
+/* مقارنة اسم البطولة: بتتجاهل فروق الهمزات وكلمة "كأس/دوري" في الأول، عشان اسم البطولة اللي بيكتبه الأدمن مش لازم يطابق حرف بحرف */
+function lvLg(s){ return lvN(String(s || "").replace(/^(كأس|كاس|دوري|الدوري|بطولة|بطوله)\s+/, "")); }
+/* فرق ESPN/الأسماء اللي مش في قاموس الفرق: بنضيفها هنا بالإنجليزي → العربي، عشان الاسم العربي يفضل عربي في كل حتة */
+const LV_ALIAS = {"herthaberlin":"هرتا برلين","herthabsc":"هرتا برلين","svdarmstadt98":"دارمشتات 98","darmstadt98":"دارمشتات 98","holsteinkiel":"هولشتاين كيل","bayernmunich":"بايرن ميونخ","bayernmunchen":"بايرن ميونخ","ipswichtown":"إيبسويتش تاون","coventrycity":"كوفنتري سيتي","internazionale":"إنتر ميلان","intermilan":"إنتر ميلان","genoa":"جنوى","modernsport":"مودرن سبورت","pyramidsfc":"بيراميدز","pyramids":"بيراميدز","elgouna":"الجونة","ceramicacleopatra":"سيراميكا كيلوباترا","enppi":"إنبي","smouha":"سموحة","talaeaelgaish":"طلائع الجيش","wadidegla":"وادي دجلة","alittihad":"الاتحاد السكندري","alittihadalexandria":"الاتحاد السكندري","petrojet":"بتروجيت","almasry":"المصري","alahly":"الأهلي","zamalek":"الزمالك","ismaily":"الإسماعيلي","haraselhodoud":"حرس الحدود","baladeyetelmahalla":"بلدية المحلة","ghazlelmahalla":"غزل المحلة","nationalbankofegypt":"البنك الأهلي","zed":"زد","elsekka":"السكة الحديد","konyaspor":"قونيا سبور","karabukspor":"كارابوك سبور"};
+function lvAl(en){ try { const k = lvN2(en); return LV_ALIAS[k] || LV_ALIAS[lvN(en)] || ""; } catch (e) { return ""; } }
+function lvDist(a, b){
+  const n = a.length, m = b.length; if (!n || !m) return 99; if (Math.abs(n - m) > 3) return 99;
+  let prev = new Array(m + 1); for (let j = 0; j <= m; j++) prev[j] = j;
+  for (let i = 1; i <= n; i++){
+    const cur = [i];
+    for (let j = 1; j <= m; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[m];
+}
+/* تشابه اسمين: 3 = نفس الاسم، 2 = واحد جزء من التاني أو فرق حرفين، 1 = فرق حرف، 0 = مختلف */
+function lvSim(a, b){
+  const x = lvN2(a), y = lvN2(b);
+  if (!x || !y) return 0;
+  if (x === y) return 3;
+  if (x.length >= 4 && y.length >= 4 && (x.indexOf(y) === 0 || y.indexOf(x) === 0)) return 2;
+  const d = lvDist(x, y);
+  if (x.length >= 6 && y.length >= 6 && d <= 2) return 2;
+  return d <= 1 ? 1 : 0;
+}
+function lvFind(u){
+  const k = u.h + "|" + u.a;
+  /* أقوى مطابقة: رقم حدث ESPN */
+  if (u.eid){ const e = MATCHES.find(x => x && String(x.eid || "") === String(u.eid)); if (e) return e; }
+  /* مطابقة الأسماء بالتشابه: بتغطي فروق الكتابة (ميونخ/ميونيخ، إيبسويتش/ايبسويتش) والأسماء اللي مش في القاموس */
+  let best = null, bs = 0, tie = false;
+  MATCHES.forEach(x => {
+    if (!x) return;
+    const same = x._lvk === k;
+    if (!same){
+      if (x._lv || x.ended || lvManual(x)) return;
+      if (u.lg && lvLg(x.league) !== lvLg(u.lg)) return;
+      const t = new Date(x.time).getTime();
+      if (isNaN(t) || Math.abs(t - u.t) > 30 * 60000) return;
+    }
+    const sc = lvSim(x.home, u.h) + lvSim(x.away, u.a) + (same ? 1 : 0);
+    if (sc > bs){ bs = sc; best = x; tie = false; } else if (sc === bs && sc > 0) tie = true;
+  });
+  if (best && bs >= 2 && !tie) return best;
+  const hit = MATCHES.find(x => x && lvN(x.home) === lvN(u.h) && lvN(x.away) === lvN(u.a) && Math.abs(new Date(x.time) - u.t) < 864e5);
+  return hit || null;
 }
 function lvIngest(u){
   const i = LV.upd.findIndex(x => x.h === u.h && x.a === u.a);
   if (i >= 0) LV.upd[i] = u; else LV.upd.push(u);
   try { lvSave(); } catch (e) {}
   /* وقت الماتش: بنطابق على الفريقين + إن الماتش بدأ فعلاً وفي نفس اليوم تقريباً (TheSportsDB مابيدّيش وقت البداية في livescore) */
-  const m = MATCHES.find(x => x && normN(x.home) === u.h && normN(x.away) === u.a && Math.abs(new Date(x.time) - u.t) < 864e5);
+  const m = lvFind(u);
+  if (m) m._lvk = u.h + "|" + u.a;
   return !!(m && lvSet(m, u));
 }
 function lvReapply(){
   let ch = false;
-  LV.upd.forEach(u => { const m = MATCHES.find(x => x && normN(x.home) === u.h && normN(x.away) === u.a && Math.abs(new Date(x.time) - u.t) < 864e5); if (m && lvSet(m, u)) ch = true; });
+  LV.upd.forEach(u => { const m = lvFind(u); if (m){ m._lvk = u.h + "|" + u.a; if (lvSet(m, u)) ch = true; } });
   return ch;
 }
 function lvOff(){
@@ -2200,20 +2290,68 @@ function lvOff(){
 function lvMin(st){
   const n = String(st.type && st.type.name || "");
   if (/HALFTIME/i.test(n)) return "استراحة";
-  const c = String(st.displayClock || "").trim();
+  let c = String(st.displayClock || "").trim();
+  if (!c || c === "0'"){
+    const d = String((st.type && (st.type.shortDetail || st.type.detail)) || "");
+    const g = /(\d{1,3})'/.exec(d);
+    c = g ? g[1] + "'" : "";
+  }
   return c && c !== "0'" ? c : "";
 }
 async function lvTick(){
-  if (LV.busy || DF.off || DEMO || dfAdminOpen() || document.hidden || Date.now() < LV.next) return;
+  if (LV.busy || DF.off || DEMO || dfAdminOpen() || document.hidden) return;
   const cs = lvCands(); if (!cs.length) return;
   LV.busy = true;
   try {
     const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN;
-    const ar = en => { const a = rev && rev.get(nmf(en)); return a || String(en); };
-    const keys = [...new Set(cs.filter(m => LV_SLUG[m.league]).map(m => LV_SLUG[m.league] + "|" + fxCairo(new Date(m.time).getTime()).slice(0, 10).replace(/-/g, "")))];
+    const ar = en => { const a = (rev && rev.get(nmf(en))) || lvAl(en); return a || String(en); };
     let changed = false;
+    /* ===== TheSportsDB: أي بطولة ESPN مابيغطيهاش (المصري وكأس العاصمة) أو اسمها مش في قاموس البطولات.
+       بنجيب لايف سكور واحد لكل ماتشات كورة، ونربط بالأسماء العربية أو بالبطولة. لو ESPN بيغطي نفس البطولة، ESPN هو اللي بيكسب. ===== */
+    if (Date.now() >= LV.sdbNext && cs.some(m => LV_SDB[m.league] || !LV_SLUG[m.league])){
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+      let j = null;
+      try { const r = await fetch("https://www.thesportsdb.com/api/v1/json/123/livescore.php?s=Soccer", {signal: ctl.signal, cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); j = await r.json(); }
+      catch (e) { LV.sdbNext = Date.now() + 3 * 6e4; }
+      clearTimeout(to);
+      const ids = Object.values(LV_SDB);
+      for (const e of (j && j.livescore) || []){
+        try {
+          if (!e) continue;
+          const lgAr = LV_SDBR[String(e.strLeague || "").trim()] || (ids.indexOf(String(e.idLeague)) >= 0 ? (Object.keys(LV_SDB).find(x => LV_SDB[x] === String(e.idLeague)) || "") : "");
+          if (lgAr && LV_SLUG[lgAr]) continue;   /* البطولة دي ESPN بيغطيها = ESPN هو المصدر */
+          const sh = parseInt(e.intHomeScore, 10), sa = parseInt(e.intAwayScore, 10); if (isNaN(sh) || isNaN(sa)) continue;
+          const stt = String(e.strStatus || "").toUpperCase();
+          if (!stt || stt === "NS" || /^(PST|CANC|ABD|SUSP|TBD|AWD|WO)/.test(stt)) continue;
+          const state = /^(FT|AET|AP|PEN)$/.test(stt) ? "post" : "in";
+          const pr = String(e.strProgress || "").trim();
+          const min = state === "in" ? (stt === "HT" ? "استراحة" : (pr && /^\d/.test(pr) ? pr + "'" : "")) : "";
+          const ae = n => LV_EGN[n] || ar(n);
+          const hn = ae(e.strHomeTeam), an = ae(e.strAwayTeam);
+          /* بطولة مش معروفة عندنا: بناخد الحدث بس لو الفريقين اتعرّفوا بالعربي، عشان مانكدّسش ماتشات مالهاش لازمة */
+          if (!lgAr && (String(hn) === String(e.strHomeTeam) || String(an) === String(e.strAwayTeam))) continue;
+          let t = Date.now();
+          try { const d0 = String(e.dateEvent || ""), tm = String(e.strEventTime || ""); if (/^\d{4}-\d{2}-\d{2}$/.test(d0) && /^\d{2}:\d{2}/.test(tm)){ const p0 = Date.parse(d0 + "T" + tm.slice(0, 8) + "Z"); if (!isNaN(p0)) t = p0; } } catch (x) {}
+          const u = {h: normN(hn), a: normN(an), t: t, sh, sa, state, min, at: Date.now(), lg: lgAr, eid: ""};
+          if (lvIngest(u)) changed = true;
+        } catch (x) {}
+      }
+    }
+    /* ===== ESPN: بنسأل سكوربورد البطولة في يوم المباراة (بتوقيت القاهرة وUTC لو مختلفين) ===== */
+    if (Date.now() >= LV.next){
+    const keySet = new Set();
+    cs.forEach(m => {
+      const slug = LV_SLUG[m.league]; if (!slug) return;
+      const t = new Date(m.time).getTime(); if (isNaN(t)) return;
+      const cai = fxCairo(t).slice(0, 10).replace(/-/g, "");
+      keySet.add(slug + "|" + cai);
+      const utc = new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
+      if (utc !== cai) keySet.add(slug + "|" + utc);
+    });
+    const keys = [...keySet];
     for (const k of keys){
       const sp = k.split("|");
+      const lgAr = Object.keys(LV_SLUG).find(x => LV_SLUG[x] === sp[0]) || "";
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
       let j = null;
       try { const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + sp[0] + "/scoreboard?dates=" + sp[1], {signal: ctl.signal, cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); j = await r.json(); }
@@ -2226,34 +2364,37 @@ async function lvTick(){
         const h = (c.competitors || []).find(x => x.homeAway === "home"), a = (c.competitors || []).find(x => x.homeAway === "away");
         if (!h || !a || !h.team || !a.team) continue;
         const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10); if (isNaN(sh) || isNaN(sa)) continue;
-        const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: Date.parse(ev.date || c.date), sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now()};
+        try { window.EN_TEAM[normN(ar(h.team.displayName || h.team.name))] = h.team.displayName || h.team.name; window.EN_TEAM[normN(ar(a.team.displayName || a.team.name))] = a.team.displayName || a.team.name; } catch (e) {}
+        const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: Date.parse(ev.date || c.date), sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now(), lg: lgAr, eid: String(ev.id || "")};
         if (isNaN(u.t)) continue;
         if (lvIngest(u)) changed = true;
       }
     }
-    if (cs.some(m => LV_SDB[m.league])){
-      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
-      let j = null;
-      try { const r = await fetch("https://www.thesportsdb.com/api/v1/json/123/livescore.php?s=Soccer", {signal: ctl.signal, cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); j = await r.json(); }
-      catch (e) { LV.next = Date.now() + 5 * 60000; }
-      clearTimeout(to);
-      const ids = Object.values(LV_SDB);
-      for (const e of (j && j.livescore) || []){
-        try {
-          if (!e || ids.indexOf(String(e.idLeague)) < 0) continue;
-          const sh = parseInt(e.intHomeScore, 10), sa = parseInt(e.intAwayScore, 10); if (isNaN(sh) || isNaN(sa)) continue;
-          const stt = String(e.strStatus || "").toUpperCase();
-          if (!stt || stt === "NS" || /^(PST|CANC|ABD|SUSP|TBD|AWD|WO)/.test(stt)) continue;
-          const state = /^(FT|AET|AP|PEN)$/.test(stt) ? "post" : "in";
-          const pr = String(e.strProgress || "").trim();
-          const min = state === "in" ? (stt === "HT" ? "استراحة" : (pr && /^\d/.test(pr) ? pr + "'" : "")) : "";
-          const ae = n => LV_EGN[n] || ar(n);
-          const u = {h: normN(ae(e.strHomeTeam)), a: normN(ae(e.strAwayTeam)), t: Date.now(), sh, sa, state, min, at: Date.now()};
-          if (lvIngest(u)) changed = true;
-        } catch (x) {}
+    }
+    /* ===== لسه فيه كارت مباشر مالوش مصدر (بطولة مش في القاموس)؟ بنسأل سكوربورد "كل البطولات" ونطابق بالأسماء ===== */
+    if (Date.now() >= LV.allNext && cs.some(m => !m._lv && !lvManual(m))){
+      LV.allNext = Date.now() + 2 * 6e4;
+      const need = [];
+      cs.forEach(m => { if (m._lv || lvManual(m)) return; const t = new Date(m.time).getTime(); if (isNaN(t)) return; const d = fxCairo(t).slice(0, 10).replace(/-/g, ""); if (need.indexOf(d) < 0) need.push(d); });
+      for (const d of need){
+        let j = null;
+        try { const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=" + d, {cache: "no-store"}); if (r.ok) j = await r.json(); } catch (e) {}
+        for (const ev of (j && j.events) || []){
+          try {
+            const c = (ev.competitions && ev.competitions[0]) || {}, st = (c.status && c.status.type) ? c.status : (ev.status || {});
+            const state = st.type && st.type.state;
+            if (state !== "in" && !(state === "post" && st.type.completed !== false)) continue;
+            const h = (c.competitors || []).find(x => x.homeAway === "home"), a = (c.competitors || []).find(x => x.homeAway === "away");
+            if (!h || !a || !h.team || !a.team) continue;
+            const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10); if (isNaN(sh) || isNaN(sa)) continue;
+            const t0 = Date.parse(ev.date || c.date); if (isNaN(t0)) continue;
+            const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: t0, sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now(), lg: "", eid: String(ev.id || "")};
+            if (lvIngest(u)) changed = true;
+          } catch (e) {}
+        }
       }
     }
-    if (changed){ listSig = ""; lastSig = ""; slSig = ""; try { render(); } catch (e) {} try { slSync(); } catch (e) {} }
+    if (changed){ listSig = ""; lastSig = ""; slSig = ""; try { render(); } catch (e) {} try { slSync(); } catch (e) {} try { slMinUpd(); } catch (e) {} }
   } catch (e) {}
   finally { LV.busy = false; }
 }
@@ -2270,26 +2411,44 @@ function dfGet(u){ return fetch(u, {cache: "no-store"}).then(r => r.ok ? r.json(
    وأي معلومات كتبتها بإيدك في المباراة (info) بتتقدّم على بيانات ESPN =====*/
 var EI = {cache: {}, link: {}, cur: null, timer: null, last: 0, busy: false, sig: {}};
 const EI_API = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
-function eiArName(en){ const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN; const a = rev && rev.get(nmf(en)); return a || String(en); }
+function eiArName(en){ const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN; const a = (rev && rev.get(nmf(en))) || lvAl(en); return a || String(en); }
 function eiDay(ms){ return fxCairo(ms).slice(0, 10).replace(/-/g, ""); }
 function eiFind(m){
   if (m.eid && m.eslug) return Promise.resolve({id: String(m.eid), slug: String(m.eslug)});
-  const slug = LV_SLUG[m.league]; if (!slug) return Promise.resolve(null);
   const key = mKey(m); if (EI.link[key] !== undefined) return Promise.resolve(EI.link[key]);
   const t = new Date(m.time).getTime(); if (isNaN(t)) return Promise.resolve(null);
-  const days = []; [t, t - 864e5].forEach(x => { const d = eiDay(x); if (days.indexOf(d) < 0) days.push(d); });
-  const h = normN(m.home), a = normN(m.away);
-  return Promise.all(days.map(d => dfGet(EI_API + slug + "/scoreboard?dates=" + d))).then(rs => {
+  /* 1) رقم الحدث من البول نفسه (مجاني ومظبوط) */
+  try {
+    const lk = m._lvk || "";
+    const u = LV.upd.find(x => (lk && (x.h + "|" + x.a) === lk) || (lvSim(x.h, m.home) + lvSim(x.a, m.away) >= 3));
+    if (u && u.eid){ const r = {id: String(u.eid), slug: "all"}; EI.link[key] = r; return Promise.resolve(r); }
+  } catch (e) {}
+  const h = m.home, a = m.away;
+  const scan = (j, slug) => {
     let hit = null;
-    rs.forEach(j => ((j && j.events) || []).forEach(ev => {
+    ((j && j.events) || []).forEach(ev => {
       try {
         const c = ev.competitions[0].competitors, ho = c.find(x => x.homeAway === "home"), aw = c.find(x => x.homeAway === "away");
-        const hn = normN(eiArName(ho.team.displayName)), an = normN(eiArName(aw.team.displayName));
-        if (hn === h && an === a && Math.abs(Date.parse(ev.date) - t) < 36e5 * 30) hit = ev.id;
+        const hn = eiArName(ho.team.displayName), an = eiArName(aw.team.displayName);
+        const sc = lvSim(hn, h) + lvSim(an, a) + lvSim(an, h) + lvSim(hn, a);
+        const dt = Math.abs(Date.parse(ev.date) - t);
+        if (sc >= 3 && dt < 36e5 * 8 && (!hit || sc > hit.sc)) hit = {id: ev.id, slug: slug, sc: sc};
       } catch (e) {}
-    }));
-    const r = hit ? {id: String(hit), slug: slug} : null;
-    EI.link[key] = r; return r;
+    });
+    return hit;
+  };
+  const days = []; [t, t - 864e5].forEach(x => { const d = eiDay(x); if (days.indexOf(d) < 0) days.push(d); });
+  const slug = LV_SLUG[m.league];
+  const step1 = slug ? Promise.all(days.map(d => dfGet(EI_API + slug + "/scoreboard?dates=" + d))).then(rs => { let hit = null; rs.forEach(j => { const x = scan(j, slug); if (x && (!hit || x.sc > hit.sc)) hit = x; }); return hit; }) : Promise.resolve(null);
+  return step1.then(hit => {
+    if (hit) return hit;
+    /* 2) مفيش في البطولة المتوقعة: بنسأل كل البطولات في نفس اليوم ونطابق بالأسماء */
+    return Promise.all(days.map(d => dfGet(EI_API + "all/scoreboard?dates=" + d))).then(rs => {
+      let h2 = null; rs.forEach(j => { const x = scan(j, "all"); if (x && (!h2 || x.sc > h2.sc)) h2 = x; }); return h2;
+    });
+  }).then(hit => {
+    const out = hit ? {id: String(hit.id), slug: hit.slug} : null;
+    EI.link[key] = out; return out;
   });
 }
 function eiMap(j, m){
@@ -2299,7 +2458,7 @@ function eiMap(j, m){
   let a = hr, b = ar;
   try {
     const n1 = normN(eiArName(hr.team.displayName)), n2 = normN(eiArName(ar.team.displayName));
-    if (n1 === normN(m.away) && n2 === normN(m.home)){ a = ar; b = hr; }
+    if (lvSim(n1, m.away) + lvSim(n2, m.home) > lvSim(n1, m.home) + lvSim(n2, m.away)){ a = ar; b = hr; }
   } catch (e) {}
   const col = r => {
     const pl = (r.roster || []).filter(x => x && x.athlete && x.athlete.displayName);
@@ -2334,6 +2493,8 @@ function eiMap(j, m){
     } catch (e) {}
   });
   ev.sort((x, y) => x._s - y._s); ev.forEach(x => { delete x._s; });
+  let gh = 0, ga = 0;
+  ev.forEach(x => { if (x.t === "goal"){ if (x.side === 1) gh++; else ga++; x.sh = gh; x.sa = ga; } });
   if (!home && !away && !ev.length) return null;
   const o = {events: ev};
   if (home || away){ o.home = home || {st: []}; o.away = away || {st: []}; }
@@ -3140,7 +3301,40 @@ function mcTime(m){
   return new Intl.DateTimeFormat("en-US", o).format(d).replace(/\s/g, " ");
 }
 /* اسم الفريق للعرض: لو متخزّن بالإنجليزي بنعرضه بالعربي من القاموس (الاسم المتخزّن نفسه ما بيتغيّرش) */
-function dispTeam(n){ try { return (window.arTeam && n) ? (window.arTeam(String(n)) || n) : n; } catch (e) { return n; } }
+/* ===== تبديل أسماء الفرق عربي/إنجليزي كل 10 ثواني: كل فريق لازم يكون له اسم إنجليزي،
+   ولو مفيش في القاموس بنجيبه من خريطة بديلة أو من اسم المصدر، وآخر حل نكتبه بحروف إنجليزية ===== */
+var NS = {en: false, on: true};
+const LV_EN = {"هرتابرلين":"Hertha Berlin","دارمشتات98":"Darmstadt 98","دارمشتات":"Darmstadt 98","هولشتاينكيل":"Holstein Kiel","بايرنميونخ":"Bayern Munich","بايرنميونيخ":"Bayern Munich","ايبسويتشتاون":"Ipswich Town","كوفنتريسيتي":"Coventry City","كوفنتري":"Coventry City","انترميلان":"Inter Milan","جنوى":"Genoa","بيراميدز":"Pyramids","مودرنسبورت":"Modern Sport","الجونه":"El Gouna","سيراميكاكيلوباترا":"Ceramica Cleopatra","انبي":"ENPPI","سموحه":"Smouha","طلائعالجيش":"Tala'ea El Gaish","واديدجله":"Wadi Degla","الاتحادالسكندري":"Al Ittihad Alexandria","بتروجيت":"Petrojet","المصري":"Al Masry","الاهلي":"Al Ahly","الزمالك":"Zamalek","الاسماعيلي":"Ismaily","حرسالحدود":"Haras El Hodoud","بلديهالمحله":"Baladeyet El Mahalla","غزلالمحله":"Ghazl El Mahalla","البنكالاهلي":"National Bank of Egypt","زد":"ZED","السكهالحديد":"El Sekka El Hadid","قونياسبور":"Konyaspor","كارابوكسبور":"Karabukspor","ريالمدريد":"Real Madrid","برشلونه":"Barcelona","برشلونة":"Barcelona","مانشسترسيتي":"Manchester City","مانشستر يونايتد":"Manchester United","ليفربول":"Liverpool","ارسنال":"Arsenal","تشيلسي":"Chelsea","توتنهام":"Tottenham","نيوكاسل":"Newcastle","استونفيلا":"Aston Villa","برايتون":"Brighton","وستهام":"West Ham","ايفرتون":"Everton","دورتموند":"Borussia Dortmund","لايبزيج":"RB Leipzig","ليفركوزن":"Bayer Leverkusen","باريسسانجيرمان":"Paris Saint-Germain","مارسيليا":"Marseille","ليون":"Lyon","موناكو":"Monaco","يوفنتوس":"Juventus","ميلان":"AC Milan","نابولي":"Napoli","روما":"Roma","لاتسيو":"Lazio","اتلتيكومدريد":"Atletico Madrid","اشبيليه":"Sevilla","فالنسيا":"Valencia","بيتيس":"Real Betis","الهلال":"Al Hilal","النصر":"Al Nassr","الاتحاد":"Al Ittihad","الاهليالسعودي":"Al Ahly","بنفيكا":"Benfica","بورتو":"Porto","سبورتينجلشبونه":"Sporting CP","اياكس":"Ajax","فينورد":"Feyenoord","سيلتيك":"Celtic","رينجرز":"Rangers","فنربخشه":"Fenerbahce","غلطةسراي":"Galatasaray","بشكتاش":"Besiktas","الترجي":"Esperance","الوداد":"Wydad","الرجاء":"Raja"};
+window.EN_TEAM = {};
+const TR_AR = {"ا":"a","أ":"a","إ":"e","آ":"a","ب":"b","ت":"t","ث":"th","ج":"g","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"o","ي":"i","ى":"a","ة":"a","ء":"","ؤ":"o","ئ":"e"};
+function trAr(s){
+  let out = "";
+  String(s || "").split(/(\s+|-)/).forEach(part => {
+    if (/^\s+$/.test(part) || part === "-"){ out += part; return; }
+    let w = "";
+    for (const ch of part) w += (TR_AR[ch] !== undefined ? TR_AR[ch] : ch);
+    if (w) out += w.charAt(0).toUpperCase() + w.slice(1);
+  });
+  return out.trim() || String(s || "");
+}
+function enTeam(n){
+  const s = String(n || "").trim(); if (!s) return s;
+  if (!/[\u0600-\u06FF]/.test(s)) return s;   /* إنجليزي أصلاً */
+  const k = lvN(s);
+  const pick = obj => { try { if (obj[k]) return obj[k]; let hit = ""; Object.keys(obj).forEach(x => { if (x && x.length >= 4 && (x.indexOf(k) === 0 || k.indexOf(x) === 0) && (!hit || x.length < hit.length)) hit = x; }); return hit ? obj[hit] : ""; } catch (e) { return ""; } };
+  try {
+    const ks = Object.keys(TL_DICT);
+    const t = TL_DICT[s] || ks.find(a => lvN(a) === k);
+    if (t){ const e = String(TL_DICT[t][0] || "").split("|")[0].trim(); if (e) return e; }
+    let hit = "";
+    ks.forEach(a => { const x = lvN(a); if (x && x.length >= 4 && (x.indexOf(k) === 0 || k.indexOf(x) === 0) && (!hit || x.length < hit.length)) hit = a; });
+    if (hit){ const e = String(TL_DICT[hit][0] || "").split("|")[0].trim(); if (e) return e; }
+  } catch (e) {}
+  let r = pick(LV_EN); if (r) return r;
+  r = pick(window.EN_TEAM || {}); if (r) return r;
+  return trAr(s);
+}
+function dispTeam(n){ try { if (NS.on && NS.en) return enTeam(n); return (window.arTeam && n) ? (window.arTeam(String(n)) || n) : n; } catch (e) { return n; } }
 function mcTeam(name, logo){
   name = dispTeam(name);
   const d = document.createElement("div"); d.className = "mc-tm";
@@ -3155,7 +3349,7 @@ function mcTeam(name, logo){
     loadLogo(l, lu0, () => { l.remove(); if (!ph.isConnected) w.appendChild(ph); });
     w.appendChild(l);
   }
-  const n = document.createElement("span"); n.className = "mc-n"; n.textContent = name || "";
+  const n = document.createElement("span"); n.className = "mc-n" + (NS.on && NS.en ? " nen" : ""); n.textContent = name || "";
   d.append(w, n);
   return d;
 }
@@ -3481,12 +3675,12 @@ function slTeam(name, logo){
     loadLogo(l, lu0, () => { l.remove(); if (!ph.isConnected) w.appendChild(ph); });
     w.appendChild(l);
   }
-  const n = document.createElement("span"); n.className = "sl-n"; n.textContent = name || "";
+  const n = document.createElement("span"); n.className = "sl-n" + (NS.on && NS.en ? " nen" : ""); n.textContent = name || "";
   d.append(w, n);
   return d;
 }
 function slSlide(m, i){
-  const el = document.createElement("div"); el.className = "sl-s";
+  const el = document.createElement("div"); el.className = "sl-s"; el.dataset.i = i;
   const done = stateOf(m) === "ended", live = isLive(m) || (!!m._live && !done), cd = isCountdown(m) && !live;
   const okv = v => v !== null && v !== undefined && v !== "";
   const score = (okv(m.scoreHome) && okv(m.scoreAway)) ? (m.scoreHome + " - " + m.scoreAway) : "";
@@ -3500,7 +3694,7 @@ function slSlide(m, i){
   const mid = document.createElement("div"); mid.className = "sl-mid";
   const tm = document.createElement("div"); tm.className = "sl-time";
   if (cd){ const t = new Date(m.time).getTime(); tm.classList.add("cdn"); tm.dataset.t = t; tm.textContent = cdText(t - Date.now()); }
-  else if (done || (live && score)){ tm.classList.add("rs"); tm.textContent = score || "0 - 0"; }
+  else if (done || live){ tm.classList.add("rs"); tm.textContent = score || "0 - 0"; }
   else tm.textContent = mcTime(m);
   const can = (stateOf(m) === "open" && !noteOf(m)) || (cd && hasSrc(m));
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "sl-btn";
@@ -3522,6 +3716,22 @@ function slSlide(m, i){
   mid.append(tw, btn);
   el.append(head, row, mid);
   return el;
+}
+/* تحديث النتيجة والدقيقة في السلايدر من غير ما نعيد بناء الشريحة (نفس منطق الكارت الرئيسي) */
+function slMinUpd(){
+  try {
+    const t = $("#slt"); if (!t) return;
+    const okv = v => v !== null && v !== undefined && v !== "";
+    [].forEach.call(t.children, el => {
+      const m = MATCHES[+el.dataset.i]; if (!m) return;
+      const live = isLive(m) || (!!m._live && stateOf(m) !== "ended");
+      if (!live) return;
+      const b = el.querySelector(".bclive");
+      if (b){ const txt = "مباشر الآن" + (liveMin(m) ? " · " + liveMin(m) : ""); if (b.textContent !== txt) b.innerHTML = "<i></i>" + txt; }
+      const tm = el.querySelector(".sl-time");
+      if (tm){ const sc = (okv(m.scoreHome) && okv(m.scoreAway)) ? (m.scoreHome + " - " + m.scoreAway) : "0 - 0"; if (tm.textContent !== sc){ tm.classList.add("rs"); tm.textContent = sc; } }
+    });
+  } catch (e) {}
 }
 function slDots(){
   document.querySelectorAll("#sl .sl-dots i").forEach((d, k) => d.classList.toggle("on", k === slIdx));
@@ -3678,12 +3888,39 @@ var PRE = {t: null, m: null};
 function pvUrl(m){
   let u = m && m.pv ? String(m.pv).trim() : "";
   if (!u && SETTINGS.pvOn && SETTINGS.pvUrl) u = String(SETTINGS.pvUrl).trim();
-  return u ? logoUrl(u) : "";
+  if (!u) return "";
+  /* تنظيف الرابط من غير تحويل جوجل درايف لصورة مصغّرة (ده كان بيكسر فيديو الدرايف) */
+  u = u.replace(/&amp;/g, "&");
+  if (u.startsWith("//")) u = "https:" + u;
+  if (location.protocol === "https:" && u.startsWith("http://")) u = "https://" + u.slice(7);
+  return u;
 }
 function pvEmbed(u){
-  const yt = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i.exec(u);
+  const yt = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/i.exec(u);
   if (yt) return {iframe: true, src: "https://www.youtube.com/embed/" + yt[1] + "?autoplay=1&mute=1&loop=1&playlist=" + yt[1] + "&controls=0&modestbranding=1&playsinline=1&rel=0"};
-  return {iframe: false, src: u};
+  const vm = /vimeo\.com\/(?:video\/)?(\d{6,})/i.exec(u);
+  if (vm) return {iframe: true, src: "https://player.vimeo.com/video/" + vm[1] + "?autoplay=1&muted=1&loop=1&background=1"};
+  const dm = /dailymotion\.com\/(?:video\/|embed\/video\/)([\w]+)/i.exec(u);
+  if (dm) return {iframe: true, src: "https://www.dailymotion.com/embed/video/" + dm[1] + "?autoplay=1&mute=1&loop=1"};
+  const gd = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^#]*?id=)([\w-]+)/i.exec(u);
+  if (gd) return {iframe: true, src: "https://drive.google.com/file/d/" + gd[1] + "/preview"};
+  /* تيك توك */
+  const tt = /tiktok\.com\/(?:@[\w.]+\/video|v)\/(\d{8,})/i.exec(u);
+  if (tt) return {iframe: true, src: "https://www.tiktok.com/embed/v2/" + tt[1]};
+  /* فيسبوك */
+  if (/facebook\.com|fb\.watch/i.test(u)) return {iframe: true, src: "https://www.facebook.com/plugins/video.php?autoplay=1&mute=1&href=" + encodeURIComponent(u)};
+  /* انستجرام */
+  const ig = /instagram\.com\/(?:reel|reels|p|tv)\/([\w-]+)/i.exec(u);
+  if (ig) return {iframe: true, src: "https://www.instagram.com/" + (/reels?\//i.test(u) ? "reel" : "p") + "/" + ig[1] + "/embed/"};
+  /* تويتر / إكس */
+  const tw = /(?:twitter|x)\.com\/[\w]+\/status\/(\d+)/i.exec(u);
+  if (tw) return {iframe: true, src: "https://platform.twitter.com/embed/Tweet.html?id=" + tw[1] + "&theme=dark"};
+  /* ستريمبل */
+  const st = /streamable\.com\/(?:e\/)?([\w]+)/i.exec(u);
+  if (st) return {iframe: true, src: "https://streamable.com/e/" + st[1] + "?autoplay=1&loop=1&muted=1"};
+  /* أي رابط تاني: امتداد فيديو معروف → المشغّل، غير كده → إطار */
+  if (/\.(mp4|webm|ogv|ogg|m4v|mov)(\?|#|$)/i.test(u)) return {iframe: false, src: u};
+  return {iframe: true, src: u};
 }
 function pvDraw(pl, m, t0){
   pl.innerHTML = "";
@@ -3792,8 +4029,9 @@ function preStop(){ if (PRE.t){ clearInterval(PRE.t); PRE.t = null; } PRE.m = nu
 let pendingWatch = null;
 try { if (location.hash === "#watch") pendingWatch = sessionStorage.getItem(WKEY); } catch (e) {}
 if (pendingWatch) setTimeout(() => { pendingWatch = null; }, 12000);
+var WT = {m: null};
 function openMatch(i){
-  const m = MATCHES[i]; stopTv();
+  const m = MATCHES[i]; stopTv(); WT.m = m;
   try { sessionStorage.setItem(WKEY, mKey(m)); } catch (e) {}
   setHash("#watch");
   $("#home").classList.add("hide");
@@ -3836,7 +4074,7 @@ function openMatch(i){
 
 function showHome(){
   try { sessionStorage.removeItem(WKEY); } catch (e) {}
-  pendingWatch = null; setHash(""); try { eiStop(); } catch (e) {}
+  pendingWatch = null; setHash(""); try { eiStop(); } catch (e) {} WT.m = null;
   preStop(); stop();
   stopMulti(); $("#multi").classList.add("hide"); $("#nba").classList.add("hide"); stopTv();
   $("#admin").classList.add("hide");
@@ -3850,7 +4088,7 @@ $("#back").onclick = showHome;
 /* تحديث تلقائي: يبدأ البث المباشر وحده عند حلول موعد المباراة (بدون تحديث الصفحة) */
 let lastSig = "";
 function sigNow(){
-  return mode + "|" + filter + "|" + MATCHES.map(m => [stateOf(m), isLive(m) ? 1 : 0, isCountdown(m) ? 1 : 0, preOpen(m) ? 1 : 0, liveMin(m), noteOf(m), dayOffset(m)].join(",")).join(";");
+  return (NS.en ? "en|" : "ar|") + mode + "|" + filter + "|" + MATCHES.map(m => [stateOf(m), isLive(m) ? 1 : 0, isCountdown(m) ? 1 : 0, preOpen(m) ? 1 : 0, liveMin(m), noteOf(m), dayOffset(m), m.scoreHome, m.scoreAway].join(",")).join(";");
 }
 function autoTick(){
   if (document.hidden) return;
@@ -7031,12 +7269,22 @@ function renderInfo(m){
     const p = dEl("div", "dp lu lup"); p.appendChild(luPitch(m, f)); panels.push(["التشكيلة", p]);
   }
   if ((f.events || []).length){
-    const p = dEl("div", "dp");
+    const p = dEl("div", "dp evp");
+    const tl = dEl("div", "evl");
     f.events.forEach(e => {
-      const r = dEl("div", "ev");
-      r.append(dEl("span", "mn", String(e.min) + "'"), dEl("span", "ic", EVI[e.t] || "•"), dEl("span", "", (e.p || "") + (e.n ? " (" + e.n + ")" : "")), dEl("small", "", e.side === 2 ? m.away : m.home));
-      p.appendChild(r);
+      const cls = "evt" + (e.t === "goal" ? " g" : e.t === "yellow" ? " y" : e.t === "red" ? " r" : e.t === "sub" ? " s" : "") + (e.side === 2 ? " a2" : " a1");
+      const r = dEl("div", cls);
+      const tn = e.side === 2 ? m.away : m.home;
+      const ic = dEl("span", "evi", EVI[e.t] || "•"); ic.title = tn || "";
+      const bd = dEl("span", "evb");
+      bd.appendChild(dEl("b", "", e.p || ""));
+      const sub = (e.t === "goal" && e.n) ? e.n : (e.n ? tn + " · " + e.n : tn);
+      if (sub) bd.appendChild(dEl("small", "", sub));
+      r.append(dEl("span", "evm", String(e.min) + "'"), ic, bd);
+      if (e.t === "goal" && e.sh != null) r.appendChild(dEl("span", "evs", e.sh + " - " + e.sa));
+      tl.appendChild(r);
     });
+    p.appendChild(tl);
     panels.push(["الأحداث", p]);
   }
   if ((f.stats || []).length){
@@ -9020,7 +9268,7 @@ if (!DEMO && ["#tv", "#radio", "#nba", "#multi"].includes(location.hash)){
   document.addEventListener("pointerdown", rf, true); document.addEventListener("keydown", rf, true);
   setTimeout(rf, 10000);
 }
-setInterval(() => { applySettings(); if (!$("#home").classList.contains("hide")) render(); }, 15000);
+setInterval(() => { applySettings(); if (!$("#home").classList.contains("hide")) render(); try { slMinUpd(); } catch (e) {} }, 15000);
 if (fbOn){
   initFirebase().catch(() => loadJsonFallback());
   setTimeout(() => { if (!fbDb) loadJsonFallback(); }, 8000);
@@ -9083,7 +9331,7 @@ if (fbOn){
   var sdSel="", sdNSig="", sdSSig="", retry=0, sdUser=0, sdT=null, sdHover=0;
   var mq={matches:true}, mm=window.matchMedia("(max-width:699px)");
   var _rev=null,_revT=0;
-  window.arTeam=function(n){ try{ var now=Date.now(); if(!_rev||now-_revT>10000){_rev=window.fxRev();_revT=now} var a=_rev.get(window.fxNm(n)); return a||n }catch(e){return n} };
+  window.arTeam=function(n){ try{ var now=Date.now(); if(!_rev||now-_revT>10000){_rev=window.fxRev();_revT=now} var a=_rev.get(window.fxNm(n))||lvAl(n); return a||n }catch(e){return n} };
   /* أول رسم للكروت بيحصل قبل ما القاموس يجهز، فكان الاسم الإنجليزي بيفضل لحد أول تغيير. بنعيد الرسم أول ما يجهز */
   setTimeout(function(){ try{ listSig=""; lastSig=""; slSig=""; render(); slSync(); }catch(e){} },0);
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -9283,16 +9531,20 @@ if (fbOn){
     cache={sig:sig,map:m}; return m;
   }
   function on(){ return typeof SETTINGS==="undefined"||SETTINGS.nameSwap!==false }
+  var R0 = window.render, S0 = window.slSync;   /* النسخة الأصلية قبل التغليف، عشان مفيش لفّة لا نهائية */
   function apply(){
     try{
       var cb=document.getElementById("nsOn"); if(cb) cb.checked=on();
-      var en=showEn&&on(), mp=en?map():null;
-      document.querySelectorAll(".mcard:not(.fxc) .mc-n, #sl .sl-n").forEach(function(el){
-        if(!el.dataset.ar) el.dataset.ar=el.textContent;
-        var ar=el.dataset.ar;
-        if(en){ var e=mp.get(normN(ar)); if(e){ if(el.textContent!==e) el.textContent=e; el.classList.add("nen"); return } }
-        if(el.textContent!==ar) el.textContent=ar; el.classList.remove("nen");
-      });
+      /* الحالة بتتحفظ في NS، وكل حاجة بتترسم من جديد فالأسماء بتتقلب في الكروت والسلايدر وهيدر المباراة والتشكيل */
+      NS.on = on(); NS.en = showEn && on();
+      try { listSig = ""; slSig = ""; lastSig = ""; } catch (e) {}
+      if (typeof R0 === "function") try { R0(); } catch (e) {}
+      if (typeof S0 === "function") try { S0(); } catch (e) {}
+      try {
+        var wt = document.getElementById("watch");
+        if (WT.m && wt && !wt.classList.contains("hide")){ teamsRow(document.getElementById("wt"), WT.m, xNode()); renderInfo(WT.m); }
+        else if (typeof EI !== "undefined" && EI.cur) renderInfo(EI.cur);
+      } catch (e) {}
     }catch(e){}
   }
   function tick(){
@@ -9303,7 +9555,7 @@ if (fbOn){
   }
   ["render","slSync"].forEach(function(n){
     var f=window[n]; if(typeof f!=="function") return;
-    window[n]=function(){ var r=f.apply(this,arguments); apply(); return r };
+    window[n]=function(){ var r=f.apply(this,arguments); try{ NS.on=on(); NS.en=showEn&&on() }catch(e){} return r };
   });
   var cb=document.getElementById("nsOn");
   if(cb) cb.onchange=function(){ SETTINGS.nameSwap=cb.checked; if(!cb.checked) showEn=false; try{ persistSettings() }catch(e){} apply() };
