@@ -510,12 +510,21 @@ function sdbRow(e, comp, fromDay, toDay) {
 /* مباريات بطولة واحدة                                                 */
 /* ------------------------------------------------------------------ */
 async function fixturesFor(comp, days, fromDay, toDay) {
-  const rows = [], seen = new Set(), errors = [];
+  const rows = [], seen = new Map(), errors = [];
   let ok = 0, via = comp.espn ? "ESPN" : "TheSportsDB";
 
   const push = (row, key) => {
     if (!row) return;
-    if (key) { if (seen.has(key)) return; seen.add(key); }
+    if (key) {
+      if (seen.has(key)) {
+        // نفس المباراة جت مرتين (مثلاً من "الجاية" ومن "الجولة"): لو النسخة الجديدة خلصت بنتيجتها
+        // والقديمة لسه من غير نتيجة، بنستبدلها. قبل كده الأولى كانت بتكسب ونتيجة الماتش بتضيع.
+        const i = seen.get(key);
+        if (row.ended && !rows[i].ended) rows[i] = row;
+        return;
+      }
+      seen.set(key, rows.length);
+    }
     rows.push(row);
   };
 
