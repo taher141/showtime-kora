@@ -165,7 +165,20 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 18px;border-radius:10px;z-index:20;font-weight:700;max-width:90%;text-align:center}
 #atp{background:#111;border-radius:10px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:8px}
 #atp video,#atp iframe{width:100%;height:100%;border:0;background:#000}
-.tk{display:flex;align-items:stretch;background:#111;border-bottom:0;overflow:hidden;height:32px}
+.tk{display:flex;align-items:stretch;background:#111;border-bottom:0;overflow:hidden;height:32px;position:relative}
+/* شريط هدف مؤقت فوق الشريط: جووووول + GOAL + الفريق والنتيجة */
+.gfl{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;gap:8px;padding:0 10px;overflow:hidden;color:#fff;
+  background:linear-gradient(90deg,#0b8bfb,#0a3fb0);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);pointer-events:none}
+.gfl.on{display:flex;animation:gfIn .22s ease-out,gfPulse .9s ease-in-out 2}
+.gfl .gfb{font-size:14px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.gfl .gfa{font-size:15px;font-weight:900;letter-spacing:.3px;text-shadow:0 1px 3px rgba(0,0,0,.3);white-space:nowrap}
+.gfl .gfe{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:1.6px;padding:1px 5px;border:1px solid rgba(255,255,255,.5);border-radius:5px;opacity:.95}
+.gfl .gfs{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;opacity:.97}
+.gfl .gfs b{direction:ltr;unicode-bidi:isolate;margin-inline-start:4px;font-variant-numeric:tabular-nums}
+.gfl.gff{position:fixed;top:0;left:0;right:0;height:32px;box-sizing:border-box;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+@keyframes gfIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+@keyframes gfPulse{0%,100%{transform:scale(1)}45%{transform:scale(1.035)}}
+@media(max-width:699px){.gfl{gap:6px;padding:0 8px}.gfl .gfa{font-size:14px}.gfl .gfs{font-size:12px}}
 .tkl{flex:none;display:flex;align-items:center;gap:8px;background:#dc2626;color:#fff;font-weight:900;font-size:13px;padding:0 12px;position:relative;z-index:2;box-shadow:0 0 10px rgba(0,0,0,.5)}
 .tkl i{width:7px;height:7px;border-radius:50%;background:#fff;animation:bl 1.2s ease-in-out infinite}
 .tkt2{display:flex;flex-direction:column;align-items:center;line-height:1.1}
@@ -1602,6 +1615,10 @@ img.pl.sq{object-fit:contain;background:transparent;border:0;border-radius:0;pad
 .tr .sb.bein img{height:24px;width:auto;max-width:160px;object-fit:contain;background:transparent;border:0;padding:0;box-shadow:none}
 .tr .sb.bein img.pl{height:auto;max-height:24px;max-width:160px}
 .tr .sb.bein img.tp{height:24px;max-width:160px}
+/* شعار beIN أصغر من باقي القنوات عشان مايبقاش ضخم */
+img.bei{height:14px!important;max-height:14px!important;width:auto!important;max-width:110px!important;object-fit:contain}
+.mc-info .mch img.bei,.mc-info .mch .sb img.bei,.mc-info .mch .t img.bei{height:16px!important;max-height:16px!important;width:auto!important;max-width:120px!important}
+.sb.bein img.bei{height:15px!important;max-height:15px!important;width:auto!important;max-width:110px!important}
 .mc-info .mch img,.mc-info .mch .chl{height:28px!important;max-height:28px!important;width:auto!important;max-width:130px!important;object-fit:contain}
 .mc-info .mch .bein img{height:30px;width:auto;max-width:130px;object-fit:contain}
 .mc-info .bein img.tp{height:auto;max-height:38px;max-width:190px}
@@ -2189,12 +2206,18 @@ const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإ�
 function lvManual(m){ return !m._lv && (!dfEmpty(m.scoreHome) || !dfEmpty(m.scoreAway) || !!m.ended); }
 function lvCands(){
   const now = Date.now();
-  return MATCHES.filter(m => { if (!m || m.ended && !m._lv || lvManual(m)) return false; const t = new Date(m.time).getTime(); return !isNaN(t) && now >= t - 10 * 6e4 && now <= t + 200 * 6e4; });
+  return MATCHES.filter(m => {
+    if (!m || m.ended && !m._lv || lvManual(m)) return false;
+    const t = new Date(m.time).getTime(); if (isNaN(t)) return false;
+    /* البطولات اللي ESPN مابيغطيهاش (المصري وكأس العاصمة) بنفضل نسأل عنها ٧ ساعات بعد البداية عشان النتيجة النهائية توصل */
+    const tail = (LV_SDB[m.league] || !LV_SLUG[m.league]) ? 420 : 200;
+    return now >= t - 10 * 6e4 && now <= t + tail * 6e4;
+  });
 }
 function lvSet(m, u){
   if (lvManual(m)) return false;
   let ch = false;
-  const tkPh = m.scoreHome, tkPa = m.scoreAway, tkWas = !!m.ended;
+  const tkPh = m.scoreHome, tkPa = m.scoreAway, tkWas = !!m.ended, wasBound = !!m._lv;
   if (!m._lv){ m._lv = 1; m._lvb = {ended: m.ended}; }
   const sameSc = String(m.scoreHome) === String(u.sh) && String(m.scoreAway) === String(u.sa);
   if (!sameSc){ m.scoreHome = u.sh; m.scoreAway = u.sa; ch = true; }
@@ -2211,6 +2234,7 @@ function lvSet(m, u){
   }
   try {
     if (!sameSc && /^\d+$/.test(String(tkPh)) && /^\d+$/.test(String(tkPa))) tkPush(m, "goal", +tkPh, +tkPa, u.min);
+    if (wasBound && !sameSc && /^\d+$/.test(String(tkPh)) && /^\d+$/.test(String(tkPa))) goalFlash(m, +tkPh, +tkPa);
     if (u.state === "post" && !tkWas) tkPush(m, "ft");
   } catch (e) {}
   return ch;
@@ -2302,6 +2326,21 @@ function lvMin(st){
   }
   return c && c !== "0'" ? c : "";
 }
+/* TheSportsDB sometimes answers events:null from a browser (free key limit), so try a CORS proxy before giving up */
+async function sdbGet(path){
+  const direct = "https://www.thesportsdb.com/api/v1/json/123/" + path;
+  const ok = j => !!(j && ((j.events && j.events.length) || (j.livescore && j.livescore.length) || j.table || j.teams));
+  try { const r = await fetch(direct, {cache: "no-store"}); if (r.ok){ const j = await r.json(); if (ok(j)) return j; } } catch (e) {}
+  try {
+    const r3 = await fetch("https://r.jina.ai/" + direct, {cache: "no-store"});
+    if (r3.ok){ const tx = await r3.text(); const i = tx.indexOf("{"); if (i >= 0){ const j3 = JSON.parse(tx.slice(i)); if (ok(j3)) return j3; } }
+  } catch (e) {}
+  try {
+    const r2 = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(direct), {cache: "no-store"});
+    if (r2.ok){ const j2 = await r2.json(); if (j2 && ok(j2)) return j2; }
+  } catch (e) {}
+  return null;
+}
 async function lvTick(){
   if (LV.busy || DF.off || DEMO || dfAdminOpen() || document.hidden) return;
   const cs = lvCands(); if (!cs.length) return;
@@ -2315,7 +2354,7 @@ async function lvTick(){
     if (Date.now() >= LV.sdbNext && cs.some(m => LV_SDB[m.league] || !LV_SLUG[m.league])){
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
       let j = null;
-      try { const r = await fetch("https://www.thesportsdb.com/api/v1/json/123/livescore.php?s=Soccer", {signal: ctl.signal, cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); j = await r.json(); }
+      try { j = await sdbGet("livescore.php?s=Soccer"); if (!j) throw new Error("empty"); }
       catch (e) { LV.sdbNext = Date.now() + 3 * 6e4; }
       clearTimeout(to);
       const ids = Object.values(LV_SDB);
@@ -2343,13 +2382,15 @@ async function lvTick(){
     }
     /* ===== TheSportsDB: ماتش خلص وخرج من اللايف سكور = بنسأل قوائم البطولة نفسها (آخر وأول ماتشات) ===== */
     if (Date.now() >= LV.sdbNext && cs.some(m => !m._lv && (LV_SDB[m.league] || !LV_SLUG[m.league]))){
+      let sdbGot = false;
       const ids2 = Array.from(new Set(Object.values(LV_SDB)));
       const ae2 = n => LV_EGN[n] || ar(n);
       for (const lid of ids2){
         for (const ep of ["eventspastleague.php?id=", "eventsnextleague.php?id="]){
           let jj = null;
-          try { const r2 = await fetch("https://www.thesportsdb.com/api/v1/json/123/" + ep + lid, {cache: "no-store"}); if (r2.ok) jj = await r2.json(); } catch (x) {}
+          try { jj = await sdbGet(ep + lid); } catch (x) {}
           for (const e of (jj && jj.events) || []){
+            sdbGot = true;
             try {
               if (!e) continue;
               const lgAr2 = LV_SDBR[String(e.strLeague || "").trim()] || (Object.keys(LV_SDB).find(x => LV_SDB[x] === String(e.idLeague)) || "");
@@ -2369,6 +2410,7 @@ async function lvTick(){
           }
         }
       }
+      if (!sdbGot){ LV.sdbErr = Date.now(); } else { LV.sdbErr = 0; }
     }
     /* ===== ESPN: بنسأل سكوربورد البطولة في يوم المباراة (بتوقيت القاهرة وUTC لو مختلفين) ===== */
     if (Date.now() >= LV.next){
@@ -2896,14 +2938,52 @@ function tkPush(m, kind, ph, pa, min){
   if (TK.log.length > 6) TK.log.length = 6;
   try { applyNews(); } catch (e) {}
 }
+/* إعلان هدف مؤقت فوق الشريط — مرة واحدة لكل هدف، ومش بيطلع أول تحميل ولا بعد التحديث */
+var GF = {t: 0, seen: {}};
+function gfStored(){ try { return JSON.parse(localStorage.getItem("sk_gf") || "{}") || {}; } catch (e) { return {}; } }
+function gfSave(k){
+  try {
+    const o = gfStored(); o[k] = Date.now();
+    const ks = Object.keys(o); if (ks.length > 120) ks.sort((a, b) => o[a] - o[b]).slice(0, ks.length - 120).forEach(x => delete o[x]);
+    localStorage.setItem("sk_gf", JSON.stringify(o));
+  } catch (e) {}
+}
+function goalFlash(m, ph, pa){
+  try {
+    const h = Number(m.scoreHome), a = Number(m.scoreAway);
+    if (!(h > ph || a > pa)) return;
+    const who = (h > ph) ? dispTeam(m.home) : dispTeam(m.away);
+    const k = mKey(m) + "|" + h + "-" + a;
+    if (GF.seen[k] || gfStored()[k]) return;
+    if (document.body.classList.contains("adm")) return;
+    const tk = $("#tk"), inTk = !!(tk && !tk.classList.contains("hide"));
+    GF.seen[k] = 1; gfSave(k);
+    let el = document.getElementById("gfl");
+    if (!el){ el = document.createElement("div"); el.id = "gfl"; el.className = "gfl"; }
+    const host = inTk ? tk : document.body;
+    if (el.parentNode !== host){ el.classList.toggle("gff", !inTk); host.appendChild(el); }
+    el.innerHTML = "";
+    const b1 = document.createElement("span"); b1.className = "gfb"; b1.textContent = "⚽";
+    const b2 = document.createElement("b"); b2.className = "gfa"; b2.textContent = "جووووول";
+    const b3 = document.createElement("i"); b3.className = "gfe"; b3.textContent = "GOAL";
+    const b4 = document.createElement("span"); b4.className = "gfs"; b4.textContent = who + " ";
+    const b5 = document.createElement("b"); b5.textContent = h + " - " + a; b4.appendChild(b5);
+    el.append(b1, b2, b3, b4);
+    el.classList.remove("on");
+    void el.offsetWidth;
+    el.classList.add("on");
+    clearTimeout(GF.t);
+    GF.t = setTimeout(() => { el.classList.remove("on"); }, 4600);
+  } catch (e) {}
+}
 function tkItems(){
   const now = Date.now(), lg = TK.log.filter(x => tkDay(x.t) === tkDay(now)), out = lg.map(x => x.x);
   const live = MATCHES.filter(m => m && m._live && !m.ended && tkOk(m));
   live.forEach(m => out.push("مباشر الآن: " + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
-  if (!live.length){
-    MATCHES.filter(m => m && m.ended && tkOk(m) && !lg.some(x => x.f && x.m === mKey(m)) && now - new Date(m.time).getTime() < 36 * 36e5 && new Date(m.time).getTime() < now)
-      .sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 8)
-      .forEach(m => out.push("انتهت: " + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
+  const fin = MATCHES.filter(m => m && m.ended && tkOk(m) && !lg.some(x => x.f && x.m === mKey(m)) && now - new Date(m.time).getTime() < 36 * 36e5 && new Date(m.time).getTime() < now);
+  if (fin.length){
+    fin.sort((a, b) => String(a.league || "").localeCompare(String(b.league || ""), "ar") || (new Date(a.time) - new Date(b.time)));
+    fin.slice(0, 14).forEach(m => out.push((m.league ? String(m.league).trim() + ": " : "") + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
   }
   return out;
 }
@@ -3274,7 +3354,7 @@ function chFill(box, name){
   let tp = false;
   if (lg === LOGO_ON){ lg = LOGO_ON_T; tp = true; } else if (lg === LOGO_THM){ lg = LOGO_THM_T; tp = true; }
   const u = logoUrl(lg); if (!u) return false;
-  const im = document.createElement("img"); im.alt = name; im.decoding = "async"; im.className = tp ? "pl tp" : "pl";
+  const im = document.createElement("img"); im.alt = name; im.decoding = "async"; im.className = (tp ? "pl tp" : "pl") + (/^\s*bein/i.test(name) ? " bei" : "");
   im.addEventListener("load", () => { if (!tp && im.naturalWidth && im.naturalWidth / im.naturalHeight < 2) im.classList.add("sq"); chFit(im); });
   box.appendChild(im);
   const rest = chSuffix(name);
@@ -3309,7 +3389,7 @@ function teamBox(name, logo, sub, isChan){
     if (isChan && /^\s*bein\b/i.test(String(sub))){
       b.classList.add("bein");
       const im = document.createElement("img");
-      im.src = BEIN_LOGO; im.alt = "beIN SPORTS"; im.onload = () => chFit(im);
+      im.src = BEIN_LOGO; im.alt = "beIN SPORTS"; im.className = "bei"; im.onload = () => chFit(im);
       b.appendChild(im);
       const rest = String(sub).trim().replace(/^bein\s*(sports?)?\s*/i, "");
       if (rest){ const t = document.createElement("b"); t.textContent = rest; b.appendChild(t); }
@@ -3481,7 +3561,9 @@ function mcMid(m, st, note){
     soon = document.createElement("span"); soon.className = "mc-pill soon"; soon.textContent = "البث بعد قليل";
   } else {
     big.textContent = mcTime(m); big.classList.add("tm");
-    pill.textContent = note || "لم تبدأ بعد";
+    const sdbOnly = (typeof LV_SDB !== "undefined") && (LV_SDB[m.league] || !LV_SLUG[m.league]);
+    if (!note && sdbOnly && !tkOk(m) && LV.sdbErr && Date.now() > new Date(m.time).getTime() + 20 * 6e4) pill.textContent = "النتيجة غير متاحة الآن";
+    else pill.textContent = note || "لم تبدأ بعد";
   }
   if (big.textContent) w.appendChild(big);
   w.appendChild(pill);
@@ -3501,7 +3583,7 @@ function mcInfoFill(info, m){
   const t = document.createElement("span"); t.className = "t";
   if (/^\s*bein\b/i.test(chn)){
     t.className = "t sb bein";
-    const im = document.createElement("img"); im.src = BEIN_LOGO; im.alt = "beIN SPORTS"; t.appendChild(im);
+    const im = document.createElement("img"); im.src = BEIN_LOGO; im.alt = "beIN SPORTS"; im.className = "bei"; t.appendChild(im);
     const rest = chn.replace(/^bein\s*(sports?)?\s*/i, "");
     if (rest){ const bb = document.createElement("b"); bb.textContent = rest; t.appendChild(bb); }
     C.append(t);
@@ -7349,9 +7431,9 @@ function luBenchBox(m, f){
   [[m.home, f.home, "h"], [m.away, f.away, "a"]].forEach(a => {
     const c = dEl("div", "lpc " + a[2]);
     const sb = (a[1] && a[1].sb) || [];
-    c.appendChild(dEl("h4", "", dispTeam(a[0]) + (a[1] && a[1].coach ? " · المدرب: " + a[1].coach : "")));
+    c.appendChild(dEl("h4", "", dispTeam(a[0]) + (a[1] && a[1].coach ? " · " + T("المدرب", "Coach") + ": " + a[1].coach : "")));
     if (sb.length){
-      c.appendChild(dEl("div", "sb", "البدلاء"));
+      c.appendChild(dEl("div", "sb", T("البدلاء", "Substitutes")));
       sb.forEach(p => { const r = dEl("div", "pl"); r.append(dEl("b", "", p.n === undefined || p.n === null ? "" : String(p.n)), dEl("span", "", p.name)); c.appendChild(r); });
     }
     bn.appendChild(c);
@@ -7376,6 +7458,16 @@ function luCol(name, lu){
   if (lu && (lu.sb || []).length){ c.appendChild(dEl("div", "sb", "البدلاء")); add(lu.sb); }
   return c;
 }
+function T(ar, en){ return (typeof NS !== "undefined" && NS.en) ? en : ar; }
+function evNote(n){
+  if (!n) return "";
+  const x = String(n);
+  if (!(typeof NS !== "undefined" && NS.en)) return x;
+  if (x.indexOf("بدل ") === 0) return "Sub: " + x.slice(4);
+  if (x === "ركلة جزاء") return "Penalty";
+  if (x === "عكسية") return "Own goal";
+  return x;
+}
 function renderInfo(m){
   const box = $("#dtl"); box.innerHTML = "";
   const f = effInfo(m); if (!f) return;
@@ -7383,9 +7475,9 @@ function renderInfo(m){
   const head = [f.venue && ("الملعب: " + f.venue), f.referee && ("الحكم: " + f.referee)].filter(Boolean).join(" · ");
   if (head) box.appendChild(dEl("div", "dh", head));
   if ((f.home && (f.home.st || []).length) || (f.away && (f.away.st || []).length)){
-    const p = dEl("div", "dp lu lup"); p.appendChild(luPitch(m, f, true)); panels.push(["التشكيلة", p]);
+    const p = dEl("div", "dp lu lup"); p.appendChild(luPitch(m, f, true)); panels.push([T("التشكيلة", "Lineup"), p]);
     if (((f.home && (f.home.sb || []).length) || (f.away && (f.away.sb || []).length))){
-      const pb = dEl("div", "dp lu lup"); pb.appendChild(luBench(m, f)); panels.push(["البدلاء", pb]);
+      const pb = dEl("div", "dp lu lup"); pb.appendChild(luBench(m, f)); panels.push([T("البدلاء", "Substitutes"), pb]);
     }
   }
   if ((f.events || []).length){
@@ -7398,14 +7490,14 @@ function renderInfo(m){
       const ic = dEl("span", "evi", EVI[e.t] || "•"); ic.title = tn || "";
       const bd = dEl("span", "evb");
       bd.appendChild(dEl("b", "", e.p || ""));
-      const sub = (e.t === "goal" && e.n) ? e.n : (e.n ? tn + " · " + e.n : tn);
+      const sub = (e.t === "goal" && e.n) ? evNote(e.n) : (e.n ? tn + " · " + evNote(e.n) : tn);
       if (sub) bd.appendChild(dEl("small", "", sub));
       r.append(dEl("span", "evm", String(e.min) + "'"), ic, bd);
       if (e.t === "goal" && e.sh != null) r.appendChild(dEl("span", "evs", e.sh + " - " + e.sa));
       tl.appendChild(r);
     });
     p.appendChild(tl);
-    panels.push(["الأحداث", p]);
+    panels.push([T("الأحداث", "Events"), p]);
   }
   if ((f.stats || []).length){
     const p = dEl("div", "dp");
@@ -7417,11 +7509,11 @@ function renderInfo(m){
       i.style.width = ((nh + na) ? Math.round(nh * 100 / (nh + na)) : 50) + "%";
       b.appendChild(i); r.append(v, b); p.appendChild(r);
     });
-    panels.push(["الإحصائيات", p]);
+    panels.push([T("الإحصائيات", "Stats"), p]);
   }
   if (!panels.length) return;
   /* التشكيلة والأحداث (والإحصائيات لو موجودة) تحت بعض في صفحة واحدة: عنوان كل قسم بنفس شكل زرار التبويب النشط */
-  const PORD = {"الأحداث": 0, "التشكيلة": 1, "البدلاء": 2, "الإحصائيات": 3};
+  const PORD = {"الأحداث": 0, "Events": 0, "التشكيلة": 1, "Lineup": 1, "البدلاء": 2, "Substitutes": 2, "الإحصائيات": 3, "Stats": 3};
   panels.sort((x, y) => (PORD[x[0]] === undefined ? 9 : PORD[x[0]]) - (PORD[y[0]] === undefined ? 9 : PORD[y[0]]));
   panels.forEach(([lab, p]) => {
     const t = dEl("div", "dtabs"), b = dEl("button", "on", lab); b.style.pointerEvents = "none"; t.appendChild(b);
