@@ -265,6 +265,13 @@ const AR_TEAMS = {
   "Tala'ea El Gaish": "طلائع الجيش",  // WD
   "Wadi Degla": "وادي دجلة",  // WD
   "ZED": "زد",  // WD
+  // ---- Egyptian Premier League (Wikipedia 2026–27 spellings → نفس أسماء المباريات)
+  "Abou Qir": "أبو قير للأسمدة",  // WD
+  "Al Masry": "المصري",  // WD short
+  "Al Mokawloon Al Arab": "المقاولون العرب",  // WD
+  "El Qanah": "القناة",  // WD
+  "El Sharkia Enppi": "إنبي",  // WD — نفس الاسم اللي المباريات بتكتبه
+  "Montakhab El Suez Petrojet": "بتروجيت",  // WD
   // ---- FIFA U-17 World Cup (ESPN strings end in ' U17'; pattern: country + تحت 17 سنة; country names are standard Arabic, from my knowledge, not API-verified)
   "Algeria U17": "الجزائر تحت 17 سنة",  // COUNTRY-STD
   "Argentina U17": "الأرجنتين تحت 17 سنة",  // COUNTRY-STD
@@ -459,6 +466,7 @@ function espnRow(ev, comp, fromDay, toDay) {
   row.away = arTeam(away);
   row.homeLogo = (h.team && h.team.logo) || "";
   row.awayLogo = (a.team && a.team.logo) || "";
+  if (ev.id && comp.espn) { row.eid = String(ev.id); row.eslug = comp.espn; }
   if (finished) {
     const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10);
     if (isNaN(sh) || isNaN(sa)) return null;
@@ -608,26 +616,69 @@ function zonesFromDesc(descs) {
   return out.map(a => a[0] + ":" + a[1]);
 }
 
+/* جدول ثابت للبطولات اللي ESPN مابيديهاش ترتيب خالص (الدوري المصري: كل مسارات ESPN بترجع 400).
+   المصدر: ويكيبيديا (الدوري المصري الممتاز 2026–27) + الميدان، جدول الجولة 8، آخر تحديث 16 نوفمبر 2026.
+   بيستخدم بس لو ESPN فشل أو رجّع جدول ناقص — أول ما مصدر حقيقي يرجع، بيتكتب هو. */
+const STATIC_STANDINGS = {
+  "الدوري المصري": {
+    n: "الدوري المصري",
+    u: "2026-11-16",
+    z: [],
+    r: [
+      "بيراميدز|8|8|0|0|15|24",
+      "الأهلي|8|6|2|0|9|20",
+      "الزمالك|8|6|1|1|7|19",
+      "سيراميكا كيلوباترا|8|6|0|2|7|18",
+      "الاتحاد السكندري|8|4|2|2|3|14",
+      "مودرن سبورت|8|4|1|3|2|13",
+      "المقاولون العرب|8|3|2|3|3|11",
+      "البنك الأهلي|8|3|2|3|0|11",
+      "سموحة|8|3|2|3|0|11",
+      "زد|8|3|2|3|-1|11",
+      "بتروجيت|8|2|3|3|-2|9",
+      "المصري|8|2|3|3|-2|9",
+      "القناة|8|1|5|2|-2|8",
+      "طلائع الجيش|8|2|2|4|-6|8",
+      "وادي دجلة|8|1|4|3|-2|7",
+      "إنبي|8|2|1|5|-5|7",
+      "غزل المحلة|8|2|1|5|-7|7",
+      "بترول أسيوط|8|1|3|4|-4|6",
+      "أبو قير للأسمدة|8|1|1|6|-9|4",
+      "الجونة|8|0|3|5|-6|3"
+    ]
+  }
+};
+
 async function standingsFor(comp) {
   if (comp.groups) return { skip: "نظام مجموعات — اتخطّى" };
   if (comp.noTable) return { skip: "كأس — مفيش جدول" };
   if (!comp.espn) return { skip: "مفيش مصدر ترتيب — اتخطّى" };
 
-  const j = await getJSON(`https://site.api.espn.com/apis/v2/sports/soccer/${comp.espn}/standings`);
+  /* لو ESPN وقع أو رجّع جدول ناقص، والبطولة ليها جدول ثابت، بنستخدم الثابت بدل ما نسيبها فاضية */
+  const stat = STATIC_STANDINGS[comp.ar] || null;
+  const skipOrStatic = why => (stat ? { table: stat } : { skip: why });
+
+  let j = null;
+  try {
+    j = await getJSON(`https://site.api.espn.com/apis/v2/sports/soccer/${comp.espn}/standings`);
+  } catch (e) {
+    if (stat) return { table: stat };
+    throw e;
+  }
 
   const tables = [];
-  for (const c of j.children || []) {
+  for (const c of (j && j.children) || []) {
     const e = c && c.standings && c.standings.entries;
     if (e && e.length) tables.push(e);
   }
-  const root = j.standings && j.standings.entries;
+  const root = j && j.standings && j.standings.entries;
   if (root && root.length) tables.push(root);
 
-  if (!tables.length) return { skip: "مفيش جدول" };
+  if (!tables.length) return skipOrStatic("مفيش جدول");
   if (tables.length > 1) return { skip: "نظام مجموعات (" + tables.length + " جداول) — اتخطّى" };
 
   const entries = tables[0].slice();
-  if (entries.length < MIN_TABLE_ROWS) return { skip: "جدول ناقص (" + entries.length + " فرق) — اتخطّى" };
+  if (entries.length < MIN_TABLE_ROWS) return skipOrStatic("جدول ناقص (" + entries.length + " فرق) — اتخطّى");
 
   const num = (e, names) => {
     for (const n of names) {
