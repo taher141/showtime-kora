@@ -191,6 +191,8 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 .favt{border:1px solid var(--bd);background:var(--in);color:var(--text);border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .favt.on{background:var(--team);border-color:var(--team);color:var(--onteam)}
 .favf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.favtst{border:1px dashed var(--bd);background:transparent;color:var(--muted);border-radius:12px;padding:9px 8px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.favtst:active{background:var(--card2)}
 .favb{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--text);border-radius:12px;padding:11px 8px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .favb.on{background:var(--team);border-color:var(--team);color:var(--onteam)}
 .favb.ok{background:var(--card2)}
@@ -1791,6 +1793,8 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
     </div>
     <input id="favQ" class="favq" type="search" autocomplete="off" placeholder="ابحث عن فريق">
     <div class="favlist" id="favList"></div>
+    <button type="button" id="favTest" class="favtst">جرّب الإشعار دلوقتي</button>
+    <div class="favs favnote hide" id="favTestNote"></div>
     <div class="favf">
       <button id="favOn" class="favb on">تشغيل التنبيهات</button>
       <button id="favClr" class="favb">مسح</button>
@@ -3012,7 +3016,7 @@ function gfSave(k){
 }
 /* ===== تنبيهات الأهداف: فرق مفضلة + إشعارات النظام ===== */
 var FAV = {teams: [], q: "", open: {}};
-var FIDX = {sig: "", groups: []};
+var FIDX = {sig: "", groups: [], ids: {}};
 /* تنبيهات الأهداف عربي بس — مش بتتقلب مع تبديل لغة الموقع */
 function arName(n){ try { const x = String(n == null ? "" : n); if (!window.arTeam) return x; return window.arTeam(x) || x; } catch (e) { return String(n == null ? "" : n); } }
 function arLeague(l){
@@ -3021,9 +3025,42 @@ function arLeague(l){
   try { const k = Object.keys(LV_SLUG).filter(a => LV_SLUG[a] === x)[0]; if (k) return k; } catch (e) {}
   return x;
 }
+/* أسماء إنجليزي في جدول الترتيب وأسماؤها العربي مختلف في مباريات الموقع — الربط ده بيوحّدهم */
+var FAV_ALIAS = {"brighton&hovealbion":"برايتون أند هوف ألبيون","alavés":"ديبورتيفو ألافيس","málaga":"ملقا","acmilan":"إيه سي ميلان","rbleipzig":"آر بي لايبزيغ","bayerleverkusen":"باير 04 ليفركوزن","scpaderborn07":"بادربورن 07","marseille":"أولمبيك مرسيليا","lyon":"أولمبيك ليون","staderennais":"ستاد رين","çorumfk":"تشوروم سبور","erzurumbb":"أرضروم سبور","feyenoordrotterdam":"فينورد روتردام"};
+var FST = {tables: [], tried: 0};
+var FK = {};
+/* مفتاح موحّد للفريق: الاسم العربي لو الموقع عارفه، وإلا الاسم زي ما هو */
+function favKey(n){
+  const s = String(n == null ? "" : n).trim(); if (!s) return "";
+  if (FK[s] != null) return FK[s];
+  const al = FAV_ALIAS[normN(s)];
+  let k;
+  if (al) k = normN(al);
+  else { let x = s; try { x = arName(s) || s; } catch (e) {} k = normN(x); }
+  FK[s] = k; return k;
+}
+function favLogoId(u){ const s = String(u || ""); return s.indexOf("/500/") >= 0 ? s.split("/500/").pop().split(".")[0] : ""; }
+function favIdOf(n){ favIndex(); const k = favKey(n); return (k && FIDX.ids[k]) || ""; }
+/* نفس الفريق: مفتاح الاسم متساوي، أو نفس لوجو ESPN (أقوى دليل عبر البطولات) */
+function favSame(a, b){
+  const ka = favKey(a), kb = favKey(b);
+  if (ka && ka === kb) return true;
+  const ia = favIdOf(a), ib = favIdOf(b);
+  return !!(ia && ib && ia === ib);
+}
+function favTrySt(){ try { favStLoad(); } catch (e) {} }
+function favStLoad(){
+  if (FST.tried) return; FST.tried = 1;
+  try {
+    dfGet("data/standings.json").then(d => {
+      const t = d && Array.isArray(d.tables) ? d.tables.filter(x => x && x.n && Array.isArray(x.r) && x.r.length) : null;
+      if (t && t.length){ FST.tables = t; FIDX.sig = ""; try { favRender(); } catch (e) {} }
+    }).catch(() => {});
+  } catch (e) {}
+}
 function favLoad(){ try { const a = JSON.parse(localStorage.getItem("sk_fav") || "[]"); FAV.teams = Array.isArray(a) ? a.filter(x => typeof x === "string") : []; } catch (e) { FAV.teams = []; } }
 function favSave(){ try { localStorage.setItem("sk_fav", JSON.stringify(FAV.teams)); } catch (e) {} try { listSig = ""; render(); } catch (e) {} }
-function favHas(m){ return FAV.teams.some(t => normN(t) === normN(m.home) || normN(t) === normN(m.away)); }
+function favHas(m){ return FAV.teams.some(t => favSame(t, m.home) || favSame(t, m.away)); }
 function alertsPerm(){ try { return ("Notification" in window) && !!window.Notification && Notification.permission === "granted"; } catch (e) { return false; } }
 /* حالة إشعارات النظام: ok / default / denied / none / insecure */
 function notifState(){
@@ -3059,31 +3096,45 @@ function favNoteSync(){
 /* فهرس الفرق من جدول الموقع نفسه: كل بطولة ومجموعة فرقها (بيتبني مرة وبيتجدد لو الجدول اتغير) */
 function favIndex(){
   const n = MATCHES ? MATCHES.length : 0;
-  const sig = n + "|" + (n ? String((MATCHES[n - 1] && MATCHES[n - 1].time) || "") : "");
+  const st = (typeof DF !== "undefined" && DF.st && DF.st.length) ? DF.st : FST.tables;
+  const sig = n + "|" + (n ? String((MATCHES[n - 1] && MATCHES[n - 1].time) || "") : "") + "|st" + (st ? st.length : 0);
   if (FIDX.sig === sig) return FIDX;
-  const map = {}, groups = [];
+  FK = {};
+  const ids = {}, map = {}, groups = [];
+  function grp(name){ let g = map[name]; if (!g){ g = map[name] = {name: name, teams: [], seen: {}}; groups.push(g); } return g; }
+  function put(g, raw){
+    const v = String(raw == null ? "" : raw).trim(); if (!v) return;
+    const k = favKey(v); if (!k || g.seen[k]) return;
+    g.seen[k] = 1; g.teams.push(v);
+  }
   (MATCHES || []).forEach(m => {
     if (!m) return;
-    const lg = arLeague(m.league) || "بطولات تانية";
-    let g = map[lg]; if (!g){ g = map[lg] = {name: lg, teams: [], seen: {}}; groups.push(g); }
-    [m.home, m.away].forEach(x => {
-      const v = String(x == null ? "" : x).trim(); if (!v) return;
-      const k = normN(v); if (!k || g.seen[k]) return;
-      g.seen[k] = 1; g.teams.push(v);
+    const g = grp(arLeague(m.league) || "بطولات تانية");
+    [[m.home, m.homeLogo], [m.away, m.awayLogo]].forEach(p => {
+      const v = String(p[0] == null ? "" : p[0]).trim(); if (!v) return;
+      const k = favKey(v), id = favLogoId(p[1]);
+      if (k && id && !ids[k]) ids[k] = id;
+      put(g, v);
     });
   });
+  /* فرق جدول الترتيب بتضيف باقي فرق البطولة (المباريات لوحدها مش بتغطي كل الفرق) */
+  (st || []).forEach(t => {
+    if (!t || !t.n || !Array.isArray(t.r)) return;
+    const g = grp(arLeague(t.n) || String(t.n).trim());
+    t.r.forEach(row => { const nm = String(row == null ? "" : row).split("|")[0].trim(); if (nm) put(g, nm); });
+  });
   groups.forEach(g => g.teams.sort((a, b) => arName(a).localeCompare(arName(b), "ar")));
-  FIDX.sig = sig; FIDX.groups = groups.filter(g => g.teams.length);
+  FIDX.sig = sig; FIDX.ids = ids; FIDX.groups = groups.filter(g => g.teams.length);
   return FIDX;
 }
 function favPick(n){
-  const i = FAV.teams.findIndex(t => normN(t) === normN(n));
+  const i = FAV.teams.findIndex(t => favSame(t, n));
   if (i >= 0) FAV.teams.splice(i, 1); else FAV.teams.push(n);
   favSave(); favRender(); favSync();
 }
 function favChip(n){
   const b = document.createElement("button");
-  b.type = "button"; b.className = "favt" + (FAV.teams.some(t => normN(t) === normN(n)) ? " on" : "");
+  b.type = "button"; b.className = "favt" + (FAV.teams.some(t => favSame(t, n)) ? " on" : "");
   b.textContent = arName(n); b.title = arName(n);
   b.onclick = () => favPick(n);
   return b;
@@ -3177,16 +3228,21 @@ function favEnable(){
   favAsk(md, true);
   toast(notifState() === "ok" ? "التنبيهات شغالة" : "التنبيهات شغالة · البانر والصوت");
 }
-function favOpen(){ favLoad(); const f = $("#fav"); if (!f) return; f.classList.remove("hide"); favRender(); favSync(); }
+function favTestNote(txt, cls){
+  const el = $("#favTestNote"); if (!el) return;
+  el.textContent = txt || "";
+  el.className = "favs favnote" + (cls ? " " + cls : "") + (txt ? "" : " hide");
+}
+function favOpen(){ favLoad(); const f = $("#fav"); if (!f) return; f.classList.remove("hide"); favTrySt(); favRender(); favSync(); favTestNote(""); }
 function favClose(){ const f = $("#fav"); if (f) f.classList.add("hide"); }
-function goalNotify(m, h, a, who){
+function goalNotify(m, h, a, who, test){
   try {
     if (!alertsOn()) return;
     const key = mKey(m) + "|" + h + "-" + a;
     if (alertsPerm()){
-      const n = new Notification("جووووول · " + arName(who), {
-        body: arName(m.home) + " " + h + " - " + a + " " + arName(m.away) + (arLeague(m.league) ? "\n" + arLeague(m.league) : ""),
-        tag: "sk_" + key, renotify: false, silent: false, requireInteraction: false
+      const n = new Notification(test ? "جووووول · تجربة · " + arName(who) : "جووووول · " + arName(who), {
+        body: arName(m.home) + " " + h + " - " + a + " " + arName(m.away) + (arLeague(m.league) ? "\n" + arLeague(m.league) : "") + (test ? "\nإشعار تجربة — مفيش هدف حقيقي" : ""),
+        tag: test ? "sk_test" : "sk_" + key, renotify: false, silent: false, requireInteraction: false
       });
       n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
     }
@@ -3201,25 +3257,26 @@ function goalNotify(m, h, a, who){
     try { if (alertsLoud() && navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
   } catch (e) {}
 }
-function goalFlash(m, ph, pa){
+function goalFlash(m, ph, pa, test){
   try {
     const h = Number(m.scoreHome), a = Number(m.scoreAway);
     if (!(h > ph || a > pa)) return;
     const who = (h > ph) ? arName(m.home) : arName(m.away);
-    if (FAV.teams.length && !favHas(m)) return;
+    if (!test && FAV.teams.length && !favHas(m)) return;
     const k = mKey(m) + "|" + h + "-" + a;
-    if (GF.seen[k] || gfStored()[k]) return;
-    if (document.body.classList.contains("adm")) return;
+    if (!test && (GF.seen[k] || gfStored()[k])) return;
+    if (!test && document.body.classList.contains("adm")) return;
     if (alertMode() === "off") return;
-    const tk = $("#tk"), inTk = !!(tk && !tk.classList.contains("hide"));
-    GF.seen[k] = 1; gfSave(k);
+    /* التجربة بتظهر فوق الشيت دايماً، فمش بندخلها في شريط النتايج */
+    const tk = $("#tk"), inTk = !test && !!(tk && !tk.classList.contains("hide"));
+    if (!test){ GF.seen[k] = 1; gfSave(k); }
     let el = document.getElementById("gfl");
     if (!el){ el = document.createElement("div"); el.id = "gfl"; el.className = "gfl"; }
     const host = inTk ? tk : document.body;
     if (el.parentNode !== host){ el.classList.toggle("gff", !inTk); host.appendChild(el); }
     el.innerHTML = "";
     const b1 = document.createElement("span"); b1.className = "gfb"; b1.textContent = "⚽";
-    const b2 = document.createElement("b"); b2.className = "gfa"; b2.textContent = "جووووول";
+    const b2 = document.createElement("b"); b2.className = "gfa"; b2.textContent = test ? "جووووول · تجربة" : "جووووول";
     const b4 = document.createElement("span"); b4.className = "gfs"; b4.textContent = who + " ";
     const b5 = document.createElement("b"); b5.textContent = h + " - " + a; b4.appendChild(b5);
     el.append(b1, b2, b4);
@@ -3228,7 +3285,20 @@ function goalFlash(m, ph, pa){
     el.classList.add("on");
     clearTimeout(GF.t);
     GF.t = setTimeout(() => { el.classList.remove("on"); }, 4600);
-    goalNotify(m, h, a, who);
+    goalNotify(m, h, a, who, test);
+  } catch (e) {}
+}
+/* زر التجربة: بيعدّي على نفس مسار الهدف الحقيقي بالظبط (بانر + إشعار نظام + صوت + هزّة)،
+   بس متعلّم كتجربة، ومش بيتخزن كهدف ومش بيأثر على أي تنبيه حقيقي. */
+function goalTest(){
+  try {
+    const md = alertMode();
+    if (md === "off"){ favTestNote("التنبيهات مقفولة — اختار \"تشغيل\" أو \"صامت\" الأول", "warn"); return; }
+    const m = { home: "الأهلي", away: "الزمالك", league: "الدوري المصري", scoreHome: 2, scoreAway: 1 };
+    goalFlash(m, 1, 1, true);
+    const ns = notifState(), loud = md === "on";
+    if (ns === "ok") favTestNote(loud ? "تجربة: بانر وإشعار وصوت" : "تجربة: بانر وإشعار من غير صوت", "ok");
+    else favTestNote(loud ? "تجربة: بانر وصوت — إشعارات المتصفح مش متاحة" : "تجربة: بانر بس — إشعارات المتصفح مش متاحة", "warn");
   } catch (e) {}
 }
 function tkItems(){
@@ -3285,6 +3355,7 @@ function favWire(){
     const d = $("#favDone"); if (d) d.onclick = favClose;
     const q = $("#favQ"); if (q) q.oninput = () => { FAV.q = q.value; favRender(); };
     const on = $("#favOn"); if (on) on.onclick = () => favEnable();
+    const tst = $("#favTest"); if (tst) tst.onclick = () => goalTest();
     const cl = $("#favClr"); if (cl) cl.onclick = () => { FAV.teams = []; favSave(); favRender(); favSync(); };
     document.querySelectorAll("#favModes .favmb").forEach(b => b.onclick = () => {
       const m = b.getAttribute("data-m");
