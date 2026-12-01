@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-<title>شوتايم كورة</title>
+<title>شوتايم كورة | مباريات اليوم، بث مباشر وترتيب الدوريات</title>
+<meta name="description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل.">
+<meta name="theme-color" content="#040c18">
+<link rel="canonical" href="https://taher141.github.io/showtime-kora/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23040c18'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23040c18'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="شوتايم كورة"><meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="شوتايم كورة | مباريات اليوم وبث مباشر"><meta property="og:description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل."><meta property="og:url" content="https://taher141.github.io/showtime-kora/">
+<meta property="og:image" content="https://taher141.github.io/showtime-kora/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://taher141.github.io/showtime-kora/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="شوتايم كورة"><meta name="twitter:description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل.">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.7/hls.min.js"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--wt:#fff;--bg:#040c18;--card:#05152c;--card2:#06254b;--team:#0b8bfb;--onteam:#fff;--text:#eaf1fb;--muted:#8fa6c4;--bd:#123f78;--bd2:#0b2a52;--in:#050f20;--live:#d41c44;--acc:#0b8bfb;--accd:#0a6fd0;--ctx:#0a2447;--g:#0b8bfb;--amb:#f59e0b}
@@ -80,6 +88,17 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 #menu .soon{color:var(--muted);font-size:14px;border-top:1px solid var(--bd);margin-top:4px}
 #admin{display:grid;gap:14px}
 #admin .box{background:var(--card);border-radius:12px;padding:14px}
+.fxi{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;background:#fff;border-radius:4px;padding:1px;box-sizing:border-box}
+/* شريط تمرير فلتر البطولات في الأدمن: نفس شريط .league-strip في الصفحة العامة */
+#admin #fxFilter{scrollbar-width:thin;scrollbar-color:var(--team) transparent}
+#admin #fxFilter::-webkit-scrollbar{height:4px}
+#admin #fxFilter::-webkit-scrollbar-track{background:var(--bd2);border-radius:10px}
+#admin #fxFilter::-webkit-scrollbar-thumb{background:var(--team);border-radius:10px}
+/* نفس الشريط لصف الأيام في الأدمن (#fxDays) */
+#admin #fxDays{scrollbar-width:thin;scrollbar-color:var(--team) transparent}
+#admin #fxDays::-webkit-scrollbar{height:4px}
+#admin #fxDays::-webkit-scrollbar-track{background:var(--bd2);border-radius:10px}
+#admin #fxDays::-webkit-scrollbar-thumb{background:var(--team);border-radius:10px}
 #libBox{overflow:visible}
 #libStripWrap{position:sticky;top:var(--atabsH,0px);z-index:19;background:var(--card);margin:12px -14px 10px;padding:8px 14px 0;box-shadow:0 1px 0 var(--bd2)}
 #libBox .league-strip{padding:2px 2px 8px}
@@ -1535,6 +1554,7 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
 </style>
 </head>
 <body>
+<noscript><p style="padding:24px;text-align:center;color:#fff;background:#040c18">الموقع محتاج تفعيل جافاسكريبت عشان يعرض المباريات.</p></noscript>
 <header>
   <div class="brand"><h1 class="hbw" aria-label="ShowTime Kora"><span>sho</span><span class="hbk"><span class="hbb" aria-hidden="true">⚽</span><span class="hbl">w</span></span><span>time</span><span class="hbq">.kora</span></h1><div class="hbar"><span class="hbln"></span><span class="hbar2">شوتايم كورة</span><span class="hbln"></span></div></div>
   <div class="tools">
@@ -1597,6 +1617,8 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
         <button type="button" class="league-chip" data-league="الدوري التركي" aria-pressed="false"><img data-logos="https://upload.wikimedia.org/wikipedia/commons/b/b2/Trendyol_S%C3%BCper_Lig_logo_dikey.svg|https://commons.wikimedia.org/wiki/Special:FilePath/Trendyol_S%C3%BCper_Lig_logo_dikey.svg?width=300|https://en.wikipedia.org/wiki/Special:FilePath/Trendyol_S%C3%BCper_Lig_logo.svg?width=300" alt="الشعار الرسمي للدوري التركي الممتاز" loading="eager" decoding="async"><span>الدوري التركي</span></button>
         <button type="button" class="league-chip" role="button" data-league="الدوري المصري" aria-pressed="false"><img data-logos="https://en.wikipedia.org/wiki/Special:FilePath/Egyptian_Premier_League_logo_2023.png?width=300|https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_Premier_League_Logo_2026.jpg?width=300|https://upload.wikimedia.org/wikipedia/commons/3/3e/Egyptian_Premier_League_Logo_2026.jpg" alt="شعار الدوري المصري" loading="eager" decoding="async"><span>الدوري المصري</span></button>
         <button type="button" class="league-chip" role="button" data-league="الدوري السعودي" aria-pressed="false"><img data-logos="https://upload.wikimedia.org/wikipedia/commons/4/42/Saudi_Pro_League_Logo.svg|https://commons.wikimedia.org/wiki/Special:FilePath/Saudi_Pro_League_Logo.svg?width=300|https://en.wikipedia.org/wiki/Special:FilePath/Roshn_Saudi_League_logo.svg?width=300" alt="شعار الدوري السعودي" loading="eager" decoding="async"><span>الدوري السعودي</span></button>
+        <button type="button" class="league-chip" data-league="الدوري الأوروبي" aria-pressed="false"><img src="data:image/png;base64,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" alt="شعار الدوري الأوروبي" loading="lazy" decoding="async"><span>الدوري الأوروبي</span></button>
+        <button type="button" class="league-chip" data-league="دوري المؤتمرات الأوروبي" aria-pressed="false"><img src="data:image/png;base64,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" alt="شعار دوري المؤتمرات الأوروبي" loading="lazy" decoding="async"><span>دوري المؤتمرات الأوروبي</span></button>
       </div>
     </div>
 <section id="stand" class="stand hide">
@@ -1913,6 +1935,75 @@ let MATCHES = [
 
 /* إعدادات الموقع (تُعدَّل من الأدمن): day = النص بجانب "جدول المباريات"، wa = واتساب، fb = فيسبوك */
 let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:""};
+
+/* ===== ملفات البيانات التلقائية (data/schedule.json و data/standings.json): بتتقرا لما الصفحة تفتح، وأي ملف ناقص أو بايظ بيتجاهل بصمت.
+   المباريات بتتدمج في الذاكرة بس (مش بتتحفظ على Firebase) وما بتلمسش أي مباراة اتعدّلت من الأدمن، والترتيب بيتدمج فوق اللي في Firebase. لما الأدمن يفتح كل ده بيتشال. ===== */
+var DF = {sch: null, st: null, off: false, base: undefined, seen: false};
+function dfAdminOpen(){ try { return !document.getElementById("admin").classList.contains("hide"); } catch (e) { return false; } }
+function dfEmpty(v){ return v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length); }
+function dfApply(){
+  MATCHES = MATCHES.filter(m => !(m && m._df));
+  if (DF.off || dfAdminOpen() || !Array.isArray(DF.sch) || !DF.sch.length) return;
+  const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN;
+  const ar = en => { const a = rev && rev.get(nmf(en)); return a || String(en); };
+  DF.sch.forEach(x => {
+    try {
+      if (!x || !String(x.home || "").trim() || !String(x.away || "").trim()) return;
+      const d = new Date(x.time); if (isNaN(d)) return;
+      const iso = d.toISOString();
+      if (expired({time: iso})) return;
+      const h = ar(x.home), a = ar(x.away);
+      const hl = x.homeLogo || (TLOGOS && TLOGOS[h]) || "", al = x.awayLogo || (TLOGOS && TLOGOS[a]) || "";
+      const i = MATCHES.findIndex(m => normN(m.home) === normN(h) && normN(m.away) === normN(a) && Math.abs(new Date(m.time) - d) < 864e5);
+      if (i < 0){
+        const o = {home: h, away: a, homeLogo: hl, awayLogo: al, league: x.league || "", time: iso, sources: Array.isArray(x.sources) ? x.sources : [], _df: 1};
+        ["channel", "commentator", "note", "scoreHome", "scoreAway"].forEach(k => { if (!dfEmpty(x[k])) o[k] = x[k]; });
+        MATCHES.push(o); return;
+      }
+      /* مباراة موجودة: بس بنكمّل الفاضي، مفيش حاجة بتتغيّر ولا بتتمسح */
+      const m = MATCHES[i];
+      if (dfEmpty(m.homeLogo) && hl) m.homeLogo = hl;
+      if (dfEmpty(m.awayLogo) && al) m.awayLogo = al;
+      if (dfEmpty(m.league) && x.league) m.league = x.league;
+      ["channel", "commentator", "scoreHome", "scoreAway"].forEach(k => { if (dfEmpty(m[k]) && !dfEmpty(x[k])) m[k] = x[k]; });
+      if (!(m.sources || []).length && Array.isArray(x.sources) && x.sources.length) m.sources = x.sources;
+    } catch (e) {}
+  });
+}
+function dfStand(){
+  DF.base = SETTINGS.stand; DF.seen = true;
+  if (DF.off || dfAdminOpen() || !Array.isArray(DF.st) || !DF.st.length) return;
+  const old = DF.base && Array.isArray(DF.base.l) ? DF.base.l : [], list = old.slice();
+  DF.st.forEach(t => { const k = list.findIndex(z => z && z.n === t.n); if (k >= 0) list[k] = t; else list.push(t); });
+  SETTINGS.stand = Object.assign({}, DF.base, {l: list});
+}
+function dfOff(){
+  if (DF.off) return; DF.off = true;
+  try {
+    MATCHES = MATCHES.filter(m => !(m && m._df));
+    if (DF.seen){ if (DF.base === undefined) delete SETTINGS.stand; else SETTINGS.stand = DF.base; }
+    stSig = ""; render();
+  } catch (e) {}
+}
+function dfGet(u){ return fetch(u, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null); }
+function dfLoad(){
+  if (DEMO || DF.off || dfAdminOpen()) return;
+  Promise.all([dfGet("data/schedule.json"), dfGet("data/standings.json")]).then(r => {
+    if (DF.off || dfAdminOpen()) return;
+    const j = r[0], t = r[1];
+    if (j){
+      const rows = [];
+      if (Array.isArray(j)) j.forEach(x => rows.push(x));
+      else if (typeof j === "object") Object.keys(j).forEach(k => { if (Array.isArray(j[k])) j[k].forEach(x => { if (x && typeof x === "object") rows.push(Object.assign({}, x, {league: x.league || k})); }); });
+      DF.sch = rows;
+    }
+    if (t && Array.isArray(t.tables)) DF.st = t.tables.filter(x => x && x.n && Array.isArray(x.r) && x.r.length);
+    if (DF.sch && DF.sch.length) dfApply();
+    if (DF.st && DF.st.length){ if (!DF.seen) DF.base = SETTINGS.stand; dfStand(); stSig = ""; }
+    render();
+  }).catch(() => {});
+}
+(function(){ const o = openAdmin; openAdmin = function(){ dfOff(); return o.apply(this, arguments); }; })();
 
 const $ = s => document.querySelector(s);
 const fmt = new Intl.DateTimeFormat("ar", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
@@ -2278,7 +2369,7 @@ try {
   const bcMo = new MutationObserver(() => { try { bcSync(); } catch (e) {} try { slSync(); } catch (e) {} });
   ["#home", "#admin"].forEach(q => { const e = $(q); if (e) bcMo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
 } catch (e) {}
-function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:""}, d || {}); applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
+function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:""}, d || {}); try { dfStand(); } catch (e) {} applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
 
 /* ===== بطاقات المباريات ===== */
 function logoUrl(t){
@@ -2783,7 +2874,7 @@ function leagueAlias(name){
 /* شعارات شريط الدوريات: تجرّب أكتر من مصدر (مباشر ثم بدون Referrer ثم وسيط صور) وفي الآخر بتعرض بادج مرسوم بدل ما يفضل فاضي */
 (function initLeagueLogos(){
   const strip=document.getElementById("leagueStrip"); if(!strip) return;
-  const BADGE={"دوري أبطال أوروبا":["UCL","#0b1f4d"],"الدوري الإنجليزي":["PL","#37003c"],"الدوري الإسباني":["LALIGA","#c8102e"],"الدوري الإيطالي":["SERIE A","#0a4ea3"],"الدوري الألماني":["BUNDESLIGA","#d20515"],"الدوري الفرنسي":["LIGUE 1","#0b2a5b"],"الدوري التركي":["SÜPER LIG","#c4161c"],"الدوري المصري":["EGY","#b8860b"],"الدوري السعودي":["SPL","#0b6b3a"]};
+  const BADGE={"دوري أبطال أوروبا":["UCL","#0b1f4d"],"الدوري الإنجليزي":["PL","#37003c"],"الدوري الإسباني":["LALIGA","#c8102e"],"الدوري الإيطالي":["SERIE A","#0a4ea3"],"الدوري الألماني":["BUNDESLIGA","#d20515"],"الدوري الفرنسي":["LIGUE 1","#0b2a5b"],"الدوري التركي":["SÜPER LIG","#c4161c"],"الدوري المصري":["EGY","#b8860b"],"الدوري السعودي":["SPL","#0b6b3a"],"الدوري الأوروبي":["UEL","#f68e1e"],"دوري المؤتمرات الأوروبي":["UECL","#1b8f3a"]};
   const badge=(n)=>{const b=BADGE[n]||[String(n).slice(0,6),"#27395c"];const t=b[0],f=t.length>7?20:t.length>5?24:30;
     const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112"><rect width="160" height="112" rx="16" fill="'+b[1]+'"/><circle cx="80" cy="40" r="20" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/><path d="M80 24l9 7-3 11h-12l-3-11z" fill="#fff" opacity=".9"/><text x="80" y="92" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="'+f+'" fill="#fff">'+t+'</text></svg>';
     return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);};
@@ -5056,7 +5147,7 @@ function loadScript(src){
 
 function loadJsonFallback(){
   fetch("matches.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null)
-    .then(d => { if (Array.isArray(d) && !MATCHES.length){ MATCHES = d; render(); } }).catch(() => {});
+    .then(d => { if (Array.isArray(d) && !MATCHES.length){ MATCHES = d; try { dfApply(); } catch (e) {} render(); } }).catch(() => {});
 }
 
 async function initFirebase(){
@@ -5067,6 +5158,7 @@ async function initFirebase(){
   fbDb.doc("site/matches").onSnapshot(snap => {
     const d = snap.exists ? snap.data() : null;
     MATCHES = d && Array.isArray(d.list) ? d.list : [];
+    try { dfApply(); } catch (e) {}
     render();
     if (!$("#admin").classList.contains("hide") && !editingBusy()){ if (pruneOld()) aSave(); else aList(); }
   }, () => loadJsonFallback());
@@ -7295,6 +7387,20 @@ function fxCard(r){
   return ncWrap(el, mm, "soon", "");
 }
 const FX_ORDER = ["الدوري الإنجليزي", "الدوري الإسباني", "الدوري الإيطالي", "دوري أبطال أوروبا", "الدوري المصري"];
+/* أيقونات البطولات جنب الاسم في قايمة تحديث المباريات: الجديدة مضمّنة صغيرة (48px)، والتسع القديمة بتاخد صورتها من شريط الدوريات */
+const FX_ICONS = {"الدوري الأوروبي": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAw1BMVEVHcEyqSQMICAgNDQ0BAQEUFBQNDQ0AAAAAAAAGBgYKCgoYGBgCAgLxaQILCwsBAQEJCQkREREODg4FBQUaGhoWFhYXFxcREREGBgYWFhYFBQUICAgGBgYFBQUKCgrnagmMQAcWFhYAAAAQEBAKCgoFBQUaGhoXFxdsNAkJCQkAAAD5bwGTQgf2bQSDPw2URAekVBQJCQkTExMeHh4/Pz8fHx/IaR33bwRlNAlFRUUSEhIeHh7+bwAAAAD+cQH8bwD+bgCOyPCbAAAAPHRSTlMAng0c+kImAf6ylrno53X3FS5h74lNXp2EkKfMuWzA2mWwB6M53WdVRE4F/mr2UnCDgMHJmMil+zWh0G639iO1AAACGklEQVRIx82W13LbMBBFb9jAFlb1ZlPNkktc0hMt6f//Ki8ISXkIJcITPQQzEEDyHix2ASwEXKpsB/N3qD0iWmaU6eodnwGMueoaMCRAusA3KDHRCEJDf1UeAeOpFBr67/CTCY0TZj6VZbv+ARBeStNncsFEddaGuNo9yJbnk4QUcW+zO09Ud3Xj1m7UQ2x2H84CH+tmYIY4BFULEF4GCtWrVx2AZ5SSrQO87gEX/mGZ9SxEifU+wBgdN1KlBczcAyDOR+lud62c5qKcLvdvTprYPcphJRAr/X3LZqrKR3Xi6jm1ja+Ip3pGfEhRlvcaB6La/Ole6525kbJA+KF5puPY4hLHBv6bUoRR6myDONWTr2y88Brc5l0Rmu3y+VjM8ZIbGPsyBxatgGnCQlr8glxo19HIZGkkuoC9NdBdFFo+9AozT7jtLKCZXH87+4512eAHQYCiCzvg3oKffZfD5AUezy4aNWVJWvdgTZFxzlvPCKvQzFcgPyKg8aIQ1P95APih9pd/b0CGTbnfBAxMxBEyzqu3lB4BToC0NqkJyHrzoWtafdblAcI8CUNpoebI+Zv4/HUGDKWnM4gJ0JfdyRJ4Zpen3kUC691AXZ19rlOilXREzmeML81Aj7/L3UaxKbXRHjhtQQLWBE6cWuoKUkB8EujYfCvYhutIrYylu91ylG371DYddjCQFciWGAb872TR513bsf8lMm/cG0PMBNJDmwAAAABJRU5ErkJggg==", "دوري المؤتمرات الأوروبي": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEVHcEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABsMPPGAAAAHnRSTlMAQLrpL6smUxAH39IfkZvayhb0eLRepGaBSTfAiG29HABnAAACyklEQVRIx+1V15KdMAyVcTcu2BhMu/r/z4zM3snsTrZl8xo9MJY4B1ULgP/yI7Fsq1NK4xC0+Qbch7QuipDW72GsxxdwE8fFKpkinRf5yGw41Wf4Y3xYAOZ2Rh5KC56U1D7GL6PIKYPB8SJk4XMP0cv4IWHPCrbJwhTlAdtlPNitNNAfuxBcwdlAzVQfpXqIsnyaA7TEpgXMEuuwzuROx/RFmeYUcpzmI2ex1EFACF824hh/xyymhxdf4c3kXzW97t+YjDeK/fOLt1hr7K10/Qkyx9twXiAwYJd9Q+qSwgScNPeg15EOnNIZnwZIWF8I0zAM4hXhPAtqWJHHisiIMN0GRkR/E1jnvSJkWDB6LPR2xoEIohv6F3C7CTXG8Jqg94qXvv1nLERgOWDIBXfk9plDgTc5YMoLrj1PxDsHLGJGSUfdCYv3npzTgB44EiE4bBTx1DuHrudQg6KU3cQpwifB7OiEkfRZykGjs5bjbP2J4c6BBhlfRD3LusB5e1Z30ifFp297Mk+C7BHcz1l2YWCbHK4MEKUBIaOFY53Oje72JalcdpV9zJkMP9gq7EGNOOiRtbXaaK0905rRQYAizehMV/GGCVLhwdeyNB75rHHOKJDiq6O86MBb41IqqqdjNywkut+Omi7GBbTTpRxEaM1U2ZgoqoaW2pKR74512BHOtgOnWKzb4eB6DNPtwZOHJpAXTx5ixuY4u2HkYYZ12MctnqxKPRpOBOp+jXoXxRfWRq0V2hPZDQuVcjBxCtaEKeYjgh78QIRrGKKq8Lj2PsiDVYO4YQ9S/2Vr9w2shKAG+d4ktZtu8lkI4d8l9G1R3URTmoqFi49F0I5at5Sm62NCZIq2alo83a52vBA29qkHKpwM08EhuUAE2T0s7xNmQb0SIhfnkPFZratcRVrSLN7fr9W5NTp3LidQIMfJZVYnj3Yg+/8f+d/JLzc+NwS2IcB3AAAAAElFTkSuQmCC", "كأس عاصمة مصر (الرابطة)": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAB4FBMVEVHcEwAAAAiHx8AAADg4OAAAAD29vYICAg3NzcAAAAAAAAUEhICAgIZGRkJCQkICAgAAAABAQEAAAAAAAADAwOurq4AAACJiYkeHh6BgYEAAAAAAAABAQHFAQH4AAAODg7RkJDmAQH/uLgCAgL///8AAADy/vsCAgLyAgL+/v77/Pv9/f2dnZ3vAQFRUFELCwvY2NhLS0umpKR9fX3U1NQ5OjrJycm3t7fx8/Lv8O+ZmZmnqKh6qJSioqLFxcX4+fjp7evQ0NA/Pz/9AgK0s7MGBgaXuquGrZz7+vorKytFRUWTk5M0MzNWVlYZGRm8vb2ura1tn4ppamrd3d1tcHCwsLDh6ueGhYV0pJC5urp1dXXo6OjMy8vBwcHl5eWTt6cTExNhYGCMjIxkZGTW4d3d5uKfvrJeln+MsqLD1M290cgeISG1zMOQkJBTj3avx76pxLfL3NX1JCRjmoP5RERcW1usqqr6oqLyXV0jJSX5y8v3ExP92tp+q5lAhmr77Oz8iIjY5+RcCwtNU1PyNDT99vb4f39MW1s2f2DJ2dJ8a2u2fX14AADSIyNeXl74tbWcFxe9Ojr5a2vsPj4ZAABXX1/OY2M8AADTsLCtt7d+U1OITU0/AAA6AAAAAARHcEyYd2P4AAAAoHRSTlMA5RX6/fL+AgHpvCFmGkddhlOxz2z7uP4E/oXdgvz8Jf39/ob///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AOgoZbQAABolJREFUSMd1VvdbG9cSXUASiJJQDAjbqW9u1ltY1VVvK9R7b6ggWfRuio0x2NjB3U59ySvJ/5pZyfGzX8j8oG/13Tn3zsw9c+ZS1Ac2pMGfsYnxySm1UqmemhyfGBuiKM0Q9TeGK/2jM0p6c0nIt7ORIzFJK2dG+3GfKyGDg1T/TbU2WdXxBQZqfINhWPPRUkB9s5/SDF7hTw2OqgO3LTGoGEAxe8wCk/O7/AqppVVf01Cav4RDjQzTvjnGnkP/9PYiNPwx3m0FhmFMAhke+X+EhvpETU/XzWaH2dHYttjqdt6tAgZkY5jpJfUnHyM01KcDvlkbb7K7Hal2JeVIKTyqRYWp5q6kHQaXfzYy8OmHCPSn4yqXjrfw1SNfNPr25Sv/isNgSFvqNVNOsehlVQL9AQLjGUjwNoPFlY8aRUIT8vK/Pzx9wMF744AVBt5HNUiN9EUYl8lhEBIS6EmAJgY4/v6r03t3H4Rlb45jWFCJ6i+od9UdmtmcsxZSLiHPsv6oltDxah2K/3mzMH/r2x+/eyjnzV2CIjk8SA11A7pGUu6K2ZHNg61tYRtVO3jSMfj3yavD+flbt04PH92/BGDBQK7JQQ1RY30nktUubUeyx7Mm8IClhj/mSIBot+/eQQSi7mB0HPyzbwzdNdRNrTlmM1RaWkJ4UIF0orcBaz0hNE3yDx8hQjaM7tGXgevyEf19IkguKRYlAUwWeMSduMEaIXRAS8Tiw3vvILfmFx739WMOo3TMzrgqsQgCspYsbkwTrdGgx/JGl0iyAvcP598BPiOjCJgRGXfMa7cnCYnbTJvyNdDEp7LGiXBUQngJmO++7UE+/3UY+0UZ0UHdLhkF+yYPYOwB8CttsIn1PB6bsIGnl/3Ca+UINUFobQncvD0BUgHAjBEFyFIDwNEw6dtWHyLiJmAePj3txjRBjZMBmsR1UluvC8+yLCvK1TkCRjULaSEmeTcRsZRGcjzA7L/6eZyaJAMYAl0yCzFw1AGqQqslzOEBfmi1/HZwa+UgjQzHYvaf/zZJTYlZTJcQn1FgdZGSy4LcgXo1Siq6uN1iMIGrWzfBBmGG+/rxFKVGQhRaiNEmYzHczAW4FzqRSCtbSEuuXh3wrwRhD5O/QSlfXiJTvtnNbxKtFuMNtM1uO37QdJZPORbtXoBEF6E1IGOMakr5+vTOT/ee3r1/33C0GcCFkjtVE/HA/LHLXMi5C8DZ4l0EqXYB6tfI4vl5mWGHP33/mCQAye/XRoz+QqUuWZg2y4Eu2budaLh6g5p6vCCTuIdZOH3zir/9tvTWaHBIDsni5cHglgkckOuC5RenqMnfF7p25/DHR18/uGQkl6XCSw6ToVHI+YGHBo/tA7xcKjowQCap8Z8/e/PDL1/+q6a7uLjo8Nl27bgqGSuxQppPbTfm6o25is5kUshcJHhl40iN+JNnz549eaKPRvX6eDQhxPV6n+ATBEEfFfR6fVSfEPSC4JMtgtQYU87BZRgNRYILM13twraHzsY6gG2dCeNXR+W1gdylJSQfNRNnuhLHvlhXgSq0tbGxYQWvZzeztr/SKaOX1xsKHjhRAIERh+UGIm4Iw1bnYmd1L9jZaa7sZULcTqbpDHFlZ3N91bnrPQuuOmUCmGm5gfr7Wli40MZFqLP//GCnGVwJHTgPMufB4EY5kzk4L58fnK2sluXruS23qIa6rpUAmqsZJ5ytWb3F5eLW7t7aWhH293bBW/TYvBB8vrqGsZm04+guy0yCAev+vpV7YQXOiuGFdqGzvLwV2kKvjeBycbn5IowHJLoy0xWyaVzBzNfO12140NpqEEIrzeDOLsDeanG9ie2DDtM9IetKZVKBbGetmfIe5z1YcQYzVudeMxRa66w8x/SDEMaMUSqHulLZFWNRhUU/L5eXO86zshMtuLy+lVnfKYfOnOUXMjlUvr73YizLvYAXhysc8z+NZyAUlIPBDxbCH8h9b6AIKiyJRYHVY1lOVnjs4iLLgMcqF/TjgdIbWWIO6tmKJSfPQfRGCILYxZzR1ACF+PHI6g3FpWl3xeXg67nFsFwzDjzYCCWdMW3761DsjV2SqOli9ZJjjk8f53Tugl0HUky3qEhcMXbfDXZtq2BVSNuSP+Xfvs1n/eDxmlsBebBf9RTQUP3X1QGxXbcyOZtkVpgWFbWSSKv/cfXT4c/HybCSJMVW1ThXbUWTRDn894+TP58/IxPXJ6duKJU35OfPiHz0R+5/ACPas8CaChYQAAAAAElFTkSuQmCC", "كأس ألمانيا": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAVFBMVEVHcEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACn9Kj9AAAAHHRSTlMAWyTFkWyY+f54L1HxtuejA2KGDclHm70YPNqw5LNKwAAAAOpJREFUSMftkguOhiAMhKuWliLyEFTE+99za/7N7h12mYRkKHx00gAwNDT0pzRJdgC3Maapnd+SE3MkrYnoVtdqAGYpAMeqp0tfOAL6bZur2peY+PERDD8XH2DXm/XeajPAub3ADs4eeKmte7P3C3hlCuu71MGaIFrbwvILQDAY4gmVeUmbl4mnqzo7v+8my9w0kT2s+wF0h10EKs7dtFYme1ErVoPs2uHpjxpPHr+BSmFJn0gXcv5EUpHfSWPZ1bFJIUr05ey4gxDmpLPSK0KkVseDL5DME7UJOcjoqEAhl2PE8a+Ghv65vgAcTAtfqmizIQAAAABJRU5ErkJggg==", "كأس فرنسا": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAADAFBMVEVHcEw2RYU3PHNHVozQMDfV1dTh4eD8/P+/p63AwMA3S4s4NHDKyskyT5D08+47Q3/Z2de6uLbHys5zgafS0M3k5OIMVp87MWzn5OHn5eM4QHZLTn36srsrWZnIyMXAvbu8w8qtwcm9Jzq+urRQWI68Fy4xPXvKABbuRl7XCifCvrza1NDh393y8ewjZ6UQdrofdbPf4uPEp7iUqsMsPHniIDzg1dhHX5dfhbK4xdbNBRrT3eHGsLXLxMD08+58osBilrspbqxRjbihtsnWXnHLeIrdNFA+fLLQMk7WEDPu7u7IABEtKGkzLWvSARvp6urOAAxXcKTPe4bSABryw8avrq7CrrC8vLyrsLDoi5dhUoLGvrrylJ7dkpnWk5jgUWXqaHojNGYlJGAjLG8lNHofI2YgHWAiGV0iH2MfJ2gkLnMmP4UqN38fKG4nPYP///8nNn0qOoEhKGogSpAaJGsjRo0gIWUnNXsmM3gXWJ4VC1P09fURGWAkHF8eImUZU5olMXUbT5YdTJIkQooZIGPLy8wgOYIbGF4dE1nOz9IQYqkTXKKvssgYElkhJmfc3d/P0dlEUYOMk7HDw8MTHmcgL3gaImfGx8nh4ebU1N0IZa/V1NYpP4X+/vxmbpoPElrc3eYbLXU9QngYKHOGjK5XX4za2NskIWWcobukp7/j4uHt7u6RmrsWMH1DTX0TI28rNGwqNnTG0OBtdZ2EiKNlaokYHGC7v8Tq1Nurq8FQVYbn6Onm5++Fh4czQ34fRIwYO4d1d50PT5ggM36TlrR9gKNzc3JiapRYaJz7+/axs7JwdIwJXKYBarP7nqu2uM0gPoiutL3IytfExdMtRov4aX1SU1E/UIylpae9wc63ur4cVZr8hpaTka2bq8iYl5YPRY4QPYqSlKG0vNN6j7jt6+T8w8q2t8Pgs8FLT2yPh6M9Z6JeY3Vkan3gw8xjW1yen6ttg7GrrK+0V2XWboCjgZzSl6qynJ/BwL2erq22q6jNtLnTUwC5AIQARHNHcEzDATsYAAABAHRSTlMA/P79A2FbAwEE+/xk/v79cGUr/W1w/vzPtv7+/vtrahsNIf3/Ef5Q/t2Z9prg/Pv7O/78/vhG/v79af1F0PL+/vv8/pEz0fx1u3Q1/fyhXIj++MS5w9BzPZ/+6/H6tuLl/v////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AdoM+iwAABiVJREFUSMeF1ldYE1kUAODBRAm4BIUVae4iIIK9d9fe+7q9+n0pECAkhEggEwQlIYABUggQSBBS6IReI0iviiLVXrG3Vbe/7J2Z5KOs5bzMy/nvPffOuXMHgiYGwZwAWaxycFhlDhEsCNDHwtwcgmYfsieWlo7YT56N6g+FBUh32buws3TNtdA1a/Psp7mAISzePzoYzWbBF/C9I0G3T4Y32e3aljB/ng1S5LuykckJSx2I+TdXNzQEBZ06eS20yW7LJvH8BRvAOP9bDFr6FHs4Q2rZHBUZefw4EIDY2S3afGX+xulgMXjCuHQC5DJjIXzZ1qw5Sqn08wPiHCDhoaGnz8du3SbY+O3sMYshoKUvhC92MOWBSmWAH4hLVlaoCAfifOqu5ck/znPBMlGx1OELQw5OLvcP9A8MDABCGSWVNqBlAXE6NjV1yaYqt3nfofkEyMYhP0NrpsnkMJn+/qgICOgXCKwijwcZy4qNTb2weHOv29c2IN0cOgS3lrB9ORwymUOWYyKqX6Lvv4SKU7ebMHFh8VbZdMgCgCkpHuyQiJCQEI5cUi4pZAIiefb8+TMJslt3npauacLKurC41wSs6b6+QJBX3LqLazVjMocGB//qutVWHxlpZbu6VPW0CStryVUjyEMAEJlObun1snR5s+5lF2yQ1en9ojpkVvcZ929fC0fEGMD2JQGhqXBLL+oY0rjH5BnyEtKSX+MK+48U/sa4eQfdrfNbqowgwZpNAuFLr5ClazwquocFMYLkqqtdw3XlWisUoLtlt6jq8/GAXZFVViSpmFRcUuJRX1+/oqRYUr668D6jAO2t8PBRoE7CgG6kvCjEvUBUehaGz57NKL1X0KEsLGCUNWC9NUtmAo5JJDoQdEdiTSJOxWB0imsugweDoTJ0aO6phpB2BJOYwOQsxyQWCxF8cRbbGmZU6YvLFbCKoXooKRtiZijIoBuRBp6V/JkJ8Fk0RCSWq9S+ojJarQwZ39BOKkhg4lTSTCUqzo2CSfx4GovFIrEdO1sTa7V9RBWcL5Y6Sh4ycou0nZIoJdLAkeesBEaQNqkyPp4GCInXq+ClMxgphnxFbsvDPJVKl5nQm6kMMLb8GEChUGiAsNVEHT0lpUQ0kjBChPPhGHYZUd+M9q+fX5RljAlMraScoFBAWSTeEzFPStRZCwTJ/759AXdrUm5oAo0tD8CnJkANPoEKGov/utE3Ia1CN9z15cosWWJODAk9JONBzFRhdjAAiKDE33UsE3S9evX3m7frndKzHOXosUImibJMGwN8glFCYSUVd0+6O1xX1/bmn26dQJ/JJHM42CTjgA8IY1lJxXr1rbbBl3/WVeSoNZwQMjiJqGBaKjDwCQBUqklQaEk0trptsK2uu51ER06iSTAts6aBdAAEU6OpVJScQAiyvcWPH6tL2MghwQRCmJYJoyAME9nZ8UjQkNZCmgsDKGEyyWYosABgZnSYtzcihGdA8CjxfB6IRBKJnQiCbSyLbJZiBMkzo729ESFszK3JFbVW8stqRKKLUhY7XQSeBVhZHLlZyoxxwDss7nKGtiWnsZInMmilLa0sXi4sbSnQRvhiH6F3gSvqWiefYJ5IrK91J9F4uRm17roSOrYUuZnBCGQHkDUAEH0FFisUaqGwplOsyKjlV+aowLMd+aZERHDk9SgAL04wM46LkjhxDTeb6pMdd7GPBzYLlKRATzvYrggSXYOD94J08DH+ZtnvP+zncsEMNxq56Ga1lgtBp8RXNrYYD28Se0V7TbX9UgDARx+/4Zef/3jiJORGR3tj+ysE3Yj0Fp8PThWJlkjH3Xjk/NUqi9ELZcf2Yz3LGg8g04R5Y28d7ZR4Fq2S52G7zPmn73eMXijIlUdw3f3r9Uc5tdFgNSYSDN7gGT4u50XPse2uEy5TAsBz1u0ccO6z3c+NCwsDrQL6RHim2LbvwcDO3XPApTjx7kWuSfzcPZ491cudQGU+PtS4OP3yrB7PPXPxE+7QsQTad3Dl9eq16WFcLrV9bfX1lQf3Qe9JRwOPhyDXw14DD9ZrtesfDHgddgXZ+A/+biBkzjovT2dnT691SOn4j/7P4NHFHD0KSofekf4f7NU/JirbJl0AAAAASUVORK5CYII=", "كأس إسبانيا": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAllBMVEVHcEwhGzQhGzQhGzQhHDUhGjQhGzQiGzQhGzQiGzQhGzQhGzQfGzKYEzUeHjkhGzQhGzUiGzUhGzQhGzQhGzUiHDQhGzQhGzQhGjQgGzQhGzQhGzQhGzQhGzQkGjP/CjL/CzH/CzH/CTIhGzX/CjH/CzH/CzL/CjH/CjH/CjH/CjH/CjH/CjH/DjT/CDD/CjH/CjEiHDXSfQIkAAAAMXRSTlMA6pdq9CZOm8X3d4UJBRDlVB20vWBXPqcwN/HbkdAUJZ9CGfpRhS6uvJJ3ac8OOajxUY7ZVgAAAulJREFUSMeNlul6qjAQhsMOgYAsioCI+1KtPd/939wJBDBAtc4vnkze2QcgpBEVjThkKrpQWcNTFanvJy+AxPfTKcAPZi+AOSHWO4AZJqUupabxCeAnUQ69tGO7zJFHiS8AdQqoAnBzax62h+Hcyt2/gNAbnHvGX0CdQ0W+d6RirGJ9Dm+B48/tcjndL6d/p9fACqse2Gy/zl/bzXl73/ZAo5eFysBu1wCHn4ME0CGQIJWAigP34+14k/qQDO6HBuJxSOR4OfZABCOU7q9LUhQ9cN3USW/I9XHtAa4u108gdXyKZV/WE9lVvLA7tuuAJajvpP39Bc/YC1bS8FWHr8e3NHwrxeN5Lzogyrk3c5+ZgOjz47C7VVVTVMIAM9ubPO486jIWTaFBAogBvf4cjqdjkzIxgCRoamqhzdttfSUKoAngfLiwe9MFogFK0kbuCqAMOlclSgFcHjdyr4QWZVfQQGjX6NPnSSRtSNfvMxMdhdkXE01lZ1LXUzh1eKdTdfh+NGE4T3N8fkyRgvkcfxu6PAOJDvu5IKZIQkUmLYwF2Ka445k2f7tIC5UJb2lby66LMZDHlNA4B+KFrDLQdCJGOJzcUIthExs2NUaKekJrYDl+FZkNYI6Pl8JDisWHwELksGrb+zegiT3V6v3/CFCF6QWKD4FCBM90jKrBm18Ds9GpAZ2JdeimUAq2BsapuWgXYo7Am6omZryg8+kpY2P15d7e063i9VOo+ANbDk/YhDPw6yvPqebP6sQWG/m1ZKt8S2YDW26TiOx3hsG7L0LeDxSLRRG8AjHrxygfprQOoLTN8CPoAl7qiFofhoJgPRzEHEq9R2stQNAtVMaftfpepkgRdJOYw9FIVkJxn6bWroIiI9oe+WSiayuIDTaeEn7CV1BZ/vIBD/kG760JYO25oZD8JozWvxWx9mQMjRuBThl5IWFtDghiy3VdKw6a/xU1JG8kpAVkKejb620clh3w34bAtjRjqv4PTglZ3y94EbQAAAAASUVORK5CYII=", "كأس تركيا": "data:image/png;base64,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", "كأس إيطاليا": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAABEVBMVEVHcEz///////////////////////////////////////////////////////////////////////////////////////////8uqDbZDyP00iZzi7HAy9zw+fH74eTU2+f09vn++PnbHS/dKDr7/ftZdqPd4+yissuCmLrvl6CO0JNCsEnmXmv55Hqaq8fA5cLpcX1Qtlfl9eZ4x300qjv//fHN1eNpg6z2xMngOkvS7dPxo6u14bj++eFaumCVp8Sd16GuvNKTpsP66I/+8/RpwW6By4b519uOosHt8PXsh5Hn6/K1wtb99tH888X22kv11jkhSITiSFfiS1ryr7Xg8uI7XZI0V4778LUAM9lHcEy9sHNcAAAAW3RSTlMAJNLa8qkW7ej2Zt60U8BF1M7fy3Jixv////////////////////////////////////////////////////////////////////////////////////////8AXPmzDgAAAfhJREFUSMe91mlzokAQBmBNgskas9ns9XIMKoQrQfHGXMYYc+iaa8/k//+SHcY9qAKGsWpr+4si/VTTPchQKMSiLK0hEW+kciE9SnvIiHfF1PxtZMZGmtgDJ14n83fAjd0EkPhASoB1PnibAFt8gH8OBoOVwKipqs2RKNAt0HwqYFwJgO83/TM8ROAep2a7mgk2l7/3ZFk+B55U9RE4VhSlnQMuKJBPMFXVKY5ovnKQA/Q+BT3cq+oIDZq/b+QAHFLQ1/H0iGq8QDZgJS7QnOJTvEA2YCXO8fKA/XgBDuhGbXcHg1uab15lg40/p24oOANOYzPlgxZrgrVwJAx+VRADUdc62FQPRIDly3In+kKndMwBr36fOWFLTeMLLVEVAK3l7ccqKLcCgK1DC/gWrYMhAFjTvl41c5r+C6xrKg7bNL8BIQC9Q+cUzcjggfgfng7KN+MjygPw5V5D+Qpx0PG7VbMhDvTr6NZYAVjLD0P8kkSerf8DLLw5ubRIWCcOaoATEsepL+pgR2lgWA+HZGJ7rmeHz4AW2s4wcGvQ5p/nqQ9jDZYWuj9mxHY1jdBDbWHbEQi0AFsJUMHdJfGG8wA1Ao8EGGN8N/EmmjuekRkqCVDm97yT3Ki3V9zYC8XN7Pz1UtrLRjGzxsdSxvvM+0rK9r4mfYjn/ASna5uDcx55mAAAAABJRU5ErkJggg==", "دوري أبطال آسيا النخبة": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAADAFBMVEVHcEz//942HVosJkJ1bMkfAB+qnqz//+Lv73f/7fr////////+/v7+/v+BaJz///////9cP4L///+ef7z+/v/+/v7+/v7///////////89Hlqyntn///+4nW79/f3//v+mkNajgLr+/v7///+ypNz///8/H1/////////////+/v7y9vn///+6oHL///////////////+xltSgjc6fg9anlMaTdcVwV5GVfK0iBDqOcqFXN4OJcKTLtLH///8zFU7//v////+6n3KxlmO9onT///+xkVtdSLq7p9rEv92zndibg8tqRpWgisGdhMF0V6KqmL6cfNGrjcuVfb+YfquGbJb+/v4gBDqhh9W2nnPFw+XNtqNHJ2j////////+/v7///////////+5oHH+/v7Bpnevj1m7ptSxnNWghr+tqtx2X5jFsMebhMSfjdm2o9WjjrumkMqhh3ybgX26qtNyW5XayaZ3WphdPnCiho+dg8p6Xa6DZ6CRcraFaoGAY46aidF/YYSun9E2E2NUNJpYNmqJb7iBYYR6Xo6UeNNvTFWCZLiWeq2BYrRVOH3////Pup////8gATTKuvizlttsUKBBIWWsk7tsVIh9Zqe/ruyDbZ15ZZyIa4qiiaAgADdKLmxsU5TFqXn///+5n3FaQYClkNeIb7S7oHLHrn3Gqnquj1exnNS1ndS0ndWQd46LbbC1odmNdIyLba54WaKDZquji7xKK22pmtSqmtWJa6CJbKFtTZNsTZJMK22Far/UvqzMv4y5n2/j0brRupjm0rZ/Yrf///+6oXReQIp4YaaIcbG6oXP///9oQbSSm6//kv9mPsOQerNmS4pbPoibgMNPMHRdQYefgcuuk8psUJGIbrGLc7RTNXtgQnhrTHuWdtaihd5iR4d8Y4ywmuJfQ4hfQ4tvU513X4t7YKVoSpjOwd1/Zqqggrmni8VKK2aQccp9X7KjjeGUfsLc1eW4n9ODaImTeLqumMBuUom/stUlAj4kAj7QtLoAEAdHcEyj1bMnAAABAHRSTlMACQ0CAQEDAQUCm6kaZv7Owf7KBy1SFjW4R/2UjWYTJ/0EXrwxo1mQIx44D7XbsN59c/z9/fv8/SaS/q38YpOlMjsvH21XTwIeMlb+LP36/f3+/ftC/sUajjs5TP51EECDlW691q9gnsp0/P55xfjnqP5ohPv+LPzvj8eC2fyqzv2+/YMz/und/u4YXr5P/WpUrWNZoseHjPv7yvv7/vnonaDYiJiToJ+NZMBCxsS/mMbHmXJzxvzc/f3n5tfX295TFEWNWY/dX5NnkJCVA/2/cv///////////////////////////////v////////////////////////////8Ajwf+hAAABDpJREFUSMetVVVUW2kQniSEGyHaCIGEtAQSAiEEd5fi7lAc6u4uWxe2St1t2667+27X7gtJgCDFistW1/ec/dOzfdhDLsnDfg//uXNmvn/mmzt3LsB/gIcom8JPfLZvyYIFS/Z9eyK8SRmCAyGocOzM6XLD0HhHZzNC5/hIe2P56TPHiOLp4JbXfurshXMR7NULg4MXrmZHnLtw9lT7YzfksgR7yB8Oe8o+36/fa2jl8VoNe/X959lPw/rdYDYBofTJN8cngwv0vxhaWwdaDf2/FwRPHv/qSSlhhtKxr+FkcwS7YLBvYKDPwGZHNJ+Ew2MpBASk4Y/DQDvY9m7HkH5wUD/UnNd2kAZlY0QaZkPyqs8B8tv80sazRkdHRtL82vIBylYlE2iwA9rSSMApry+f2fEgK+tBZ4DpHdweIpeSAAMCxhuLYAa8Nelv7AkK6jEuN72NzEXzCBKYVTvPRREhmRk5QQEBQTkZGekwC+Y6IwcRIfVVsMNggzEns7c3M+DXDVR0+SuphAQMvOYlozuLjf6Bjx4FphmLkRHysheRhGc1zUc1HUoL3LFt245A4wFkzCeuyNzYlMVkgPS87Pf9/T/IfpwOQF6cQqj5GWPZRoD9u7NnIvy2uwhg47Lp4pFvzYc7gbzJ5Nfb62faRIadH62ZloCc6z8mw9bc3J6eXNNWyoxP1k8fj/pB2hMO2yc2P3y4eWI7hO8hEbfo+QSWdDdtCVvb3r42bMsL3SVWEiBQYMWudcPdPF738LpdK6zHmxkr7/HudTWiYyUyrINKgTe7GltaGrteAwpmAwGpJH/aUl7e8h4Zza9NoIDyZyencqVNBZkxCyL/nmgZPYAebAKVCmWRqcrvD4Ed1baCjkZf/6HY+cfr0UdtKYoCRRed+jru3+/UO10sAqoNhNC/nhP+DLWeggrk0OhLl2/euHHz8qXoUDJQ4f8HhQKVohihnCWwUhBGxzA0rRgdSPwaFYPhqgY6Ms2gW56Ifw8chMxqhuBFncBMRwyiCVJLHNQkD1CrMU+a2tOjMjYWV1fi6goXUYVENOU7ooNnofscxxg+icF18HFlarVMhpal0UjdtSx3bpTDFAIOKh24+HDrxApujSOf7+7I1B5R+MIRDqfuak2Uh4UMEr7KlytWRDGlHKZXopYrxBU1Gma1O6uQIfSZA/hUDQJXuYAkEFfgEjG4CDxwEJM8hCSBSBQj8cQtdwkDuRQkjlKvq9Wg41apXO5KmVJz+ZY/JDqOLuVCok+ii0Lj6+jlyRdVcbiJ6GXgOOGOieHE+vq46vgKjkKorWMxNYWs6TYTBg7VDJbOVyeXs4SMu2KGa6yqymH6VYZBfEPSnXi4k9QgS0pqiNtvZTFhNLh1RVZ/C24n1N9OuPJd3Bc0K6NqDzLvkp9kUBsneyneO8H6GjATrtV7X6uNS0CE2i+n/H7+ARKoRJF6crAvAAAAAElFTkSuQmCC", "دوري أبطال أفريقيا": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAACUlBMVEVHcEzbqErbp0nm5ubp5u/Zl13+/v7/9M2ylUT///zZoTr////ZoT3bqEvdpkb8/P7y9vT////bpkj8/f7XsGjl5d/////dp0TdqUv////grVDbpkfbpknIq3nbqEvhwIbcqEzdqErbp0r4+vvhrU7p6urirU3bp0nYiBrapkrw9PTl5OT//v7+/v75+fnbsGH+/v7ixpHcqEzhrE39/PrcqUvXqFLix5n////huXT////p6/Djslreqk3k18Pdqk3////eq1D+/v7oslHbp0rmsVD////cqEv21M7////apEnjxpXixZH////////lr07p6+3izaTs7vPjzZ3q8v17fHsVFhfeqUj////frlffrEvirk/+/v7z2t7////lwIffq039/f3funbfs2To6Ojm5uXfwIvs7fH+/v7iu3Tq6enm5eXhvn7l9//n5+XiwYbj2MPj2MPes2TdqkzfpTvlz6feuXrk1bzi1b7lyITap0njvn7grVDkr07////49PTrtFHhuG7r5LPy2NjZ2dn9/f3///////+zs7NKS0vBwsExMTG7u7z////hxI7i0bDhxpTfy6Pt7/To6OfhzKniyqDu9v/jx5bm17rq7vLn5+bp5+Zaq9vdWFLdRDaVXJ399/fws5eqV1W71bf/3Zu6WXTx8arSxnAmJyeRkpL6+vpcXl7////y//v/9fLu7e3////z9ffy8vLvt1Pv8fH8+fnlr0/d3d3/7eysrKydnp7R5/b23dHhsVr6wL/A0OVfvef+/v7Ozs6Ki4wAUidHcEyXKNOYAAAAxnRSTlMAbHj9BANsAQECEm4aXyYRHdxCaRYOpjmUQ3p9WQdxcsSFojzL/mQzC1EI+1PpFiGyeLDSJagchISY/f7Sterg10ZHu82jc7v+nSxWnZpalWaI5S98/v09kY1M8mLYuxybM1tP4MSCy9KpV9i+MHqU9Oev89DLi3yFOolE/a6A4FcyEuL+fYur/v39/P3haKKdQNfHZbSO1MmjuLD+/Pz73v38/fz8JP35/eH8Qvv//////////v/////+/////////////wCRUtLLAAADmklEQVRIx62V51sTWRTGz2RmYCbJhJRJIY30bggJCSGCBOkoVXoR7Nh7b1ixscXe3WLZVR+TQABBt7j7j3mJPioanr0f9v0wz5T7m/ecO+ecAfhWDAgte/caGcAVA0GNpHdSADTeehbk0zoeyvsLgcE0KD02WcNU/1GAZ8FAYUlosvrIdHmREMuChcMFzorpSZNw4ypMYEUBCCvVBig6ii5wgO8ywbNQtAILyIW1RS6gaRCWrMXKmoF1K8XA0OBcKccCaOj7oRLYea4bC2BBvbMALXRtLJVgAj9ubpMDuNs2427r9m1tvS5xack2KRaQC54bpYd05kN7vge8YmJgR9nBAwcOlrVilisF1lvhjo7y/duxvtt8THn3QiU7y+5QmOWN3ntz/759tzuQF2DGtKW9fE+7FbfjUExS+91r7Up0ggtQWydSG7DXo1SprfbEBsw9ygBSL2lf78e2oGBHiiQnWnF3KReU6xMkmd7kwbSgoDXtJUlvYgueBTK4mlqKlNpEYVmwcH3X7mVIu3f95xCgPojQCTLScR9vwP8jVKSKHCRFjihHlFFORgqFIi9rLhTkJ73/zCSTMxPJd+QMmZ5KpF7/+frN3/ffLM+6XQi48NvchdiVrhexS10XO8/aven6Bw9/efLor8WAl3OXE/apyxe7rlzq+n02FvMmYlM///rscTI/C8AwyCHR2Tl7tnNidm7m32TyXdKbflVf//Zt/RRyYOiv6w0Ba8Zl4zLZeOb4XBaPn5T9dGZw8MzgyTXzrcQs6FfaKQbewEcofsigLPTwvGfoVCE7dJo6vIp9etoVgUi3YcH7BYRJXddIhMESBKhWc9UQHrY4LJyeqNMbTRFTn4YL0p9mAgNiG0u46xqNYcpsi9ChFscxOsiNVlm0VcJRm7zfwREVbqfhCwNJBU/zJnNQU0nYuG4iJKjr0wwLJGFtSCIx6TmbOSKv0CxI2qZx66vU2poWovd4S2WNQztc0wJQ5ThuVmtGtY5+t1lSJv48ppCFxUgTYrWekwi1WnmjuJHQHwXgnMIjBH9K5zJGjDr5N2MNNUKDFGqjPr8/4Ifm81Flk0fkq402ZyslBv3TaMgbLwYVgnxLfNYArLbGlQ21qhN+A3pE00y2cpUVQ1PAmqc4p1KMSX3FcU9TbYPKuljf5X5wiEJ+QBEXjUhHBkakAdHYAHioRYHV55ZHVc0nekDl6xnrsfYEVM3nmwZeFn/h8R41P8FZL5gcPwAAAABJRU5ErkJggg==", "الكونفدرالية الأفريقية": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAB1FBMVEVHcEz88Er88Ur9/f3+/v78/PP270n+//T//6L8967////78FD+/f388En88En+/v/88En+/v///v9aAAD9/ff9+/v88Er/+E39/f39/Pr161r88Er+/v76+vf88Er88Er9+/38+/b+/f388kr9/f706lb9/P/9/Pv//v/+/PT9/P3+/v7+/v/++E758Fv+/f7980n+/f6+v7/+80v770f39+r88Uv9+v379rb/6U/+/fz7+fv88Er9/f39/Pz+/v7770b88Er980v771n770b13OD9/Pz///b+/Y788Ev+9Uv9/P388Er88kn////88En8/P/88kr88Ero6em0tbX78En8+d79/f78/P79+LP////+8k7/80t3eHjl5eVXWFgOEBD7+Mv78F7798r79Z7l8fj67UX77kf/7exFRkfJysq/UEv4yrX7+NL8+ur7+9v/9FH8+v/48oT99Etph8Te3t7l6en46um8TH366ozI1r6DhIOVlZWs2Irke3aio6PeSDkaGhocHB3+9u3////+/v/99XDt7e39963895j//+f70s///6X7+Mz9/PPx8vLY2Nj73NfQ0dHi4uKbm5v//4i7yu+/tNn5paKJqNbr3OVra2tsi/34AAAAkHRSTlMAiKnWkQQPAwECjRKNnVilsPzRATb/YpdASBfAfQiWmV0hmU+7HfB3lRVpnumeLjCBtv6hdwuQDv4JVijLbvmE7rqLIWrQ3hsm4f7j2EOqfcvc5v3+8/6wT0WAPqT+/fz8o5f8/ow3Sv36/fv8/f5ARd5N0/r7++P2+P38+/37/fv9/f////////////////7Vyo5aAAADkUlEQVRIx61VZ3PaShRdNRBVEh0BopmY3sFgY/qzsY1bjHtc0nte7/3NClzSk5e88mezyoxn4pJhP+TMSFrt7pl7VufeKwDOQqPWAH9GFtYn0JAFGGCBfy4zmRHiiIG1O+oJX/IAQMMYE50Aw2MEJmuUvD4OJqoUPRljhgaIBMDWnAwzIAqnaCY8PSwEy+gtPj20mhwjMOyz6D3DBKmBz+dMTUFZgHGL0xdFE8M0jdETY5EA9WVsesxPR4YfWg3clD7q3PhqM6o36YcGQL6BlAAhfNo/QncHhhNmoFmCVaF0KFQhVcCwAYmowap8uCZXYRhDkUJwyPKjwyclK3RiEVjAUPBhv38DTo0BrORTozS6/uRgDcawAigEJ7Q+vVGFG5gE5N0UXDuAcxE8RYoVAXi9BDnMAIqmcVgqwXFsAsrx+MFBfBqn4E40cY8fr+PvBwwYPfx7FFuRoinT74/gfiNFkeVodvbIga1JAzauXrt21YdvQ+oSQtw6NPdY9XswIOUeRXA7AKO8K63wkwAdNazXavXKRb+HMtRqb94MX3x8VP0w23sOrdkBtL6893zwbDC488/xf/9+84YGzMWEnbu9e8Iv+3tCdv/uzrcrK9/d+e2P+/d/ePtRwv97zwa7f+3tZ7N//t4T5N1dWX7w068/wosIGlYNtl79vJN9+Rr2eq9eQyjDlRXr8fGLFw+siKBh2fMJ5JszUZQJgULPJZNpiaI+U/D95LkIZtAKgZaoColiJ9RKikmxkGyFkh5dJ9LpdApiSB3SqU4lm9h1JWdIo2sxv0qSl9vLjflVQ3O1fbturPNk0FWZrxDGD3xXgyBpTzRzxGUv0RAbyW3SXsyBXNPeXp2/YvMW7fb0Mn+aYDMkvXkD0XUtkqDB2yRC6tokqZivBCVjMUcQUqUbPEO4ZUAEV7c9a+AJo0R4XdveWRsxY/MaiwZE4OtnJPEJu/1K2vB1ulFubH/BJ5okSOQM5HI6Z5SaiURaWrZ9QGCBqttozeSCeXLRAPh6e4a/VSfTeZI3Fr1B6XajMr9I2k4nuyiCkKqsUql0rGrzc53fvylanKJY1unKOkYnMipd+UwVn5QX6ntLcU+N5jxc9cSwiyoPOa9hzazZjLr9Amdx0wuFGB0ADJpnlUW09PFWvG7x1LSIoA/gdBpEWBif3tJyBS5eAwxW4WUyKTeXYTIBrF8cOsuICTgEDnCpgv/8+jtKjqkzUy/S4gAAAABJRU5ErkJggg==", "كأس العالم تحت ١٧": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAACBFBMVEVHcEz///36lwb+/frprxD/cwD/2gD////8/PP4zx///PT////7pwDm0B3///3//////v3n0RT///////7///////////7////4ngD////+/v7ztwX////////////cziH////////5sAD////////////////////ysxL////9iQD////////M/zL////////////////////////////1tgTrxxD0xQr////8kAD////////////////8iQD3sgX////+/f3d4yD///////7////9gQD+gQD9jwD////O+y/q4xzO/zH/dAD/igDP+i79kAD8lAD6ogDg3h3V8Cf+twHZ4R/////+dQD////+fgDS+S3o1Rfx3hfh3Rvg3R3////h4B3K8yvZ6iPS9iv////+dAL+eADl0RX6pwDR/zHpzxP7mwDyvAnl2hrk1hnh6yPZ6yTW8Cj/cwD9lQD9kAD8mQD4rgDQ/jH8lQH9lgH/pADR/TDS+S3+xwnR+C3g3xzT9yzm8iP/8dP/iAD/jgD/dgDZ/zXw0hP/fQP/dwDhyhT/dQDuyhDytwb40xHU7yj4pwD////N/zL/fAD/eAD6rQD/hQD/qAD/fwD6qQD/wQT9gQDszhL/jADk1xj/lADS/zL+mgD/kADd/y/12BPY/zT/nwDZ/zXl/zf/7Rry/ycTTMUZAAAAknRSTlMAAxQNA/4BAQICBvz+GhdvHP1gkxIzp3U16wlmL8XVB+Ot/BDvn5j0DEb9Nyr8Jb3Rt4LeIP3zJWe/TcJ6O+elU0IRsovao/389/v+oPUiP6P9L1wq/zfIoc3jlfb+vapZiyRKUYdY6TPn46nz+/Cd3NGsfkDvueS1nan10oL9xm+z9xGBjoz8x8zTTm3e0vW5cSEYp4kAAAVUSURBVEjHrZaJVxNXFIfvMElmMmNmQlYTs5pJQkzIRqxpSDSBpGFRqIIgoOy4tm5117p33y8oKC0Iitr2n+x7k6BAe7Q9p/ck570w73u/u7x3B4DNxvE8T761Ecjk/zYuZrVGM3ErE6ej0xrj3r0chAqKmE2ipZWMchGVGPDvBlqUuJGtiIFWLEjOhAPtwLxPocUOPgr40hnMJzzvdakzGIUWCvijMqZTGH2XhOoSC0wLBtwYh4qY9KB5K6Chtv5D7zWHHoDebGPTNsnol+FBsKzZZP857zrYT2ykjUzIxztx5tyZc22Gfar90gQN1298TO0jakeIHdfD69df/b4f9Kp3MPHHsbWfDHtuLy4eJrYPGm4uvFpdffbs+dLS/PyTuUdzc59Bc3PzSi+ovunh5NHG3z4w7Pl09+6dO59u29bT9MnqwYMdHbt2VavVuUda7QHtCZidnW3urynowHD2DfD46baFQyqgbv8r2Z8Q2gME2KDQ/0bh8VuAKmwGXo6AlwQNXrh7TAVuL64r3Hz1Sg1hi8Jp4hNJsdcwqgKGfT8ergHeKx/WbHh+k8KdqWkviWDKMEaBPQA7FlVg+3psDcPzVRWYO0KDnu3qn744MnFhou3s8hZAoyOmgYdL1ZrCgR7oIhIvPofJ83/eb+vrbvwHBR307K3H8OhLgFsrpBC3mmDq/l0YpcAPTbrNgAa+eF6lgFZ7ogdg5GXzbNeLaRg4BwPdy8uNa2dItjYCeui5XKuDltRZA70rFLg3cNEAY93LjY1rfX8Drj+r12G4gZ65a6rEhX5oO0+Ata+9mwE9bO9YqgFz36sFnjy90vXijoEsGzi7vHz0JCnJZuAGEaDA3LcGo0AVe0+TLKknY6D76Hdkk42AHi4drB++J8czQUlNwuS1e32TvVOGvrHRk9TrGrCwQOsAcGW1g56+6vw34JIDtZ310xd/vnB+dKzPW8/jjt1Xr546deoQmV66vJfa8PCJ41AqOsnF56jT4G1rayI10nBqq/M2qKYhSWlqWDcNCHy9V+hql1sv0DPLve0S/JbrDLQ7M6RHcxxPBidD5Hi1g+t1Oj2jo3vR1iMAz5DfXK2XJ/xsIp2pmIwppWIHuyfpjmSSMwB5j8dtIsvZGZ+STnsy475c0ONpd0EinMPWLJoGMTSIpjLaWsJF9AOE0DaEWTqmbPkgxmW6JCh6II9+dCSULAYhhikzRoNoEglgRqsRB0ESk8RbG8YoIBqTIpRQ9DmwtUh6YlxMhDCMIRfaVMAiJsGIbtIr/aqCGxWySnJgOoGhQFgphjBfJnr2DLpzhSDaQzgDTCumx01BzPsxN4iylaQwgdYZlGHcgdjOmDEypJgUEdvNKHaGWB5iQ4g2l488FJKdAdqZLRLHsMRPJmPkQWB51uIMSAFBCEhsrUyZOANCRmI4Z4BWjiSuFCnFIV4g77ZcIRKVooUYH48WXE7grbkSm7Fa40K0ZBXYaIxuwIAd2zsHmYpvyCEriOX2cCu6EmEzpoFEj3LCUamYRBuW7JijHtEUuNxiBMsmjBQw70RbBOUUybMd4rIJyz5/Hk2mPI57lGKGOMRDCo0pUcZUBbNWtEuYIK+ddjGJEfKs1RELh7IYdzoSVrQpfvInhlSlNBQeR3kcTSpgjqA5pRRoue1oNiqpMkohzBYw7R5SYyiGU5VgDPM5jLhQFjqDVpRtvpiSgkzF58jbfC3uiMPny7qHfGX1ADNOfyoCEstKDBMQwBJwSgJrYSwBcAZIjp0SeUQmglOyCPX74MrRaN73XwW34W0L9aOvfrjahFPnnPp9O6nfLJ7716/RvwDWTJg/cAcNwwAAAABJRU5ErkJggg=="};
+function fxLgIcon(b, name){
+  if (!name) return;
+  let src = FX_ICONS[name];
+  if (!src){
+    const q = document.querySelector('#leagueStrip .league-chip[data-league="' + name.replace(/"/g, '\\"') + '"] img');
+    if (q && q.complete && q.naturalWidth > 0 && !q.dataset.fb) src = q.currentSrc || q.src;
+  }
+  if (!src) return;
+  const im = document.createElement("img"); im.className = "fxi"; im.alt = ""; im.width = 18; im.height = 18; im.decoding = "async"; im.referrerPolicy = "no-referrer";
+  im.onerror = () => im.remove(); im.src = src;
+  b.insertBefore(im, b.firstChild);
+}
 let fxDayK = null;
 function fxBuild(jump){
   const f = $("#fxFilter"), dy = $("#fxDays"), box = $("#fxList"), keepY = window.scrollY;
@@ -7304,7 +7410,7 @@ function fxBuild(jump){
   f.innerHTML = "";
   [["", "الكل"]].concat(lgs.map(l => [l, l])).forEach(([v, t]) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "dayh" + (fxLg === v ? " on" : "");
-    b.textContent = t; b.onclick = () => { fxLg = v; fxBuild(); }; f.appendChild(b);
+    b.textContent = t; fxLgIcon(b, v); b.onclick = () => { fxLg = v; fxBuild(); }; f.appendChild(b);
   });
   const rows = FX.filter(r => !fxLg || r[3] === fxLg);
   $("#fxCnt").textContent = rows.length;
@@ -7452,7 +7558,19 @@ fxBuild();
     {ar:"الدوري الإيطالي", sdb:"4332", api:135}, {ar:"الدوري الألماني", sdb:"4331", api:78},
     {ar:"الدوري الفرنسي", sdb:"4334", api:61}, {ar:"دوري أبطال أوروبا", sdb:"4480", api:2},
     {ar:"الدوري المصري", sdb:"4829", api:233}, {ar:"الدوري السعودي", sdb:"4668", api:307},
-    {ar:"الدوري التركي", sdb:"4339", api:203}
+    {ar:"الدوري التركي", sdb:"4339", api:203},
+    {ar:"كأس تركيا", sdb:"4960", api:206},
+    {ar:"الدوري الأوروبي", esp:"uefa.europa", sdb:"4481", api:3},
+    {ar:"دوري المؤتمرات الأوروبي", esp:"uefa.europa.conf", sdb:"5071", api:848},
+    {ar:"كأس عاصمة مصر (الرابطة)", sdb:"5185", api:895},
+    {ar:"كأس ألمانيا", esp:"ger.dfb_pokal", sdb:"4485", api:81},
+    {ar:"كأس فرنسا", esp:"fra.coupe_de_france", sdb:"4484", api:66},
+    {ar:"كأس إسبانيا", esp:"esp.copa_del_rey", sdb:"4483", api:143},
+    {ar:"كأس إيطاليا", esp:"ita.coppa_italia", sdb:"4506", api:137},
+    {ar:"دوري أبطال آسيا النخبة", esp:"afc.champions", sdb:"4719", api:17},
+    {ar:"دوري أبطال أفريقيا", esp:"caf.champions", sdb:"4720", api:12},
+    {ar:"الكونفدرالية الأفريقية", esp:"caf.confed", sdb:"5057", api:20},
+    {ar:"كأس العالم تحت ١٧", esp:"fifa.world.u17", sdb:"5416", api:587}
   ];
   const DAYS = 7, EVERY = 3 * 36e5, KEY = "sk_fxauto_ts", SKIP_API = /^(FT|AET|PEN|PST|CANC|ABD|AWD|WO|SUSP|INT)$/;
   const SKIP_SDB = /finished|^ft$|^aet$|^pen$|postponed|cancel|abandon/i;
@@ -7498,6 +7616,27 @@ fxBuild();
       if (r) out.push(r);
     });
     return out;
+  }
+  /* ESPN: TheSportsDB (المفتاح المجاني) بيرجّع مباراة واحدة بس لكل بطولة، فالبطولات الجديدة بتتجاب من ESPN يوم بيوم (أمس لحد DAYS يوم قدام) */
+  async function espnRows(rev, miss, lg){
+    const out = [], seen = new Set(), t0 = Date.now(), days = []; let okc = 0;
+    for (let i = -1; i <= DAYS; i++) days.push(fxCairo(t0 + i * 864e5).slice(0, 10).replace(/-/g, ""));
+    for (let b = 0; b < days.length; b += 3){
+      const part = await Promise.all(days.slice(b, b + 3).map(d => tlJson("https://site.api.espn.com/apis/site/v2/sports/soccer/" + lg.esp + "/scoreboard?dates=" + d).then(j => { okc++; return j; }).catch(() => null)));
+      part.forEach(j => ((j && j.events) || []).forEach(e => {
+        if (!e || seen.has(e.id)) return; seen.add(e.id);
+        const st = (e.status && e.status.type) || {};
+        if (st.completed || st.state === "post" || /postponed|cancel|abandon|suspend|forfeit/i.test(st.name || "")) return;
+        const cs = (e.competitions && e.competitions[0] && e.competitions[0].competitors) || [];
+        const h = cs.find(x => x.homeAway === "home"), a = cs.find(x => x.homeAway === "away");
+        const ms = Date.parse(e.date);
+        if (!h || !a || !h.team || !a.team || isNaN(ms)) return;
+        const r = mkRow(rev, miss, lg.ar, ms, h.team.displayName || h.team.name, a.team.displayName || a.team.name, /tbd|tbc/i.test(st.description || ""), h.team.logo, a.team.logo);
+        if (r) out.push(r);
+      }));
+    }
+    if (!okc) throw new Error("espn");
+    return out;   /* مصفوفة فاضية معناها مفيش مباريات دلوقتي (مثلاً بين الأدوار) وده طبيعي */
   }
   async function apiRows(rev, miss){
     const out = [], ids = {}, failed = new Set(); let err = "";
@@ -7551,13 +7690,14 @@ fxBuild();
         for (let i = 0; i < LG.length; i++){
           if (!adminOpen()) break;
           msg("جاري جلب المباريات: " + LG[i].ar + " (" + (i + 1) + " من " + LG.length + ")");
-          let evs = null;
-          for (let t = 0; t < 2 && evs === null; t++){
+          let evs = null, evR = null;
+          if (LG[i].esp){ try { evR = await espnRows(rev, miss, LG[i]); } catch (e) { evR = null; } }
+          for (let t = 0; !evR && t < 2 && evs === null; t++){
             try { evs = await sdbLeague(LG[i].sdb); }
             catch (e) { if (e && e.message === "rate" && t === 0){ msg("الخدمة طلبت استنى شوية، بيكمل بعد دقيقة"); await tlSleep(65000); } else break; }
           }
-          if (evs === null){ fail++; } else { good++; sdb = sdb.concat(sdbRows(rev, miss, LG[i].ar, evs)); }
-          await tlSleep(2200);
+          if (evR){ good++; sdb = sdb.concat(evR); } else if (evs === null){ fail++; } else { good++; sdb = sdb.concat(sdbRows(rev, miss, LG[i].ar, evs)); }
+          await tlSleep(evR ? 300 : 2200);
         }
         if (!ok && !good){ next = Date.now() + 10 * 60000; msg("تعذّر الاتصال بمصدر المباريات دلوقتي، هحاول تاني بعد شوية." + (apiErr ? " (API-Football: " + why(apiErr) + " — " + apiErr.slice(0, 160) + ")" : "")); return; }
         if (failed){ rows = rows.concat(sdb.filter(r => failed.has(r[0].slice(0, 10)))); src = "API-Football + TheSportsDB"; }
@@ -7904,7 +8044,8 @@ function demoMatches(){
     {ar:"الدوري الإيطالي", espn:"ita.1", sdb:"4332", api:135}, {ar:"الدوري الألماني", espn:"ger.1", sdb:"4331", api:78},
     {ar:"الدوري الفرنسي", espn:"fra.1", sdb:"4334", api:61}, {ar:"دوري أبطال أوروبا", espn:"uefa.champions", sdb:"4480", api:2, ucl:true},
     {ar:"الدوري المصري", espn:"egy.1", sdb:"4829", api:233}, {ar:"الدوري السعودي", espn:"ksa.1", sdb:"4668", api:307},
-    {ar:"الدوري التركي", espn:"tur.1", sdb:"4339", api:203}
+    {ar:"الدوري التركي", espn:"tur.1", sdb:"4339", api:203},
+    {ar:"الدوري الأوروبي", espn:"uefa.europa", sdb:"4481", api:3, ucl:true}, {ar:"دوري المؤتمرات الأوروبي", espn:"uefa.europa.conf", sdb:"5071", api:848, ucl:true}
   ];
   const EVERY = 12 * 36e5, KEY = "sk_stauto_ts", MIN = 8;
   let busy = false, next = 0;
@@ -8045,6 +8186,7 @@ try {
 } catch (e) {}
 render();
 hashAdmin();
+try { dfLoad(); } catch (e) {}
 if (!DEMO && ["#tv", "#radio", "#nba", "#multi"].includes(location.hash)){
   routeH = location.hash; routeOpen(); routeFix = true;
   const rf = () => { routeFix = false; };
