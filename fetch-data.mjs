@@ -541,14 +541,36 @@ async function fixturesFor(comp, days, fromDay, toDay) {
   if (!rows.length && ok === 0 && comp.sdb) {
     try {
       const j = await getJSON(`https://www.thesportsdb.com/api/v1/json/${SDB_KEY}/eventsnextleague.php?id=${comp.sdb}`);
-      for (const e of (j && j.events) || []) push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null);
+      const rounds = new Set(); let season = "";
+      const noteRound = e => { const r = parseInt(e && e.intRound, 10); if (r > 0) rounds.add(r); if (e && e.strSeason) season = e.strSeason; };
+      for (const e of (j && j.events) || []) { push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null); noteRound(e); }
       ok = 1;
       via = "TheSportsDB";
       // النتايج الأخيرة (النسخة المجانية بترجّع مباراة أو اتنين بس، فده بيغطي جزء مش كله)
       try {
         const jp = await getJSON(`https://www.thesportsdb.com/api/v1/json/${SDB_KEY}/eventspastleague.php?id=${comp.sdb}`);
-        for (const e of (jp && jp.events) || []) push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null);
+        for (const e of (jp && jp.events) || []) { push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null); noteRound(e); }
       } catch (e) { errors.push("TheSportsDB past: " + ((e && e.message) || String(e))); }
+      // النتايج الكاملة: eventsround بيرجّع الجولة كلها بنتايجها (أكمل بكتير من past اللي بيرجّع ماتش واحد).
+      // بنجيب الجولة اللي فيها آخر/أقرب ماتش والجولة اللي قبلها واللي بعدها، والفلتر بتاع الأيام بيشيل اللي برّه النطاق.
+      try {
+        const want = new Set();
+        rounds.forEach(r => { want.add(r - 1); want.add(r); want.add(r + 1); });
+        for (const r of [...want].filter(r => r > 0).sort((a, b) => a - b)) {
+          if (!season) break;
+          await sleep(4000);   // eventsround على المفتاح المجاني بيتحدد بسرعة، فبنمشي براحة ونعيد لو رجّع 429
+          let done = false, lastErr = null;
+          for (let t = 0; t < 4 && !done; t++) {
+            if (t) await sleep(20000 * t);
+            try {
+              const jr = await getJSON(`https://www.thesportsdb.com/api/v1/json/${SDB_KEY}/eventsround.php?id=${comp.sdb}&r=${r}&s=${encodeURIComponent(season)}`);
+              for (const e of (jr && jr.events) || []) push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null);
+              done = true;
+            } catch (e) { lastErr = e; if (!/429|JSON|network/.test((e && e.message) || "")) break; }
+          }
+          if (!done) errors.push(`TheSportsDB round ${r}: ` + ((lastErr && lastErr.message) || "failed"));
+        }
+      } catch (e) { errors.push("TheSportsDB rounds: " + ((e && e.message) || String(e))); }
     } catch (e) {
       errors.push("TheSportsDB: " + ((e && e.message) || String(e)));
     }
