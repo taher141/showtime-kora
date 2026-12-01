@@ -5,7 +5,7 @@
  * بيكتب ملفين جوه الريبو:
  *   data/schedule.json   المباريات (مقسّمة على البطولات)
  *   data/standings.json  جداول الترتيب
- *   data/news.json       عناوين الأخبار (عنوان + رابط للمصدر بس، من غير نص الخبر)
+ *   (الأخبار مقفولة: NEWS_ENABLED=false، وأي data/news.json قديم بيتمسح)
  *
  * من غير أي مكتبات خارجية — Node 20 فيه fetch جاهز.
  * لو بطولة فشلت، باقي البطولات بتكمل عادي، والملف القديم بيتحفظ للبطولة دي
@@ -14,7 +14,7 @@
  * التشغيل:  node fetch-data.mjs
  */
 
-import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -685,7 +685,7 @@ function stamp(body, updated) {
 /* لو الموقع بيكسب فلوس (إعلانات مثلاً)، اطلب إذنهم أو اقفل الأخبار بـ        */
 /* NEWS_ENABLED = false وامسح data/news.json.                           */
 /* ------------------------------------------------------------------ */
-const NEWS_ENABLED = false;
+const NEWS_ENABLED = false;   /* الأخبار مقفولة بقرار توتو */
 const NEWS_MAX = 8;
 const NEWS_MAX_AGE_DAYS = 3;
 const NEWS_SOURCES = [
@@ -810,14 +810,10 @@ async function main() {
     await sleep(PAUSE);
   }
 
-  // الأخبار مقفولة: بنمسح الملف لو موجود
-  if (!NEWS_ENABLED) {
-    try { await unlink(NEWS_FILE); } catch (e) { /* الملف مش موجود */ }
-  }
-
   // الأخبار: لو المصدر وقع، بنسيب الملف القديم زي ما هو
   let newsLine = "";
   let newsBody = null, prevNews = null;
+  if (!NEWS_ENABLED) { try { await rm(NEWS_FILE, { force: true }); } catch (e) {} }
   if (NEWS_ENABLED) {
     prevNews = await previousNews();
     let items = [], okSrc = 0;
