@@ -1939,6 +1939,8 @@ let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], ra
 /* ===== ملفات البيانات التلقائية (data/schedule.json و data/standings.json): بتتقرا لما الصفحة تفتح، وأي ملف ناقص أو بايظ بيتجاهل بصمت.
    المباريات بتتدمج في الذاكرة بس (مش بتتحفظ على Firebase) وما بتلمسش أي مباراة اتعدّلت من الأدمن، والترتيب بيتدمج فوق اللي في Firebase. لما الأدمن يفتح كل ده بيتشال. ===== */
 var DF = {sch: null, st: null, news: null, off: false, base: undefined, baseL: undefined, seen: false};
+/* آخر نسخة ناجحة من ملف المباريات بتتحفظ على جهاز الزائر وتتطبق فوراً مع أول رسم، عشان نتيجة ماتش خلص ما تتأخرش لحد ما الملف يوصل (ولا تضيع لو الملف اتأخر أو فشل). الملف الجديد بيحل محلها أول ما يوصل */
+try { const c = JSON.parse(localStorage.getItem("sk_df_sch") || "null"); if (c && Array.isArray(c.r) && c.r.length) DF.sch = c.r; } catch (e) {}
 function dfAdminOpen(){ try { return !document.getElementById("admin").classList.contains("hide"); } catch (e) { return false; } }
 function dfEmpty(v){ return v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length); }
 function dfFinal(x){ return !!(x && x.ended === true && Number.isInteger(x.scoreHome) && Number.isInteger(x.scoreAway)); }
@@ -2153,6 +2155,10 @@ function dfLoad(){
       if (Array.isArray(src)) src.forEach(x => rows.push(x));
       else if (src && typeof src === "object") Object.keys(src).forEach(k => { if (Array.isArray(src[k])) src[k].forEach(x => { if (x && typeof x === "object") rows.push(Object.assign({}, x, {league: x.league || k})); }); });
       DF.sch = rows;
+      try {
+        const slim = rows.map(x => { const o = {}; ["home", "away", "league", "time", "homeLogo", "awayLogo", "channel", "commentator", "scoreHome", "scoreAway", "ended"].forEach(k => { if (!dfEmpty(x[k])) o[k] = x[k]; }); return o; });
+        localStorage.setItem("sk_df_sch", JSON.stringify({t: Date.now(), r: slim}));
+      } catch (e) {}
     }
     if (t && Array.isArray(t.tables)) DF.st = t.tables.filter(x => x && x.n && Array.isArray(x.r) && x.r.length);
     if (nw && Array.isArray(nw.items)) DF.news = nw.items.filter(x => x && x.t && /^https:\/\//.test(String(x.l || ""))).slice(0, 8).map(x => ({t: String(x.t), s: String(x.s || ""), l: String(x.l), g: "خبر"}));
@@ -8357,6 +8363,7 @@ try {
     document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", Number(x.dataset.f) === filter));
   }
 } catch (e) {}
+try { if (!DEMO) dfApply(); } catch (e) {}   /* النسخة المحفوظة من ملف المباريات قبل أول رسم */
 render();
 hashAdmin();
 try { dfLoad(); } catch (e) {}
