@@ -297,7 +297,16 @@ const AR_TEAMS = {
   "Uruguay U17": "أوروغواي تحت 17 سنة",  // COUNTRY-STD
   "Uzbekistan U17": "أوزبكستان تحت 17 سنة",  // COUNTRY-STD
   "Venezuela U17": "فنزويلا تحت 17 سنة",  // COUNTRY-STD
+  // ---- إضافات (أسماء كانت بتظهر إنجليزي)
+  "SC Paderborn 07": "بادربورن 07",  // REVIEW
+  "Le Mans": "لو مان",  // REVIEW
+  "Feyenoord Rotterdam": "فينورد روتردام",  // REVIEW
+  "Amed SFK": "أميد سبور",  // REVIEW
+  "Erzurum BB": "أرضروم سبور",  // REVIEW
+  "Çorum FK": "تشوروم سبور",  // REVIEW
 };
+
+
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(ROOT, "data");
 const SCHEDULE_FILE = join(DATA_DIR, "schedule.json");
@@ -432,6 +441,7 @@ function espnRow(ev, comp, fromDay, toDay) {
   const home = (h.team && (h.team.displayName || h.team.name)) || "";
   const away = (a.team && (a.team.displayName || a.team.name)) || "";
   if (!home || !away) return null;
+  if (/^TBD/i.test(home) || /^TBD/i.test(away)) return null;
 
   const ms = Date.parse(ev.date || c.date || c.startDate);
   if (isNaN(ms)) return null;
@@ -453,6 +463,7 @@ function sdbRow(e, comp, fromDay, toDay) {
   if (e.strSport && e.strSport !== "Soccer") return null;
   if (SKIP_SDB.test(String(e.strStatus || ""))) return null;
   if (!e.strHomeTeam || !e.strAwayTeam) return null;
+  if (/^TBD/i.test(e.strHomeTeam) || /^TBD/i.test(e.strAwayTeam)) return null;
 
   let ms = NaN;
   if (e.strTimestamp) {
