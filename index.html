@@ -171,12 +171,12 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 .tkt2{display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .tkt2 b{font-size:13px;font-weight:900}
 .tkt2 em{font-style:normal;font-size:8px;letter-spacing:1.5px;font-weight:700;direction:ltr}
-.tkv{flex:1;min-width:0;overflow:hidden;direction:ltr;display:flex;align-items:center}
-.tkt{display:flex;width:max-content;animation:tkm var(--d,30s) linear infinite;will-change:transform}
+.tkv{flex:1;min-width:0;overflow:hidden;direction:ltr;display:flex;align-items:center;contain:layout paint}
+.tkt{display:flex;width:max-content;animation:tkm var(--d,30s) linear infinite;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
 .tkg{display:flex;flex:none}
 .tki{direction:rtl;unicode-bidi:isolate;white-space:nowrap;color:#fff;font-weight:700;font-size:13px;padding:0 18px}
 .tki::after{content:"●";color:#ef4444;margin-inline-start:34px;font-size:9px;vertical-align:middle}
-@keyframes tkm{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tkm{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media(prefers-reduced-motion:reduce){.tkt{animation-duration:120s}}
 main{max-width:960px;margin:0 auto;padding:16px}
 .hide{display:none!important}
@@ -252,6 +252,7 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .cm{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;font-size:15px;font-weight:800;color:var(--ctx);max-width:150px;line-height:1.3}
 .cm svg{width:16px;height:16px;flex:none;color:var(--acc)}
 .tm{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+.tr>.mcx{align-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:150px;text-align:center}
 .tr>.tr-mid,.tr>.mc,.tr>.ns,.tr>.sc,.tr>.lv,.tr>.x,.tr>.mid{align-self:center}
 .lgw{width:38px;height:38px;flex:none;position:relative}
 .lgw .lg{position:absolute;inset:0;width:100%;height:100%}
@@ -284,6 +285,25 @@ main{max-width:960px;margin:0 auto;padding:16px}
 #wt{margin-bottom:12px}
 #player{background:#111;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#a3a3a3;text-align:center;padding:8px}
 #player video,#player iframe{width:100%;height:100%;border:0;background:#000}
+/* مشغّل قبل البث: نفس إطار #player الأسود، فيه رسالة وعد تنازلي وشريط تحكم زي مشغّل الفيديو */
+#player{position:relative}
+.pvb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;font-family:Cairo,Tahoma,"Segoe UI",Arial,sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 38%,color-mix(in srgb,var(--team) 22%,#111) 0%,#111 62%,#000 100%);overflow:hidden}
+.pvb-top{display:flex;padding:10px 12px}
+.pvb-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.pvb-tag i{width:7px;height:7px;border-radius:50%;background:#ef4444;animation:bl 1.2s ease-in-out infinite}
+.pvb-mid{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 14px;text-align:center}
+.pvb-msg{font-size:15px;font-weight:700;line-height:1.5;color:#e5e5e5}
+.pvb-lbl{font-size:12px;font-weight:600;color:#a3a3a3;margin-top:4px}
+.pvb-cd{font-size:44px;font-weight:800;line-height:1.1;letter-spacing:1px;color:#fff;font-variant-numeric:tabular-nums}
+.pvb-hint{align-self:center;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700;margin-bottom:4px}
+.pvb-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0));direction:ltr}
+.pvb-snd{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.pvb-snd svg{width:20px;height:20px;fill:currentColor}
+.pvb-snd.off{color:#a3a3a3}
+.pvb-prog{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.pvb-prog b{display:block;height:100%;width:0;background:var(--team);transition:width 1s linear}
+.pvb-time{flex:none;font-size:12px;font-weight:700;color:#e5e5e5;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+@media(max-width:699px){.pvb-cd{font-size:34px}.pvb-msg{font-size:13px}}
 #srv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 #mq{margin:0 0 10px}
 #srv button{border:1px solid var(--bd);background:var(--card);color:var(--text);padding:8px 18px;border-radius:8px;font:inherit;cursor:pointer}
@@ -982,6 +1002,11 @@ a.ln-card:active{transform:scale(.99)}
 .sttbl .pt{width:42px;font-weight:800;color:var(--team)}
 .sttbl .t{text-align:start;padding-inline:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .sttbl tbody tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+/* جداول الترتيب بس: خط Cairo (نفس خط كروت المباريات والأزرار، متحمّل أصلاً) بدل Tahoma، بأوزان أوضح للأسماء والنقاط */
+.sttbl,.league-detail-head strong,.league-detail-section>h3,.stupd,.stlg,.sds-t,.sds-r{font-family:Cairo,Tahoma,"Segoe UI",Arial,sans-serif}
+.sttbl .t,.sds-r .tn b{font-weight:700;letter-spacing:0}
+.sttbl th,.sds-r.h{font-weight:700}
+.sttbl td,.sds-r span{font-variant-numeric:tabular-nums}
 :root[data-theme=light] .sttbl tbody tr:nth-child(even) td{background:rgba(0,0,0,.025)}
 .stlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 4px 0;font-size:12px;color:var(--muted)}
 .stlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
@@ -2523,9 +2548,9 @@ function tkPush(m, kind, ph, pa, min){
   let x = "";
   if (kind === "goal"){
     const up = m.scoreHome > ph || m.scoreAway > pa;
-    const who = m.scoreHome > ph ? m.home : (m.scoreAway > pa ? m.away : "");
-    x = (up && who ? "جوووول لصالح " + who + "! " : "تعديل النتيجة: ") + m.home + " " + tkSc(m) + " " + m.away + (min ? " (" + min + ")" : "");
-  } else x = "نهاية المباراة: " + m.home + " " + tkSc(m) + " " + m.away;
+    const who = m.scoreHome > ph ? dispTeam(m.home) : (m.scoreAway > pa ? dispTeam(m.away) : "");
+    x = (up && who ? "جوووول لصالح " + who + "! " : "تعديل النتيجة: ") + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away) + (min ? " (" + min + ")" : "");
+  } else x = "نهاية المباراة: " + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away);
   const key = kind + "|" + mKey(m) + "|" + m.scoreHome + "-" + m.scoreAway;
   if (TK.log.some(z => z.k === key)) return;
   TK.log.unshift({k: key, t: now, x: x, m: mKey(m), f: kind === "ft"});
@@ -2535,14 +2560,16 @@ function tkPush(m, kind, ph, pa, min){
 function tkItems(){
   const now = Date.now(), lg = TK.log.filter(x => tkDay(x.t) === tkDay(now)), out = lg.map(x => x.x);
   const live = MATCHES.filter(m => m && m._live && !m.ended && tkOk(m));
-  live.forEach(m => out.push("مباشر الآن: " + m.home + " " + tkSc(m) + " " + m.away));
+  live.forEach(m => out.push("مباشر الآن: " + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
   if (!live.length){
     MATCHES.filter(m => m && m.ended && tkOk(m) && !lg.some(x => x.f && x.m === mKey(m)) && now - new Date(m.time).getTime() < 36 * 36e5 && new Date(m.time).getTime() < now)
       .sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 8)
-      .forEach(m => out.push("انتهت: " + m.home + " " + tkSc(m) + " " + m.away));
+      .forEach(m => out.push("انتهت: " + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
   }
   return out;
 }
+const TK_SPEED = 90;   /* بكسل في الثانية على اللابتوب، و70 على الموبايل (كانت 70 و49 فعلياً) */
+var tkLastW = 0;
 function applyNews(){
   const raw = DEMO ? String(SETTINGS.news || "").split(/\n+/).map(x => x.trim()).filter(Boolean) : tkItems();
   const key = raw.join("\n"), tk = $("#tk");
@@ -2551,6 +2578,9 @@ function applyNews(){
   if (key === lastNews) return;
   lastNews = key;
   const t = $("#tkt");
+  /* نفتكر مكان الشريط الحالي (بالبكسل) عشان لما يتبنّى من جديد يكمّل من نفس المكان بدل ما يرجع للأول */
+  let offPx = 0;
+  try { const old = t.firstElementChild, an = t.getAnimations && t.getAnimations()[0]; if (old && an && old.offsetWidth > 0){ const dur = an.effect.getTiming().duration; offPx = ((an.currentTime % dur) / dur) * old.offsetWidth; } } catch (e) {}
   const group = r => {
     const g = document.createElement("div");
     g.className = "tkg";
@@ -2565,10 +2595,14 @@ function applyNews(){
   const g = group(r);
   t.innerHTML = "";
   t.append(g, g.cloneNode(true));
-  t.style.setProperty("--d", Math.max(12, (sw * r) / 70) + "s");
+  const W = sw * r, dur = Math.max(4, W / (window.innerWidth < 700 ? 70 : TK_SPEED));
+  t.style.setProperty("--d", dur + "s");
+  try { const an = t.getAnimations && t.getAnimations()[0]; if (an && offPx > 0) an.currentTime = ((offPx % W) / W) * dur * 1000; } catch (e) {}
   if (!sw) lastNews = null;   /* اتقاس وهو مخفي: يتحسب تاني أول ما يظهر */
 }
-window.addEventListener("resize", () => { lastNews = null; applyNews(); });
+/* تغيّر الارتفاع بس (شريط المتصفح في الموبايل) مايعيدش بناء الشريط، العرض بس هو اللي بيأثر */
+window.addEventListener("resize", () => { const w = window.innerWidth; if (w === tkLastW) return; tkLastW = w; lastNews = null; applyNews(); });
+tkLastW = window.innerWidth;
 function applySettings(){
   try { renderStand(); } catch (e) {}
   applyNews();
@@ -2868,6 +2902,7 @@ function chFill(box, name){
   return true;
 }
 function teamBox(name, logo, sub, isChan){
+  name = dispTeam(name);
   const d = document.createElement("div");
   d.className = "tm";
   const w = document.createElement("div");
@@ -2928,7 +2963,13 @@ function teamsRow(el, m, mid){
     c.appendChild(t);
     midEl.append(mid, c);
   }
-  r.append(teamBox(m.home, m.homeLogo, m.channel, true), midEl, teamBox(m.away, m.awayLogo, m.league));
+  /* هيدر صفحة المباراة: لوجو/اسم القناة في النص تحت علامة × بدل ما يكون تحت اسم الفريق الأول */
+  let chIn = false;
+  if (midEl && midEl.classList && midEl.classList.contains("x") && m.channel && String(m.channel).trim()){
+    const sb = teamBox("", null, m.channel, true).querySelector(".sb");
+    if (sb){ const w = document.createElement("div"); w.className = "mcx"; w.append(midEl, sb); midEl = w; chIn = true; }
+  }
+  r.append(teamBox(m.home, m.homeLogo, chIn ? "" : m.channel, true), midEl, teamBox(m.away, m.awayLogo, m.league));
   el.appendChild(r);
 }
 function xNode(){
@@ -2991,7 +3032,10 @@ function mcTime(m){
   const o = {hour:"numeric", minute:"2-digit"};
   return new Intl.DateTimeFormat("en-US", o).format(d).replace(/\s/g, " ");
 }
+/* اسم الفريق للعرض: لو متخزّن بالإنجليزي بنعرضه بالعربي من القاموس (الاسم المتخزّن نفسه ما بيتغيّرش) */
+function dispTeam(n){ try { return (window.arTeam && n) ? (window.arTeam(String(n)) || n) : n; } catch (e) { return n; } }
 function mcTeam(name, logo){
+  name = dispTeam(name);
   const d = document.createElement("div"); d.className = "mc-tm";
   const w = document.createElement("div"); w.className = "mc-lg";
   const ph = document.createElement("span"); ph.className = "ph";
@@ -3317,6 +3361,7 @@ function slList(){
   return rows;
 }
 function slTeam(name, logo){
+  name = dispTeam(name);
   const d = document.createElement("div"); d.className = "sl-tm";
   const w = document.createElement("div"); w.className = "sl-lg";
   const ph = document.createElement("span"); ph.className = "ph";
@@ -3521,7 +3566,88 @@ const WKEY = "sk_watch";
 const mKey = m => [m.home, m.away, m.time].join("|");
 function setHash(h){ if (DEMO) return; try { history.replaceState(null, "", location.pathname + location.search + h); } catch (e) {} }
 var PRE = {t: null, m: null};
-function preStop(){ if (PRE.t){ clearInterval(PRE.t); PRE.t = null; } PRE.m = null; }
+/* ===== مشغّل "قبل البث": شكل مشغّل حقيقي (نفس إطار #player وشريط تحكم زي مشغّل الفيديو) فيه الرسالة والعد التنازلي، وموسيقى هادية متولّدة جوه المتصفح (WebAudio، من غير ملفات ولا حقوق) ===== */
+function pvDraw(pl, m, t0){
+  pl.innerHTML = "";
+  const box = document.createElement("div"); box.className = "pvb";
+  const ic = on => on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  box.innerHTML = '<div class="pvb-top"><span class="pvb-tag"><i></i>قريباً</span></div>' +
+    '<div class="pvb-mid"><div class="pvb-msg"></div><div class="pvb-lbl">يبدأ البث بعد</div><div class="pvb-cd" dir="ltr"></div></div>' +
+    '<div class="pvb-hint hide">اضغط لتشغيل الصوت</div>' +
+    '<div class="pvb-bar"><button type="button" class="pvb-snd" aria-label="الصوت"></button><div class="pvb-prog"><b></b></div><span class="pvb-time" dir="ltr"></span></div>';
+  box.querySelector(".pvb-msg").textContent = "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق";
+  pl.appendChild(box);
+  const snd = box.querySelector(".pvb-snd"), hint = box.querySelector(".pvb-hint");
+  const paint = () => { snd.innerHTML = ic(PM.want); snd.classList.toggle("off", !PM.want); hint.classList.toggle("hide", !(PM.want && PM.blocked)); };
+  snd.onclick = () => { PM.want = !PM.want; try { sessionStorage.setItem("sk_pm", PM.want ? "1" : "0"); } catch (e) {} if (PM.want) pmStart(paint); else pmMute(); paint(); };
+  box.onclick = e => { if (PM.want && PM.blocked && !e.target.closest(".pvb-snd")){ pmStart(paint); paint(); } };
+  const start = Date.now(), total = Math.max(1, t0 - Math.min(start, t0 - 50 * 6e4));
+  PM.want = (() => { try { return sessionStorage.getItem("sk_pm") !== "0"; } catch (e) { return true; } })();
+  pmStart(paint); paint();
+  const cd = box.querySelector(".pvb-cd"), bar = box.querySelector(".pvb-prog b"), tm = box.querySelector(".pvb-time");
+  return () => {
+    if (!box.isConnected) return;
+    const left = t0 - Date.now();
+    cd.textContent = cdText(left); tm.textContent = cdText(left);
+    bar.style.width = Math.max(0, Math.min(100, (1 - left / total) * 100)) + "%";
+  };
+}
+var PM = {ctx: null, master: null, timer: null, want: true, blocked: false, nodes: [], vis: false};
+function pmChord(c, t){
+  const notes = [[110, 164.81, 196, 246.94, 261.63], [87.31, 130.81, 164.81, 220, 261.63], [130.81, 196, 246.94, 293.66, 329.63], [98, 146.83, 164.81, 246.94, 293.66]][c % 4];
+  notes.forEach((f, k) => {
+    [-4, 4].forEach(dt => {
+      const o = PM.ctx.createOscillator(), g = PM.ctx.createGain();
+      o.type = k < 2 ? "sine" : "triangle"; o.frequency.value = f; o.detune.value = dt;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k < 2 ? .16 : .07, t + 2.6); g.gain.setValueAtTime(k < 2 ? .16 : .07, t + 5.4); g.gain.linearRampToValueAtTime(0, t + 9.5);
+      o.connect(g); g.connect(PM.bus); o.start(t); o.stop(t + 9.6);
+      PM.nodes.push(o); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} PM.nodes = PM.nodes.filter(x => x !== o); };
+    });
+  });
+  /* نغمة خفيفة مرّة كل فترة فوق الوتر */
+  const pent = [523.25, 587.33, 659.25, 783.99, 880];
+  [1.5, 4.5].forEach(d => { if (Math.random() < .7){
+    const o = PM.ctx.createOscillator(), g = PM.ctx.createGain(); o.type = "sine"; o.frequency.value = pent[Math.floor(Math.random() * pent.length)];
+    g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.05, t + d + .05); g.gain.exponentialRampToValueAtTime(.0008, t + d + 3.2);
+    o.connect(g); g.connect(PM.bus); o.start(t + d); o.stop(t + d + 3.3);
+    PM.nodes.push(o); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} PM.nodes = PM.nodes.filter(x => x !== o); };
+  } });
+}
+function pmStart(cb){
+  if (!PM.want) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!PM.ctx){
+      const c = PM.ctx = new AC();
+      PM.master = c.createGain(); PM.master.gain.value = 0;
+      const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = .4;
+      PM.bus = c.createGain();
+      const dl = c.createDelay(1); dl.delayTime.value = .42; const fb = c.createGain(); fb.gain.value = .38; const dlp = c.createBiquadFilter(); dlp.type = "lowpass"; dlp.frequency.value = 1800;
+      PM.bus.connect(lp); PM.bus.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(lp);
+      lp.connect(PM.master); PM.master.connect(c.destination);
+      let n = 0;
+      pmChord(n++, c.currentTime + .1);
+      PM.timer = setInterval(() => { if (PM.ctx && PM.ctx.state === "running") pmChord(n++, PM.ctx.currentTime + .1); }, 8000);
+      if (!PM.vis){ PM.vis = true; document.addEventListener("visibilitychange", pmVis); window.addEventListener("pagehide", pmStop); }
+    }
+    const c = PM.ctx;
+    const ok = () => { PM.blocked = c.state !== "running"; if (!PM.blocked){ const t = c.currentTime; PM.master.gain.cancelScheduledValues(t); PM.master.gain.setTargetAtTime(.5, t, 1.2); } if (cb) cb(); };
+    if (c.state !== "running"){ const r = c.resume(); if (r && r.then) r.then(() => setTimeout(ok, 50), () => { PM.blocked = true; if (cb) cb(); }); else ok(); setTimeout(ok, 400); }
+    else ok();
+  } catch (e) { PM.blocked = true; if (cb) cb(); }
+}
+function pmMute(){ try { if (PM.ctx && PM.master){ const t = PM.ctx.currentTime; PM.master.gain.cancelScheduledValues(t); PM.master.gain.setTargetAtTime(0, t, .15); } } catch (e) {} }
+function pmVis(){ try { if (!PM.ctx) return; if (document.hidden) PM.ctx.suspend(); else if (PM.want) PM.ctx.resume(); } catch (e) {} }
+function pmStop(){
+  if (PM.timer){ clearInterval(PM.timer); PM.timer = null; }
+  const c = PM.ctx, mg = PM.master; PM.ctx = null; PM.master = null; PM.bus = null; PM.blocked = false;
+  if (PM.vis){ PM.vis = false; document.removeEventListener("visibilitychange", pmVis); window.removeEventListener("pagehide", pmStop); }
+  if (!c) return;
+  try { mg.gain.cancelScheduledValues(c.currentTime); mg.gain.setTargetAtTime(0, c.currentTime, .06); } catch (e) {}
+  setTimeout(() => { try { c.close(); } catch (e) {} }, 350);
+  PM.nodes = [];
+}
+function preStop(){ if (PRE.t){ clearInterval(PRE.t); PRE.t = null; } PRE.m = null; try { pmStop(); } catch (e) {} }
 let pendingWatch = null;
 try { if (location.hash === "#watch") pendingWatch = sessionStorage.getItem(WKEY); } catch (e) {}
 if (pendingWatch) setTimeout(() => { pendingWatch = null; }, 12000);
@@ -3552,7 +3678,7 @@ function openMatch(i){
     /* قبل الميعاد: ولا رابط بيتحمّل ولا زرار سيرفر بيتبني. رسالة + عد تنازلي لحد ما البث يشتغل لوحده قبل البداية بـ 10 دقائق */
     stop();
     const pl = $("#player"), t0 = new Date(m.time).getTime() - COUNTDOWN_MIN*60000;
-    const draw = () => { pl.textContent = "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق"; pl.appendChild(document.createElement("br")); pl.appendChild(document.createTextNode("يبدأ البث بعد " + cdText(t0 - Date.now()))); };
+    const draw = pvDraw(pl, m, t0);
     draw();
     PRE.m = m;
     PRE.t = setInterval(() => {
@@ -7653,6 +7779,7 @@ const fxDay = new Intl.DateTimeFormat("ar", {weekday:"long", day:"numeric", mont
 const TL_DICT = {"آيك أثينا":["AEK Athens","Greece"],"آيندهوفن":["PSV Eindhoven|PSV","Netherlands"],"أتالانتا":["Atalanta","Italy"],"أتلتيك بلباو":["Athletic Bilbao|Athletic Club","Spain"],"أتلتيكو مدريد":["Atletico Madrid","Spain"],"أرسنال":["Arsenal","England"],"أستون فيلا":["Aston Villa","England"],"ألافيس":["Alaves|Deportivo Alaves","Spain"],"أودينيزي":["Udinese","Italy"],"أوساسونا":["Osasuna","Spain"],"أوغسبورغ":["Augsburg|FC Augsburg","Germany"],"إسكو كارا":["ASKO Kara|Asko de Kara","Togo"],"إلتشي":["Elche","Spain"],"إنتر ميلان":["Inter Milan|Internazionale","Italy"],"إيبسويتش تاون":["Ipswich Town|Ipswich","England"],"إيفرتون":["Everton","England"],"الأهلي":["Al Ahly","Egypt"],"الإفريقي التونسي":["Club Africain","Tunisia"],"الجونة":["El Gouna|Al Gouna","Egypt"],"الرجاء المغربي":["Raja Casablanca|Raja CA","Morocco"],"الزمالك":["Zamalek","Egypt"],"المغرب الفاسي":["Maghreb de Fes|Maghreb Fez|MAS Fes","Morocco"],"بادربورن":["Paderborn|SC Paderborn","Germany"],"بارما":["Parma","Italy"],"باريس إف سي":["Paris FC","France"],"باريس سان جيرمان":["Paris Saint-Germain|Paris SG","France"],"باير ليفركوزن":["Bayer Leverkusen","Germany"],"بايرن ميونخ":["Bayern Munich","Germany"],"برايتون":["Brighton|Brighton and Hove Albion","England"],"برشلونة":["Barcelona","Spain"],"بريميرو دي أغوستو":["Primeiro de Agosto|1º de Agosto","Angola"],"برينتفورد":["Brentford","England"],"بودو غليمت":["Bodo Glimt|Bodo/Glimt","Norway"],"بورتو":["Porto|FC Porto","Portugal"],"بورنموث":["Bournemouth","England"],"بوروسيا دورتموند":["Borussia Dortmund","Germany"],"بوروسيا مونشنغلادباخ":["Borussia Monchengladbach|Monchengladbach","Germany"],"بيراميدز":["Pyramids FC|Pyramids","Egypt"],"تشيلسي":["Chelsea","England"],"توتنهام":["Tottenham|Tottenham Hotspur","England"],"تورينو":["Torino","Italy"],"تولوز":["Toulouse","France"],"جنوى":["Genoa","Italy"],"حوريا":["Horoya|Horoya AC","Guinea"],"خيتافي":["Getafe","Spain"],"ديبورتيفو لا كورونيا":["Deportivo La Coruna|Deportivo","Spain"],"روما":["AS Roma|Roma","Italy"],"ريال بيتيس":["Real Betis","Spain"],"ريال سوسيداد":["Real Sociedad","Spain"],"ريال مدريد":["Real Madrid","Spain"],"ساسولو":["Sassuolo","Italy"],"سبورتينغ لشبونة":["Sporting CP|Sporting Lisbon","Portugal"],"سلافيا براغ":["Slavia Prague","Czech Republic"],"سلوفان براتيسلافا":["Slovan Bratislava","Slovakia"],"سندرلاند":["Sunderland","England"],"سيلتا فيغو":["Celta Vigo","Spain"],"شاختار دونيتسك":["Shakhtar Donetsk","Ukraine"],"شالكه":["Schalke 04|Schalke","Germany"],"شتوتغارت":["VfB Stuttgart|Stuttgart","Germany"],"صباح":["Sabah FK|Sabah","Azerbaijan"],"غلطة سراي":["Galatasaray","Turkey"],"فالنسيا":["Valencia","Spain"],"فايكنغ":["Viking FK|Viking","Norway"],"فروزينوني":["Frosinone","Italy"],"فنربخشة":["Fenerbahce","Turkey"],"فولهام":["Fulham","England"],"فياريال":["Villarreal","Spain"],"فيردر بريمن":["Werder Bremen","Germany"],"فينورد":["Feyenoord","Netherlands"],"فينيسيا":["Venezia","Italy"],"فيورنتينا":["Fiorentina","Italy"],"كالياري":["Cagliari","Italy"],"كريستال بالاس":["Crystal Palace","England"],"كلوب بروج":["Club Brugge","Belgium"],"كوفنتري سيتي":["Coventry City|Coventry","England"],"كولن":["FC Koln|1. FC Koln|Koln","Germany"],"كومو":["Como","Italy"],"لاسك لينز":["LASK Linz|LASK","Austria"],"لانس":["RC Lens|Lens","France"],"لايبزيغ":["RB Leipzig","Germany"],"لوريان":["Lorient","France"],"ليتشي":["Lecce","Italy"],"ليدز يونايتد":["Leeds United","England"],"ليفربول":["Liverpool","England"],"ليل":["Lille","France"],"مانشستر سيتي":["Manchester City","England"],"مانشستر يونايتد":["Manchester United","England"],"ملقة":["Malaga","Spain"],"مولودية الجزائر":["MC Alger|Mouloudia Alger","Algeria"],"مونزا":["Monza","Italy"],"ميلان":["AC Milan","Italy"],"نابولي":["Napoli","Italy"],"نوتنغهام فورست":["Nottingham Forest","England"],"نيس":["OGC Nice|Nice","France"],"نيوكاسل يونايتد":["Newcastle United","England"],"هابويل بئر السبع":["Hapoel Beer Sheva|Hapoel Be'er Sheva","Israel"],"هال سيتي":["Hull City","England"],"هامبورغ":["Hamburger SV|Hamburg","Germany"],"هوفنهايم":["Hoffenheim|TSG Hoffenheim","Germany"],"يانج أفريكانز":["Young Africans|Yanga","Tanzania"],"يوفنتوس":["Juventus","Italy"]};
 Object.assign(TL_DICT, {"راسينغ سانتاندير":["Racing de Santander|Racing Santander","Spain"],"بريست":["Brest|Stade Brestois","France"],"الفتح":["Al-Fateh|Al Fateh","Saudi Arabia"],"الرياض":["Al-Riyadh|Al Riyadh","Saudi Arabia"],"ألانيا سبور":["Alanyaspor","Turkey"],"أبها":["Abha","Saudi Arabia"],"الشباب":["Al Shabab|Al-Shabab","Saudi Arabia"],"الفيصلي":["Al-Faisaly|Al Faisaly","Saudi Arabia"],"الدرعية":["Al Diriyah|Al-Diriyah","Saudi Arabia"],"فرايبورغ":["Freiburg|SC Freiburg","Germany"],"الهلال":["Al-Hilal|Al Hilal","Saudi Arabia"],"القادسية":["Al-Qadsiah|Al Qadsiah","Saudi Arabia"],"النصر":["Al-Nassr|Al Nassr","Saudi Arabia"],"الأهلي السعودي":["Al-Ahli|Al Ahli","Saudi Arabia"],"الاتحاد":["Al-Ittihad|Al Ittihad","Saudi Arabia"],"آمد":["Amed|Amed SK","Turkey"],"قاسم باشا":["Kasimpasa|Kasımpaşa","Turkey"]});
 (function(){ const add = {"أستون فيلا":["Aston Villa","England"],"بورنموث":["AFC Bournemouth|Bournemouth","England"],"برينتفورد":["Brentford","England"],"برايتون":["Brighton & Hove Albion|Brighton and Hove Albion|Brighton","England"],"بيرنلي":["Burnley","England"],"كريستال بالاس":["Crystal Palace","England"],"إيفرتون":["Everton","England"],"فولهام":["Fulham","England"],"ليدز يونايتد":["Leeds United|Leeds","England"],"نيوكاسل يونايتد":["Newcastle United|Newcastle","England"],"نوتنغهام فورست":["Nottingham Forest","England"],"سندرلاند":["Sunderland","England"],"وست هام يونايتد":["West Ham United|West Ham","England"],"وولفرهامبتون":["Wolverhampton Wanderers|Wolves","England"],"كوفنتري سيتي":["Coventry City|Coventry","England"],"إيبسويتش تاون":["Ipswich Town|Ipswich","England"],"ميلوول":["Millwall","England"],"ساوثهامبتون":["Southampton","England"],"ليستر سيتي":["Leicester City","England"],"ألافيس":["Alaves|Deportivo Alaves","Spain"],"سلتا فيغو":["Celta Vigo|Celta","Spain"],"إلتشي":["Elche","Spain"],"إسبانيول":["Espanyol","Spain"],"خيتافي":["Getafe","Spain"],"جيرونا":["Girona","Spain"],"ليفانتي":["Levante","Spain"],"ريال مايوركا":["Mallorca|Real Mallorca","Spain"],"أوساسونا":["Osasuna|CA Osasuna","Spain"],"رايو فايكانو":["Rayo Vallecano","Spain"],"ريال بيتيس":["Real Betis|Betis","Spain"],"ريال أوفييدو":["Real Oviedo|Oviedo","Spain"],"ريال سوسيداد":["Real Sociedad","Spain"],"إشبيلية":["Sevilla","Spain"],"فالنسيا":["Valencia","Spain"],"فياريال":["Villarreal","Spain"],"ديبورتيفو لاكورونيا":["Deportivo La Coruna|Deportivo","Spain"],"ألميريا":["Almeria","Spain"],"لاس بالماس":["Las Palmas","Spain"],"ملقا":["Malaga","Spain"],"بولونيا":["Bologna","Italy"],"كالياري":["Cagliari","Italy"],"كومو":["Como","Italy"],"كريمونيزي":["Cremonese|US Cremonese","Italy"],"فيورنتينا":["Fiorentina","Italy"],"جنوى":["Genoa","Italy"],"هيلاس فيرونا":["Hellas Verona|Verona","Italy"],"إنتر ميلان":["Inter Milan|Internazionale|Inter","Italy"],"يوفنتوس":["Juventus","Italy"],"لاتسيو":["Lazio","Italy"],"ليتشي":["Lecce|US Lecce","Italy"],"ميلان":["AC Milan|Milan","Italy"],"نابولي":["Napoli","Italy"],"بارما":["Parma","Italy"],"بيزا":["Pisa","Italy"],"روما":["AS Roma|Roma","Italy"],"ساسولو":["Sassuolo","Italy"],"تورينو":["Torino","Italy"],"أودينيزي":["Udinese","Italy"],"فينيسيا":["Venezia","Italy"],"فروزينوني":["Frosinone","Italy"],"مونزا":["Monza","Italy"],"باليرمو":["Palermo","Italy"],"أوغسبورغ":["Augsburg|FC Augsburg","Germany"],"يونيون برلين":["Union Berlin|1. FC Union Berlin","Germany"],"فيردر بريمن":["Werder Bremen","Germany"],"آينتراخت فرانكفورت":["Eintracht Frankfurt","Germany"],"هامبورغ":["Hamburg SV|Hamburger SV","Germany"],"هايدنهايم":["Heidenheim|1. FC Heidenheim|FC Heidenheim","Germany"],"هوفنهايم":["Hoffenheim|TSG Hoffenheim","Germany"],"كولن":["FC Cologne|1. FC Koln|Koln|Köln","Germany"],"لايبزيغ":["RB Leipzig","Germany"],"باير ليفركوزن":["Bayer Leverkusen","Germany"],"ماينز":["Mainz|Mainz 05|1. FSV Mainz 05","Germany"],"بوروسيا مونشنغلادباخ":["Borussia Monchengladbach|Borussia Mönchengladbach|Gladbach","Germany"],"سانت باولي":["St. Pauli|FC St. Pauli","Germany"],"شتوتغارت":["VfB Stuttgart|Stuttgart","Germany"],"فولفسبورغ":["VfL Wolfsburg|Wolfsburg","Germany"],"إلفرسبيرغ":["SV Elversberg|Elversberg","Germany"],"شالكه":["Schalke 04|Schalke","Germany"],"بادربورن":["Paderborn|SC Paderborn","Germany"],"هانوفر":["Hannover 96|Hannover","Germany"],"أنجيه":["Angers|Angers SCO","France"],"أوكسير":["Auxerre|AJ Auxerre","France"],"لوهافر":["Le Havre|Le Havre AC","France"],"لانس":["Lens|RC Lens","France"],"ليل":["Lille|LOSC Lille","France"],"لوريان":["Lorient|FC Lorient","France"],"ليون":["Lyon|Olympique Lyonnais","France"],"مارسيليا":["Marseille|Olympique Marseille|Olympique de Marseille","France"],"ميتز":["Metz|FC Metz","France"],"موناكو":["AS Monaco|Monaco","France"],"نانت":["Nantes|FC Nantes","France"],"نيس":["Nice|OGC Nice","France"],"باريس إف سي":["Paris FC","France"],"باريس سان جيرمان":["Paris Saint-Germain|Paris Saint Germain|PSG|Paris SG","France"],"رين":["Rennes|Stade Rennais","France"],"ستراسبورغ":["Strasbourg|RC Strasbourg","France"],"تولوز":["Toulouse","France"],"ريمس":["Reims|Stade de Reims","France"],"سانت إتيان":["Saint-Etienne|Saint Etienne|AS Saint-Etienne","France"],"تروا":["Troyes","France"],"التعاون":["Al-Taawoun|Al Taawoun","Saudi Arabia"],"الاتفاق":["Al-Ettifaq|Al Ettifaq","Saudi Arabia"],"الفيحاء":["Al-Fayha|Al Fayha","Saudi Arabia"],"الخليج":["Al-Khaleej|Al Khaleej","Saudi Arabia"],"الأخدود":["Al-Okhdood|Al Okhdood|Al-Akhdoud","Saudi Arabia"],"الرائد":["Al-Raed|Al Raed","Saudi Arabia"],"الخلود":["Al-Kholood|Al Kholood","Saudi Arabia"],"ضمك":["Damac|Damac FC","Saudi Arabia"],"نيوم":["NEOM|Neom SC","Saudi Arabia"],"الحزم":["Al-Hazem|Al Hazem","Saudi Arabia"],"النجمة":["Al-Najma|Al Najma","Saudi Arabia"],"العروبة":["Al-Orobah|Al Orobah","Saudi Arabia"],"غلطة سراي":["Galatasaray","Turkey"],"فنربخشة":["Fenerbahce|Fenerbahçe","Turkey"],"بشكتاش":["Besiktas|Beşiktaş","Turkey"],"طرابزون سبور":["Trabzonspor","Turkey"],"باشاك شهير":["Istanbul Basaksehir|Basaksehir|İstanbul Başakşehir","Turkey"],"سامسون سبور":["Samsunspor","Turkey"],"غوزتبه":["Goztepe|Göztepe","Turkey"],"كوجالي سبور":["Kocaelispor","Turkey"],"قونيا سبور":["Konyaspor","Turkey"],"أنطاليا سبور":["Antalyaspor","Turkey"],"ريزه سبور":["Caykur Rizespor|Rizespor","Turkey"],"غازي عنتاب":["Gaziantep FK|Gaziantep","Turkey"],"أيوب سبور":["Eyupspor|Eyüpspor","Turkey"],"قيصري سبور":["Kayserispor","Turkey"],"جنجلربيرليغي":["Genclerbirligi|Gençlerbirliği","Turkey"],"فاتح كراغمروك":["Fatih Karagumruk|Fatih Karagümrük","Turkey"],"بودروم سبور":["Bodrumspor|Bodrum FC","Turkey"],"سيفاس سبور":["Sivasspor","Turkey"]}; Object.keys(add).forEach(k => { const v = add[k]; if (!TL_DICT[k]) TL_DICT[k] = v; else { const have = String(TL_DICT[k][0]).split("|"); v[0].split("|").forEach(e => { if (!have.includes(e)) have.push(e); }); TL_DICT[k] = [have.join("|"), TL_DICT[k][1] || v[1]]; } }); })();
+(function(){ const add = {"آرهوس":["AGF","Denmark"],"إيه زد ألكمار":["AZ Alkmaar","Netherlands"],"أياكس":["Ajax Amsterdam|Ajax","Netherlands"],"أميد سبور":["Amed SFK|Amed","Turkey"],"أنجليه جنيتس":["Anglet Genets","France"],"أنغوليم":["Angouleme","France"],"أرارات أرمينيا":["Ararat-Armenia","Armenia"],"أندرلخت":["Anderlecht|RSC Anderlecht","Belgium"],"بنفيكا":["Benfica|SL Benfica","Portugal"],"بيسهايم":["Biesheim","France"],"بوراك بانيا لوكا":["Borac Banja Luka","Bosnia"],"براغا":["Braga|SC Braga","Portugal"],"سسكا صوفيا":["CSKA Sofia","Bulgaria"],"سيلتك":["Celtic","Scotland"],"شاسيو ديكلين":["Chassieu Declines FC|Chassieu Declines","France"],"دينامو زغرب":["Dinamo Zagreb","Croatia"],"الجمارك":["Douanes","Senegal"],"إي إس إيه لينا مونثليري":["ESA Linas-Montlhery","France"],"إغناتيا":["Egnatia","Albania"],"إرزوروم بي بي":["Erzurum BB|Erzurumspor","Turkey"],"كوبنهاغن":["F.C. København|FC Copenhagen|Copenhagen","Denmark"],"ليمونست":["FC Limonest|Limonest","France"],"لوغانو":["FC Lugano|Lugano","Switzerland"],"ميتييلاند":["FC Midtjylland|Midtjylland","Denmark"],"نورشيلان":["FC Nordsjælland|Nordsjaelland","Denmark"],"ثون":["FC Thun|Thun","Switzerland"],"تفينتي":["FC Twente|Twente","Netherlands"],"فيرينكفاروش":["Ferencvaros|Ferencvárosi","Hungary"],"فاينورد":["Feyenoord Rotterdam|Feyenoord","Netherlands"],"فريجوس":["Frejus","France"],"هايدوك سبليت":["Hajduk Split","Croatia"],"هبوعيل بئر السبع":["Hapoel Be'er|Hapoel Beer Sheva","Israel"],"أو ليونيه":["Hauts Lyonnais","France"],"هارتس":["Heart of Midlothian|Hearts","Scotland"],"إيبيريا 1999":["Iberia 1999","Georgia"],"إنتر إسكالديس":["Inter D'Escaldes|Inter Club d'Escaldes","Andorra"],"يابلونيتس":["Jablonec","Czech Republic"],"ياغيلونيا بيالستوك":["Jagiellonia Bialystok","Poland"],"خنت":["KAA Gent|Gent","Belgium"],"كايرات ألماتي":["Kairat Almaty","Kazakhstan"],"كاونو جالجيريس":["Kauno Zalgiris","Lithuania"],"كوبس كوبيو":["KuPS Kuopio|KuPS","Finland"],"لا تامبونيز":["La Tamponnaise","Reunion"],"لومان":["Le Mans","France"],"ليخ بوزنان":["Lech Poznan","Poland"],"ليه أولي":["Les Ulis","France"],"ليفسكي صوفيا":["Levski Sofia","Bulgaria"],"ليلستروم":["Lillestrom","Norway"],"لينكولن ريد إمبس":["Lincoln Red Imps","Gibraltar"],"ميلبي":["Mjällby AIF|Mjallby AIF|Mjallby","Sweden"],"نيك نايميخن":["NEC Nijmegen|NEC","Netherlands"],"سلييه":["NK Celje|Celje","Slovenia"],"نويلوبيه":["Nueillaubiers","France"],"أوفي كريت":["OFI Crete|OFI","Greece"],"أوبرلاوترباخ":["Oberlauterbach","France"],"أولمبياكوس":["Olympiacos|Olympiakos","Greece"],"أومونيا نيقوسيا":["Omonia Nicosia|Omonia","Cyprus"],"بافوس":["Pafos|Pafos FC","Cyprus"],"باناثينايكوس":["Panathinaikos","Greece"],"راسينغ بيزانسون":["Racing Besancon","France"],"راسينغ شامبيري":["Racing Chambery","France"],"ريد بول سالزبورغ":["RB Salzburg|Red Bull Salzburg","Austria"],"النجم الأحمر":["Red Star Belgrade|Crvena Zvezda","Serbia"],"ريغا":["Riga FC|Riga","Latvia"],"روشفور":["Rochefort FC|Rochefort","France"],"بادربورن":["SC Paderborn 07|Paderborn","Germany"],"بران":["SK Brann|Brann","Norway"],"ستورم غراتس":["SK Sturm Graz|Sturm Graz","Austria"],"سان دييه كيلرمان":["Saint-Die Kellermann","France"],"سانت ترويدن":["Sint-Truidense|Sint-Truiden|STVV","Belgium"],"سوشو":["Sochaux","France"],"سبارتا براغ":["Sparta Prague","Czech Republic"],"سان بول أون جارير":["St Paul en Jarez","France"],"ستاد بوردولي":["Stade Bordelais","France"],"تالانج":["Talange","France"],"توريينسي":["Torreense","Portugal"],"مرسيليا إندوم":["US Marseille Endoume","France"],"يونيون سان جيلواز":["Union St.-Gilloise|Union Saint-Gilloise","Belgium"],"كرايوفا":["Universitatea Craiova|Craiova","Romania"],"فيكتوريا بلزن":["Viktoria Plzen","Czech Republic"],"تشوروم":["Çorum FK|Corum FK|Corum","Turkey"]}; Object.keys(add).forEach(k => { const v = add[k]; if (!TL_DICT[k]) TL_DICT[k] = v; else { const have = String(TL_DICT[k][0]).split("|"); v[0].split("|").forEach(e => { if (!have.includes(e)) have.push(e); }); TL_DICT[k] = [have.join("|"), TL_DICT[k][1] || v[1]]; } }); })();
 let TLOGOS = {}, TLMISS = {}, tlLast = "", tlCur = "";
 try { TLOGOS = JSON.parse(localStorage.getItem("sk_tlogos2") || "{}") || {}; TLMISS = JSON.parse(localStorage.getItem("sk_tlmiss2") || "{}") || {}; } catch (e) {}
 function tlSave(){ try { localStorage.setItem("sk_tlogos2", JSON.stringify(TLOGOS)); localStorage.setItem("sk_tlmiss2", JSON.stringify(TLMISS)); } catch (e) {} }
@@ -8654,6 +8781,16 @@ if (fbOn){
   const setF = () => r.style.setProperty("--fxFH", (document.body.classList.contains("adm") && f ? f.offsetHeight : 0) + "px");
   const sync = () => { document.body.classList.toggle("adm", !a.classList.contains("hide")); setH(); setF(); };
   new MutationObserver(sync).observe(a, {attributes:true, attributeFilter:["class"]});
+  /* لما لوحة الأدمن تتقفل: النتيجة الحيّة والملف يرجعوا لوحدهم من غير ريلود (في الذاكرة بس، مش بيتحفظ على Firebase) */
+  new MutationObserver(() => {
+    if (a.classList.contains("hide") && DF.off){
+      DF.off = false; LV.next = 0; stSig = ""; listSig = ""; lastSig = ""; slSig = "";
+      try { dfApply(); } catch (e) {}
+      try { dfLoad(); } catch (e) {}
+      try { lvTick(); } catch (e) {}
+      try { render(); } catch (e) {}
+    }
+  }).observe(a, {attributes:true, attributeFilter:["class"]});
   if (window.ResizeObserver){ new ResizeObserver(setH).observe(t); if (f) new ResizeObserver(setF).observe(f); }
   sync();
 })();
@@ -8690,6 +8827,8 @@ if (fbOn){
   var mq={matches:true}, mm=window.matchMedia("(max-width:699px)");
   var _rev=null,_revT=0;
   window.arTeam=function(n){ try{ var now=Date.now(); if(!_rev||now-_revT>10000){_rev=window.fxRev();_revT=now} var a=_rev.get(window.fxNm(n)); return a||n }catch(e){return n} };
+  /* أول رسم للكروت بيحصل قبل ما القاموس يجهز، فكان الاسم الإنجليزي بيفضل لحد أول تغيير. بنعيد الرسم أول ما يجهز */
+  setTimeout(function(){ try{ listSig=""; lastSig=""; slSig=""; render(); slSync(); }catch(e){} },0);
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function newsItems(){
     var a=[];
