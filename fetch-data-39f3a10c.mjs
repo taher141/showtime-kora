@@ -1,0 +1,903 @@
+#!/usr/bin/env node
+/**
+ * showtime-kora — تحديث بيانات الموقع بدون أي تدخل
+ * ------------------------------------------------------------------
+ * بيكتب ملفين جوه الريبو:
+ *   data/schedule.json   المباريات (مقسّمة على البطولات)
+ *   data/standings.json  جداول الترتيب
+ *   (الأخبار مقفولة: NEWS_ENABLED=false، وأي data/news.json قديم بيتمسح)
+ *
+ * من غير أي مكتبات خارجية — Node 20 فيه fetch جاهز.
+ * لو بطولة فشلت، باقي البطولات بتكمل عادي، والملف القديم بيتحفظ للبطولة دي
+ * بدل ما يتمسح.
+ *
+ * التشغيل:  node fetch-data.mjs
+ */
+
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+
+/* ------------------------------------------------------------------ */
+/* قاموس أسماء الفرق بالعربي (من ar-teams)                              */
+/* ------------------------------------------------------------------ */
+// Generated 2026-12-01. status after // : WD = Arabic label from Wikidata/ar-wiki, REVIEW = check, TRANSLIT = my transliteration not an official name, UNRESOLVED
+const AR_TEAMS = {
+  // ---- Europa League (Dec 9-11 matchday; nothing in the Nov30-Dec8 window)
+  "AC Milan": "إيه سي ميلان",  // WD
+  "AFC Bournemouth": "بورنموث",  // WD
+  "AZ Alkmaar": "إي زد ألكمار",  // WD
+  "Anderlecht": "رويال أندرلخت",  // WD
+  "Ararat-Armenia": "أرارات أرمينيا",  // TRANSLIT
+  "Bayer Leverkusen": "باير 04 ليفركوزن",  // WD
+  "Benfica": "بنفيكا",  // WD
+  "Besiktas": "بشكتاش",  // WD
+  "Celta Vigo": "سيلتا فيغو",  // WD
+  "Celtic": "سلتيك",  // WD
+  "Crystal Palace": "كريستال بالاس",  // WD
+  "Dinamo Zagreb": "دينامو زغرب",  // WD
+  "Ferencvaros": "فيرينتسفاروشي",  // WD
+  "Hapoel Be'er": "هبوعيل بئر السبع",  // WD
+  "Jagiellonia Bialystok": "ياغيلونيا بياويستوك",  // WD
+  "Juventus": "يوفنتوس",  // WD
+  "Lech Poznan": "لخ بوزنان",  // WD
+  "Levski Sofia": "ليفسكي صوفيا",  // WD
+  "Lillestrom": "ليلستروم",  // WD
+  "Lyon": "أولمبيك ليون",  // WD
+  "Marseille": "أولمبيك مرسيليا",  // WD
+  "NEC Nijmegen": "إن إي سي نيميخن",  // WD
+  "NK Celje": "تساليه",  // WD
+  "OFI Crete": "أوفي كريت",  // WD
+  "Olympiacos": "أولمبياكوس",  // WD
+  "Omonia Nicosia": "أومونيا",  // WD
+  "RB Salzburg": "ريد بل سالزبورغ",  // WD
+  "Real Sociedad": "ريال سوسيداد",  // WD
+  "SK Sturm Graz": "شتورم غراتس",  // WD
+  "Sparta Prague": "سبارتا براغ",  // WD
+  "Stade Rennais": "ستاد رين",  // WD
+  "Sunderland": "سندرلاند",  // WD
+  "TSG Hoffenheim": "هوفنهايم",  // WD
+  "Torreense": "تورينسي",  // WD
+  "Union St.-Gilloise": "سانت خيلويزي",  // WD
+  "Viktoria Plzen": "فكتوريا بلزن",  // WD
+  // ---- Conference League (Dec 9-11 matchday; nothing in window)
+  "AGF": "آرهوس جمناستيك فورينينغ",  // WD
+  "AS Monaco": "موناكو",  // WD
+  "Ajax Amsterdam": "أياكس أمستردام",  // WD
+  "Atalanta": "أتالانتا",  // WD
+  "Borac Banja Luka": "بوراتس بانيا لوكا",  // WD
+  "Braga": "سبورتينغ براغا",  // WD
+  "Brighton & Hove Albion": "برايتون أند هوف ألبيون",  // WD
+  "CSKA Sofia": "سسكا صوفيا",  // WD
+  "Egnatia": "إغناتيا",  // WD
+  "F.C. København": "كوبنهاغن",  // WD
+  "FC Lugano": "لوغانو",  // WD
+  "FC Midtjylland": "ميتييلاند",  // WD
+  "FC Nordsjælland": "نوردشيلاند",  // WD
+  "FC Thun": "ثون",  // WD
+  "FC Twente": "تفينتي أنشخيدة",  // WD
+  "Getafe": "خيتافي",  // WD
+  "Hajduk Split": "هايدوك سبليت",  // WD
+  "Heart of Midlothian": "هارت أوف ميدلوثيان",  // WD
+  "Iberia 1999": "إيبيريا 1999",  // TRANSLIT; renamed from Saburtalo, wd label is old
+  "Inter D'Escaldes": "إنتر إسكالديس",  // TRANSLIT
+  "Jablonec": "يابلونتس",  // WD
+  "KAA Gent": "خنت",  // WD
+  "Kairat Almaty": "كايرات",  // WD
+  "Kauno Zalgiris": "كانو-زالجيريس",  // WD
+  "KuPS Kuopio": "كووبيون بالوسيورا",  // WD
+  "Lincoln Red Imps": "لينكولن ريد إيمبس",  // WD
+  "Mjällby AIF": "ميالبو",  // WD
+  "Pafos": "بافوس",  // WD
+  "Panathinaikos": "باناثينايكوس",  // WD
+  "Red Star Belgrade": "النجم الأحمر بلغراد",  // WD
+  "Riga FC": "ريغا",  // WD
+  "SC Freiburg": "فرايبورغ",  // WD
+  "SK Brann": "بران",  // WD
+  "Sint-Truidense": "سينت ترويدن",  // WD
+  "Trabzonspor": "طرابزون سبور",  // WD
+  "Universitatea Craiova": "يونيفرسيتاتيا كرايوفا",  // WD
+  // ---- DFB-Pokal
+  "Bayer Leverkusen": "باير 04 ليفركوزن",  // WD
+  "Bayern Munich": "بايرن ميونخ",  // WD
+  "Borussia Dortmund": "بوروسيا دورتموند",  // WD
+  "Borussia Mönchengladbach": "بوروسيا مونشنغلادباخ",  // WD
+  "Dynamo Dresden": "دينامو درسدن",  // WD
+  "Eintracht Frankfurt": "آينتراخت فرانكفورت",  // WD
+  "FC Augsburg": "آوغسبورغ",  // WD
+  "FC Cologne": "كولن",  // WD
+  "Hertha Berlin": "هرتا برلين",  // WD
+  "Holstein Kiel": "هولشتاين كيل",  // WD
+  "Kaiserslautern": "كايزرسلاوترن",  // WD
+  "RB Leipzig": "آر بي لايبزيغ",  // WD
+  "SC Freiburg": "فرايبورغ",  // WD
+  "SV Darmstadt 98": "دارمشتات 98",  // WD
+  "VfB Stuttgart": "شتوتغارت",  // WD
+  "VfL Bochum": "بوخوم",  // WD
+  // ---- Coupe de France (no matches in window, no teams)
+  // ---- Copa del Rey
+  "Alavés": "ديبورتيفو ألافيس",  // WD
+  "Albacete": "ألباسيتي",  // WD
+  "Almería": "ألميريا",  // WD
+  "Amorebieta": "أموريبايتا",  // WD
+  "Antequera CF": "أنتيقرة",  // REVIEW wd historic Arabic spelling
+  "Arosa": "أروسا",  // TRANSLIT
+  "Athletic Club": "أتلتيك بلباو",  // REVIEW wd spells أثلتيك
+  "Atlético Paso": "أتلتيكو باسو",  // TRANSLIT
+  "Burgos": "بورغوس",  // WD
+  "CD Extremadura": "ديبورتيفو إكستريمادورا",  // WD
+  "CD Sabadell": "ساباديل",  // WD
+  "CE Europa": "أوروبا",  // WD
+  "Castellón": "كاستييون",  // WD
+  "Celta Vigo": "سيلتا فيغو",  // WD
+  "Ceuta": "سبتة",  // WD
+  "Coria": "كوريا",  // TRANSLIT
+  "Cultural Leonesa": "كولتورال ليونيسا",  // WD
+  "Cádiz": "قادش",  // WD
+  "Deportivo": "ديبورتيفو لاكورونيا",  // WD
+  "Eibar": "إيبار",  // WD
+  "Elche": "إلتشي",  // WD
+  "Eldense": "إلدنس",  // WD
+  "FC Andorra": "أندورا",  // WD
+  "FC Cartagena": "قرطاجنة",  // REVIEW wd historic Arabic spelling
+  "Getafe": "خيتافي",  // WD
+  "Gimnástica Torrelavega": "جيمناستيسيا توريلافيجا",  // REVIEW wd
+  "Girona": "جيرونا",  // WD
+  "Granada": "غرناطة",  // WD
+  "Huesca": "ويسكا",  // WD
+  "Las Palmas": "لاس بالماس",  // WD
+  "Leganés": "ليغانيس",  // WD
+  "Levante": "ليفانتي",  // WD
+  "Mallorca": "ريال مايوركا",  // WD
+  "Mirandés": "ميرانديس",  // WD
+  "Málaga": "ملقا",  // WD
+  "Numancia": "نومانسيا",  // WD
+  "Osasuna": "أوساسونا",  // WD
+  "Ponferradina": "بونفيرادينا",  // WD
+  "Portugalete": "بورتغاليتي",  // TRANSLIT
+  "Racing Santander": "راسينغ سانتاندير",  // WD
+  "Rayo Majadahonda": "رايو ماخاداهوندا",  // WD
+  "Rayo Vallecano": "رايو فايكانو",  // WD
+  "Real Betis": "ريال بيتيس",  // WD
+  "Real Jaen CF": "ريال جيان",  // WD
+  "Real Valladolid": "ريال بلد الوليد",  // WD
+  "Real Zaragoza": "ريال سرقسطة",  // WD
+  "Real Ávila": "ريال آبلة",  // REVIEW wd
+  "Reus FC Reddis": "ريوس ريديس",  // TRANSLIT
+  "Sant Andreu": "سان أندرو",  // REVIEW wd
+  "Sestao": "سيستاو ريفر",  // WD
+  "Sevilla": "إشبيلية",  // WD
+  "Sporting Gijón": "ريال سبورتينغ خيخون",  // WD
+  "Tenerife": "تينيريفي",  // WD
+  "Valencia": "فالنسيا",  // WD
+  "Villarreal": "فياريال",  // WD
+  "Zamora CF": "سمورة",  // REVIEW wd historic Arabic spelling
+  // ---- Coppa Italia
+  "Como": "كومو",  // WD
+  "Cremonese": "كريمونيزي",  // WD
+  "Genoa": "جنوى",  // WD
+  "Internazionale": "إنتر ميلان",  // WD
+  "Juventus": "يوفنتوس",  // WD
+  "Sassuolo": "ساسولو",  // WD
+  // ---- AFC Champions League Elite
+  "Al Ahli": "الأهلي السعودي",  // WD + qualifier to avoid Al Ahly clash
+  "Al Ain": "العين",  // WD
+  "Al Hilal": "الهلال",  // WD short (Saudi)
+  "Al Ittihad": "الاتحاد",  // WD short (Saudi)
+  "Al Nassr": "النصر",  // WD short
+  "Al Qadsiah": "القادسية",  // WD short (Saudi)
+  "Al Sadd": "السد",  // WD short
+  "Al Wasl": "الوصل",  // WD
+  "Al-Gharafa": "الغرافة",  // WD
+  "Al-Quwa Al-Jawiya": "القوة الجوية",  // WD
+  "Al-Shamal": "الشمال",  // WD
+  "Beijing Guoan": "بكين غوان",  // REVIEW wd label has old sponsor
+  "Buriram United": "بوريرام يونايتد",  // WD
+  "Cong An Ha Noi": "كونغ آن هانوي",  // WD
+  "Daejeon Hana Citizen FC": "دايجون هانا سيتزن",  // WD
+  "Esteghlal FC": "استقلال طهران",  // WD
+  "Gamba Osaka": "غامبا أوساكا",  // WD
+  "Jeonbuk Hyundai Motors": "جونبك هيونداي موتورز",  // WD
+  "Johor Darul Ta'zim": "جوهر دار التعظيم",  // WD
+  "Kashima Antlers": "كاشيما أنتلرز",  // WD
+  "Kashiwa Reysol": "كاشيوا ريسول",  // WD
+  "Kyoto Sanga": "كيوتو سانغا",  // WD
+  "Neftchi Fergana": "نيفتشي فرغانة",  // WD
+  "Newcastle Jets": "نيوكاسل جيتس",  // REVIEW wd label is old name
+  "Pakhtakor": "باختاكور",  // WD short
+  "Pohang Steelers": "بوهانغ ستيلرز",  // WD
+  "Port FC": "بورت",  // WD
+  "Ratchaburi FC": "راتشابوري",  // REVIEW wd label has sponsor
+  "Shabab Al Ahli": "شباب الأهلي",  // WD
+  "Shanghai Port FC": "شنغهاي بورت",  // REVIEW wd label is old sponsor name
+  "Tractor": "تراكتور",  // WD
+  "Vissel Kobe": "فيسيل كوبه",  // WD
+  // ---- CAF Champions League
+  "Al Hilal Omdurman": "الهلال السوداني",  // REVIEW media usage; wd label is just الهلال
+  "Club Africain": "النادي الإفريقي",  // WD
+  "Colombe Sportiv Du Dja Et Lobo": "كولومب سبورتيف دو دجا إي لوبو",  // TRANSLIT
+  "Esperance Sportive de Tunis": "الترجي الرياضي التونسي",  // WD
+  "FC Nouadhibou": "نواذيبو",  // WD
+  "Horoya": "هورويا",  // WD
+  "MC Alger": "مولودية الجزائر",  // WD
+  "Maghreb As De Fès": "المغرب الفاسي",  // WD
+  "Orlando Pirates": "أورلاندو بيراتس",  // WD
+  "Petro de Luanda": "بترو إتليتيكو",  // WD
+  "Pyramids FC": "بيراميدز",  // WD
+  "RSB Berkane": "نهضة بركان",  // WD
+  "Simba SC": "سيمبا",  // WD
+  "Wiliete SC": "ويليتي",  // TRANSLIT
+  "Young Africans": "يانغ أفريكانز",  // WD
+  "Zamalek": "الزمالك",  // WD
+  // ---- CAF Confederation Cup
+  "AS FAR": "الجيش الملكي",  // WD short
+  "AS Maniema Union": "مانيما يونيون",  // WD
+  "ASKO Kara": "أسكو كارا",  // WD
+  "Al Ahli Tripoli": "الأهلي طرابلس",  // WD
+  "Al Ahly": "الأهلي",  // WD short (Egyptian)
+  "Associação Black Bulls": "بلاك بولز",  // WD
+  "Azam FC": "عزام يونايتد",  // WD
+  "CD Primeiro de Agosto": "بريميرو دي أغوستو",  // WD
+  "CR Belouizdad": "شباب بلوزداد",  // WD
+  "Club Sportif Sfaxien": "النادي الرياضي الصفاقسي",  // WD
+  "Douanes": "UNRESOLVED",  // UNRESOLVED: country unknown, candidates AS Douanes (Senegal, wd اتحاد دوانس) or AS Douanes (Togo)
+  "Durban City": "ديربان سيتي",  // TRANSLIT; club renamed from Maritzburg United, wd label is old
+  "Raja Casablanca": "الرجاء",  // WD short
+  "Red Arrows": "ريد أروس",  // WD
+  "Réal Bamako": "ريال باماكو",  // WD
+  "Singida Black Stars": "سينجيدا بلاك ستارز",  // TRANSLIT
+  "USM Alger": "اتحاد الجزائر",  // WD
+  // ---- Egypt Capital Cup (TheSportsDB 5185, round 3, 1-3 Dec)
+  "Abou Qir Fertilizers": "أبو قير للأسمدة",  // WD
+  "Al Ittihad Alexandria": "الاتحاد السكندري",  // WD short
+  "Al-Mokawloon al-Arab": "المقاولون العرب",  // WD
+  "Asyut Petroleum": "بترول أسيوط",  // WD
+  "Ceramica Cleopatra": "سيراميكا كيلوباترا",  // WD
+  "ENPPI": "إنبي",  // WD
+  "El Gouna": "الجونة",  // WD
+  "Ghazl El Mahalla": "غزل المحلة",  // WD
+  "Modern Sport": "مودرن سبورت",  // WD
+  "National Bank of Egypt": "البنك الأهلي",  // WD short
+  "Petrojet": "بتروجيت",  // WD
+  "Pyramids": "بيراميدز",  // WD
+  "Smouha": "سموحة",  // WD
+  "Tala'ea El Gaish": "طلائع الجيش",  // WD
+  "Wadi Degla": "وادي دجلة",  // WD
+  "ZED": "زد",  // WD
+  // ---- FIFA U-17 World Cup (ESPN strings end in ' U17'; pattern: country + تحت 17 سنة; country names are standard Arabic, from my knowledge, not API-verified)
+  "Algeria U17": "الجزائر تحت 17 سنة",  // COUNTRY-STD
+  "Argentina U17": "الأرجنتين تحت 17 سنة",  // COUNTRY-STD
+  "Australia U17": "أستراليا تحت 17 سنة",  // COUNTRY-STD
+  "Belgium U17": "بلجيكا تحت 17 سنة",  // COUNTRY-STD
+  "Brazil U17": "البرازيل تحت 17 سنة",  // COUNTRY-STD
+  "Chile U17": "تشيلي تحت 17 سنة",  // COUNTRY-STD
+  "China U17": "الصين تحت 17 سنة",  // COUNTRY-STD
+  "Colombia U17": "كولومبيا تحت 17 سنة",  // COUNTRY-STD
+  "Croatia U17": "كرواتيا تحت 17 سنة",  // COUNTRY-STD
+  "Dominican Republic U17": "جمهورية الدومينيكان تحت 17 سنة",  // COUNTRY-STD
+  "Ecuador U17": "الإكوادور تحت 17 سنة",  // COUNTRY-STD
+  "Egypt U17": "مصر تحت 17 سنة",  // COUNTRY-STD
+  "France U17": "فرنسا تحت 17 سنة",  // COUNTRY-STD
+  "Greece U17": "اليونان تحت 17 سنة",  // COUNTRY-STD
+  "Italy U17": "إيطاليا تحت 17 سنة",  // COUNTRY-STD
+  "Ivory Coast U17": "ساحل العاج تحت 17 سنة",  // COUNTRY-STD
+  "Japan U17": "اليابان تحت 17 سنة",  // COUNTRY-STD
+  "Mali U17": "مالي تحت 17 سنة",  // COUNTRY-STD
+  "Mexico U17": "المكسيك تحت 17 سنة",  // COUNTRY-STD
+  "Morocco U17": "المغرب تحت 17 سنة",  // COUNTRY-STD
+  "Mozambique U17": "موزمبيق تحت 17 سنة",  // COUNTRY-STD
+  "Republic of Ireland U17": "أيرلندا تحت 17 سنة",  // COUNTRY-STD
+  "Saudi Arabia U17": "السعودية تحت 17 سنة",  // COUNTRY-STD
+  "Senegal U17": "السنغال تحت 17 سنة",  // COUNTRY-STD
+  "Serbia U17": "صربيا تحت 17 سنة",  // COUNTRY-STD
+  "South Korea U17": "كوريا الجنوبية تحت 17 سنة",  // COUNTRY-STD
+  "Spain U17": "إسبانيا تحت 17 سنة",  // COUNTRY-STD
+  "Tajikistan U17": "طاجيكستان تحت 17 سنة",  // COUNTRY-STD
+  "Uganda U17": "أوغندا تحت 17 سنة",  // COUNTRY-STD
+  "Uruguay U17": "أوروغواي تحت 17 سنة",  // COUNTRY-STD
+  "Uzbekistan U17": "أوزبكستان تحت 17 سنة",  // COUNTRY-STD
+  "Venezuela U17": "فنزويلا تحت 17 سنة",  // COUNTRY-STD
+  // ---- إضافات (أسماء كانت بتظهر إنجليزي)
+  "SC Paderborn 07": "بادربورن 07",  // REVIEW
+  "Le Mans": "لو مان",  // REVIEW
+  "Feyenoord Rotterdam": "فينورد روتردام",  // REVIEW
+  "Amed SFK": "أميد سبور",  // REVIEW
+  "Erzurum BB": "أرضروم سبور",  // REVIEW
+  "Çorum FK": "تشوروم سبور",  // REVIEW
+};
+
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = join(ROOT, "data");
+const SCHEDULE_FILE = join(DATA_DIR, "schedule.json");
+const STANDINGS_FILE = join(DATA_DIR, "standings.json");
+const NEWS_FILE = join(DATA_DIR, "news.json");
+
+const TZ = "Africa/Cairo";
+const DAYS_BACK = 2;      // من أول إمبارح، عشان النتايج النهائية توصل الصفحة لوحدها (الصفحة بتشيل اللي أقدم من يومين)
+const DAYS_AHEAD = 7;     // لحد ٧ أيام قدام
+const SDB_KEY = "123";    // مفتاح TheSportsDB المجاني
+const MIN_TABLE_ROWS = 8; // أقل من كده الجدول ناقص ومش بنكتبه
+const UA = "showtime-kora-data/1.0 (+https://taher141.github.io/showtime-kora/)";
+const PAUSE = 120;        // فاصل صغير بين الطلبات
+
+/* ------------------------------------------------------------------ */
+/* البطولات                                                            */
+/* groups: true  = نظام مجموعات، مفيش جدول واحد فمش بنجيب ترتيب          */
+/* noTable: true = كأس، ملوش جدول ترتيب                                  */
+/* sdb           = رقم البطولة في TheSportsDB (بديل لو ESPN وقع)         */
+/* ------------------------------------------------------------------ */
+const COMPETITIONS = [
+  { ar: "الدوري الإنجليزي", espn: "eng.1" },
+  { ar: "الدوري الإسباني", espn: "esp.1" },
+  { ar: "الدوري الإيطالي", espn: "ita.1" },
+  { ar: "الدوري الألماني", espn: "ger.1" },
+  { ar: "الدوري الفرنسي", espn: "fra.1" },
+  { ar: "دوري أبطال أوروبا", espn: "uefa.champions", ucl: true },
+  { ar: "الدوري المصري", espn: "egy.1", sdb: "4829" },
+  { ar: "الدوري السعودي", espn: "ksa.1" },
+  { ar: "الدوري التركي", espn: "tur.1" },
+  { ar: "الدوري الأوروبي", espn: "uefa.europa" },
+  { ar: "دوري المؤتمرات الأوروبي", espn: "uefa.europa.conf" },
+  { ar: "كأس عاصمة مصر", sdb: "5185" },
+  { ar: "كأس ألمانيا", espn: "ger.dfb_pokal", noTable: true },
+  { ar: "كأس فرنسا", espn: "fra.coupe_de_france", noTable: true },
+  { ar: "كأس إسبانيا", espn: "esp.copa_del_rey", noTable: true },
+  { ar: "كأس إيطاليا", espn: "ita.coppa_italia", noTable: true },
+  { ar: "دوري أبطال آسيا النخبة", espn: "afc.champions", groups: true },
+  { ar: "دوري أبطال أفريقيا", espn: "caf.champions", groups: true },
+  { ar: "الكونفدرالية الأفريقية", espn: "caf.confed", groups: true },
+  { ar: "كأس العالم تحت ١٧", espn: "fifa.world.u17", groups: true }
+];
+
+/* ------------------------------------------------------------------ */
+/* تواريخ القاهرة — نفس منطق الصفحة (fxCairo / fxTz)                    */
+/* ------------------------------------------------------------------ */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const DTF = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
+
+function cairoParts(ms) {
+  const o = {};
+  for (const p of DTF.formatToParts(new Date(ms))) o[p.type] = p.value;
+  return o;
+}
+function cairoLocal(ms) {
+  const p = cairoParts(ms);
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+function cairoDay(ms) {
+  const p = cairoParts(ms);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function cairoOffset(local) {
+  const g = Date.parse(local + ":00Z");
+  if (isNaN(g)) return "+02:00";
+  for (const o of [2, 3]) if (cairoLocal(g - o * 36e5) === local) return "+0" + o + ":00";
+  return "+02:00";
+}
+
+/* ------------------------------------------------------------------ */
+/* طلبات الشبكة                                                        */
+/* ------------------------------------------------------------------ */
+async function getJSON(url) {
+  let last = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(1200 * attempt);
+    let res;
+    try {
+      res = await fetch(url, { headers: { "user-agent": UA, accept: "application/json" } });
+    } catch (e) {
+      last = new Error("network: " + ((e && e.message) || e));
+      continue;
+    }
+    if (res.status === 429) { last = new Error("HTTP 429 (rate limited)"); continue; }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    try { return await res.json(); }
+    catch { last = new Error("bad JSON"); continue; }
+  }
+  throw last || new Error("request failed");
+}
+
+/* ------------------------------------------------------------------ */
+/* شكل صف المباراة — نفس اللي الصفحة بتبنيه بالظبط                      */
+/* {home, away, homeLogo, awayLogo, league, time, channel,             */
+/*  commentator, note, scoreHome, scoreAway, sources}                  */
+/* time = 2026-12-05T20:00:00+02:00  (توقيت القاهرة + الفرق)            */
+/* ------------------------------------------------------------------ */
+const SKIP_ESPN = /POSTPONED|CANCELED|CANCELLED|ABANDONED|SUSPENDED|FORFEIT/i;   // المباريات دي مش بتتكتب خالص
+const SKIP_SDB = /postponed|cancel|abandon/i;
+const FIN_SDB = /finished|^ft$|^aet$|^pen$/i;                                   // خلصت: بتتكتب بنتيجتها النهائية
+
+/* اسم الفريق بالعربي من ملف ar-teams.mjs.
+   لو الاسم مش موجود، أو قيمته UNRESOLVED، بيفضل الإنجليزي زي ما هو. */
+const arTeam = name => {
+  const v = AR_TEAMS[name];
+  return v && v !== "UNRESOLVED" ? v : name;
+};
+
+function baseRow(comp, local) {
+  return {
+    home: "", away: "", homeLogo: "", awayLogo: "",
+    league: comp.ar,
+    time: local + ":00" + cairoOffset(local),
+    channel: "", commentator: "", note: "",
+    scoreHome: null, scoreAway: null,
+    sources: []
+  };
+}
+
+function espnRow(ev, comp, fromDay, toDay) {
+  const c = (ev.competitions && ev.competitions[0]) || {};
+  const st = (c.status && c.status.type) || (ev.status && ev.status.type) || {};
+  if (SKIP_ESPN.test(String(st.name || ""))) return null;
+  // المباراة اللي خلصت بتتكتب بنتيجتها النهائية (ended + scoreHome + scoreAway). اللي شغالة دلوقتي بتفضل من غير نتيجة، عشان الملف بيتحدّث كل ٣ ساعات ونتيجة قديمة تبان غلط.
+  const finished = st.completed === true || st.state === "post";
+
+  const list = c.competitors || [];
+  const h = list.find(x => x.homeAway === "home");
+  const a = list.find(x => x.homeAway === "away");
+  if (!h || !a) return null;
+
+  const home = (h.team && (h.team.displayName || h.team.name)) || "";
+  const away = (a.team && (a.team.displayName || a.team.name)) || "";
+  if (!home || !away) return null;
+  if (/^TBD/i.test(home) || /^TBD/i.test(away)) return null;
+
+  const ms = Date.parse(ev.date || c.date || c.startDate);
+  if (isNaN(ms)) return null;
+
+  const local = cairoLocal(ms), day = local.slice(0, 10);
+  if (day < fromDay || day > toDay) return null;
+
+  const row = baseRow(comp, local);
+  row.home = arTeam(home);
+  row.away = arTeam(away);
+  row.homeLogo = (h.team && h.team.logo) || "";
+  row.awayLogo = (a.team && a.team.logo) || "";
+  if (ev.id && comp.espn) { row.eid = String(ev.id); row.eslug = comp.espn; }
+  if (finished) {
+    const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10);
+    if (isNaN(sh) || isNaN(sa)) return null;
+    row.scoreHome = sh; row.scoreAway = sa; row.ended = true;
+    return row;
+  }
+  if (st.state === "in") return row;   // شغالة: بتظهر من غير نتيجة
+  if (c.timeValid === false || st.name === "STATUS_TBD") row.note = "الموعد مبدئي";
+  return row;
+}
+
+function sdbRow(e, comp, fromDay, toDay) {
+  if (!e) return null;
+  if (e.strSport && e.strSport !== "Soccer") return null;
+  const stt = String(e.strStatus || "");
+  const fin = FIN_SDB.test(stt) && !SKIP_SDB.test(stt);
+  if (!fin && SKIP_SDB.test(stt)) return null;
+  if (!e.strHomeTeam || !e.strAwayTeam) return null;
+  if (/^TBD/i.test(e.strHomeTeam) || /^TBD/i.test(e.strAwayTeam)) return null;
+
+  let ms = NaN;
+  if (e.strTimestamp) {
+    let t = String(e.strTimestamp);
+    if (!/(Z|[+-]\d\d:\d\d)$/i.test(t)) t += "Z";
+    ms = Date.parse(t);
+  }
+  if (isNaN(ms) && e.dateEvent) ms = Date.parse(e.dateEvent + "T" + (e.strTime || "00:00:00") + "Z");
+  if (isNaN(ms)) return null;
+
+  const local = cairoLocal(ms), day = local.slice(0, 10);
+  if (day < fromDay || day > toDay) return null;
+
+  const row = baseRow(comp, local);
+  row.home = arTeam(e.strHomeTeam);
+  row.away = arTeam(e.strAwayTeam);
+  row.homeLogo = e.strHomeTeamBadge || "";
+  row.awayLogo = e.strAwayTeamBadge || "";
+  if (fin) {
+    const sh = parseInt(e.intHomeScore, 10), sa = parseInt(e.intAwayScore, 10);
+    if (isNaN(sh) || isNaN(sa)) return null;
+    row.scoreHome = sh; row.scoreAway = sa; row.ended = true;
+    return row;
+  }
+  if (!e.strTime || e.strTime === "00:00:00") row.note = "الموعد مبدئي";
+  return row;
+}
+
+/* ------------------------------------------------------------------ */
+/* مباريات بطولة واحدة                                                 */
+/* ------------------------------------------------------------------ */
+async function fixturesFor(comp, days, fromDay, toDay) {
+  const rows = [], seen = new Map(), errors = [];
+  let ok = 0, via = comp.espn ? "ESPN" : "TheSportsDB";
+
+  const push = (row, key) => {
+    if (!row) return;
+    if (key) {
+      if (seen.has(key)) {
+        // نفس المباراة جت مرتين (مثلاً من "الجاية" ومن "الجولة"): لو النسخة الجديدة خلصت بنتيجتها
+        // والقديمة لسه من غير نتيجة، بنستبدلها. قبل كده الأولى كانت بتكسب ونتيجة الماتش بتضيع.
+        const i = seen.get(key);
+        if (row.ended && !rows[i].ended) rows[i] = row;
+        return;
+      }
+      seen.set(key, rows.length);
+    }
+    rows.push(row);
+  };
+
+  if (comp.espn) {
+    for (const d of days) {
+      let j = null;
+      try {
+        j = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${comp.espn}/scoreboard?dates=${d.ymd}`);
+        ok++;
+      } catch (e) {
+        const msg = (e && e.message) || String(e);
+        errors.push(d.local + ": " + msg);
+        // 400/404 معناها إن البطولة دي مش مدعومة عند ESPN — مش مستاهل نكمل باقي الأيام
+        if (/HTTP 4\d\d/.test(msg) && !/429/.test(msg)) break;
+        continue;
+      }
+      for (const ev of (j && j.events) || []) push(espnRow(ev, comp, fromDay, toDay), ev.id || null);
+      await sleep(PAUSE);
+    }
+  }
+
+  // ESPN وقع تماماً (زي الدوري المصري) → نجرب TheSportsDB لو عندنا رقمها
+  if (!rows.length && ok === 0 && comp.sdb) {
+    try {
+      const j = await getJSON(`https://www.thesportsdb.com/api/v1/json/${SDB_KEY}/eventsnextleague.php?id=${comp.sdb}`);
+      const rounds = new Set(); let season = "";
+      const noteRound = e => { const r = parseInt(e && e.intRound, 10); if (r > 0) rounds.add(r); if (e && e.strSeason) season = e.strSeason; };
+      for (const e of (j && j.events) || []) { push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null); noteRound(e); }
+      ok = 1;
+      via = "TheSportsDB";
+      // النتايج الأخيرة (النسخة المجانية بترجّع مباراة أو اتنين بس، فده بيغطي جزء مش كله)
+      try {
+        const jp = await getJSON(`https://www.thesportsdb.com/api/v1/json/${SDB_KEY}/eventspastleague.php?id=${comp.sdb}`);
+        for (const e of (jp && jp.events) || []) { push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null); noteRound(e); }
+      } catch (e) { errors.push("TheSportsDB past: " + ((e && e.message) || String(e))); }
+      // النتايج الكاملة: eventsround بيرجّع الجولة كلها بنتايجها (أكمل بكتير من past اللي بيرجّع ماتش واحد).
+      // بنجيب الجولة اللي فيها آخر/أقرب ماتش والجولة اللي قبلها واللي بعدها، والفلتر بتاع الأيام بيشيل اللي برّه النطاق.
+      try {
+        const want = new Set();
+        rounds.forEach(r => { want.add(r - 1); want.add(r); want.add(r + 1); });
+        for (const r of [...want].filter(r => r > 0).sort((a, b) => a - b)) {
+          if (!season) break;
+          await sleep(4000);   // eventsround على المفتاح المجاني بيتحدد بسرعة، فبنمشي براحة ونعيد لو رجّع 429
+          let done = false, lastErr = null;
+          for (let t = 0; t < 4 && !done; t++) {
+            if (t) await sleep(20000 * t);
+            try {
+              const jr = await getJSON(`https://www.thesportsdb.com/api/v1/json/${SDB_KEY}/eventsround.php?id=${comp.sdb}&r=${r}&s=${encodeURIComponent(season)}`);
+              for (const e of (jr && jr.events) || []) push(sdbRow(e, comp, fromDay, toDay), e.idEvent || null);
+              done = true;
+            } catch (e) { lastErr = e; if (!/429|JSON|network/.test((e && e.message) || "")) break; }
+          }
+          if (!done) errors.push(`TheSportsDB round ${r}: ` + ((lastErr && lastErr.message) || "failed"));
+        }
+      } catch (e) { errors.push("TheSportsDB rounds: " + ((e && e.message) || String(e))); }
+    } catch (e) {
+      errors.push("TheSportsDB: " + ((e && e.message) || String(e)));
+    }
+  }
+
+  rows.sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
+  return { rows, errors, ok, via };
+}
+
+/* ------------------------------------------------------------------ */
+/* الترتيب                                                             */
+/* ------------------------------------------------------------------ */
+function zonesFromDesc(descs) {
+  const out = [];
+  let cur = null;
+  descs.forEach(d0 => {
+    const d = String(d0 || "");
+    let lab = "";
+    if (/relegation/i.test(d)) lab = /play/i.test(d) ? "ملحق الهبوط" : "هبوط";
+    else if (/champions league/i.test(d)) lab = "أبطال أوروبا";
+    else if (/europa league/i.test(d)) lab = "الدوري الأوروبي";
+    else if (/conference/i.test(d)) lab = "المؤتمر الأوروبي";
+    if (lab) { if (cur && cur[0] === lab) cur[1]++; else { cur = [lab, 1]; out.push(cur); } }
+    else cur = null;
+  });
+  return out.map(a => a[0] + ":" + a[1]);
+}
+
+async function standingsFor(comp) {
+  if (comp.groups) return { skip: "نظام مجموعات — اتخطّى" };
+  if (comp.noTable) return { skip: "كأس — مفيش جدول" };
+  if (!comp.espn) return { skip: "مفيش مصدر ترتيب — اتخطّى" };
+
+  const j = await getJSON(`https://site.api.espn.com/apis/v2/sports/soccer/${comp.espn}/standings`);
+
+  const tables = [];
+  for (const c of j.children || []) {
+    const e = c && c.standings && c.standings.entries;
+    if (e && e.length) tables.push(e);
+  }
+  const root = j.standings && j.standings.entries;
+  if (root && root.length) tables.push(root);
+
+  if (!tables.length) return { skip: "مفيش جدول" };
+  if (tables.length > 1) return { skip: "نظام مجموعات (" + tables.length + " جداول) — اتخطّى" };
+
+  const entries = tables[0].slice();
+  if (entries.length < MIN_TABLE_ROWS) return { skip: "جدول ناقص (" + entries.length + " فرق) — اتخطّى" };
+
+  const num = (e, names) => {
+    for (const n of names) {
+      const a = (e.stats || []).find(x => x.name === n);
+      if (a && a.value !== undefined && a.value !== null) return Math.trunc(Number(a.value)) || 0;
+    }
+    return 0;
+  };
+
+  entries.sort((a, b) => (num(a, ["rank"]) || 999) - (num(b, ["rank"]) || 999));
+
+  const r = entries.map(e => [
+    (e.team && (e.team.displayName || e.team.name)) || "",
+    num(e, ["gamesPlayed"]), num(e, ["wins"]), num(e, ["ties", "draws"]),
+    num(e, ["losses"]), num(e, ["pointDifferential", "goalDifference"]), num(e, ["points"])
+  ].join("|"));
+
+  let z = zonesFromDesc(entries.map(e => e.note && e.note.description));
+  if (!z.length && comp.ucl) z = ["دور الـ16:8", "الملحق:16", "خروج:12"];
+
+  return { table: { n: comp.ar, u: cairoDay(Date.now()), z, r } };
+}
+
+/* ------------------------------------------------------------------ */
+/* كتابة الملفات — صف واحد لكل مباراة، عشان الـ diff يبان نضيف          */
+/* ------------------------------------------------------------------ */
+function formatSchedule(updated, competitions) {
+  const blocks = Object.keys(competitions).map(k => {
+    const arr = competitions[k];
+    const body = arr.length ? arr.map(m => "      " + JSON.stringify(m)).join(",\n") + "\n" : "";
+    return "    " + JSON.stringify(k) + ": [\n" + body + "    ]";
+  });
+  return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "competitions": {\n' +
+    blocks.join(",\n") + "\n  }\n}\n";
+}
+
+function formatStandings(updated, tables) {
+  const blocks = tables.map(t => {
+    const body = t.r.length ? t.r.map(x => "        " + JSON.stringify(x)).join(",\n") + "\n" : "";
+    return "    {\n" +
+      '      "n": ' + JSON.stringify(t.n) + ',\n' +
+      '      "u": ' + JSON.stringify(t.u) + ',\n' +
+      '      "z": ' + JSON.stringify(t.z) + ',\n' +
+      '      "r": [\n' + body + "      ]\n    }";
+  });
+  return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "tables": [\n' + blocks.join(",\n") + "\n  ]\n}\n";
+}
+
+async function previous() {
+  const out = { schedule: {}, standings: [], rawSchedule: null, rawStandings: null };
+  try {
+    const raw = await readFile(SCHEDULE_FILE, "utf8");
+    out.rawSchedule = raw;
+    const j = JSON.parse(raw);
+    if (j && j.competitions && typeof j.competitions === "object") out.schedule = j.competitions;
+  } catch { /* أول تشغيل */ }
+  try {
+    const raw = await readFile(STANDINGS_FILE, "utf8");
+    out.rawStandings = raw;
+    const j = JSON.parse(raw);
+    if (j && Array.isArray(j.tables)) out.standings = j.tables;
+  } catch { /* أول تشغيل */ }
+  return out;
+}
+
+/* بنقارن الملف الجديد بالقديم من غير خانة updated، عشان مفيش commit فاضي */
+function sameExceptUpdated(oldRaw, newBody) {
+  if (!oldRaw) return false;
+  const m = oldRaw.match(/"updated":\s*"([^"]+)"/);
+  if (!m) return false;
+  return oldRaw === newBody.replace('"__UPDATED__"', JSON.stringify(m[1]));
+}
+
+function stamp(body, updated) {
+  return body.replace('"__UPDATED__"', JSON.stringify(updated));
+}
+
+/* ------------------------------------------------------------------ */
+/* الأخبار — عنوان + رابط للمصدر + اسم المصدر، ومفيش نص خبر ولا صور       */
+/*                                                                      */
+/* المصدر: BBC Sport (كرة القدم). شروط الـ BBC لتغذيات RSS (فقرة 15):       */
+/*  - مسموح تعرض التغذية في موقعك بشرط ما تغيّرهاش وتذكر المصدر ("BBC Sport")*/
+/*    وماتستخدمش شعار الـ BBC.                                           */
+/*  - الاستخدام التجاري محتاج إذن منهم.                                   */
+/* عشان كده الملف بيكتب العنوان زي ما هو بالظبط، من غير ترجمة ولا تعديل.     */
+/* لو الموقع بيكسب فلوس (إعلانات مثلاً)، اطلب إذنهم أو اقفل الأخبار بـ        */
+/* NEWS_ENABLED = false وامسح data/news.json.                           */
+/* ------------------------------------------------------------------ */
+const NEWS_ENABLED = false;   /* الأخبار مقفولة بقرار توتو */
+const NEWS_MAX = 8;
+const NEWS_MAX_AGE_DAYS = 3;
+const NEWS_SOURCES = [
+  { s: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/football/rss.xml" }
+];
+
+const xmlText = v => String(v || "")
+  .replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "")
+  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&apos;/g, "'")
+  .replace(/\s+/g, " ").trim();
+
+async function getText(url) {
+  let last = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(1200 * attempt);
+    let res;
+    try { res = await fetch(url, { headers: { "user-agent": UA, accept: "application/rss+xml, application/xml, text/xml" } }); }
+    catch (e) { last = new Error("network: " + ((e && e.message) || e)); continue; }
+    if (res.status === 429) { last = new Error("HTTP 429 (rate limited)"); continue; }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.text();
+  }
+  throw last || new Error("request failed");
+}
+
+async function newsFrom(src, now) {
+  const xml = await getText(src.url);
+  const out = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const b = m[1];
+    const t = xmlText((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
+    const l = xmlText((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
+    const d = Date.parse(xmlText((b.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]));
+    if (!t || !/^https:\/\//.test(l) || isNaN(d)) continue;
+    if (now - d > NEWS_MAX_AGE_DAYS * 864e5 || d - now > 864e5) continue;
+    out.push({ t, s: src.s, l, p: new Date(d).toISOString() });
+  }
+  return out;
+}
+
+function formatNews(updated, items) {
+  const body = items.length ? items.map(x => "    " + JSON.stringify(x)).join(",\n") + "\n" : "";
+  return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "items": [\n' + body + "  ]\n}\n";
+}
+
+async function previousNews() {
+  try {
+    const raw = await readFile(NEWS_FILE, "utf8");
+    const j = JSON.parse(raw);
+    return { raw, items: Array.isArray(j.items) ? j.items : [] };
+  } catch { return { raw: null, items: [] }; }
+}
+
+/* ------------------------------------------------------------------ */
+/* التشغيل                                                             */
+/* ------------------------------------------------------------------ */
+async function main() {
+  const now = Date.now();
+  const fromDay = cairoDay(now - DAYS_BACK * 864e5);
+  const toDay = cairoDay(now + DAYS_AHEAD * 864e5);
+
+  const days = [];
+  for (let i = -DAYS_BACK; i <= DAYS_AHEAD; i++) {
+    const day = cairoDay(now + i * 864e5);
+    days.push({ local: day, ymd: day.replace(/-/g, "") });
+  }
+
+  const prev = await previous();
+  const competitions = {};
+  const tables = [];
+  const failedFixtures = [];
+  const failedStandings = [];
+  const carried = [];
+
+  console.log(`النافذة: ${fromDay} → ${toDay} (توقيت القاهرة)، ${days.length} يوم\n`);
+
+  for (const comp of COMPETITIONS) {
+    let res;
+    try { res = await fixturesFor(comp, days, fromDay, toDay); }
+    catch (e) { res = { rows: [], errors: [(e && e.message) || String(e)], ok: 0, via: "-" }; }
+
+    let rows = res.rows, kept = false;
+    if (!rows.length && res.ok === 0) {
+      const old = prev.schedule[comp.ar];
+      if (Array.isArray(old) && old.length) { rows = old; kept = true; carried.push(comp.ar); }
+      failedFixtures.push(comp.ar + " (" + (res.errors[0] || "فشل") + ")");
+    }
+
+    competitions[comp.ar] = rows;
+    console.log(
+      `• ${comp.ar}: ${rows.length} مباراة  [${res.via}]` +
+      (kept ? " (محفوظة من التشغيل اللي فات — المصدر وقع)" : "") +
+      (res.errors.length && !kept ? `  [تحذير: ${res.errors[0]}]` : "")
+    );
+    await sleep(PAUSE);
+  }
+
+  console.log("");
+
+  for (const comp of COMPETITIONS) {
+    let res;
+    try { res = await standingsFor(comp); }
+    catch (e) { res = { skip: null, error: (e && e.message) || String(e) }; }
+
+    if (res.table) {
+      tables.push(res.table);
+      console.log(`• ترتيب ${comp.ar}: ${res.table.r.length} فريق`);
+    } else if (res.error) {
+      const old = prev.standings.find(t => t && t.n === comp.ar);
+      if (old && Array.isArray(old.r) && old.r.length) {
+        tables.push(old);
+        carried.push("ترتيب " + comp.ar);
+        console.log(`• ترتيب ${comp.ar}: محفوظ من التشغيل اللي فات (${res.error})`);
+      } else {
+        failedStandings.push(comp.ar + " (" + res.error + ")");
+        console.log(`• ترتيب ${comp.ar}: فشل — ${res.error}`);
+      }
+    } else {
+      console.log(`• ترتيب ${comp.ar}: ${res.skip}`);
+    }
+    await sleep(PAUSE);
+  }
+
+  // الأخبار: لو المصدر وقع، بنسيب الملف القديم زي ما هو
+  let newsLine = "";
+  let newsBody = null, prevNews = null;
+  if (!NEWS_ENABLED) { try { await rm(NEWS_FILE, { force: true }); } catch (e) {} }
+  if (NEWS_ENABLED) {
+    prevNews = await previousNews();
+    let items = [], okSrc = 0;
+    for (const src of NEWS_SOURCES) {
+      try { items = items.concat(await newsFrom(src, now)); okSrc++; }
+      catch (e) { console.log(`• أخبار ${src.s}: فشل — ${(e && e.message) || e}`); }
+      await sleep(PAUSE);
+    }
+    if (okSrc) {
+      const seen = new Set();
+      items = items.filter(x => (seen.has(x.l) ? false : (seen.add(x.l), true)))
+        .sort((x, y) => (x.p < y.p ? 1 : x.p > y.p ? -1 : 0)).slice(0, NEWS_MAX);
+      newsBody = formatNews("__UPDATED__", items);
+      newsLine = `• أخبار: ${items.length} عنوان`;
+    } else {
+      newsLine = "• أخبار: المصدر وقع، الملف القديم اتحفظ";
+    }
+    console.log(newsLine);
+  }
+
+  await mkdir(DATA_DIR, { recursive: true });
+  const now2 = new Date().toISOString();
+
+  const schedBody = formatSchedule("__UPDATED__", competitions);
+  const standBody = formatStandings("__UPDATED__", tables);
+
+  const schedUnchanged = sameExceptUpdated(prev.rawSchedule, schedBody);
+  const standUnchanged = sameExceptUpdated(prev.rawStandings, standBody);
+
+  await writeFile(SCHEDULE_FILE, schedUnchanged ? prev.rawSchedule : stamp(schedBody, now2), "utf8");
+  await writeFile(STANDINGS_FILE, standUnchanged ? prev.rawStandings : stamp(standBody, now2), "utf8");
+
+  if (newsBody) {
+    const same = sameExceptUpdated(prevNews && prevNews.raw, newsBody);
+    await writeFile(NEWS_FILE, same ? prevNews.raw : stamp(newsBody, now2), "utf8");
+    console.log(`✓ ${NEWS_FILE}${same ? "  (مفيش تغيير)" : ""}`);
+  }
+
+  const totalMatches = Object.values(competitions).reduce((n, a) => n + a.length, 0);
+  console.log(`\n✓ ${SCHEDULE_FILE}${schedUnchanged ? "  (مفيش تغيير)" : ""}`);
+  console.log(`  ${totalMatches} مباراة في ${Object.keys(competitions).length} بطولة`);
+  console.log(`✓ ${STANDINGS_FILE}${standUnchanged ? "  (مفيش تغيير)" : ""}`);
+  console.log(`  ${tables.length} جدول`);
+  if (carried.length) console.log(`\nمحفوظة من التشغيل اللي فات: ${carried.join("، ")}`);
+  if (failedFixtures.length) console.log(`\nمباريات ما اتجابتش: ${failedFixtures.join("، ")}`);
+  if (failedStandings.length) console.log(`\nترتيب ما اتجابش: ${failedStandings.join("، ")}`);
+
+  // مفيش أي بيانات خالص؟ ده فشل حقيقي، والأحسن إن الـ Action يبان أحمر
+  if (!totalMatches && !tables.length) process.exitCode = 1;
+}
+
+main().catch(e => {
+  console.error("فشل التشغيل:", (e && e.stack) || e);
+  process.exitCode = 1;
+});
