@@ -2000,11 +2000,15 @@ function dfOff(){
    مفيش طلبات خالص لو مفيش ماتش شغال أو التبويب مخفي. أي نتيجة كتبتها بإيدك مش بتتغير، والتحديث في الذاكرة بس (مش بيتحفظ على Firebase) وبيتشال لما الأدمن يفتح. ===== */
 var LV = {upd: [], busy: false, next: 0, timer: null};
 const LV_EVERY = 60000;
-const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","دوري أبطال أوروبا":"uefa.champions","الدوري المصري":"egy.1","الدوري السعودي":"ksa.1","الدوري التركي":"tur.1","الدوري الأوروبي":"uefa.europa","دوري المؤتمرات الأوروبي":"uefa.europa.conf","كأس ألمانيا":"ger.dfb_pokal","كأس فرنسا":"fra.coupe_de_france","كأس إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","دوري أبطال آسيا النخبة":"afc.champions","دوري أبطال أفريقيا":"caf.champions","الكونفدرالية الأفريقية":"caf.confed","كأس العالم تحت ١٧":"fifa.world.u17"};
+/* ESPN مابيغطيش الدوري المصري وكأس عاصمة مصر، فبنسأل TheSportsDB (livescore) عنهم بس */
+const LV_SDB = {"الدوري المصري": "4829", "كأس عاصمة مصر": "5185"};
+/* أسماء الأندية المصرية بالإنجليزي زي ما TheSportsDB بيكتبها (نفس قاموس ملف fetch-data) */
+const LV_EGN = {"Abou Qir Fertilizers": "أبو قير للأسمدة", "Al Ittihad Alexandria": "الاتحاد السكندري", "Al-Mokawloon al-Arab": "المقاولون العرب", "Asyut Petroleum": "بترول أسيوط", "Ceramica Cleopatra": "سيراميكا كيلوباترا", "ENPPI": "إنبي", "El Gouna": "الجونة", "Ghazl El Mahalla": "غزل المحلة", "Modern Sport": "مودرن سبورت", "National Bank of Egypt": "البنك الأهلي", "Petrojet": "بتروجيت", "Pyramids": "بيراميدز", "Smouha": "سموحة", "Tala'ea El Gaish": "طلائع الجيش", "Wadi Degla": "وادي دجلة"};
+const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","دوري أبطال أوروبا":"uefa.champions","الدوري السعودي":"ksa.1","الدوري التركي":"tur.1","الدوري الأوروبي":"uefa.europa","دوري المؤتمرات الأوروبي":"uefa.europa.conf","كأس ألمانيا":"ger.dfb_pokal","كأس فرنسا":"fra.coupe_de_france","كأس إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","دوري أبطال آسيا النخبة":"afc.champions","دوري أبطال أفريقيا":"caf.champions","الكونفدرالية الأفريقية":"caf.confed","كأس العالم تحت ١٧":"fifa.world.u17"};
 function lvManual(m){ return !m._lv && (!dfEmpty(m.scoreHome) || !dfEmpty(m.scoreAway) || !!m.ended); }
 function lvCands(){
   const now = Date.now();
-  return MATCHES.filter(m => { if (!m || m.ended && !m._lv || !LV_SLUG[m.league] || lvManual(m)) return false; const t = new Date(m.time).getTime(); return !isNaN(t) && now >= t - 10 * 6e4 && now <= t + 200 * 6e4; });
+  return MATCHES.filter(m => { if (!m || m.ended && !m._lv || (!LV_SLUG[m.league] && !LV_SDB[m.league]) || lvManual(m)) return false; const t = new Date(m.time).getTime(); return !isNaN(t) && now >= t - 10 * 6e4 && now <= t + 200 * 6e4; });
 }
 function lvSet(m, u){
   if (lvManual(m)) return false;
@@ -2014,6 +2018,13 @@ function lvSet(m, u){
   if (u.state === "post"){ if (!m.ended){ m.ended = true; ch = true; } if (m._live){ m._live = false; ch = true; } }
   else { if (!m._live){ m._live = true; ch = true; } if (m._min !== u.min){ m._min = u.min; ch = true; } }
   return ch;
+}
+function lvIngest(u){
+  const i = LV.upd.findIndex(x => x.h === u.h && x.a === u.a);
+  if (i >= 0) LV.upd[i] = u; else LV.upd.push(u);
+  /* وقت الماتش: بنطابق على الفريقين + إن الماتش بدأ فعلاً وفي نفس اليوم تقريباً (TheSportsDB مابيدّيش وقت البداية في livescore) */
+  const m = MATCHES.find(x => x && normN(x.home) === u.h && normN(x.away) === u.a && Math.abs(new Date(x.time) - u.t) < 864e5);
+  return !!(m && lvSet(m, u));
 }
 function lvReapply(){
   let ch = false;
@@ -2037,7 +2048,7 @@ async function lvTick(){
   try {
     const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN;
     const ar = en => { const a = rev && rev.get(nmf(en)); return a || String(en); };
-    const keys = [...new Set(cs.map(m => LV_SLUG[m.league] + "|" + fxCairo(new Date(m.time).getTime()).slice(0, 10).replace(/-/g, "")))];
+    const keys = [...new Set(cs.filter(m => LV_SLUG[m.league]).map(m => LV_SLUG[m.league] + "|" + fxCairo(new Date(m.time).getTime()).slice(0, 10).replace(/-/g, "")))];
     let changed = false;
     for (const k of keys){
       const sp = k.split("|");
@@ -2055,10 +2066,29 @@ async function lvTick(){
         const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10); if (isNaN(sh) || isNaN(sa)) continue;
         const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: Date.parse(ev.date || c.date), sh, sa, state, min: state === "in" ? lvMin(st) : ""};
         if (isNaN(u.t)) continue;
-        const i = LV.upd.findIndex(x => x.h === u.h && x.a === u.a);
-        if (i >= 0) LV.upd[i] = u; else LV.upd.push(u);
-        const m = MATCHES.find(x => x && normN(x.home) === u.h && normN(x.away) === u.a && Math.abs(new Date(x.time) - u.t) < 864e5);
-        if (m && lvSet(m, u)) changed = true;
+        if (lvIngest(u)) changed = true;
+      }
+    }
+    if (cs.some(m => LV_SDB[m.league])){
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+      let j = null;
+      try { const r = await fetch("https://www.thesportsdb.com/api/v1/json/123/livescore.php?s=Soccer", {signal: ctl.signal, cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); j = await r.json(); }
+      catch (e) { LV.next = Date.now() + 5 * 60000; }
+      clearTimeout(to);
+      const ids = Object.values(LV_SDB);
+      for (const e of (j && j.livescore) || []){
+        try {
+          if (!e || ids.indexOf(String(e.idLeague)) < 0) continue;
+          const sh = parseInt(e.intHomeScore, 10), sa = parseInt(e.intAwayScore, 10); if (isNaN(sh) || isNaN(sa)) continue;
+          const stt = String(e.strStatus || "").toUpperCase();
+          if (!stt || stt === "NS" || /^(PST|CANC|ABD|SUSP|TBD|AWD|WO)/.test(stt)) continue;
+          const state = /^(FT|AET|AP|PEN)$/.test(stt) ? "post" : "in";
+          const pr = String(e.strProgress || "").trim();
+          const min = state === "in" ? (stt === "HT" ? "استراحة" : (pr && /^\d/.test(pr) ? pr + "'" : "")) : "";
+          const ae = n => LV_EGN[n] || ar(n);
+          const u = {h: normN(ae(e.strHomeTeam)), a: normN(ae(e.strAwayTeam)), t: Date.now(), sh, sa, state, min};
+          if (lvIngest(u)) changed = true;
+        } catch (x) {}
       }
     }
     if (changed){ listSig = ""; lastSig = ""; slSig = ""; try { render(); } catch (e) {} try { slSync(); } catch (e) {} }
