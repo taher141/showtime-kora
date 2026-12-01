@@ -10,7 +10,7 @@
  * لو بطولة فشلت، باقي البطولات بتكمل عادي، والملف القديم بيتحفظ للبطولة دي
  * بدل ما يتمسح.
  *
- * التشغيل:  node scripts/fetch-data.mjs
+ * التشغيل:  node fetch-data.mjs
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -298,7 +298,7 @@ const AR_TEAMS = {
   "Uzbekistan U17": "أوزبكستان تحت 17 سنة",  // COUNTRY-STD
   "Venezuela U17": "فنزويلا تحت 17 سنة",  // COUNTRY-STD
 };
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(ROOT, "data");
 const SCHEDULE_FILE = join(DATA_DIR, "schedule.json");
 const STANDINGS_FILE = join(DATA_DIR, "standings.json");
