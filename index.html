@@ -1091,7 +1091,7 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
   :is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spq svg{width:13px;height:13px}
   :is(#player,#atp,#tvp,#bcp,.np).sp .sptop+.spqrow{gap:4px}
   :is(#player,#atp,#tvp,#bcp,.np).sp .spqrow>.spqb{height:26px;padding:0 9px;font-size:10.5px;max-width:120px}
-  :is(#player,#atp,#tvp,#bcp,.np) .spctl{padding:0 6px 6px;gap:4px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl{padding:0 5px 2px;gap:4px}
   :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p{height:4px}
   :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:3px;padding:2px 3px;border-radius:11px}
   :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:24px;height:24px;border-radius:8px}
@@ -1115,12 +1115,59 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spq svg{width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spq:hover{opacity:1}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spq.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
-:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow{position:absolute;z-index:7;top:10px;right:96px;left:auto;height:32px;align-items:center;display:none;gap:5px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq2{flex:none;height:30px;padding:0 10px;display:none;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);border-radius:10px;background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq2 svg{width:14px;height:14px;flex:none}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq2.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000))}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow{position:absolute;z-index:38;left:10px;bottom:54px;min-width:118px;max-width:62%;flex-direction:column;align-items:stretch;display:none;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(20,30,46,.94),rgba(7,13,23,.96));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.55);overflow-y:auto;scrollbar-width:none}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spqrow::-webkit-scrollbar{display:none}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spqrow.on{display:flex}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow .spqb{width:100%;height:auto;min-height:26px;padding:4px 10px;justify-content:space-between;gap:10px;border-radius:8px;font-size:11px;max-width:none}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow .spqb.on::after{content:"✓";font-size:10px}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spqb{flex:none;height:30px;padding:0 11px;display:flex;align-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03)),rgba(18,18,22,.74);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spqb.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));border-color:color-mix(in srgb,var(--team) 70%,#fff 10%);box-shadow:0 6px 18px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spqb.bad{opacity:.55;border-color:rgba(239,68,68,.6)}
+/* v63 تيتو 50043513: الشريط وزرار «الجودة» والقايمة أصغر خالص زي الشكل المضغوط القديم */
+:is(#player,#atp,#tvp,#bcp,.np) .spctl{padding:0 5px 2px;gap:4px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:3px;padding:2px 3px;border-radius:10px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:24px;height:24px;border-radius:8px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:14px;height:14px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:27px;height:27px;border-radius:8px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:9.5px;padding:0 1px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spview{height:22px;padding:0 6px 0 4px;gap:4px;font-size:9.5px;border-radius:8px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spview svg{width:12px;height:12px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spful{width:24px;height:24px;border-radius:8px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spful svg{width:13px;height:13px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq2{height:24px;padding:0 8px 0 7px;gap:4px;font-size:10px;border-radius:8px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq2 svg{width:12px;height:12px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow{left:6px;min-width:0;width:max-content;padding:4px;gap:2px;border-radius:9px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow .spqb{min-height:21px;padding:2px 8px;gap:6px;font-size:9.5px;border-radius:7px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow .spqb.on::after{font-size:9px}
+@media (max-width:640px){
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:22px;height:22px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:13px;height:13px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:25px;height:25px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:9px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq2{height:23px;font-size:9.5px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow .spqb{min-height:21px;font-size:9.5px}
+}
+/* ===== عداد التحميل في نص المشغّل وقت تبديل الجودة ===== */
+/* إطار «توهج نيون»: حد بلون الفريق + وهج أزرق/سماوي حوالين المشغّل — CSS بس، من غير أي تأثير على الأداء أو الصورة */
+:is(#player,#atp,#tvp,#bcp,.np).sp{border-radius:16px;border:1.5px solid color-mix(in srgb,var(--team) 80%,#fff 10%);box-shadow:0 0 0 1px rgba(11,139,251,.25),0 0 22px rgba(11,139,251,.45),0 0 46px rgba(34,211,238,.18);overflow:hidden}
+:is(#player,#atp,#tvp,#bcp,.np).sp:fullscreen{border:none;border-radius:0;box-shadow:none}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,12,24,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s ease}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt.on{opacity:1}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt-l{width:150px;max-width:80%;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 21px,transparent 21px 25px);overflow:visible}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt-l i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--acc,#0b8bfb),#22d3ee);-webkit-mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);box-shadow:0 0 8px rgba(34,211,238,.45)}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt-n{direction:ltr;unicode-bidi:isolate;font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#eaf1fb;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt.done .spcnt-l i{box-shadow:0 0 14px rgba(34,211,238,.8)}
+.spcnt{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,12,24,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s ease}
+.spcnt.on{opacity:1}
+.spcnt-l{width:150px;max-width:80%;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 21px,transparent 21px 25px);overflow:visible}
+.spcnt-l i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--acc,#0b8bfb),#22d3ee);-webkit-mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);box-shadow:0 0 8px rgba(34,211,238,.45)}
+.spcnt-n{direction:ltr;unicode-bidi:isolate;font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#eaf1fb;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.spcnt.done .spcnt-l i{box-shadow:0 0 14px rgba(34,211,238,.8)}
+@media (max-width:640px){.spcnt-l{width:120px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 16px,transparent 16px 20px)}.spcnt-l i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px);mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px)}.spcnt-n{font-size:9.5px}}
+@media (max-width:640px){:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt-l{width:120px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 16px,transparent 16px 20px)}:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt-l i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px);mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px)}:is(#player,#atp,#tvp,#bcp,.np).sp .spcnt-n{font-size:9.5px}}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .splgs{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -3238,6 +3285,8 @@ function luMv(v){
 }
 function liveMin(m){
   if (!m || m.ended || !(isLive(m) || m._live)) return "";
+  /* v63: البطولات المصرية من غير دقيقة على الكارت — المصدر المجاني الوحيد (TheSportsDB) متأخر ~10 دقايق عن الحقيقة (قرار تيتو 49918536) */
+  if (/\u0645\u0635\u0631/.test(String(m.league || ""))) return "";
   const now = Date.now();
   const keep = v => {
     if (!v) return v;
@@ -5122,7 +5171,7 @@ function render(){
   const rows = MATCHES.map((m, i) => ({m, i}))
     .filter(r => !expired(r.m) && (live ? isLive(r.m) : dayOffset(r.m) === filter))
     .filter(r => { const k = dkey(r.m); if (seenD[k]) return false; seenD[k] = 1; return true; })
-    .sort((a, b) => (favHas(a.m) ? 0 : 1) - (favHas(b.m) ? 0 : 1) || new Date(a.m.time) - new Date(b.m.time));
+    .sort((a, b) => new Date(a.m.time) - new Date(b.m.time));   /* v63: الأقل وقتاً فوق وانت نازل دايمًا — المفضلة مش بتثبّت فوق (قرار تيتو 49918536) */
   try {
     const n = rows.length, cn = $("#schedCnt"), tt = $("#schedTxt");
     if (tt) tt.textContent = filter === -1 ? "مباريات الأمس" : (filter === 1 ? "مباريات الغد" : "أهم مباريات اليوم");
@@ -5432,8 +5481,8 @@ function toEmbed(u){
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
 /* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
 const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 2, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 25000};
-/* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 4 ثواني */
-const SP_FRAME_HOLD = 4000;
+/* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 5 ثواني */
+const SP_FRAME_HOLD = 5000;
 function fixHttp(u, k){
   if (location.protocol !== "https:" || !/^http:\/\//i.test(u)) return u;
   if (STREAM_PROXY && /^(hls|video|mpegts|dash)$/.test(k)) return STREAM_PROXY.replace(/\/+$/, "") + "/?u=" + encodeURIComponent(u);
@@ -5546,7 +5595,17 @@ function mountStream(raw, p, o){
   }
   if (s.k === "iframe"){
     const f = document.createElement("iframe");
-    f.src = toEmbed(s.u); f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
+    f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
+    if (/#wait\s*$/i.test(s.u)){
+      /* v63: علامة ⏳ — نخفي الصفحة ورا عداد 0→100 لمدة الانتظار (نفس سلوك SmartPlayer) */
+      f.src = toEmbed(s.u.replace(/#wait\s*$/i, ""));
+      f.style.visibility = "hidden";
+      p.appendChild(f);
+      spWaitCount(p, SP_FRAME_HOLD);
+      setTimeout(() => { f.style.visibility = ""; }, SP_FRAME_HOLD);
+      return null;
+    }
+    f.src = toEmbed(s.u);
     p.appendChild(f);
     return null;
   }
@@ -5819,6 +5878,26 @@ function spHost(u){ try { return new URL(u, location.href).hostname.toLowerCase(
 function spLast(h){ try { return JSON.parse(localStorage.getItem("sp_last" + (h ? ":" + h : "")) || "null"); } catch (e) { return null; } }
 function spFindMatch(m){ return MATCHES.includes(m) ? m : MATCHES.find(x => x.home === m.home && x.away === m.away && x.time === m.time); }
 
+/* v63: عداد الانتظار العام — نفس عداد الجودة لأي حاوية مش SmartPlayer (شاشات متعددة/راديو) */
+function spWaitCount(p, ms){
+  if (!p) return;
+  try { if (getComputedStyle(p).position === "static") p.style.position = "relative"; } catch (e) {}
+  const el = document.createElement("div");
+  el.className = "spcnt on";
+  el.innerHTML = '<div class="spcnt-l"><i></i></div><div class="spcnt-n">0%</div>';
+  p.appendChild(el);
+  const bar = el.firstElementChild.firstElementChild, num = el.lastElementChild, t0 = Date.now();
+  const tick = () => {
+    if (!el.isConnected) return;
+    const pr = Math.min(100, (Date.now() - t0) / ms * 100);
+    bar.style.width = pr + "%"; num.textContent = Math.round(pr) + "%";
+    if (pr < 100){ requestAnimationFrame(tick); return; }
+    el.classList.add("done");
+    setTimeout(() => { el.classList.remove("on"); setTimeout(() => { try { el.remove(); } catch (x) {} }, 240); }, 300);
+  };
+  requestAnimationFrame(tick);
+}
+
 function SmartPlayer(root, o){
   const admin = !!o.admin, tools = admin ? (o.tools || $("#spTools")) : null;
   const bar = !admin ? (o.bar || $("#spBar")) : null;
@@ -5855,7 +5934,6 @@ function SmartPlayer(root, o){
     '<div class="spov"></div><div class="splgs"></div>' +
     '<div class="spsel"><div class="spbox"><b class="spl1">▶ ابدأ من هنا</b><b class="spl2">انتهي هنا ◀</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i><i data-h="tm"></i><i data-h="bm"></i><i data-h="ml"></i><i data-h="mr"></i><i data-h="mv">✥</i></div></div>' +
     '<div class="sptop">' +
-      '<button type="button" class="spq" title="الجودة" aria-label="الجودة">' + SP_Q_ICON + '<span>الجودة</span></button>' +
       '<button type="button" class="spview" aria-label="شكل الصورة">' + SP_STRETCH_ICON + '<span></span></button>' +
       '<button type="button" class="spful" title="ملء الشاشة" aria-label="ملء الشاشة">' + SP_FS_ICON + '</button>' +
     '</div>' +
@@ -5863,7 +5941,11 @@ function SmartPlayer(root, o){
     '<div class="spmsg"></div>';
   const fx = root.querySelector(".spx"), sel = root.querySelector(".spsel"), box = root.querySelector(".spbox");
   const vwb = root.querySelector(".spview"), ful = root.querySelector(".spful"), msgEl = root.querySelector(".spmsg"), ov = root.querySelector(".spov"), lgHost = root.querySelector(".splgs");
-  const qbtn = root.querySelector(".spq"), qrow = root.querySelector(".spqrow");
+  /* v63: زرار الجودة في الشريط السفلي جنب «تكبير» (قرار تيتو 49981379) */
+  const qbtn = document.createElement("button");
+  qbtn.type = "button"; qbtn.className = "spq2"; qbtn.title = "الجودة"; qbtn.setAttribute("aria-label", "الجودة");
+  qbtn.innerHTML = SP_Q_ICON + "<span>الجودة</span>";
+  const qrow = root.querySelector(".spqrow");
 
   /* ---------- زرار الجودة جوه المشغّل: تبديل من غير ما تخرج من البث ---------- */
   const QC = o.qc || null;
@@ -5887,7 +5969,6 @@ function SmartPlayer(root, o){
     const items = qItems();
     if (dead || items.length < 2){ qbtn.style.display = "none"; qrow.classList.remove("on"); qOpen = false; return; }
     qbtn.style.display = "flex";
-    qPlace();
     qrow.innerHTML = "";
     items.forEach(it => {
       const b = document.createElement("button");
@@ -5902,13 +5983,14 @@ function SmartPlayer(root, o){
   /* الصف بيتحط جنب الزرار على نفس السطر، وبيرجع لجوه الزرار أول ما تختار أو بعد 15 ثانية */
   function qPlace(){
     if (!qbtn || !qrow) return;
-    const strip = root.querySelector(".sptop");
-    const w = qbtn.offsetWidth || 0, top = strip ? strip.offsetTop : 10;
-    const right = 10 + w + 6;
-    qrow.style.top = top + "px";
-    qrow.style.height = (qbtn.offsetHeight || 32) + "px";
-    qrow.style.right = right + "px";
-    qrow.style.maxWidth = Math.max(96, root.clientWidth - right - 10) + "px";
+    const rb = root.getBoundingClientRect(), bb = qbtn.getBoundingClientRect();
+    const qw = qrow.offsetWidth || 64;
+    let ql = bb.right - rb.left - qw;   /* طرف القايمة على طرف الزرار، ومقصوصة جوه حدود المشغّل */
+    ql = Math.max(8, Math.min(ql, root.clientWidth - qw - 8));
+    qrow.style.left = ql + "px";
+    /* طرف القايمة السفلي لازق في طرف الزرار العلوي بالظبط */
+    qrow.style.bottom = Math.max(0, Math.round(rb.bottom - bb.top)) + "px";
+    qrow.style.maxHeight = Math.max(88, Math.round(bb.top - rb.top) - 6) + "px";
   }
   function qClose(){
     qOpen = false; clearTimeout(qTimer); qTimer = null;
@@ -5916,11 +5998,80 @@ function SmartPlayer(root, o){
     if (qbtn) qbtn.classList.remove("on");
   }
   function qShow(){
-    qOpen = true; qPlace(); qRender();
+    qOpen = true; qRender();
     if (qrow) qrow.classList.add("on");
+    qPlace();
+    setTimeout(() => { if (qOpen) qPlace(); }, 280);
     if (qbtn) qbtn.classList.add("on");
     clearTimeout(qTimer);
     qTimer = setTimeout(() => qClose(), 15000);
+  }
+  /* عداد 0→100 في نص الشاشة وقت تبديل الجودة: المدة من متوسط زمن التبديل المقاس على السيرفرات،
+     لو البث جه بدري يقفز لـ100 ويشتغل، ولو اتأخر يقف على 99 لحد ما يشتغل بجد — ميكدبش على الزائر */
+  let cntEl = null, cntRAF = 0, cntT0 = 0, cntDur = 0, cntDone = false, cntHideT = 0, cntKillT = 0, cntWait = false;
+  function cntStop(){
+    cancelAnimationFrame(cntRAF); cntRAF = 0;
+    clearTimeout(cntHideT); clearTimeout(cntKillT);
+    if (cntEl){
+      if (cntEl._ok){
+        root.removeEventListener("playing", cntEl._ok, true);
+        root.removeEventListener("canplay", cntEl._ok, true);
+        root.removeEventListener("load", cntEl._ok, true);
+        cntEl._ok = null;
+      }
+      const el = cntEl; cntEl = null;
+      el.classList.remove("on");
+      setTimeout(() => { try { el.remove(); } catch (e) {} }, 240);
+    }
+  }
+  function cntTick(){
+    if (!cntEl) return;
+    if (!cntEl.isConnected){ try { root.appendChild(cntEl); } catch (e) {} }   /* مسار إعادة البناء بيمسح جوه المشغّل: نرجّع العداد */
+    const bar = cntEl.firstElementChild && cntEl.firstElementChild.firstElementChild;
+    const num = cntEl.lastElementChild;
+    let p;
+    if (cntDone) p = 100;
+    else {
+      const e = Date.now() - cntT0;
+      if (cntWait) p = (e / cntDur) * 100;                 /* شاشة الانتظار: عدّ ثابت على مدة الانتظار كلها */
+      else if (e < cntDur) p = (e / cntDur) * 90;
+      else p = 90 + 9 * (1 - Math.exp(-(e - cntDur) / 1400));
+      p = Math.min(99, p);
+    }
+    if (bar) bar.style.width = p + "%";
+    if (num) num.textContent = Math.round(p) + "%";
+    if (!cntDone) cntRAF = requestAnimationFrame(cntTick);
+  }
+  function cntComplete(){
+    if (!cntEl || cntDone) return;
+    cntDone = true;
+    cntTick();
+    clearTimeout(cntHideT); clearTimeout(cntKillT);
+    cntHideT = setTimeout(() => { if (cntEl) cntEl.classList.add("done"); cntStop(); }, 300);
+  }
+  function cntStart(kind){
+    cntStop();
+    cntDone = false; cntWait = (kind === "wait"); cntT0 = Date.now();
+    cntDur = kind === "page" ? 1800 : (kind === "wait" ? (typeof SP_FRAME_HOLD !== "undefined" ? SP_FRAME_HOLD : 5000) : 3000);   /* متوسطات مقاسة على سيرفراته: صفحات ~1.8ث · روابط مباشرة ~3ث · انتظار 5ث */
+    cntEl = document.createElement("div");
+    cntEl.className = "spcnt on";
+    cntEl.innerHTML = '<div class="spcnt-l"><i></i></div><div class="spcnt-n">0%</div>';
+    try { root.appendChild(cntEl); } catch (e) {}
+    cntRAF = requestAnimationFrame(cntTick);
+    /* أول تشغيل/تحميل حقيقي بعد التبديل يكمل العداد — بيغطي التبديل المخفي ومسار إعادة البناء */
+    const ok = ev => {
+      const t = ev.target;
+      if (!t || !t.tagName) return;
+      if (ev.type === "load" && t.tagName !== "IFRAME") return;
+      cntComplete();
+    };
+    if (!cntWait){   /* شاشة الانتظار بتكمل عدّها للآخر — مفيش قفزة بدري */
+      cntEl._ok = ok;
+      root.addEventListener("playing", ok, true);
+      root.addEventListener("canplay", ok, true);
+      root.addEventListener("load", ok, true);
+    }
+    cntKillT = setTimeout(() => cntStop(), cntWait ? (cntDur + 4000) : 15000);   /* لو الرابط فشل: العداد يختفي والمشغّل بيبين رسالته */
   }
   function qPick(it){
     qClose();
@@ -5940,6 +6091,9 @@ function SmartPlayer(root, o){
     if (!url) return;
     const s = streamKind(url);
     const nk = s.k === "iframe" ? "page" : (s.k === "hls" ? "hls" : (s.k === "video" ? "video" : ""));
+    /* روابط عليها علامة ⏳ انتظار: التبديل ليها يستنى مدة الانتظار كلها زي الفتح الأول بالظبط */
+    const holdW = nk === "page" && /#wait\s*$/i.test(item.url || "");
+    cntStart(holdW ? "wait" : (nk === "page" ? "page" : "media"));
     if (!nk){ if (QC.rebuild) QC.rebuild(i); return; }
     const wasPage = (mode === "page");
     qBusy = true;
@@ -5952,10 +6106,13 @@ function SmartPlayer(root, o){
     const finish = ok => {
       if (done) return;
       done = true; clearTimeout(TO);
+      if (ok) cntComplete(); else cntStop();
       if (!ok){
         if (h2){ try { h2.destroy(); } catch (e) {} h2 = null; }
         try { host.remove(); } catch (e) {}
         qBusy = false;
+        /* تبديل فاشل: البث الحالي بيكمل زي ما هو + رسالة صادقة للزائر بدل الصمت */
+        try { toast("جودة " + (item.n || "") + " مش شغالة دلوقتي", 3000); } catch (e) {}
         if (QC.onPick){ try { QC.onPick(i, false); } catch (e) {} }
         qRender();
         return;
@@ -5994,7 +6151,8 @@ function SmartPlayer(root, o){
       f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
       f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
       f.src = toEmbed(s.u);
-      f.onload = () => setTimeout(() => finish(true), 120);
+      if (holdW) setTimeout(() => finish(true), (typeof SP_FRAME_HOLD !== "undefined" ? SP_FRAME_HOLD : 5000));
+      else f.onload = () => setTimeout(() => finish(true), 120);
       host.appendChild(f);
     } else {
       const v = document.createElement("video");
@@ -6023,6 +6181,9 @@ function SmartPlayer(root, o){
       ev.stopPropagation();
       if (qOpen) qClose(); else qShow();
     };
+    root.addEventListener("pointerdown", ev => {
+      if (qOpen && qrow && !qrow.contains(ev.target) && ev.target !== qbtn && !qbtn.contains(ev.target)) qClose();
+    }, {passive: true});
     qRender();
   }
 
@@ -6182,17 +6343,20 @@ function SmartPlayer(root, o){
     f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");   /* من غير fullscreen: ملء الشاشة من زرارنا بس عشان الكلام يفضل ظاهر */
     f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     if (admin || hasRegion()) f.setAttribute("scrolling", "no");
-    /* اختياري لكل رابط: لو الرابط آخره #wait، نخفي الصفحة المدمجة ورا دوّارة لحد ما مشغّلها الصغير يكبر. الروابط العادية ما بتتأثرش */
+    /* اختياري لكل رابط: لو الرابط آخره #wait، نخفي الصفحة المدمجة ورا عداد لحد ما مشغّلها الصغير يكبر. الروابط العادية ما بتتأثرش */
     const hold = /#wait\s*$/i.test(o.url || "");
     f.src = hold ? o.url.replace(/#wait\s*$/i, "") : o.url;
     const old = root.querySelector(".spwait"); if (old) old.remove();
     if (hold){
       f.style.visibility = "hidden";
-      const wait = document.createElement("div"); wait.className = "spwait"; wait.innerHTML = "<i></i>";
+      const wait = document.createElement("div"); wait.className = "spwait";
       root.appendChild(wait);
       let shown = false;
       const reveal = () => { if (shown) return; shown = true; f.style.visibility = ""; wait.remove(); };
       setTimeout(reveal, SP_FRAME_HOLD);
+      /* v63: شاشة الانتظار هي عداد الجودة نفسه — بيعد 0→100 على مدة الانتظار وبعدها البث يظهر */
+      cntStart("wait");
+      setTimeout(() => cntComplete(), SP_FRAME_HOLD);
     }
     fx.appendChild(f);
     apply();
@@ -7072,10 +7236,9 @@ function SmartPlayer(root, o){
     });
     ro.observe(root);
   }
+  /* v63: الضغط في نص الشاشة يورّي الشريط بس — ما يقفش الفيديو خالص؛ التشغيل/الإيقاف من زرار التشغيل بس (قرار تيتو 50043513) */
   fx.addEventListener("click", () => {
-    const v = vid(); if (!v) return;
-    if (ctl && !ctl.isOn()){ ctl.show(); return; }
-    if (!v.controls) v.paused ? v.play() : v.pause();
+    if (ctl && !ctl.isOn()) ctl.show();
   });
 
   /* ---------- شريط التحكم الموحّد ---------- */
@@ -7108,16 +7271,18 @@ function SmartPlayer(root, o){
     if (oldBar){
       if (vwb && oldBar.contains(vwb)) root.appendChild(vwb);
       if (ful && oldBar.contains(ful)) root.appendChild(ful);
+      if (qbtn && oldBar.contains(qbtn)) root.appendChild(qbtn);
     }
     if (mode === "page"){
       ctl = spCtl(root, {
         kind: "page",
         reload: () => { reloadStream(); toast("جارٍ إعادة تحميل الصفحة", 2200); },
-        openTab: () => { try { window.open(o.url, "_blank", "noopener"); } catch (e) {} }
+        openTab: admin ? (() => { try { window.open(o.url, "_blank", "noopener"); } catch (e) {} }) : null
       });
       /* نفس ترتيب الفيديو بالظبط: «تكبير» في الطرف و«ممتد» جنبه جوه الشريط السفلي */
       const rowP = ctl.el ? ctl.el.querySelector(".spc-r") : null;
       if (rowP && vwb && ful){ rowP.prepend(vwb); rowP.prepend(ful); }
+      if (rowP) rowP.prepend(qbtn);
       root.addEventListener("pointerdown", () => { if (ctl) ctl.show(); }, {passive: true});
       return;
     }
@@ -7129,6 +7294,7 @@ function SmartPlayer(root, o){
     /* «ممتد» و«تكبير» ينقلوا جوه الشريط على اليمين قبل زرار التشغيل */
     const row = ctl.el ? ctl.el.querySelector(".spc-r") : null;
     if (row && vwb && ful){ row.prepend(vwb); row.prepend(ful); }
+    if (row) row.prepend(qbtn);
     root.addEventListener("pointerdown", () => { if (ctl) ctl.show(); }, {passive: true});
   }
 
@@ -7227,7 +7393,7 @@ function spCtl(host, o){
       (isPage ? '<button type="button" class="spc-b spc-vol off" aria-label="الصوت جوه المشغل المدمج" title="الصوت جوه المشغل المدمج">' + SPC_I.mute + '</button>'
               : '<button type="button" class="spc-b spc-vol" aria-label="الصوت">' + SPC_I.vol + '</button>') +
       '<button type="button" class="spc-b spc-rl" aria-label="إعادة تشغيل البث">' + SPC_I.rl + '</button>' +
-      (isPage ? '<button type="button" class="spc-b spc-ext" aria-label="فتح في تبويب">' + SPC_I.ext + '</button>' : "") +
+      ((isPage && o.openTab) ? '<button type="button" class="spc-b spc-ext" aria-label="فتح في تبويب">' + SPC_I.ext + '</button>' : "") +
       (o.fs ? '<button type="button" class="spc-b spc-fs" aria-label="ملء الشاشة">' + (o.fsIcon || SP_FS_ICON) + '</button>' : "") +
     '</div>';
   host.appendChild(wrap);
@@ -8061,7 +8227,7 @@ const WAIT_RE = /#wait\s*$/i;
 function wtStrip(u){ return String(u || "").replace(WAIT_RE, "").trim(); }
 function wtMake(on){
   const lb = document.createElement("label"); lb.className = "wt";
-  lb.title = "انتظار: إخفاء المشغّل الصغير ورا دوّارة 4 ثواني (للروابط اللي بتفتح كصفحة)";
+  lb.title = "انتظار: إخفاء المشغّل الصغير ورا عداد من 0 لـ100 في 5 ثواني (للروابط اللي بتفتح كصفحة)";
   lb.innerHTML = '<input type="checkbox" class="wc"><span class="wti">⏳</span><span class="wtt">انتظار</span>';
   lb.querySelector(".wc").checked = !!on;
   return lb;
@@ -8247,7 +8413,7 @@ function libSrcRow(card, x){
   x = x || {};
   const r = document.createElement("div");
   r.className = "row";
-  r.innerHTML = '<input class="sn" placeholder="الاسم"><input class="su l" placeholder="رابط البث (أي نوع أو كود iframe)"><label class="wt" title="انتظار: إخفاء المشغّل الصغير ورا دوّارة 4 ثواني (للروابط اللي بتفتح كصفحة)"><input type="checkbox" class="wc"><span class="wti">⏳</span><span class="wtt">انتظار</span></label><button type="button" class="st2">تجربة</button><button type="button" class="d">حذف</button>';
+  r.innerHTML = '<input class="sn" placeholder="الاسم"><input class="su l" placeholder="رابط البث (أي نوع أو كود iframe)"><label class="wt" title="انتظار: إخفاء المشغّل الصغير ورا عداد من 0 لـ100 في 5 ثواني (للروابط اللي بتفتح كصفحة)"><input type="checkbox" class="wc"><span class="wti">⏳</span><span class="wtt">انتظار</span></label><button type="button" class="st2">تجربة</button><button type="button" class="d">حذف</button>';
   r.querySelector(".sn").value = x.name || "";
   r.querySelector(".su").value = (x.url || "").replace(/#wait\s*$/i, "");
   r.querySelector(".wc").checked = /#wait\s*$/i.test(x.url || "");
@@ -9876,7 +10042,17 @@ function mountRadio(raw, p){
     if (dead) return;
     mode = "iframe"; stopKill(); p.innerHTML = ""; p.classList.remove("rdbox");
     const f = document.createElement("iframe");
-    f.src = toEmbed(u); f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
+    f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
+    if (/#wait\s*$/i.test(u)){
+      /* v63: علامة ⏳ على رابط الراديو — عداد الانتظار قبل ظهور الصفحة المدمجة */
+      f.src = toEmbed(u.replace(/#wait\s*$/i, ""));
+      f.style.visibility = "hidden";
+      p.appendChild(f);
+      spWaitCount(p, SP_FRAME_HOLD);
+      setTimeout(() => { if (!dead) f.style.visibility = ""; }, SP_FRAME_HOLD);
+      return;
+    }
+    f.src = toEmbed(u);
     p.appendChild(f);
   };
   if (!url0){ p.textContent = "لم يتم إضافة مصدر البث لهذا السيرفر بعد"; return done; }
