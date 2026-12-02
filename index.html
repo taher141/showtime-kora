@@ -2874,6 +2874,17 @@ function effInfo(m){
 
 /* ===== اقتراحات الأدمن: مباريات ملف البيانات بتظهر في "تحديث المباريات" تحت يومها، وانت اللي بتختار وتضيف. مفيش حاجة بتتضاف أو بتتحفظ من نفسها ===== */
 var DFX = {rows: [], ex: {}, at: 0, busy: false};
+/* هوية النادي بشعاره: نفس النادي ممكن ييجي باسمين مختلفين (Leeds / Leeds United)، فالمفتاح بيبقى الشعار */
+var FXC = {};
+function fxCrestIdx(){
+  const m = {};
+  const arl = n => { try { const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN; const a = rev && rev.get(nmf(n)); return a || String(n); } catch (e) { return String(n); } };
+  const put = (n, L) => { try { if (!n || !L) return; const k = normN(n); if (!m[k]) m[k] = String(L).trim(); } catch (e) {} };
+  try { MATCHES.forEach(x => { put(x.home, x.homeLogo); put(x.away, x.awayLogo); put(arl(x.home), x.homeLogo); put(arl(x.away), x.awayLogo); }); } catch (e) {}
+  try { (DF.sch || []).forEach(x => { put(x.home, x.homeLogo); put(x.away, x.awayLogo); put(arl(x.home), x.homeLogo); put(arl(x.away), x.awayLogo); }); } catch (e) {}
+  FXC = m;
+  return m;
+}
 function dfxKey(r){ return r[0] + "|" + normN(r[1]) + "|" + normN(r[2]); }
 function dfxBuild(j){
   const src = !Array.isArray(j) && j && j.competitions && typeof j.competitions === "object" ? j.competitions : j;
@@ -2885,14 +2896,16 @@ function dfxBuild(j){
   const rows = [], ex = {};
   /* ماتش واحد بس لكل مباراة حقيقية: بالـ eid لو موجود، وبعدين بنفس الفريقين في نفس اليوم أو اليوم اللي بعده
      (فرق التوقيت كان بيخلي نفس الماتش يظهر تحت يومين). مباريات الذهاب والعودة بتفضل زي ما هي لأنها بتبقى بعيدة. */
-  const byEid = {}, byPair = {};
+  const byEid = {}, byPair = {}, byCrest = {};
   list.forEach(x => {
     try {
       if (!x || !String(x.home || "").trim() || !String(x.away || "").trim() || !String(x.league || "").trim()) return;
       const d = new Date(x.time); if (isNaN(d)) return;
       const iso = d.toISOString(); if (expired({time: iso})) return;
-      const r = [fxCairo(d.getTime()), ar(x.home), ar(x.away), String(x.league).trim(), 0];
+      const cid = (x.homeLogo && x.awayLogo) ? (String(x.homeLogo).trim() + "|" + String(x.awayLogo).trim()) : "";
+      const r = [fxCairo(d.getTime()), ar(x.home), ar(x.away), String(x.league).trim(), 0, cid];
       if (x.eid){ const e = String(x.eid); if (byEid[e]) return; byEid[e] = 1; }
+      if (cid){ const cd = byCrest[cid] || (byCrest[cid] = []); const dt0 = Date.parse(r[0] + ":00Z"); if (cd.some(t0 => Math.abs(t0 - dt0) <= 864e5)) return; cd.push(dt0); }
       const pk = normN(r[1]) + "|" + normN(r[2]) + "|" + normN(r[3]);
       const dd = Date.parse(r[0] + ":00Z");
       const prevDays = byPair[pk] || (byPair[pk] = []);
@@ -2917,8 +2930,21 @@ function dfxLoad(force){
 /* قايمة الأدمن = قايمتك الأصلية + اقتراحات الملف اللي مش موجودة فيها (في الذاكرة بس، مش بتتحفظ) */
 function fxAll(){
   if (!DFX.rows.length) return FX;
-  const have = FX.map(r => [normN(r[1]), normN(r[2]), Date.parse(r[0] + ":00Z")]);
-  return FX.concat(DFX.rows.filter(r => { const t = Date.parse(r[0] + ":00Z"); return !have.some(h => h[0] === normN(r[1]) && h[1] === normN(r[2]) && Math.abs(h[2] - t) < 2 * 864e5); }));
+  const m = fxCrestIdx();
+  const idsOf = (h, a, cid) => {
+    const out = [];
+    if (cid) out.push("c:" + cid);
+    const x = m[normN(h)] || "", y = m[normN(a)] || "";
+    if (x && y) out.push("c:" + x + "|" + y);
+    out.push("n:" + normN(h) + "|" + normN(a));
+    return out;
+  };
+  const have = [];
+  FX.forEach(r => { const t = Date.parse(r[0] + ":00Z"); idsOf(r[1], r[2], "").forEach(k => have.push([k, t])); });
+  return FX.concat(DFX.rows.filter(r => {
+    const t = Date.parse(r[0] + ":00Z");
+    return !idsOf(r[1], r[2], r[5] || "").some(k => have.some(h => h[0] === k && Math.abs(h[1] - t) < 2 * 864e5));
+  }));
 }
 function dfLoad(){
   if (DEMO || DF.off || dfAdminOpen()) return;
@@ -4864,7 +4890,7 @@ function render(){
   $("#sched").classList.toggle("hide", live);
   $("#liveTtl").classList.toggle("hide", !live);
   /* مباراة واحدة لكل ماتش حقيقي: بالـ eid لو موجود، وإلا بالاسمين + اليوم */
-  const dkey = m => m.eid ? ("id:" + m.eid) : ("n:" + normN(m.home) + "|" + normN(m.away) + "|" + String(m.time || "").slice(0, 10));
+  const dkey = m => m.eid ? ("id:" + m.eid) : ((m.homeLogo && m.awayLogo) ? ("c:" + String(m.homeLogo).trim() + "|" + String(m.awayLogo).trim() + "|" + String(m.time || "").slice(0, 10)) : ("n:" + normN(m.home) + "|" + normN(m.away) + "|" + String(m.time || "").slice(0, 10)));
   const seenD = {};
   const rows = MATCHES.map((m, i) => ({m, i}))
     .filter(r => !expired(r.m) && (live ? isLive(r.m) : dayOffset(r.m) === filter))
@@ -7986,7 +8012,7 @@ function aList(){
   box.innerHTML = "";
   if (!MATCHES.length){ box.innerHTML = '<p class="note">لا توجد مباريات بعد</p>'; box.style.minHeight = ""; return; }
   const seenA = {};
-  const dkeyA = m => m.eid ? ("id:" + m.eid) : ("n:" + normN(m.home) + "|" + normN(m.away) + "|" + String(m.time || "").slice(0, 10));
+  const dkeyA = m => m.eid ? ("id:" + m.eid) : ((m.homeLogo && m.awayLogo) ? ("c:" + String(m.homeLogo).trim() + "|" + String(m.awayLogo).trim() + "|" + String(m.time || "").slice(0, 10)) : ("n:" + normN(m.home) + "|" + normN(m.away) + "|" + String(m.time || "").slice(0, 10)));
   const sorted = MATCHES.map((m, i) => ({m, i}))
     .filter(r => { const k = dkeyA(r.m); if (seenA[k]) return false; seenA[k] = 1; return true; })
     .sort((a, b) => new Date(a.m.time) - new Date(b.m.time));
