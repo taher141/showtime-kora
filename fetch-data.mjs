@@ -322,6 +322,7 @@ const STANDINGS_FILE = join(DATA_DIR, "standings.json");
 const NEWS_FILE = join(DATA_DIR, "news.json");
 
 const TZ = "Africa/Cairo";
+const SEASON = new Date().getFullYear();   // موسم ESPN للسنه اللي بنجيب فيها الهدافين
 const DAYS_BACK = 45;     // 45 يوم لورا: كفاية ٥ جولات كاملة (فيه بريكات دولية) عشان صفحة الفريق تلاقي آخر 5 نتايج حقيقية — الصفحة الرئيسية لسه بتشيل اللي أقدم من يومين
 const DAYS_AHEAD = 7;     // لحد ٧ أيام قدام
 const SDB_KEY = "123";    // مفتاح TheSportsDB المجاني
@@ -705,14 +706,16 @@ async function standingsFor(comp) {
 /* ------------------------------------------------------------------ */
 /* كتابة الملفات — صف واحد لكل مباراة، عشان الـ diff يبان نضيف          */
 /* ------------------------------------------------------------------ */
-function formatSchedule(updated, competitions) {
+function formatSchedule(updated, competitions, scorers) {
   const blocks = Object.keys(competitions).map(k => {
     const arr = competitions[k];
     const body = arr.length ? arr.map(m => "      " + JSON.stringify(m)).join(",\n") + "\n" : "";
     return "    " + JSON.stringify(k) + ": [\n" + body + "    ]";
   });
+  const sc = scorers || {};
+  const scBlocks = Object.keys(sc).map(k => "    " + JSON.stringify(k) + ": " + (sc[k] ? JSON.stringify(sc[k]) : "null"));
   return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "competitions": {\n' +
-    blocks.join(",\n") + "\n  }\n}\n";
+    blocks.join(",\n") + '\n  },\n  "sc": {\n' + scBlocks.join(",\n") + "\n  }\n}\n";
 }
 
 function formatStandings(updated, tables) {
@@ -825,6 +828,39 @@ async function previousNews() {
 /* ------------------------------------------------------------------ */
 /* التشغيل                                                             */
 /* ------------------------------------------------------------------ */
+/* هدافو البطولة: ESPN leaders (الأرقام: أهداف). بيرجّع [{n:اسم, t:فريق, g:أهداف}] أو null لو المصدر مش متاح */
+async function scorersFor(comp) {
+  if (!comp.espn) return null;
+  const base = `https://sports.core.api.espn.com/v2/sports/soccer/leagues/${comp.espn}/seasons/${SEASON}/types/1/leaders`;
+  let j = null;
+  try { j = await getJSON(base); } catch (e) { return null; }
+  const cat = ((j && j.categories) || []).find(c => c.name === "goalsLeaders" || c.name === "goals");
+  if (!cat || !(cat.leaders || []).length) return null;
+  const teams = {};
+  try {
+    const tj = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${comp.espn}/teams`);
+    ((((tj || {}).sports || [])[0] || {}).leagues || []).forEach(l => (l.teams || []).forEach(x => {
+      const t = x.team || x; if (t && t.id) teams[String(t.id)] = t.displayName || t.name || "";
+    }));
+  } catch (e) { /* من غير أسامي الفرق، بنسيب t فاضي */ }
+  const out = [];
+  for (const L of cat.leaders.slice(0, 12)) {
+    const aid = String(((L.athlete || {}).$ref) || "").split("/athletes/")[1];
+    const tid = String(((L.team || {}).$ref) || "").split("/teams/")[1];
+    const id = aid ? aid.split("?")[0] : "";
+    const tm = tid ? tid.split("?")[0] : "";
+    if (!id) continue;
+    let nm = "";
+    try {
+      const a = await getJSON(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${comp.espn}/seasons/${SEASON}/athletes/${id}`);
+      nm = a.displayName || a.fullName || "";
+    } catch (e) { nm = ""; }
+    await sleep(120);
+    if (nm) out.push({ n: nm, t: teams[tm] || "", g: Number(L.value) || 0 });
+  }
+  return out.length ? out : null;
+}
+
 async function main() {
   const now = Date.now();
   const fromDay = cairoDay(now - DAYS_BACK * 864e5);
@@ -892,6 +928,16 @@ async function main() {
     await sleep(PAUSE);
   }
 
+  // هدافين كل بطولة (لملف البيانات، مش للصفحة الرئيسية)
+  const scorers = {};
+  for (const comp of COMPETITIONS) {
+    let list = null;
+    try { list = await scorersFor(comp); } catch (e) { list = null; }
+    scorers[comp.ar] = list;
+    if (list) console.log(`• هدافين ${comp.ar}: ${list.length}`);
+    await sleep(PAUSE);
+  }
+
   // الأخبار: لو المصدر وقع، بنسيب الملف القديم زي ما هو
   let newsLine = "";
   let newsBody = null, prevNews = null;
@@ -919,7 +965,7 @@ async function main() {
   await mkdir(DATA_DIR, { recursive: true });
   const now2 = new Date().toISOString();
 
-  const schedBody = formatSchedule("__UPDATED__", competitions);
+  const schedBody = formatSchedule("__UPDATED__", competitions, scorers);
   const standBody = formatStandings("__UPDATED__", tables);
 
   const schedUnchanged = sameExceptUpdated(prev.rawSchedule, schedBody);
