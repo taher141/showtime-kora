@@ -260,9 +260,9 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 .tpsec h4 .cn{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--in);border:1px solid var(--bd);border-radius:999px;padding:1px 7px}
 .tpr{display:grid;grid-template-columns:4px minmax(0,1fr) auto;grid-template-areas:"res main sc" "res sub sc";gap:0 9px;align-items:center;padding:9px 11px;border-radius:13px;background:var(--card2);border:1px solid var(--bd);max-width:100%;box-sizing:border-box}
 .tpr .rs{grid-area:res;width:4px;align-self:stretch;border-radius:99px;background:var(--bd)}
-.tpr.w .rs{background:#22c55e}
-.tpr.d .rs{background:#f59e0b}
-.tpr.l .rs{background:#ef4444}
+.tpr.tw .rs{background:#22c55e}
+.tpr.td .rs{background:#f59e0b}
+.tpr.tl .rs{background:#ef4444}
 .tpr .n{grid-area:main;min-width:0;font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpr .n .em{color:var(--team)}
 .tpr .sub{grid-area:sub;min-width:0;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -322,8 +322,8 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 .stc2 .str{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"hv lb av" "bb bb bb";gap:5px 8px;padding:6px 0}
 .stc2 .str b{grid-area:hv;font-size:12.5px;font-weight:900;color:var(--muted);direction:ltr;unicode-bidi:isolate;text-align:start}
 .stc2 .str b.av{grid-area:av;text-align:end}
-.stc2 .str b.w{color:var(--text)}
-.stc2 .str b.hw{color:var(--team)}
+.stc2 .str b.lead{color:var(--text)}
+.stc2 .str b.lead.h{color:var(--team)}
 .stc2 .str span{grid-area:lb;font-size:10.5px;font-weight:800;color:var(--muted);text-align:center;white-space:nowrap}
 .stc2 .stb2{grid-area:bb;display:flex;height:5px;direction:ltr}
 .stc2 .stb2 u{flex:1;display:flex;text-decoration:none;background:var(--in);overflow:hidden}
@@ -2312,7 +2312,7 @@ let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], ra
 
 /* ===== ملفات البيانات التلقائية (data/schedule.json و data/standings.json): بتتقرا لما الصفحة تفتح، وأي ملف ناقص أو بايظ بيتجاهل بصمت.
    المباريات بتتدمج في الذاكرة بس (مش بتتحفظ على Firebase) وما بتلمسش أي مباراة اتعدّلت من الأدمن، والترتيب بيتدمج فوق اللي في Firebase. لما الأدمن يفتح كل ده بيتشال. ===== */
-var DF = {sch: null, sc: null, st: null, news: null, off: false, base: undefined, baseL: undefined, seen: false};
+var DF = {sch: null, sc: null, st: null, names: null, news: null, off: false, base: undefined, baseL: undefined, seen: false};
 /* آخر نسخة ناجحة من ملف المباريات بتتحفظ على جهاز الزائر وتتطبق فوراً مع أول رسم، عشان نتيجة ماتش خلص ما تتأخرش لحد ما الملف يوصل (ولا تضيع لو الملف اتأخر أو فشل). الملف الجديد بيحل محلها أول ما يوصل */
 try { const c = JSON.parse(localStorage.getItem("sk_df_sch") || "null"); if (c && Array.isArray(c.r) && c.r.length) DF.sch = c.r; } catch (e) {}
 function dfAdminOpen(){ try { return !document.getElementById("admin").classList.contains("hide"); } catch (e) { return false; } }
@@ -2883,12 +2883,21 @@ function dfxBuild(j){
   const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN;
   const ar = en => { const a = rev && rev.get(nmf(en)); return a || String(en); };
   const rows = [], ex = {};
+  /* ماتش واحد بس لكل مباراة حقيقية: بالـ eid لو موجود، وبعدين بنفس الفريقين في نفس اليوم أو اليوم اللي بعده
+     (فرق التوقيت كان بيخلي نفس الماتش يظهر تحت يومين). مباريات الذهاب والعودة بتفضل زي ما هي لأنها بتبقى بعيدة. */
+  const byEid = {}, byPair = {};
   list.forEach(x => {
     try {
       if (!x || !String(x.home || "").trim() || !String(x.away || "").trim() || !String(x.league || "").trim()) return;
       const d = new Date(x.time); if (isNaN(d)) return;
       const iso = d.toISOString(); if (expired({time: iso})) return;
       const r = [fxCairo(d.getTime()), ar(x.home), ar(x.away), String(x.league).trim(), 0];
+      if (x.eid){ const e = String(x.eid); if (byEid[e]) return; byEid[e] = 1; }
+      const pk = normN(r[1]) + "|" + normN(r[2]) + "|" + normN(r[3]);
+      const dd = Date.parse(r[0] + ":00Z");
+      const prevDays = byPair[pk] || (byPair[pk] = []);
+      if (prevDays.some(t0 => Math.abs(t0 - dd) <= 864e5)) return;
+      prevDays.push(dd);
       const k = dfxKey(r); if (ex[k]) return;
       ex[k] = {hl: x.homeLogo || "", al: x.awayLogo || "", ch: x.channel || "", cm: x.commentator || "", fin: dfFinal(x) ? [x.scoreHome, x.scoreAway] : null, eid: x.eid ? String(x.eid) : "", es: x.eslug ? String(x.eslug) : ""};
       rows.push(r);
@@ -2917,6 +2926,7 @@ function dfLoad(){
     if (DF.off || dfAdminOpen()) return;
     const j = r[0], t = r[1], nw = r[2];
     if (j && j.sc && typeof j.sc === "object") DF.sc = j.sc;
+    if (j && j.names && typeof j.names === "object") { DF.names = j.names; try { const ne = {}, na = {}; Object.keys(DF.names.en || {}).forEach(k => { ne[nmKey(k)] = DF.names.en[k]; }); Object.keys(DF.names.ar || {}).forEach(k => { na[nmKey(k)] = DF.names.ar[k]; }); DF.nm = { en: ne, ar: na }; } catch (e) {} }
     if (j){
       const rows = [];
       const src = !Array.isArray(j) && j.competitions && typeof j.competitions === "object" ? j.competitions : j;
@@ -3442,13 +3452,13 @@ function tpRow(x, team){
   const m = x.m, b = document.createElement("button");
   b.type = "button";
   const res = (m.ended && tkOk(m)) ? (favSame(team, m.home) ? Math.sign(m.scoreHome - m.scoreAway) : Math.sign(m.scoreAway - m.scoreHome)) : null;
-  b.className = "tpr" + (res === null ? "" : res > 0 ? " w" : res < 0 ? " l" : " d");
+  b.className = "tpr" + (res === null ? "" : res > 0 ? " tw" : res < 0 ? " tl" : " td");
   b.appendChild(dEl("span", "rs", ""));
   const n = dEl("span", "n");
   const part = v => { const e = document.createElement("span"); e.textContent = dispTeam(v); if (favSame(team, v)) e.className = "em"; return e; };
   n.append(part(m.home), document.createTextNode(" × "), part(m.away));
   b.appendChild(n);
-  b.appendChild(dEl("span", "sub", tpDay(m.time) + (m.league ? " · " + (arLeague(m.league) || m.league) : "")));
+  b.appendChild(dEl("span", "sub", tpDay(m.time) + (m.league ? " · " + dispLg(m.league) : "")));
   b.appendChild(res === null ? dEl("span", "tm", tpTime(m.time)) : dEl("span", "s", m.scoreHome + " - " + m.scoreAway));
   if (x.i >= 0) b.onclick = () => { tpClose(); try { openMatch(x.i); } catch (e) {} };
   return b;
@@ -3753,7 +3763,7 @@ function tkItems(){
   const fin = MATCHES.filter(m => m && m.ended && tkOk(m) && !lg.some(x => x.f && x.m === mKey(m)) && now - new Date(m.time).getTime() < 36 * 36e5 && new Date(m.time).getTime() < now);
   if (fin.length){
     fin.sort((a, b) => String(a.league || "").localeCompare(String(b.league || ""), "ar") || (new Date(a.time) - new Date(b.time)));
-    fin.slice(0, 14).forEach(m => out.push((m.league ? String(m.league).trim() + ": " : "") + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
+    fin.slice(0, 14).forEach(m => out.push((m.league ? dispLg(m.league) + ": " : "") + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
   }
   return out;
 }
@@ -4297,6 +4307,7 @@ function trAr(s){
   });
   return out.trim() || String(s || "");
 }
+function nmKey(v){ return String(v == null ? "" : v).replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[^\w\u0600-\u06FF]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase(); }
 function enTeam(n){
   const s = String(n || "").trim(); if (!s) return s;
   if (!/[\u0600-\u06FF]/.test(s)) return s;   /* إنجليزي أصلاً */
@@ -4310,11 +4321,16 @@ function enTeam(n){
     ks.forEach(a => { const x = lvN(a); if (x && x.length >= 4 && (x.indexOf(k) === 0 || k.indexOf(x) === 0) && (!hit || x.length < hit.length)) hit = a; });
     if (hit){ const e = String(TL_DICT[hit][0] || "").split("|")[0].trim(); if (e) return e; }
   } catch (e) {}
+  try { if (window.DF && DF.nm && DF.nm.en) { const q = DF.nm.en[nmKey(s)]; if (q) return q; } } catch (e) {}
   let r = pick(LV_EN); if (r) return r;
   r = pick(window.EN_TEAM || {}); if (r) return r;
-  return trAr(s);
+  return s;
 }
-function dispTeam(n){ try { if (NS.on && NS.en) return enTeam(n); return (window.arTeam && n) ? (window.arTeam(String(n)) || n) : n; } catch (e) { return n; } }
+/* أسماء البطولات بالإنجليزي للوضع الإنجليزي (نفس اللي في arLeague بالعكس) */
+const LG_EN = {"كأس فرنسا": "Coupe de France", "كأس العالم تحت ١٧": "FIFA U-17 World Cup", "كأس إسبانيا": "Copa del Rey", "الدوري الإيطالي": "Serie A", "الدوري الإنجليزي": "Premier League", "دوري أبطال أوروبا": "UEFA Champions League", "الدوري الإسباني": "LaLiga", "دوري أبطال آسيا النخبة": "AFC Champions League Elite", "الدوري الفرنسي": "Ligue 1", "الدوري التركي": "Süper Lig", "الدوري الألماني": "Bundesliga", "الدوري الأوروبي": "UEFA Europa League", "دوري المؤتمرات الأوروبي": "UEFA Conference League", "الدوري السعودي": "Saudi Pro League", "دوري أبطال أفريقيا": "CAF Champions League", "الكونفدرالية الأفريقية": "CAF Confederation Cup", "الدوري المصري": "Egyptian Premier League", "كأس ألمانيا": "DFB-Pokal", "كأس عاصمة مصر": "Egypt Capital Cup", "كأس إيطاليا": "Coppa Italia"};
+function enLeague(x){ const s0 = String(x == null ? "" : x).trim(); if (!s0) return ""; try { return LG_EN[s0] || LG_EN[Object.keys(LG_EN).find(k => nmKey(k) === nmKey(s0)) || ""] || ""; } catch (e) { return ""; } }
+function dispLg(l){ try { return (NS.on && NS.en) ? (enLeague(l) || String(l || "")) : (arLeague(l) || String(l || "")); } catch (e) { return String(l || ""); } }
+function dispTeam(n){ try { if (NS.on && NS.en) return enTeam(n); const s0 = String(n == null ? "" : n); if (window.DF && DF.nm && DF.nm.ar) { const q = DF.nm.ar[nmKey(s0)]; if (q) return q; } return (window.arTeam && s0) ? (window.arTeam(s0) || s0) : s0; } catch (e) { return n; } }
 function mcTeam(name, logo){
   const tpRaw = String(name == null ? "" : name).trim();
   name = dispTeam(name);
@@ -4370,7 +4386,7 @@ function mcMid(m, st, note){
 }
 const MC_TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
 function mcInfoFill(info, m){
-  const lgn = (m.league && String(m.league).trim()) || "", chn = (m.channel && String(m.channel).trim()) || "";
+  const lgn = (m.league && String(m.league).trim()) ? dispLg(m.league) : "", chn = (m.channel && String(m.channel).trim()) || "";
   const L = document.createElement("div"); L.className = "ml";
   const ic = document.createElement("span"); ic.className = "mi"; ic.innerHTML = MC_TROPHY;
   const lt = document.createElement("span"); lt.className = "t"; lt.textContent = lgn || (chn ? "" : "غير معروف");
@@ -4422,7 +4438,7 @@ function ncWrap(el, m, st, note){
   const lgd = document.createElement("div"); lgd.className = "ncl";
   const li = document.createElement("img"); li.alt = ""; li.src = lg.u;
   if (lg.im && lg.u === NC_BALL) lg.im.addEventListener("load", () => { const u = ncLogo(m.league).u; li.src = u; wm.style.setProperty("--wm", "url('" + u + "')"); }, {once: true});
-  const ln = document.createElement("span"); ln.textContent = (m.league && String(m.league).trim()) || "";
+  const ln = document.createElement("span"); ln.textContent = m.league ? dispLg(m.league) : "";
   lgd.append(li, ln); head.append(dt, lgd);
   const bot = document.createElement("div"); bot.className = "nc-bot";
   if (st !== "ended" && el.classList.contains("click")){
@@ -4673,7 +4689,7 @@ function slSlide(m, i){
   const okv = v => v !== null && v !== undefined && v !== "";
   const score = (okv(m.scoreHome) && okv(m.scoreAway)) ? (m.scoreHome + " - " + m.scoreAway) : "";
   const head = document.createElement("div"); head.className = "sl-h";
-  const lg = document.createElement("span"); lg.className = "sl-lg2"; lg.textContent = (m.league || "").trim();
+  const lg = document.createElement("span"); lg.className = "sl-lg2"; lg.textContent = dispLg(m.league);
   head.appendChild(lg);
   if (live){ const b = document.createElement("span"); b.className = "bclive"; b.innerHTML = "<i></i>مباشر الآن"; if (liveMin(m)) b.appendChild(document.createTextNode(" · " + liveMin(m))); head.appendChild(b); }
   else if (done){ const b = document.createElement("span"); b.className = "sl-end"; b.textContent = "انتهت"; head.appendChild(b); }
@@ -4847,8 +4863,12 @@ function render(){
   const live = mode === "live";
   $("#sched").classList.toggle("hide", live);
   $("#liveTtl").classList.toggle("hide", !live);
+  /* مباراة واحدة لكل ماتش حقيقي: بالـ eid لو موجود، وإلا بالاسمين + اليوم */
+  const dkey = m => m.eid ? ("id:" + m.eid) : ("n:" + normN(m.home) + "|" + normN(m.away) + "|" + String(m.time || "").slice(0, 10));
+  const seenD = {};
   const rows = MATCHES.map((m, i) => ({m, i}))
     .filter(r => !expired(r.m) && (live ? isLive(r.m) : dayOffset(r.m) === filter))
+    .filter(r => { const k = dkey(r.m); if (seenD[k]) return false; seenD[k] = 1; return true; })
     .sort((a, b) => (favHas(a.m) ? 0 : 1) - (favHas(b.m) ? 0 : 1) || new Date(a.m.time) - new Date(b.m.time));
   try {
     const n = rows.length, cn = $("#schedCnt"), tt = $("#schedTxt");
@@ -7965,9 +7985,16 @@ function aList(){
   box.style.minHeight = Math.max(keepH, window.innerHeight) + "px";
   box.innerHTML = "";
   if (!MATCHES.length){ box.innerHTML = '<p class="note">لا توجد مباريات بعد</p>'; box.style.minHeight = ""; return; }
-  const sorted = MATCHES.map((m, i) => ({m, i})).sort((a, b) => new Date(a.m.time) - new Date(b.m.time));
-  const keys = [...new Set(sorted.map(r => dayKey(r.m.time)))];
+  const seenA = {};
+  const dkeyA = m => m.eid ? ("id:" + m.eid) : ("n:" + normN(m.home) + "|" + normN(m.away) + "|" + String(m.time || "").slice(0, 10));
+  const sorted = MATCHES.map((m, i) => ({m, i}))
+    .filter(r => { const k = dkeyA(r.m); if (seenA[k]) return false; seenA[k] = 1; return true; })
+    .sort((a, b) => new Date(a.m.time) - new Date(b.m.time));
   const tk = dayKey(Date.now()), tmk = dayKey(Date.now() + 864e5);
+  const allKeys = [...new Set(sorted.map(r => dayKey(r.m.time)))];
+  /* الأيام اللي عدّت مش بتتعرض: الشريط يبدأ من النهارده، والأقدم على اليمين والأحدث على الشمال (RTL) */
+  let keys = allKeys.filter(k => k >= tk);
+  if (!keys.length) keys = allKeys.slice(-1);
   if (aOpenDay === null || (aOpenDay !== "" && !keys.includes(aOpenDay))) aOpenDay = keys.includes(tk) ? tk : (keys.find(k => k > tk) || keys[0]);
   const tall = document.createElement("button"); tall.type = "button"; tall.id = "aTestAll"; tall.className = "ed"; tall.textContent = "فحص سيرفرات اليوم المفتوح";
   tall.onclick = async () => {
@@ -8357,8 +8384,8 @@ function renderInfo(m){
         const ab = dEl("b", "av", String(st0.a));
         if (nh !== na){
           const homeBetter = LOW[st0.l] ? nh < na : nh > na;
-          if (homeBetter) hb.className = "hw"; else ab.className = "av w";
-        } else { hb.className = "w"; ab.className = "av w"; }
+          if (homeBetter) hb.className = "lead h"; else ab.className = "av lead";
+        } else { hb.className = "lead"; ab.className = "av lead"; }
         const bar = dEl("div", "stb2");
         const uh = document.createElement("u"), ua = document.createElement("u");
         const ih = document.createElement("i"), ia = document.createElement("i");
@@ -9576,7 +9603,11 @@ function fxBuild(jump){
   });
   const rows = FXA.filter(r => !fxLg || r[3] === fxLg);
   $("#fxCnt").textContent = rows.length;
-  const days = [...new Set(rows.map(r => r[0].slice(0, 10)))];
+  const allDays = [...new Set(rows.map(r => r[0].slice(0, 10)))];
+  /* الأيام اللي عدّت مش بتتعرض هنا كمان: الشريط يبدأ من النهارده، والأقدم على اليمين والأحدث على الشمال (RTL) */
+  const todayFx = fxCairo(Date.now()).slice(0, 10);
+  let days = allDays.filter(d => d >= todayFx);
+  if (!days.length) days = allDays.slice(-1);
   if (!days.includes(fxDayK)) fxDayK = days[0] || null;
   dy.innerHTML = "";
   days.forEach(d => {
