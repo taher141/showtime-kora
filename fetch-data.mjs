@@ -322,7 +322,7 @@ const STANDINGS_FILE = join(DATA_DIR, "standings.json");
 const NEWS_FILE = join(DATA_DIR, "news.json");
 
 const TZ = "Africa/Cairo";
-const DAYS_BACK = 2;      // من أول إمبارح، عشان النتايج النهائية توصل الصفحة لوحدها (الصفحة بتشيل اللي أقدم من يومين)
+const DAYS_BACK = 45;     // 45 يوم لورا: كفاية ٥ جولات كاملة (فيه بريكات دولية) عشان صفحة الفريق تلاقي آخر 5 نتايج حقيقية — الصفحة الرئيسية لسه بتشيل اللي أقدم من يومين
 const DAYS_AHEAD = 7;     // لحد ٧ أيام قدام
 const SDB_KEY = "123";    // مفتاح TheSportsDB المجاني
 const MIN_TABLE_ROWS = 8; // أقل من كده الجدول ناقص ومش بنكتبه
