@@ -4120,6 +4120,7 @@ function bcKey(){ const c = SETTINGS.bc || {}; if (!c.on) return ""; const qs = 
 function bcLbl(q, i){ return q.n || ("جودة " + (i + 1)); }
 function bcQRender(){
   const el = $("#bcQ"); if (!el) return;
+  el.classList.add("hide"); el.innerHTML = ""; return;
   const qs = bcQs();
   if (!bcSig || qs.filter(q => q.url).length < 2){ el.classList.add("hide"); el.innerHTML = ""; return; }
   el.classList.remove("hide"); el.innerHTML = "";
@@ -4172,6 +4173,8 @@ function bcPlay(i){
   const onFail = () => bcQFail(i);
   bcKill = spRun(p, q.url, {
     crop: q.crop, lg: q.lg, admin: adminUi(), bar: $("#spBarBc"), tools: $("#spToolsBc"), muted: true, onFail,
+    qc: (() => { const list = bcQs(); if (list.filter(x => x.url).length < 2) return null;
+      return { sel: i, items: list.map((x, xi) => ({ n: bcLbl(x, xi), url: x.url, bad: !!bcBad[xi] })), rebuild: j => bcPlay(j) }; })(),
     onSave: crop => {
       const n = Object.assign({}, SETTINGS.bc);
       const nq = bcQs().map(x => { const o = {n: x.n, url: x.url}; if (x.crop) o.crop = x.crop; if (x.lg) o.lg = x.lg; return o; });
@@ -5863,7 +5866,7 @@ function SmartPlayer(root, o){
   const qbtn = root.querySelector(".spq"), qrow = root.querySelector(".spqrow");
 
   /* ---------- زرار الجودة جوه المشغّل: تبديل من غير ما تخرج من البث ---------- */
-  const QC = (!admin && o.qc) ? o.qc : null;
+  const QC = o.qc || null;
   let qSel = QC ? Math.max(0, (QC.sel | 0)) : 0, qOpen = false, qBusy = false;
   let qLevels = null;   /* جودات بث HLS نفسه لو الرابط فيه أكتر من جودة */
   function qItems(){
@@ -5881,7 +5884,6 @@ function SmartPlayer(root, o){
   }
   function qRender(){
     if (!qbtn || !qrow) return;
-    if (admin){ qbtn.style.display = "none"; qrow.classList.remove("on"); qOpen = false; return; }
     const items = qItems();
     if (dead || items.length < 2){ qbtn.style.display = "none"; qrow.classList.remove("on"); qOpen = false; return; }
     qbtn.style.display = "flex";
@@ -7100,7 +7102,7 @@ function SmartPlayer(root, o){
     if (ctl) ctl.sync();
   }
   function attachCtl(){
-    if (admin || ctl) return;
+    if (ctl) return;
     /* لو الشريط القديم شايل «ممتد» و«تكبير» نرجّعهم للجذر قبل ما يتمسح */
     const oldBar = root.querySelector(".spctl");
     if (oldBar){
@@ -7222,7 +7224,8 @@ function spCtl(host, o){
       (isPage ? "" : '<button type="button" class="spc-b spc-play" aria-label="تشغيل أو إيقاف">' + SPC_I.play + '</button>') +
       ((isPage || isAudio) ? "" : '<span class="spc-t"></span>') +
       '<span class="spc-sp"></span>' +
-      (isPage ? "" : '<button type="button" class="spc-b spc-vol" aria-label="الصوت">' + SPC_I.vol + '</button>') +
+      (isPage ? '<button type="button" class="spc-b spc-vol off" aria-label="الصوت جوه المشغل المدمج" title="الصوت جوه المشغل المدمج">' + SPC_I.mute + '</button>'
+              : '<button type="button" class="spc-b spc-vol" aria-label="الصوت">' + SPC_I.vol + '</button>') +
       '<button type="button" class="spc-b spc-rl" aria-label="إعادة تشغيل البث">' + SPC_I.rl + '</button>' +
       (isPage ? '<button type="button" class="spc-b spc-ext" aria-label="فتح في تبويب">' + SPC_I.ext + '</button>' : "") +
       (o.fs ? '<button type="button" class="spc-b spc-fs" aria-label="ملء الشاشة">' + (o.fsIcon || SP_FS_ICON) + '</button>' : "") +
@@ -7231,6 +7234,10 @@ function spCtl(host, o){
   const q = s => wrap.querySelector(s);
   const P = q(".spc-p"), F = q(".spc-f"), K = q(".spc-k"), T = q(".spc-t");
   const playB = q(".spc-play"), volB = q(".spc-vol"), rlB = q(".spc-rl"), fsB = q(".spc-fs"), extB = q(".spc-ext");
+  /* صفحة مدمجة: الصوت جوه الموقع التاني — الزرار بيقول الحقيقة بدل ما يختفي */
+  if (volB && isPage) volB.addEventListener("click", () => {
+    toast("الصوت جوّه المشغل المدمج — التحكم فيه من الموقع نفسه", 3400);
+  });
   const media = () => { try { return o.media ? o.media() : null; } catch (e) { return null; } };
   let hideT = null, bound = null, tick = null, dragging = false;
 
@@ -7331,6 +7338,14 @@ function spPreview(r, sel, saveBtn){
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
     crop: r._crop, lg: r._lg, admin: true, tools: $("#spToolsA"),
+    qc: (() => {
+      const els = [...r.querySelectorAll(sel || ".u")];
+      const list = els.map(x => (x.value || "").trim()).filter(Boolean);
+      if (list.length < 2) return null;
+      const cur = list.findIndex(u => normUrl(u) === url);
+      return { sel: cur < 0 ? 0 : cur, items: list.map((u, i) => ({ n: "جودة " + (i + 1), url: u })),
+        rebuild: i => { const e = els[i]; if (e){ e.value = list[i]; } spPreview(r, sel, saveBtn); } };
+    })(),
     savedMsg: "✓ اتحفظ على السيرفر ده — اضغط «" + (saveBtn || "حفظ المباراة") + "» لتثبيته للزوار",
     onSave: crop => { if (crop) r._crop = crop; else delete r._crop; return true; },
     onSaveLg: lg => { if (lg) r._lg = lg; else delete r._lg; return true; }
@@ -7346,7 +7361,7 @@ function spRun(p, raw, opt){
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
-    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail
+    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail, qc: opt.qc || null
   });
   return () => inst.destroy();
 }
@@ -7364,6 +7379,8 @@ function tvPlay(c, k, tp){
   stop(); spTok++;
   const kill = spRun(tp, s.url, {
     crop: s.crop, lg: s.lg, admin: adminUi(), bar: $("#spBarTv"), tools: $("#spToolsTv"),
+    qc: (() => { const list = chSrcs(c); if (list.length < 2) return null;
+      return { sel: k, items: list.map((x, xi) => ({ n: (x.n || ("سيرفر " + (xi + 1))), url: x.url })), rebuild: j => tvPlay(c, j, tp) }; })(),
     onSave: crop => {
       const ch = Array.isArray(SETTINGS.channels) ? SETTINGS.channels.find(x => x.name === c.name) : null;
       const sr = ch && (ch.sources || []).find(y => y.url === s.url);
@@ -7422,7 +7439,7 @@ function mqRender(){
   if (!src || qs.filter(q => q.url).length < 1){ el.classList.add("hide"); el.innerHTML = ""; return; }
   el.classList.remove("hide"); el.innerHTML = "";
   /* الشريط القديم بيتشال لما زرار الجودة جوه المشغّل بيبقى موجود */
-  if (!adminUi() || mq.chip){ el.classList.add("hide"); return; }
+  el.classList.add("hide"); return;
   qs.forEach((q, i) => {
     const has = !!q.url, on = i === mq.sel, bad = has && mq.bad[i];
     const b = document.createElement("button"); b.type = "button";
