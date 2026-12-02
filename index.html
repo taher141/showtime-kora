@@ -1064,8 +1064,8 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 @keyframes spcDot{0%,100%{opacity:1}50%{opacity:.22}}
 :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-sp{flex:1 1 auto;min-width:2px}
 /* الصفحة المضمّنة: أزرار صغيرة في الركن — مش شريط كامل عشان ما يغطّيش أزرار المشغّل اللي جوه الإطار */
-:is(#player,#atp,#tvp,#bcp,.np) .spctl[data-kind="page"]{left:10px;right:auto;bottom:10px;width:auto;padding:0;transform:none;opacity:1;pointer-events:auto}
-:is(#player,#atp,#tvp,#bcp,.np) .spctl[data-kind="page"] .spc-r{gap:3px;padding:3px;border-radius:12px}
+/* صفحة مدمجة: نفس الشريط السفلي بعرض المشغّل، وظاهر دايمًا (ما ينفعش نستنى لمسة على الصفحة المدمجة) */
+:is(#player,#atp,#tvp,#bcp,.np) .spctl[data-kind="page"]{transform:none;opacity:1;pointer-events:auto}
 :is(#player,#atp,#tvp,#bcp,.np).sp .sptop{position:absolute;top:10px;right:10px;left:auto;z-index:32;display:flex;align-items:center;gap:6px;direction:rtl}
 :is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spq,:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spview,:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spful{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important}
 :is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spq{display:flex;opacity:.97}
@@ -5428,7 +5428,7 @@ function toEmbed(u){
    لو فاضي: روابط http بتتحوّل لـ https زي الأول (بتشتغل بس لو السيرفر بيدعم https) */
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
 /* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
-const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 2, manifestLoadingTimeOut: 15000, levelLoadingTimeOut: 15000, fragLoadingTimeOut: 25000};
+const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 2, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 25000};
 /* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 4 ثواني */
 const SP_FRAME_HOLD = 4000;
 function fixHttp(u, k){
@@ -7108,16 +7108,15 @@ function SmartPlayer(root, o){
       if (ful && oldBar.contains(ful)) root.appendChild(ful);
     }
     if (mode === "page"){
-      const st = root.querySelector(".sptop");
-      if (st){
-        if (ful) st.appendChild(ful);
-        if (vwb) st.appendChild(vwb);
-      }
       ctl = spCtl(root, {
         kind: "page",
         reload: () => { reloadStream(); toast("جارٍ إعادة تحميل الصفحة", 2200); },
         openTab: () => { try { window.open(o.url, "_blank", "noopener"); } catch (e) {} }
       });
+      /* نفس ترتيب الفيديو بالظبط: «تكبير» في الطرف و«ممتد» جنبه جوه الشريط السفلي */
+      const rowP = ctl.el ? ctl.el.querySelector(".spc-r") : null;
+      if (rowP && vwb && ful){ rowP.prepend(vwb); rowP.prepend(ful); }
+      root.addEventListener("pointerdown", () => { if (ctl) ctl.show(); }, {passive: true});
       return;
     }
     ctl = spCtl(root, {
@@ -7423,7 +7422,7 @@ function mqRender(){
   if (!src || qs.filter(q => q.url).length < 1){ el.classList.add("hide"); el.innerHTML = ""; return; }
   el.classList.remove("hide"); el.innerHTML = "";
   /* الشريط القديم بيتشال لما زرار الجودة جوه المشغّل بيبقى موجود */
-  if (mq.chip){ el.classList.add("hide"); return; }
+  if (!adminUi() || mq.chip){ el.classList.add("hide"); return; }
   qs.forEach((q, i) => {
     const has = !!q.url, on = i === mq.sel, bad = has && mq.bad[i];
     const b = document.createElement("button"); b.type = "button";
@@ -7510,6 +7509,58 @@ function mqWatch(){
   }, 1000);
 }
 /* يشغّل سيرفر مباراة بالمشغّل الذكي (أو بالقديم لو النوع غير مدعوم). qi = رقم الجودة (فاضي = الجودة المحفوظة أو أول جودة) */
+/* ==================== v59: فحص الرابط قبل التشغيل ====================
+   الرابط الواقع بيتخطى على طول بدل ما المشغّل يعلّق 15-45 ثانية. */
+var SP_PROBE = { ok: {}, bad: {}, busy: {} };
+var SP_PROBE_W = "https://kora-proxy.tbbarakat.workers.dev/?u=";
+function spProbe(url){
+  return new Promise(function(resolve){
+    if (SP_PROBE.ok[url]) return resolve(true);
+    if (SP_PROBE.bad[url]) return resolve(false);
+    var done = false;
+    function fin(v, cache){
+      if (done) return; done = true;
+      if (cache !== false){ if (v) SP_PROBE.ok[url] = 1; else SP_PROBE.bad[url] = 1; }
+      resolve(v);
+    }
+    var AC = window.AbortController;
+    var ac = AC ? new AC() : null;
+    var to = setTimeout(function(){ try { if (ac) ac.abort(); } catch (e) {} fin(false, false); }, 5200);
+    function direct(){
+      var ac2 = AC ? new AC() : null;
+      var t2 = setTimeout(function(){ try { if (ac2) ac2.abort(); } catch (e) {} fin(false, false); }, 4500);
+      fetch(url, { mode: "no-cors", cache: "no-store", signal: ac2 ? ac2.signal : undefined })
+        .then(function(){ clearTimeout(t2); fin(true); })
+        .catch(function(){ clearTimeout(t2); fin(false); });
+    }
+    /* روابط الموقع نفسه أو روابط محلية: بنفحصها مباشرة (العامل مش هيقدر يوصلها) */
+    var same = false;
+    try { same = new URL(url, location.href).origin === location.origin; } catch (e) {}
+    if (same || /^file:/i.test(location.protocol) || /(^|\/\/)(localhost|127\.0\.0\.1)([:\/]|$)/i.test(url)){
+      fetch(url, { cache: "no-store", signal: ac ? ac.signal : undefined })
+        .then(function(r){ clearTimeout(to); fin(!!r.ok); })
+        .catch(function(){ clearTimeout(to); fin(false, false); });
+      return;
+    }
+    fetch(SP_PROBE_W + encodeURIComponent(url), { cache: "no-store", signal: ac ? ac.signal : undefined })
+      .then(function(r){
+        clearTimeout(to);
+        if (r.status >= 500 || r.status === 404) fin(false);
+        else fin(true);
+      })
+      .catch(function(){ clearTimeout(to); direct(); });
+  });
+}
+function spSkipDead(qi){
+  if (!mq.m) return;
+  mq.sel = qi; mq.bad[qi] = 1; mq.ok = false;
+  var qs = qsOf((mq.m.sources || [])[mq.k] || {});
+  for (var j = qi + 1; j < qs.length; j++){
+    if (qs[j].url && !mq.bad[j]){ toast("الرابط ده واقع — بنجرب الجودة اللي بعده", 3000); spPlay(mq.m, mq.k, $("#player"), j); return; }
+  }
+  toast("السيرفر ده واقع — بنجرب السيرفر اللي بعده", 3200);
+  srvAuto(mq.k);
+}
 function spPlay(m, k, p, qi){
   spTok++;
   stop();
@@ -7543,6 +7594,26 @@ function spPlay(m, k, p, qi){
     f.style.cssText = "width:100%;height:100%;border:0;background:#000;display:block";
     p.appendChild(f);
     curKill = () => { try { f.src = "about:blank"; f.remove(); } catch(e) {} };
+    return;
+  }
+  /* v59: نتأكد إن الرابط شغال قبل ما نحاول نشغّله — الواقع بيتخطى على طول */
+  if (!adminUi() && !SP_PROBE.ok[url]){
+    if (SP_PROBE.bad[url]){ spSkipDead(qi); return; }
+    if (!SP_PROBE.busy[url]){
+      SP_PROBE.busy[url] = 1;
+      const tok0 = spTok;
+      const showT = setTimeout(() => {
+        if (spTok !== tok0) return;
+        p.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fb3cc;font:600 13px system-ui;background:rgba(3,8,16,.6);z-index:20">جارٍ التحقق من السيرفر…</div>';
+      }, 400);
+      spProbe(url).then(alive => {
+        clearTimeout(showT); delete SP_PROBE.busy[url];
+        if (spTok !== tok0 || mq.m !== m || mq.k !== k || mq.sel !== qi) return;
+        if (alive) spPlay(m, k, p, qi);
+        else spSkipDead(qi);
+      });
+      return;
+    }
     return;
   }
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe"){
