@@ -2958,7 +2958,25 @@ function clubAr(n){
     return CLUB_REV[clubKey(n)] || n;
   } catch (e) { return n; }
 }
-function sameClub(a, b){ return sameClub0(a, b) || sameClub0(clubAr(a), clubAr(b)); }
+/* أسماء بديلة لنفس النادي (مكتوبة بأكتر من شكل في المصادر) */
+var CLUB_ALIAS = [["الافريقي التونسي","النادي الافريقي","الافريقي"],["يانج افريكانز","يانغ افريكانز"],["اسوسياساو بلاك بولز","اسوسياسيو بلاك بولز","بلاك بولز","associação black bulls","black bulls"],["اتحاد العاصمة","اتحاد الجزائر"]];
+function aliasGrp(x){ var k = normN(x); if (!k) return -1; for (var i = 0; i < CLUB_ALIAS.length; i++) for (var j = 0; j < CLUB_ALIAS[i].length; j++) if (normN(CLUB_ALIAS[i][j]) === k) return i; return -1; }
+function sameClub(a, b){ var ga = aliasGrp(a); if (ga >= 0 && ga === aliasGrp(b)) return true; return sameClub0(a, b) || sameClub0(clubAr(a), clubAr(b)); }
+/* اسم البطولة بعد التوحيد: "(الرابطة)" و"للنخبة/النخبة" */
+function lgNorm(x){ return normN(String(x || "").replace(/\(.*?\)/g, " ").replace(/للنخبة/g, "النخبة").replace(/كأس عاصمة مصر/g, "كاس عاصمه مصر")); }
+/* مطابقة صارمة بس (نفس الاسم بعد التوحيد، أو الاسم العربي للإنجليزي، أو اسم بديل معروف): من غير تشابه حروف ولا احتواء */
+function strictClub(a, b){
+  var na = normN(a), nb = normN(b); if (!na || !nb) return false;
+  if (na === nb || normN(clubAr(a)) === normN(clubAr(b))) return true;
+  var ga = aliasGrp(a); return ga >= 0 && ga === aliasGrp(b);
+}
+/* نفس الميعاد (±3 ساعات) + نفس البطولة + نادي واحد على الأقل متطابق: نفس المباراة (النادي مايلعبش ماتشين في نفس الوقت) */
+function sameSlot(a, b){
+  var ta = Date.parse(a[0] + ":00Z"), tb = Date.parse(b[0] + ":00Z");
+  if (isNaN(ta) || isNaN(tb) || Math.abs(ta - tb) > 108e5) return false;
+  if (lgNorm(a[3]) !== lgNorm(b[3])) return false;
+  return strictClub(a[1], b[1]) || strictClub(a[2], b[2]) || strictClub(a[1], b[2]) || strictClub(a[2], b[1]);
+}
 function sameFixture(aH, aA, aT, bH, bA, bT){
   if (Math.abs(aT - bT) > 864e5) return false;
   if (sameClub(aH, bH) && sameClub(aA, bA)) return true;
@@ -3045,7 +3063,7 @@ function fxAll(){
     const ta = t(a), tb = t(b);
     if (Math.abs(ta - tb) > 864e5) return false;
     if (a[5] && b[5] && a[5] === b[5]) return true;          /* نفس الشعارين */
-    return sameFixture(a[1], a[2], ta, b[1], b[2], tb);      /* نفس النادي */
+    return sameFixture(a[1], a[2], ta, b[1], b[2], tb) || sameSlot(a, b);      /* نفس النادي */
   };
   const kept = [];
   FX.forEach(r => { if (!kept.some(k => sameRow(k, r))) kept.push(r); });
