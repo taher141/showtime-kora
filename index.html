@@ -2925,7 +2925,7 @@ function levN(a, b, max){
   }
   return prev[b.length] <= max;
 }
-function sameClub(a, b){
+function sameClub0(a, b){
   try {
     var na = normN(a), nb = normN(b);
     if (!na || !nb) return false;
@@ -2943,9 +2943,33 @@ function sameClub(a, b){
     return false;
   } catch (e) { return false; }
 }
+/* اسم إنجليزي -> العربي (من جدول الأندية وقاموس ملف البيانات) عشان "Leeds" و"ليدز يونايتد" يتعاملوا كنادي واحد */
+var CLUB_REV = null;
+function clubKey(x){ return String(x == null ? "" : x).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g, " ").trim(); }
+function isLatin(x){ return /[A-Za-z]/.test(String(x || "")) && !/[\u0600-\u06FF]/.test(String(x || "")); }
+function clubAr(n){
+  try {
+    if (!isLatin(n)) return n;
+    if (!CLUB_REV){
+      CLUB_REV = {};
+      Object.keys(TL_DICT || {}).forEach(function(k){ String((TL_DICT[k] || [])[0] || "").split("|").forEach(function(e){ var q = clubKey(e); if (q && !CLUB_REV[q]) CLUB_REV[q] = k; }); });
+      try { var ar = (DF && DF.names && DF.names.ar) || {}; Object.keys(ar).forEach(function(e){ var q = clubKey(e); if (q) CLUB_REV[q] = ar[e]; }); } catch (e2) {}
+    }
+    return CLUB_REV[clubKey(n)] || n;
+  } catch (e) { return n; }
+}
+function sameClub(a, b){ return sameClub0(a, b) || sameClub0(clubAr(a), clubAr(b)); }
 function sameFixture(aH, aA, aT, bH, bA, bT){
   if (Math.abs(aT - bT) > 864e5) return false;
-  return sameClub(aH, bH) && sameClub(aA, bA);
+  if (sameClub(aH, bH) && sameClub(aA, bA)) return true;
+  /* الفريقين بالعكس (المضيف والضيف متبدلين) في نفس الميعاد تقريباً: نفس المباراة. الذهاب والعودة بعيد عن بعض بأيام فمش بيتلخبط */
+  if (Math.abs(aT - bT) <= 108e5 && sameClub(aH, bA) && sameClub(aA, bH)) return true;
+  /* نفس الميعاد تقريباً + نادي واحد متطابق + اسم الخصم مكتوب مرة عربي ومرة إنجليزي: نفس المباراة (النادي مايلعبش ماتشين في نفس الوقت) */
+  if (Math.abs(aT - bT) <= 108e5){
+    if (sameClub(aH, bH) && isLatin(aA) !== isLatin(bA)) return true;
+    if (sameClub(aA, bA) && isLatin(aH) !== isLatin(bH)) return true;
+  }
+  return false;
 }
 function dfxKey(r){ return r[0] + "|" + normN(r[1]) + "|" + normN(r[2]); }
 /* شعار الفريق من بيانات البطولة نفسها: بالبطولة + الاسم، والاسم لوحده بس لما يكون مالوش أكتر من شعار */
@@ -3036,7 +3060,13 @@ function fxAll(){
     return sameFixture(r[1], r[2], tm, m.home, m.away, ts);
   };
   DFX.rows.forEach(r => {
-    if (kept.some(k => sameRow(k, r))) return;
+    const ki = kept.findIndex(k => sameRow(k, r));
+    if (ki >= 0){
+      /* نفس المباراة مكتوبة مرتين (إنجليزي وعربي): نخلي النسخة اللي أسماؤها عربي أكتر */
+      const lat = x => (/[A-Za-z]/.test(x[1]) ? 1 : 0) + (/[A-Za-z]/.test(x[2]) ? 1 : 0);
+      if (lat(r) < lat(kept[ki]) || (lat(r) === lat(kept[ki]) && r[5] && !kept[ki][5])) kept[ki] = r;
+      return;
+    }
     try { if (MATCHES.some(m => savedRow(r, m))) return; } catch (e) {}
     kept.push(r);
   });
