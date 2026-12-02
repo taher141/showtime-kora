@@ -215,7 +215,8 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 .gfl.gff{position:fixed;top:0;left:0;right:0;height:32px;box-sizing:border-box;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 /* صفحة الفريق: نفس شكل شيت التنبيهات (نفس الخلفية والحواف والعنوان) */
 .tpc{max-height:88vh}
-.tpb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.tpb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:10px;padding:2px}
+.tpb>*{flex:0 0 auto}
 .tph{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
 .tph img{width:42px;height:42px;object-fit:contain;flex:none}
 .tph .ph{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:var(--muted);flex:none}
@@ -224,7 +225,7 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 .tppos{display:flex;align-items:center;gap:9px;background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;color:var(--text)}
 .tppos i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--team);color:var(--onteam);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:12.5px}
 .tppos.none{color:var(--muted);font-weight:700;font-size:12px}
-.tpsec{display:flex;flex-direction:column;gap:6px}
+.tpsec{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}
 .tpsec h4{margin:0;font-size:12.5px;font-weight:900;color:var(--team)}
 .tpr{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--in);border-radius:11px;padding:9px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--text);text-align:start;cursor:pointer;width:100%}
 .tpr:active{background:var(--card2)}
@@ -242,24 +243,29 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 .tph b{font-size:18px;font-weight:900;line-height:1.25;color:var(--text);display:block}
 .tph .tmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .tph .tchip{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--in);border:1px solid var(--bd);border-radius:999px;padding:2px 9px}
-.tppos{position:relative;padding:12px 14px;border-radius:14px;overflow:hidden;display:flex;align-items:center;gap:11px}
-.tppos:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--team)}
-.tppos .tpn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:40px;padding:0 10px 0 0;border-inline-end:1px solid var(--bd);align-self:stretch}
-.tppos .tpn b{font-size:18px;font-weight:900;line-height:1;color:var(--team)}
-.tppos .tpn em{font-style:normal;font-size:8.5px;font-weight:800;color:var(--muted);margin-top:3px;letter-spacing:.2px}
-.tppos .pt{display:block;font-size:13px;font-weight:900;color:var(--text)}
-.tppos .ps{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}
-.tpsec h4{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:900;color:var(--text);margin:2px 0 1px}
+.tppos{position:relative;padding:11px 14px;border-radius:14px;display:flex;align-items:center;gap:11px;background:var(--in);border:1px solid var(--bd);border-inline-start:3px solid var(--team);min-height:0;overflow:visible}
+.tppos .tpn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:34px;padding-inline-end:11px;border-inline-end:1px solid var(--bd);align-self:stretch}
+.tppos .tpn b{font-size:19px;font-weight:900;line-height:1.05;color:var(--team);white-space:nowrap}
+.tppos .tpn em{font-style:normal;font-size:8.5px;font-weight:800;color:var(--muted);margin-bottom:3px;letter-spacing:.2px;white-space:nowrap}
+.tppos.plain{border-inline-start-color:var(--bd)}
+.tppos>div:last-child{flex:1 1 auto;min-width:0}
+.tppos .pt{display:block;font-size:13px;font-weight:900;color:var(--text);line-height:1.35;overflow-wrap:anywhere}
+.tppos .ps{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
+.tpsec h4{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;min-width:0;font-size:12.5px;font-weight:900;color:var(--text);margin:2px 0 1px}
 .tpsec h4:before{content:"";width:3px;height:13px;border-radius:2px;background:var(--team);flex:none}
+.tsc{display:flex;flex-direction:column;gap:6px}
+.tsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--bd)}
+.tsr .pn{min-width:0;font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsr .pg{flex:none;font-size:11px;font-weight:900;color:var(--team);background:var(--in);border:1px solid var(--bd);border-radius:999px;padding:2px 9px;direction:rtl}
 .tpsec h4 .cn{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--in);border:1px solid var(--bd);border-radius:999px;padding:1px 7px}
-.tpr{display:grid;grid-template-columns:4px 1fr auto;grid-template-areas:"res main sc" "res sub sc";gap:0 9px;align-items:center;padding:9px 11px;border-radius:13px;background:var(--card2);border:1px solid var(--bd)}
+.tpr{display:grid;grid-template-columns:4px minmax(0,1fr) auto;grid-template-areas:"res main sc" "res sub sc";gap:0 9px;align-items:center;padding:9px 11px;border-radius:13px;background:var(--card2);border:1px solid var(--bd);max-width:100%;box-sizing:border-box}
 .tpr .rs{grid-area:res;width:4px;align-self:stretch;border-radius:99px;background:var(--bd)}
 .tpr.w .rs{background:#22c55e}
 .tpr.d .rs{background:#f59e0b}
 .tpr.l .rs{background:#ef4444}
-.tpr .n{grid-area:main;font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpr .n{grid-area:main;min-width:0;font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpr .n .em{color:var(--team)}
-.tpr .sub{grid-area:sub;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpr .sub{grid-area:sub;min-width:0;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpr .s{grid-area:sc;font-size:13px;font-weight:900;direction:ltr;unicode-bidi:isolate;color:var(--text);background:var(--in);border:1px solid var(--bd);border-radius:9px;padding:3px 9px;min-width:48px;text-align:center}
 .tpr .tm{grid-area:sc;font-size:11.5px;font-weight:900;color:var(--muted);direction:ltr;unicode-bidi:isolate}
 /* الإحصائيات — مقارنة بالفريقين */
@@ -2306,7 +2312,7 @@ let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], ra
 
 /* ===== ملفات البيانات التلقائية (data/schedule.json و data/standings.json): بتتقرا لما الصفحة تفتح، وأي ملف ناقص أو بايظ بيتجاهل بصمت.
    المباريات بتتدمج في الذاكرة بس (مش بتتحفظ على Firebase) وما بتلمسش أي مباراة اتعدّلت من الأدمن، والترتيب بيتدمج فوق اللي في Firebase. لما الأدمن يفتح كل ده بيتشال. ===== */
-var DF = {sch: null, st: null, news: null, off: false, base: undefined, baseL: undefined, seen: false};
+var DF = {sch: null, sc: null, st: null, news: null, off: false, base: undefined, baseL: undefined, seen: false};
 /* آخر نسخة ناجحة من ملف المباريات بتتحفظ على جهاز الزائر وتتطبق فوراً مع أول رسم، عشان نتيجة ماتش خلص ما تتأخرش لحد ما الملف يوصل (ولا تضيع لو الملف اتأخر أو فشل). الملف الجديد بيحل محلها أول ما يوصل */
 try { const c = JSON.parse(localStorage.getItem("sk_df_sch") || "null"); if (c && Array.isArray(c.r) && c.r.length) DF.sch = c.r; } catch (e) {}
 function dfAdminOpen(){ try { return !document.getElementById("admin").classList.contains("hide"); } catch (e) { return false; } }
@@ -2910,6 +2916,7 @@ function dfLoad(){
   Promise.all([dfGet("data/schedule.json"), dfGet("data/standings.json"), dfGet("data/news.json")]).then(r => {
     if (DF.off || dfAdminOpen()) return;
     const j = r[0], t = r[1], nw = r[2];
+    if (j && j.sc && typeof j.sc === "object") DF.sc = j.sc;
     if (j){
       const rows = [];
       const src = !Array.isArray(j) && j.competitions && typeof j.competitions === "object" ? j.competitions : j;
@@ -3399,23 +3406,35 @@ function tpStarted(m){ try { const t = new Date(m.time).getTime(); return !!m.en
 function tpDay(t){ try { return new Date(t).toLocaleDateString("ar-EG", {day:"numeric", month:"short"}); } catch (e) { return ""; } }
 function tpTime(t){ try { return new Date(t).toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"}); } catch (e) { return ""; } }
 function tpCount(n){ return n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتين" : n + " نتائج"; }
+function arD(n){ try { return String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[+d]); } catch (e) { return String(n); } }
+function sameTeam(a, b){ try { return normN(a) === normN(b) || normN(dispTeam(a)) === normN(dispTeam(b)); } catch (e) { return false; } }
 function tpClose(){ const s = document.getElementById("tms"); if (s) s.classList.add("hide"); TP.team = ""; }
 function tpList(team){
-  const out = [], seen = {};
-  const k = (h, a, t) => normN(h) + "|" + normN(a) + "|" + String(t || "").slice(0, 10);
+  const out = [], seen = {}, seenId = {};
+  /* المفتاح بالاسم اللي بيتعرض مش الاسم الخام: نفس الماتش ممكن ييجي "برشلونة" من قايمة الموقع
+     و"Barcelona" من ملف البيانات، وكان بيتكرر مرتين. وكمان بالـ eid لو موجود. */
+  const nm = v => normN(dispTeam(v));
+  const k = (h, a, t) => nm(h) + "|" + nm(a) + "|" + String(t || "").slice(0, 10);
+  const take = (m, i) => {
+    if (m.eid){
+      const ek = String(m.eid);
+      if (seenId[ek]) return;
+      seenId[ek] = 1;
+    }
+    const key = k(m.home, m.away, m.time); if (seen[key]) return; seen[key] = 1;
+    out.push({m: m, i: i});
+  };
   (MATCHES || []).forEach((m, i) => {
     if (!m || !m.home || !m.away) return;
     if (!(favSame(team, m.home) || favSame(team, m.away))) return;
-    const key = k(m.home, m.away, m.time); if (seen[key]) return; seen[key] = 1;
-    out.push({m: m, i: i});
+    take(m, i);
   });
   /* ملف البيانات فيه ١٤ يوم لورا، فبناخد منه النتايج القديمة اللي مش في قايمة الموقع */
   const sch = (typeof DF !== "undefined" && Array.isArray(DF.sch)) ? DF.sch : [];
   sch.forEach(x => {
     if (!x || !x.home || !x.away || !x.time) return;
     if (!(favSame(team, x.home) || favSame(team, x.away))) return;
-    const key = k(x.home, x.away, x.time); if (seen[key]) return; seen[key] = 1;
-    out.push({m: x, i: -1});
+    take(x, -1);
   });
   return out;
 }
@@ -3482,16 +3501,21 @@ function openTeam(name){
     if (pos){
       const p = dEl("div", "tppos");
       const pi = dEl("div", "tpn");
-      pi.appendChild(dEl("b", "", String(pos.i)));
       pi.appendChild(dEl("em", "", "المركز"));
+      pi.appendChild(dEl("b", "", arD(pos.i)));
       p.appendChild(pi);
       const box = document.createElement("div");
       box.appendChild(dEl("span", "pt", arLeague(pos.n) || pos.n));
-      box.appendChild(dEl("span", "ps", pos.p + " نقطة من " + pos.pl + " ماتش"));
+      box.appendChild(dEl("span", "ps", arD(pos.p) + " نقطة من " + arD(pos.pl) + " ماتش"));
       p.appendChild(box);
       body.appendChild(p);
     } else if (all.length){
-      body.appendChild(dEl("div", "tppos none", "مفيش جدول ترتيب متاح للبطولة دي"));
+      const p = dEl("div", "tppos plain");
+      const box = document.createElement("div");
+      box.appendChild(dEl("span", "pt", arLeague(mainLg) || mainLg || "البطولة"));
+      box.appendChild(dEl("span", "ps", "مفيش جدول ترتيب للبطولة دي"));
+      p.appendChild(box);
+      body.appendChild(p);
     }
     if (!all.length){
       body.appendChild(dEl("div", "tpe", "مفيش مباريات للفريق ده في بيانات الموقع"));
@@ -3512,6 +3536,32 @@ function openTeam(name){
     };
     sec("الماتشات الجاية", next, "مفيش مباريات جاية للفريق ده في البيانات");
     sec("آخر النتايج", res, "مفيش نتايج سابقة للفريق ده في البيانات");
+    try {
+      const scAll = (typeof DF !== "undefined" && DF.sc) ? DF.sc : null;
+      if (scAll){
+        const list = scAll[mainLg] || null;
+        if (!list){
+          body.appendChild(dEl("div", "tpe", "هدافين البطولة مش متاحين للبطولة دي"));
+        } else {
+          const mine = list.filter(x => x && sameTeam(raw, x.t)).sort((a, b) => (b.g || 0) - (a.g || 0)).slice(0, 3);
+          if (mine.length){
+            const s3 = dEl("div", "tpsec");
+            const h4 = dEl("h4", "", "هدافين الفريق");
+            h4.appendChild(dEl("span", "cn", arD(mine.length)));
+            s3.appendChild(h4);
+            const wrap = dEl("div", "tsc");
+            mine.forEach(x => {
+              const r = dEl("div", "tsr");
+              r.appendChild(dEl("span", "pn", String(x.n || "")));
+              r.appendChild(dEl("span", "pg", arD(x.g) + " هدف"));
+              wrap.appendChild(r);
+            });
+            s3.appendChild(wrap);
+            body.appendChild(s3);
+          }
+        }
+      }
+    } catch (e) {}
     if (res.length && res.length < 5) body.appendChild(dEl("div", "tpe", "المتاح في بيانات الموقع: " + tpCount(res.length)));
     s.classList.remove("hide");
   } catch (e) {}
