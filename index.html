@@ -2563,7 +2563,9 @@ try { lvLoad(); } catch (e) {}
 /* ESPN مابيغطيش الدوري المصري وكأس عاصمة مصر، فبنسأل TheSportsDB (livescore) عنهم بس */
 const LV_SDB = {"الدوري المصري": "4829", "كأس عاصمة مصر": "5185"};
 /* أسماء بطولات TheSportsDB بالإنجليزي → الاسم العربي اللي بيظهر في الكارت */
-const LV_SDBR = {"Egypt League Cup":"كأس عاصمة مصر","Egyptian Premier League":"الدوري المصري","Egypt Cup":"كأس مصر","Egypt Super Cup":"كأس السوبر المصري","Saudi King Cup":"كأس الملك","Saudi Pro League":"الدوري السعودي","CAF Champions League":"دوري أبطال أفريقيا","CAF Confederation Cup":"الكونفدرالية الأفريقية","AFC Champions League":"دوري أبطال آسيا النخبة","UEFA Champions League":"دوري أبطال أوروبا","UEFA Europa League":"الدوري الأوروبي","UEFA Europa Conference League":"دوري المؤتمرات الأوروبي","DFB-Pokal":"كأس ألمانيا","Copa del Rey":"كأس إسبانيا","Coppa Italia":"كأس إيطاليا","Coupe de France":"كأس فرنسا","Turkish Cup":"كأس تركيا","FA Cup":"كأس إنجلترا","League Cup":"كأس الرابطة الإنجليزية","Moroccan Botola":"الدوري المغربي","Tunisian Ligue 1":"الدوري التونسي","Algerian Ligue 1":"الدوري الجزائري","FIFA World Cup U17":"كأس العالم تحت ١٧"};
+const LV_SDBR = {"English Premier League":"الدوري الإنجليزي","Spanish La Liga":"الدوري الإسباني","Italian Serie A":"الدوري الإيطالي","German Bundesliga":"الدوري الألماني","French Ligue 1":"الدوري الفرنسي","Turkish Super Lig":"الدوري التركي","Egypt League Cup":"كأس عاصمة مصر","Egyptian Premier League":"الدوري المصري","Egypt Cup":"كأس مصر","Egypt Super Cup":"كأس السوبر المصري","Saudi King Cup":"كأس الملك","Saudi Pro League":"الدوري السعودي","CAF Champions League":"دوري أبطال أفريقيا","CAF Confederation Cup":"الكونفدرالية الأفريقية","AFC Champions League":"دوري أبطال آسيا النخبة","UEFA Champions League":"دوري أبطال أوروبا","UEFA Europa League":"الدوري الأوروبي","UEFA Europa Conference League":"دوري المؤتمرات الأوروبي","DFB-Pokal":"كأس ألمانيا","Copa del Rey":"كأس إسبانيا","Coppa Italia":"كأس إيطاليا","Coupe de France":"كأس فرنسا","Turkish Cup":"كأس تركيا","FA Cup":"كأس إنجلترا","League Cup":"كأس الرابطة الإنجليزية","Moroccan Botola":"الدوري المغربي","Tunisian Ligue 1":"الدوري التونسي","Algerian Ligue 1":"الدوري الجزائري","FIFA World Cup U17":"كأس العالم تحت ١٧"};
+/* معرّفات TheSportsDB للبطولات اللي ESPN بيغطيها: تتخطّى في مسارات TheSportsDB حتى لو اسم البطولة اتكتب بشكل مختلف */
+const LV_SDBG = {"4328":1,"4335":1,"4332":1,"4331":1,"4334":1,"4339":1};
 /* أسماء الأندية المصرية بالإنجليزي زي ما TheSportsDB بيكتبها (نفس قاموس ملف fetch-data) */
 const LV_EGN = {"Abou Qir Fertilizers": "أبو قير للأسمدة", "Al Ittihad Alexandria": "الاتحاد السكندري", "Al-Mokawloon al-Arab": "المقاولون العرب", "Asyut Petroleum": "بترول أسيوط", "Ceramica Cleopatra": "سيراميكا كيلوباترا", "ENPPI": "إنبي", "El Gouna": "الجونة", "Ghazl El Mahalla": "غزل المحلة", "Modern Sport": "مودرن سبورت", "National Bank of Egypt": "البنك الأهلي", "Petrojet": "بتروجيت", "Pyramids": "بيراميدز", "Smouha": "سموحة", "Tala'ea El Gaish": "طلائع الجيش", "Wadi Degla": "وادي دجلة"};
 const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","دوري أبطال أوروبا":"uefa.champions","الدوري السعودي":"ksa.1","الدوري التركي":"tur.1","الدوري الأوروبي":"uefa.europa","دوري المؤتمرات الأوروبي":"uefa.europa.conf","كأس ألمانيا":"ger.dfb_pokal","كأس فرنسا":"fra.coupe_de_france","كأس إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","دوري أبطال آسيا النخبة":"afc.champions","دوري أبطال أفريقيا":"caf.champions","الكونفدرالية الأفريقية":"caf.confed","كأس العالم تحت ١٧":"fifa.world.u17"};
@@ -2574,7 +2576,7 @@ function lvCands(){
     if (!m || m.ended && !m._lv || lvManual(m)) return false;
     const t = new Date(m.time).getTime(); if (isNaN(t)) return false;
     /* البطولات اللي ESPN مابيغطيهاش (المصري وكأس العاصمة) بنفضل نسأل عنها ٧ ساعات بعد البداية عشان النتيجة النهائية توصل */
-    const tail = (LV_SDB[m.league] || !LV_SLUG[m.league]) ? 420 : 200;
+    const tail = m._needFinal ? 30 * 60 : ((LV_SDB[m.league] || !LV_SLUG[m.league]) ? 420 : 200);
     return now >= t - 10 * 6e4 && now <= t + tail * 6e4;
   });
 }
@@ -2585,7 +2587,7 @@ function lvSet(m, u){
   if (!m._lv){ m._lv = 1; m._lvb = {ended: m.ended}; }
   const sameSc = String(m.scoreHome) === String(u.sh) && String(m.scoreAway) === String(u.sa);
   if (!sameSc){ m.scoreHome = u.sh; m.scoreAway = u.sa; ch = true; }
-  if (u.state === "post"){ if (!m.ended){ m.ended = true; ch = true; } if (m._live){ m._live = false; ch = true; } }
+  if (u.state === "post"){ if (!m.ended){ m.ended = true; ch = true; } if (m._live){ m._live = false; ch = true; } if (m._needFinal) delete m._needFinal; }
   else {
     if (!m._live){ m._live = true; ch = true; }
     /* آخر لحظة المصدر نفسه ردّ فيها (حتى لو من غير دقيقة): العدّ المحلي مابيعدّيهاش */
@@ -2712,6 +2714,13 @@ async function lvLsGet(){
   try { const r2 = await fetch("https://r.jina.ai/" + u, {cache: "no-store"}); if (r2.ok){ const tx = await r2.text(); const i = tx.indexOf("{"); if (i >= 0){ const j2 = JSON.parse(tx.slice(i)); if (j2 && j2.Stages) return j2; } } } catch (e) {}
   return null;
 }
+/* نتائج يوم كامل من LiveScore عبر نفس الووركر — بيلقط النتيجة النهائية للماتشات المصرية اللي خرجت من اللايف */
+async function lvLsGetDate(dk){
+  const u = "https://prod-cdn-mev-api.livescore.com/v1/api/app/date/soccer/" + dk + "/0?locale=en";
+  try { const r = await fetch(STREAM_PROXY + "/?u=" + encodeURIComponent(u), {cache: "no-store"}); if (r.ok){ const j = await r.json(); if (j && j.Stages) return j; } } catch (e) {}
+  try { const r2 = await fetch("https://r.jina.ai/" + u, {cache: "no-store"}); if (r2.ok){ const tx = await r2.text(); const i = tx.indexOf("{"); if (i >= 0){ const j2 = JSON.parse(tx.slice(i)); if (j2 && j2.Stages) return j2; } } } catch (e) {}
+  return null;
+}
 async function lvTick(){
   if (LV.busy || DF.off || DEMO || dfAdminOpen()) return;
   if (document.hidden){
@@ -2760,6 +2769,37 @@ async function lvTick(){
         }
       } catch (e) {}
     }
+    /* ===== LiveScore نتائج اليوم: ماتشات مصرية متعلّمة _needFinal — النتيجة النهائية بتتجاب من صفحة اليوم حتى لو الماتش خرج من اللايف ===== */
+    try {
+      const needD = {};
+      cs.forEach(m => { if (m._needFinal && LV_SDB[m.league]){ const tn = new Date(m.time).getTime(); if (!isNaN(tn)){ try { needD[fxCairo(tn).slice(0, 10).replace(/-/g, "")] = 1; } catch (x) {} } } });
+      LV.lsDt = LV.lsDt || {};
+      const aeD = n => LV_EGN[n] || ar(n);
+      for (const dk of Object.keys(needD)){
+        if (Date.now() - (LV.lsDt[dk] || 0) < 10 * 6e4) continue;
+        LV.lsDt[dk] = Date.now();
+        const jD = await lvLsGetDate(dk);
+        for (const stg of (jD && jD.Stages) || []){
+          try {
+            if (String(stg.Cnm || "") !== "Egypt") continue;
+            const snmD = String(stg.Snm || "");
+            const lgD = /^Premier League/i.test(snmD) ? "الدوري المصري" : (/^League Cup/i.test(snmD) ? "كأس عاصمة مصر" : "");
+            if (!lgD) continue;
+            for (const e of (stg.Events || [])){
+              try {
+                if (!/^(FT|AET|PEN)/i.test(String(e.Eps || ""))) continue;
+                const shD = parseInt(e.Tr1, 10), saD = parseInt(e.Tr2, 10);
+                if (isNaN(shD) || isNaN(saD)) continue;
+                const hnD = aeD((e.T1 && e.T1[0] && e.T1[0].Nm) || ""), anD = aeD((e.T2 && e.T2[0] && e.T2[0].Nm) || "");
+                let tD = Date.now();
+                try { const esd = String(e.Esd || ""); if (/^\d{14}$/.test(esd)){ tD = Date.UTC(+esd.slice(0, 4), +esd.slice(4, 6) - 1, +esd.slice(6, 8), +esd.slice(8, 10), +esd.slice(10, 12), +esd.slice(12, 14)); } } catch (x) {}
+                if (lvIngest({h: normN(hnD), a: normN(anD), t: tD, sh: shD, sa: saD, state: "post", min: "", at: Date.now(), lg: lgD, eid: String(e.Eid || "")})) changed = true;
+              } catch (x) {}
+            }
+          } catch (x) {}
+        }
+      }
+    } catch (e) {}
     /* ===== TheSportsDB احتياطي: بيشتغل لو LiveScore فشل، أو في بطولة ESPN مابيغطيهاش ومش مصرية. مفيش توقف 3 دقايق — لو فشل بنحاول اللفة اللي بعدها على طول. ===== */
     if (cs.some(m => (LV_SDB[m.league] && !lsOk) || (!LV_SDB[m.league] && !LV_SLUG[m.league]))){
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
@@ -2773,6 +2813,7 @@ async function lvTick(){
           if (!e) continue;
           const lgAr = LV_SDBR[String(e.strLeague || "").trim()] || (ids.indexOf(String(e.idLeague)) >= 0 ? (Object.keys(LV_SDB).find(x => LV_SDB[x] === String(e.idLeague)) || "") : "");
           if (lgAr && LV_SLUG[lgAr]) continue;   /* البطولة دي ESPN بيغطيها = ESPN هو المصدر */
+          if (LV_SDBG[String(e.idLeague)]) continue;
           const sh = parseInt(e.intHomeScore, 10), sa = parseInt(e.intAwayScore, 10); if (isNaN(sh) || isNaN(sa)) continue;
           const stt = String(e.strStatus || "").toUpperCase();
           if (!stt || stt === "NS" || /^(PST|CANC|ABD|SUSP|TBD|AWD|WO)/.test(stt)) continue;
@@ -2807,6 +2848,7 @@ async function lvTick(){
               if (!e) continue;
               const lgAr2 = LV_SDBR[String(e.strLeague || "").trim()] || (Object.keys(LV_SDB).find(x => LV_SDB[x] === String(e.idLeague)) || "");
               if (lgAr2 && LV_SLUG[lgAr2]) continue;
+              if (LV_SDBG[String(e.idLeague)]) continue;
               const sh2 = parseInt(e.intHomeScore, 10), sa2 = parseInt(e.intAwayScore, 10); if (isNaN(sh2) || isNaN(sa2)) continue;
               const stt2 = String(e.strStatus || "").toUpperCase();
               if (!stt2 || stt2 === "NS" || /^(PST|CANC|ABD|SUSP|TBD|AWD|WO)/.test(stt2)) continue;
@@ -4756,7 +4798,7 @@ function mcMid(m, st, note){
   const pill = document.createElement("span"); pill.className = "mc-pill";
   let soon = null;
   if (st === "ended"){
-    big.textContent = score || "0 - 0"; big.classList.add("rs");
+    big.textContent = score || "\u2014"; big.classList.add("rs");
     pill.classList.add("end"); pill.textContent = "انتهت المباراة";
   } else if (isLive(m) || m._live){
     big.textContent = score || "0 - 0"; big.classList.add("rs");
@@ -5091,7 +5133,7 @@ function slSlide(m, i){
   const mid = document.createElement("div"); mid.className = "sl-mid";
   const tm = document.createElement("div"); tm.className = "sl-time";
   if (cd){ const t = new Date(m.time).getTime(); tm.classList.add("cdn"); tm.dataset.t = t; tm.textContent = cdText(t - Date.now()); }
-  else if (done || live){ tm.classList.add("rs"); tm.textContent = score || "0 - 0"; }
+  else if (done || live){ tm.classList.add("rs"); tm.textContent = score || (done ? "\u2014" : "0 - 0"); }
   else tm.textContent = mcTime(m);
   const can = (stateOf(m) === "open" && !noteOf(m)) || (cd && hasSrc(m));
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "sl-btn";
@@ -5216,10 +5258,10 @@ function slSync(){
   const rows = (homeOn && SETTINGS.sliderOn !== false && !bcKey()) ? slList() : [];
   const sig = rows.map(r => [r.i, r.m.home, r.m.away, r.m.homeLogo, r.m.awayLogo, r.m.league, r.m.time, stateOf(r.m), r.m.scoreHome, r.m.scoreAway, isLive(r.m) ? 1 : 0, isCountdown(r.m) ? 1 : 0, noteOf(r.m), hasSrc(r.m) ? 1 : 0, hasInfo(r.m) ? 1 : 0].join("~")).join("|");
   sec.classList.toggle("hide", !rows.length);
-  if (sig === slSig && (sec.firstChild || !rows.length)) return;
+  if (!rows.length){ slSig = ""; if (sec.firstChild) sec.innerHTML = ""; return; }   /* اللفة الفاضية تمسح الشرائح القديمة حتى لو الـ sig فاضي */
+  if (sig === slSig && sec.firstChild) return;
   slSig = sig;
   slAuto(false);
-  if (!rows.length){ sec.innerHTML = ""; return; }
   slBuild(rows);
   if (!slFirst){ slFirst = 1; const f = rows.findIndex(r => isLive(r.m)); const g = f >= 0 ? f : rows.findIndex(r => stateOf(r.m) !== "ended"); slIdx = g >= 0 ? g : 0; }
   if (slIdx >= rows.length) slIdx = 0;
@@ -8105,8 +8147,11 @@ async function initFirebase(){
   fbDb.doc("site/matches").onSnapshot(snap => {
     const d = snap.exists ? snap.data() : null;
     MATCHES = d && Array.isArray(d.list) ? d.list.map(skHealLive) : [];
+    /* ماتش بدأ ونتيجته فاضية (المصدر ماوصلش أو اتخزن غلط) = نعلّمه يتسأل عن نتيجته لفترة أطول */
+    try { const nw0 = Date.now(); MATCHES.forEach(m => { if (m && !m._needFinal && !m.ended && dfEmpty(m.scoreHome) && dfEmpty(m.scoreAway)){ const tt0 = new Date(m.time).getTime(); if (!isNaN(tt0) && nw0 >= tt0) m._needFinal = 1; } }); } catch (e) {}
     try { dfApply(); lvReapply(); } catch (e) {}
     render();
+    try { slSync(); } catch (e) {}
     if (!$("#admin").classList.contains("hide") && !editingBusy()){ if (pruneOld()) aSave(); else aList(); }
   }, () => loadJsonFallback());
   fbDb.doc("site/settings").onSnapshot(snap => { if (snap.exists) mergeSettings(snap.data()); }, () => {});
@@ -8180,13 +8225,15 @@ async function ensureAuth(){
 /* تنضيف قبل النشر: حقول اللايف المؤقتة (_lv/_shown/نتيجة المصدر) ما تتخزنش في Firestore — تخزينها بيحظر تحديث النتيجة من المصدر */
 function skCleanPub(m){
   if (!m || typeof m !== "object") return m;
-  if (m._lv){ m.scoreHome = null; m.scoreAway = null; if (m._lvb && m._lvb.ended === undefined) delete m.ended; }
+  if (m._lv && !(m.ended === true && Number.isInteger(m.scoreHome) && Number.isInteger(m.scoreAway))){ m.scoreHome = null; m.scoreAway = null; delete m.ended; }
   ["_lv","_lvb","_lvk","_live","_min","_minAt","_pollAt","_htAt","_shown"].forEach(k => { delete m[k]; });
   return m;
 }
 /* إصلاح ذاتي: مباراة متخزنة بحقول لايف مؤقتة (من نشر قديم) = نتيجتها اتجمّدت غلط — نفضّي النتيجة ونرجّع ended لما قبل اللايف، والمصدر يحدّثها خلال دقيقة */
 function skHealLive(m){
   if (!m || typeof m !== "object") return m;
+  /* مباراة متخزنة «منتهية» من غير نتيجة = نشر اتكتب أثناء اللايف غلط: نرجّعها غير منتهية ونعلّمها تتسأل عن نتيجتها */
+  if (m.ended === true && (dfEmpty(m.scoreHome) || dfEmpty(m.scoreAway))){ delete m.ended; m._needFinal = 1; }
   if (m._lv === undefined && m._lvb === undefined && m._shown === undefined && m._live === undefined && m._min === undefined) return m;
   m.scoreHome = null; m.scoreAway = null;
   if (m._lvb && m._lvb.ended !== undefined) m.ended = m._lvb.ended; else delete m.ended;
