@@ -8003,7 +8003,7 @@ async function pingUrl(raw){
   } catch (e) { return ac.signal.aborted ? "bad" : "unk"; }
   finally { clearTimeout(tm); try { ac.abort(); } catch (e) {} }
 }
-function aList(){
+function aListRaw(){
   $("#acnt").textContent = MATCHES.length;
   const box = $("#alist");
   const oldRow = box.querySelector(".dayrow"), keepScroll = oldRow ? oldRow.scrollLeft : null;
@@ -8012,9 +8012,16 @@ function aList(){
   box.innerHTML = "";
   if (!MATCHES.length){ box.innerHTML = '<p class="note">لا توجد مباريات بعد</p>'; box.style.minHeight = ""; return; }
   const seenA = {};
-  const dkeyA = m => m.eid ? ("id:" + m.eid) : ((m.homeLogo && m.awayLogo) ? ("c:" + String(m.homeLogo).trim() + "|" + String(m.awayLogo).trim() + "|" + String(m.time || "").slice(0, 10)) : ("n:" + normN(m.home) + "|" + normN(m.away) + "|" + String(m.time || "").slice(0, 10)));
+  /* أكتر من مفتاح لكل مباراة: الـ id، والشعارين، والاسمين + اليوم — أي واحد فيهم بيطابق يبقى نفس الماتش */
+  const keysA = m => {
+    const out = [], day = String(m.time || "").slice(0, 10);
+    if (m.eid) out.push("id:" + m.eid);
+    if (m.homeLogo && m.awayLogo) out.push("c:" + String(m.homeLogo).trim() + "|" + String(m.awayLogo).trim() + "|" + day);
+    out.push("n:" + normN(m.home) + "|" + normN(m.away) + "|" + day);
+    return out;
+  };
   const sorted = MATCHES.map((m, i) => ({m, i}))
-    .filter(r => { const k = dkeyA(r.m); if (seenA[k]) return false; seenA[k] = 1; return true; })
+    .filter(r => { const ks = keysA(r.m); if (ks.some(k => seenA[k])) return false; ks.forEach(k => { seenA[k] = 1; }); return true; })
     .sort((a, b) => new Date(a.m.time) - new Date(b.m.time));
   const tk = dayKey(Date.now()), tmk = dayKey(Date.now() + 864e5);
   const allKeys = [...new Set(sorted.map(r => dayKey(r.m.time)))];
@@ -8056,6 +8063,7 @@ function aList(){
     requestAnimationFrame(() => centerIn(row, onBtn, smooth));
   }
   sorted.forEach(({m, i}) => {
+    const bd = bodies[dayKey(m.time)]; if (!bd) return;   /* يوم قديم مش معروض: مايتعرضش ومايكسرش القايمة */
     const st = stateOf(m), note = noteOf(m);
     const d = document.createElement("div");
     d.className = "mcard fxc" + (st === "ended" ? " end" : (isLive(m) ? " islive" : " soon"));
@@ -8098,8 +8106,15 @@ function aList(){
       if (!armed){ armed = true; rm.textContent = "تأكيد الحذف؟"; setTimeout(() => { armed = false; rm.textContent = "حذف"; }, 3000); return; }
       MATCHES.splice(i, 1); aSave(); aReset();
     };
-    bodies[dayKey(m.time)].appendChild(d);
+    bd.appendChild(d);
   });
+}
+function aList(){
+  try { aListRaw(); }
+  catch (e) {
+    try { const b = document.getElementById("alist"); if (b) b.innerHTML = '<p class="note" style="padding:12px">تعذّر عرض المباريات: ' + String((e && e.message) || e) + '</p>'; } catch (e2) {}
+    try { console.error("aList", e); } catch (e3) {}
+  }
 }
 
 $("#adl").onclick = () => {
