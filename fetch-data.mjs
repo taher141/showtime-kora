@@ -1056,7 +1056,8 @@ function dedupeCompetitions(comps) {
   for (const k of Object.keys(comps)) {
     const keep = [];
     for (const m of comps[k]) {
-      const key = m.eid ? ("id:" + m.eid) : ("n:" + nm(m.home) + "|" + nm(m.away) + "|" + String(m.time || "").slice(0, 10));
+      const crest = (m.homeLogo && m.awayLogo) ? (String(m.homeLogo).trim() + "|" + String(m.awayLogo).trim()) : "";
+      const key = m.eid ? ("id:" + m.eid) : (crest ? ("c:" + crest + "|" + String(m.time || "").slice(0, 10)) : ("n:" + nm(m.home) + "|" + nm(m.away) + "|" + String(m.time || "").slice(0, 10)));
       const prev = seen.get(key);
       if (prev) {
         dropped[k] = (dropped[k] || 0) + 1;
