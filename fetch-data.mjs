@@ -313,6 +313,192 @@ const AR_TEAMS = {
   "Erzurum BB": "أرضروم سبور",  // REVIEW
   "Çorum FK": "تشوروم سبور",  // REVIEW
 };
+/* أسماء إضافية بالعربي من قواميس الصفحة (نفس شكل AR_TEAMS) */
+const NAME_EXTRA = {
+  "AEK Athens": "آيك أثينا",
+  "AS Roma": "روما",
+  "Abha": "أبها",
+  "Ajax": "اياكس",
+  "Al Diriyah": "الدرعية",
+  "Al Shabab": "الشباب",
+  "Al-Ahli": "الأهلي السعودي",
+  "Al-Ettifaq": "الاتفاق",
+  "Al-Faisaly": "الفيصلي",
+  "Al-Fateh": "الفتح",
+  "Al-Fayha": "الفيحاء",
+  "Al-Hazem": "الحزم",
+  "Al-Hilal": "الهلال",
+  "Al-Ittihad": "الاتحاد",
+  "Al-Khaleej": "الخليج",
+  "Al-Kholood": "الخلود",
+  "Al-Najma": "النجمة",
+  "Al-Nassr": "النصر",
+  "Al-Okhdood": "الأخدود",
+  "Al-Orobah": "العروبة",
+  "Al-Qadsiah": "القادسية",
+  "Al-Raed": "الرائد",
+  "Al-Riyadh": "الرياض",
+  "Al-Taawoun": "التعاون",
+  "Alanyaspor": "ألانيا سبور",
+  "Alaves": "ألافيس",
+  "Almeria": "ألميريا",
+  "Amed": "آمد",
+  "Angers": "أنجيه",
+  "Anglet Genets": "أنجليه جنيتس",
+  "Angouleme": "أنغوليم",
+  "Antalyaspor": "أنطاليا سبور",
+  "Arsenal": "أرسنال",
+  "Aston Villa": "أستون فيلا",
+  "Athletic Bilbao": "أتلتيك بلباو",
+  "Atletico Madrid": "أتلتيكو مدريد",
+  "Augsburg": "أوغسبورغ",
+  "Auxerre": "أوكسير",
+  "Baladeyet El Mahalla": "بلديهالمحله",
+  "Barcelona": "برشلونة",
+  "Biesheim": "بيسهايم",
+  "Bodo Glimt": "بودو غليمت",
+  "Bodrumspor": "بودروم سبور",
+  "Bologna": "بولونيا",
+  "Borussia Monchengladbach": "بوروسيا مونشنغلادباخ",
+  "Bournemouth": "بورنموث",
+  "Brentford": "برينتفورد",
+  "Brest": "بريست",
+  "Brighton": "برايتون",
+  "Burnley": "بيرنلي",
+  "Cagliari": "كالياري",
+  "Caykur Rizespor": "ريزه سبور",
+  "Chassieu Declines FC": "شاسيو ديكلين",
+  "Chelsea": "تشيلسي",
+  "Club Brugge": "كلوب بروج",
+  "Coventry City": "كوفنتري سيتي",
+  "Damac": "ضمك",
+  "Darmstadt 98": "دارمشتات98",
+  "Deportivo La Coruna": "ديبورتيفو لاكورونيا",
+  "ESA Linas-Montlhery": "إي إس إيه لينا مونثليري",
+  "El Sekka El Hadid": "السكهالحديد",
+  "Espanyol": "إسبانيول",
+  "Esperance": "الترجي",
+  "Everton": "إيفرتون",
+  "Eyupspor": "أيوب سبور",
+  "FC Koln": "كولن",
+  "FC Limonest": "ليمونست",
+  "Fatih Karagumruk": "فاتح كراغمروك",
+  "Fenerbahce": "فنربخشة",
+  "Feyenoord": "فينورد",
+  "Fiorentina": "فيورنتينا",
+  "Freiburg": "فرايبورغ",
+  "Frejus": "فريجوس",
+  "Frosinone": "فروزينوني",
+  "Fulham": "فولهام",
+  "Galatasaray": "غلطة سراي",
+  "Gaziantep FK": "غازي عنتاب",
+  "Genclerbirligi": "جنجلربيرليغي",
+  "Goztepe": "غوزتبه",
+  "Hamburger SV": "هامبورغ",
+  "Hannover 96": "هانوفر",
+  "Hapoel Beer Sheva": "هابويل بئر السبع",
+  "Haras El Hodoud": "حرسالحدود",
+  "Hauts Lyonnais": "أو ليونيه",
+  "Heidenheim": "هايدنهايم",
+  "Hellas Verona": "هيلاس فيرونا",
+  "Hoffenheim": "هوفنهايم",
+  "Hull City": "هال سيتي",
+  "Inter Milan": "إنتر ميلان",
+  "Ipswich Town": "إيبسويتش تاون",
+  "Ismaily": "الاسماعيلي",
+  "Istanbul Basaksehir": "باشاك شهير",
+  "Karabukspor": "كارابوكسبور",
+  "Kasimpasa": "قاسم باشا",
+  "Kayserispor": "قيصري سبور",
+  "Kocaelispor": "كوجالي سبور",
+  "Konyaspor": "قونيا سبور",
+  "LASK Linz": "لاسك لينز",
+  "La Tamponnaise": "لا تامبونيز",
+  "Lazio": "لاتسيو",
+  "Le Havre": "لوهافر",
+  "Lecce": "ليتشي",
+  "Leeds United": "ليدز يونايتد",
+  "Leicester City": "ليستر سيتي",
+  "Les Ulis": "ليه أولي",
+  "Lille": "ليل",
+  "Liverpool": "ليفربول",
+  "Lorient": "لوريان",
+  "Maghreb de Fes": "المغرب الفاسي",
+  "Mainz": "ماينز",
+  "Malaga": "ملقا",
+  "Manchester City": "مانشستر سيتي",
+  "Manchester United": "مانشستر يونايتد",
+  "Metz": "ميتز",
+  "Millwall": "ميلوول",
+  "Monaco": "موناكو",
+  "Monza": "مونزا",
+  "NEOM": "نيوم",
+  "Nantes": "نانت",
+  "Napoli": "نابولي",
+  "Newcastle": "نيوكاسل",
+  "Newcastle United": "نيوكاسل يونايتد",
+  "Nottingham Forest": "نوتنغهام فورست",
+  "Nueillaubiers": "نويلوبيه",
+  "OGC Nice": "نيس",
+  "Oberlauterbach": "أوبرلاوترباخ",
+  "PSV Eindhoven": "آيندهوفن",
+  "Paderborn": "بادربورن",
+  "Palermo": "باليرمو",
+  "Paris FC": "باريس إف سي",
+  "Paris Saint-Germain": "باريس سان جيرمان",
+  "Parma": "بارما",
+  "Pisa": "بيزا",
+  "Porto": "بورتو",
+  "Primeiro de Agosto": "بريميرو دي أغوستو",
+  "RC Lens": "لانس",
+  "Racing Besancon": "راسينغ بيزانسون",
+  "Racing Chambery": "راسينغ شامبيري",
+  "Racing de Santander": "راسينغ سانتاندير",
+  "Raja": "الرجاء",
+  "Rangers": "رينجرز",
+  "Real Madrid": "ريال مدريد",
+  "Real Oviedo": "ريال أوفييدو",
+  "Reims": "ريمس",
+  "Rennes": "رين",
+  "Rochefort FC": "روشفور",
+  "Roma": "روما",
+  "SV Elversberg": "إلفرسبيرغ",
+  "Sabah FK": "صباح",
+  "Saint-Die Kellermann": "سان دييه كيلرمان",
+  "Saint-Etienne": "سانت إتيان",
+  "Samsunspor": "سامسون سبور",
+  "Schalke 04": "شالكه",
+  "Shakhtar Donetsk": "شاختار دونيتسك",
+  "Sivasspor": "سيفاس سبور",
+  "Slavia Prague": "سلافيا براغ",
+  "Slovan Bratislava": "سلوفان براتيسلافا",
+  "Sochaux": "سوشو",
+  "Southampton": "ساوثهامبتون",
+  "Sporting CP": "سبورتينغ لشبونة",
+  "St Paul en Jarez": "سان بول أون جارير",
+  "St. Pauli": "سانت باولي",
+  "Stade Bordelais": "ستاد بوردولي",
+  "Strasbourg": "ستراسبورغ",
+  "Talange": "تالانج",
+  "Torino": "تورينو",
+  "Tottenham": "توتنهام",
+  "Toulouse": "تولوز",
+  "Troyes": "تروا",
+  "US Marseille Endoume": "مرسيليا إندوم",
+  "Udinese": "أودينيزي",
+  "Union Berlin": "يونيون برلين",
+  "Venezia": "فينيسيا",
+  "VfL Wolfsburg": "فولفسبورغ",
+  "Viking FK": "فايكنغ",
+  "Werder Bremen": "فيردر بريمن",
+  "West Ham": "وستهام",
+  "West Ham United": "وست هام يونايتد",
+  "Wolverhampton Wanderers": "وولفرهامبتون",
+  "Wydad": "الوداد"
+};
+const AR_ALL = Object.assign({}, AR_TEAMS, NAME_EXTRA);
+const AR_INV = (() => { const o = {}; Object.keys(AR_ALL).forEach(e => { const a = AR_ALL[e]; if (e && a && !o[a]) o[a] = e; }); return o; })();
+
 
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -715,7 +901,8 @@ function formatSchedule(updated, competitions, scorers) {
   const sc = scorers || {};
   const scBlocks = Object.keys(sc).map(k => "    " + JSON.stringify(k) + ": " + (sc[k] ? JSON.stringify(sc[k]) : "null"));
   return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "competitions": {\n' +
-    blocks.join(",\n") + '\n  },\n  "sc": {\n' + scBlocks.join(",\n") + "\n  }\n}\n";
+    blocks.join(",\n") + '\n  },\n  "sc": {\n' + scBlocks.join(",\n") + "\n  },\n" +
+    '  "names": ' + JSON.stringify({ ar: AR_ALL, en: AR_INV }) + "\n}\n";
 }
 
 function formatStandings(updated, tables) {
@@ -861,6 +1048,30 @@ async function scorersFor(comp) {
   return out.length ? out : null;
 }
 
+/* مباراة واحدة لكل ماتش حقيقي: بالـ eid لو موجود، وإلا بالاسمين + اليوم. بيشتغل جوه البطولة وبين البطولات. */
+function dedupeCompetitions(comps) {
+  const seen = new Map(), dropped = {};
+  const nm = v => String(v || "").trim().toLowerCase()
+    .replace(/[\u064B-\u065F]/g, "").replace(/[أإآ]/g, "ا").replace(/\s+/g, " ");
+  for (const k of Object.keys(comps)) {
+    const keep = [];
+    for (const m of comps[k]) {
+      const key = m.eid ? ("id:" + m.eid) : ("n:" + nm(m.home) + "|" + nm(m.away) + "|" + String(m.time || "").slice(0, 10));
+      const prev = seen.get(key);
+      if (prev) {
+        dropped[k] = (dropped[k] || 0) + 1;
+        /* نحتفظ بالنسخة اللي فيها نتيجة */
+        if (m.ended && !prev.ended) { prev.ended = true; prev.scoreHome = m.scoreHome; prev.scoreAway = m.scoreAway; if (!prev.eid && m.eid) { prev.eid = m.eid; prev.eslug = m.eslug; } }
+        continue;
+      }
+      seen.set(key, m);
+      keep.push(m);
+    }
+    comps[k] = keep;
+  }
+  return dropped;
+}
+
 async function main() {
   const now = Date.now();
   const fromDay = cairoDay(now - DAYS_BACK * 864e5);
@@ -927,6 +1138,10 @@ async function main() {
     }
     await sleep(PAUSE);
   }
+
+  const droppedDup = dedupeCompetitions(competitions);
+  const dupTotal = Object.values(droppedDup).reduce((n, x) => n + x, 0);
+  console.log(`\nتكرار اتشال: ${dupTotal}` + (dupTotal ? " — " + Object.keys(droppedDup).map(k => k + ": " + droppedDup[k]).join("، ") : ""));
 
   // هدافين كل بطولة (لملف البيانات، مش للصفحة الرئيسية)
   const scorers = {};
