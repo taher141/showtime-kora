@@ -1035,12 +1035,92 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spful:hover{opacity:1;background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spful:active{transform:scale(.92)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spview{border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78))}
+
+/* ===== شريط التحكم الموحّد داخل المشغّل ===== */
+:is(#player,#atp,#tvp,#bcp,.np) .spctl{position:absolute;left:0;right:0;bottom:0;z-index:34;padding:0 10px 9px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl.on{opacity:1;transform:none;pointer-events:auto}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06);cursor:pointer;touch-action:none}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p::before{content:"";position:absolute;inset:-11px 0}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-f{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#0b8bfb,#22d3ee);box-shadow:0 0 10px rgba(11,139,251,.55)}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-k{position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.7);opacity:0;transition:opacity .15s}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p:hover .spc-k,:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p.act .spc-k{opacity:1}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p.live{cursor:default}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p.live .spc-f{width:100%;opacity:.3;animation:spcLive 2.4s ease-in-out infinite}
+@keyframes spcLive{0%,100%{opacity:.14}50%{opacity:.45}}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-r{display:flex;align-items:center;gap:5px;direction:rtl;padding:4px 5px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(20,30,46,.82),rgba(7,13,23,.9));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09)}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b{flex:none;width:33px;height:33px;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#dce8f8;padding:0;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:19px;height:19px;display:block}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b:hover{background:rgba(255,255,255,.09);color:#fff}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b:active{transform:scale(.9)}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b.off{color:#8fa6c4}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:37px;height:37px;border-radius:11px;background:linear-gradient(145deg,#0b8bfb,#0a6fd0);color:#fff;box-shadow:0 4px 14px rgba(11,139,251,.42),inset 0 1px 0 rgba(255,255,255,.28)}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-play:hover{background:linear-gradient(145deg,#1a97ff,#0a6fd0);color:#fff}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-fs{background:linear-gradient(145deg,rgba(11,139,251,.34),rgba(8,13,22,.8));border:1px solid rgba(11,139,251,.55);color:#fff}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-fs:hover{background:linear-gradient(145deg,#0b8bfb,#0a6fd0);border-color:#0b8bfb}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-t{flex:none;font-size:11.5px;font-weight:800;color:#b9cbe2;font-variant-numeric:tabular-nums;padding:0 3px;white-space:nowrap;line-height:1;direction:ltr;unicode-bidi:isolate}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-t b{color:#fff;font-weight:900}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-lv{display:inline-flex;align-items:center;gap:4px;color:#ff8798;font-weight:900;letter-spacing:.2px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-lv i{width:6px;height:6px;border-radius:50%;background:#ff3b57;box-shadow:0 0 8px #ff3b57;animation:spcDot 1.6s infinite}
+@keyframes spcDot{0%,100%{opacity:1}50%{opacity:.22}}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-sp{flex:1 1 auto;min-width:2px}
+/* الصفحة المضمّنة: أزرار صغيرة في الركن — مش شريط كامل عشان ما يغطّيش أزرار المشغّل اللي جوه الإطار */
+:is(#player,#atp,#tvp,#bcp,.np) .spctl[data-kind="page"]{left:10px;right:auto;bottom:10px;width:auto;padding:0;transform:none;opacity:1;pointer-events:auto}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl[data-kind="page"] .spc-r{gap:3px;padding:3px;border-radius:12px}
+:is(#player,#atp,#tvp,#bcp,.np).sp .sptop{position:absolute;top:10px;right:10px;left:auto;z-index:32;display:flex;align-items:center;gap:6px;direction:rtl}
+:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spq,:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spview,:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spful{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important}
+:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spq{display:flex;opacity:.97}
+:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spview{flex:none}
+:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spful{width:34px;height:34px;border-radius:12px;flex:none;opacity:1}
+:is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spful svg{width:18px;height:18px}
+/* الشريط بقى أصغر، و«ممتد» و«تكبير» جواه على اليمين قبل زرار التشغيل */
+:is(#player,#atp,#tvp,#bcp,.np) .spctl{padding:0 8px 7px;gap:5px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p{height:5px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:4px;padding:3px 4px;border-radius:12px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:28px;height:28px;border-radius:9px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:17px;height:17px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:31px;height:31px;border-radius:9px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:10.5px;padding:0 2px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spview{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;height:26px;padding:0 8px 0 6px;gap:5px;font-size:11px;border-radius:9px;opacity:.95;cursor:pointer;touch-action:auto;flex:none;transform:none}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spview svg{width:14px;height:14px}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spview.dim{opacity:.95}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spful{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:28px;height:28px;border-radius:9px;flex:none;opacity:1;transform:none}
+:is(#player,#atp,#tvp,#bcp,.np) .spctl .spful svg{width:16px;height:16px}
+/* موبايل فقط: زرار الجودة والشريط أصغر شوية (الكمبيوتر زي ما هو) */
+@media(max-width:640px){
+  :is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spq{height:27px;padding:0 8px 0 7px;gap:5px;font-size:11px;border-radius:10px}
+  :is(#player,#atp,#tvp,#bcp,.np).sp .sptop>.spq svg{width:13px;height:13px}
+  :is(#player,#atp,#tvp,#bcp,.np).sp .sptop+.spqrow{gap:4px}
+  :is(#player,#atp,#tvp,#bcp,.np).sp .spqrow>.spqb{height:26px;padding:0 9px;font-size:10.5px;max-width:120px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl{padding:0 6px 6px;gap:4px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-p{height:4px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:3px;padding:2px 3px;border-radius:11px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:24px;height:24px;border-radius:8px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:15px;height:15px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:27px;height:27px;border-radius:8px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:9.5px;padding:0 1px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spview{height:23px;padding:0 7px 0 5px;gap:4px;font-size:10px;border-radius:8px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spview svg{width:12px;height:12px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spful{width:24px;height:24px;border-radius:8px}
+  :is(#player,#atp,#tvp,#bcp,.np) .spctl .spful svg{width:13px;height:13px}
+}
+
 .srvt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .srvt span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--bd);color:var(--muted)}
 .srvt span.ok{border-color:#22c55e;color:#22c55e}
 .srvt span.bad{border-color:#ef4444;color:#ef4444}
 .srvt span.unk{border-color:var(--amb);color:var(--amb)}
 #aTestAll{margin:0 0 10px}
+/* ===== زرار الجودة جوه المشغّل: بيغيّر الجودة من غير ما يخرج من البث ===== */
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq{position:absolute;top:10px;right:10px;z-index:5;height:32px;padding:0 10px 0 9px;display:none;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:1;cursor:pointer;opacity:.94;transition:opacity .15s,background .2s,box-shadow .2s}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq svg{width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq:hover{opacity:1}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spq.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow{position:absolute;z-index:7;top:10px;right:96px;left:auto;height:32px;align-items:center;display:none;gap:5px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow::-webkit-scrollbar{display:none}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqrow.on{display:flex}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqb{flex:none;height:30px;padding:0 11px;display:flex;align-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03)),rgba(18,18,22,.74);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqb.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));border-color:color-mix(in srgb,var(--team) 70%,#fff 10%);box-shadow:0 6px 18px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+:is(#player,#atp,#tvp,#bcp,.np).sp .spqb.bad{opacity:.55;border-color:rgba(239,68,68,.6)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
 :is(#player,#atp,#tvp,#bcp,.np).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
 :is(#player,#atp,#tvp,#bcp,.np).sp .splgs{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -5648,6 +5728,7 @@ function spLgsClean(){
   return out;
 }
 const SP_FS_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+const SP_Q_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="8" cy="18" r="2" fill="currentColor" stroke="none"/></svg>';
 
 
 /* ===== كشف مستطيل الفيديو من لقطة الشاشة (تقريبي): يلاقي أكبر كتلة "مختلفة عن خلفية الصفحة" بشكل مستطيل ونسبته قريبة من 16:9 ===== */
@@ -5770,11 +5851,179 @@ function SmartPlayer(root, o){
     '<div class="spst"><div class="spx"></div></div>' +
     '<div class="spov"></div><div class="splgs"></div>' +
     '<div class="spsel"><div class="spbox"><b class="spl1">▶ ابدأ من هنا</b><b class="spl2">انتهي هنا ◀</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i><i data-h="tm"></i><i data-h="bm"></i><i data-h="ml"></i><i data-h="mr"></i><i data-h="mv">✥</i></div></div>' +
-    '<button type="button" class="spful" title="ملء الشاشة" aria-label="ملء الشاشة">' + SP_FS_ICON + '</button>' +
-    '<button type="button" class="spview" aria-label="شكل الصورة">' + SP_FS_ICON + '<span></span></button>' +
+    '<div class="sptop">' +
+      '<button type="button" class="spq" title="الجودة" aria-label="الجودة">' + SP_Q_ICON + '<span>الجودة</span></button>' +
+      '<button type="button" class="spview" aria-label="شكل الصورة">' + SP_STRETCH_ICON + '<span></span></button>' +
+      '<button type="button" class="spful" title="ملء الشاشة" aria-label="ملء الشاشة">' + SP_FS_ICON + '</button>' +
+    '</div>' +
+    '<div class="spqrow"></div>' +
     '<div class="spmsg"></div>';
   const fx = root.querySelector(".spx"), sel = root.querySelector(".spsel"), box = root.querySelector(".spbox");
   const vwb = root.querySelector(".spview"), ful = root.querySelector(".spful"), msgEl = root.querySelector(".spmsg"), ov = root.querySelector(".spov"), lgHost = root.querySelector(".splgs");
+  const qbtn = root.querySelector(".spq"), qrow = root.querySelector(".spqrow");
+
+  /* ---------- زرار الجودة جوه المشغّل: تبديل من غير ما تخرج من البث ---------- */
+  const QC = (!admin && o.qc) ? o.qc : null;
+  let qSel = QC ? Math.max(0, (QC.sel | 0)) : 0, qOpen = false, qBusy = false;
+  let qLevels = null;   /* جودات بث HLS نفسه لو الرابط فيه أكتر من جودة */
+  function qItems(){
+    const out = [];
+    if (qLevels && qLevels.length > 1){
+      out.push({ t: "تلقائي", k: "lvl", v: -1 });
+      qLevels.forEach((L, i) => out.push({ t: (L.height ? L.height + "p" : (Math.round((L.bitrate || 0) / 1000) + "k")), k: "lvl", v: i }));
+    }
+    if (QC && QC.items) QC.items.forEach((it, i) => { if (it && it.url) out.push({ t: String(it.n || ("جودة " + (i + 1))), k: "url", v: i, bad: !!it.bad }); });
+    return out;
+  }
+  function qOn(it){
+    if (it.k === "lvl") return hls ? (it.v < 0 ? !!hls.autoLevelEnabled : (!hls.autoLevelEnabled && hls.currentLevel === it.v)) : false;
+    return it.v === qSel;
+  }
+  function qRender(){
+    if (!qbtn || !qrow) return;
+    if (admin){ qbtn.style.display = "none"; qrow.classList.remove("on"); qOpen = false; return; }
+    const items = qItems();
+    if (dead || items.length < 2){ qbtn.style.display = "none"; qrow.classList.remove("on"); qOpen = false; return; }
+    qbtn.style.display = "flex";
+    qPlace();
+    qrow.innerHTML = "";
+    items.forEach(it => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "spqb" + (qOn(it) ? " on" : "") + (it.bad ? " bad" : "");
+      b.textContent = it.t;
+      b.onclick = ev => { ev.stopPropagation(); qPick(it); };
+      qrow.appendChild(b);
+    });
+  }
+  let qTimer = null;
+  /* الصف بيتحط جنب الزرار على نفس السطر، وبيرجع لجوه الزرار أول ما تختار أو بعد 15 ثانية */
+  function qPlace(){
+    if (!qbtn || !qrow) return;
+    const strip = root.querySelector(".sptop");
+    const w = qbtn.offsetWidth || 0, top = strip ? strip.offsetTop : 10;
+    const right = 10 + w + 6;
+    qrow.style.top = top + "px";
+    qrow.style.height = (qbtn.offsetHeight || 32) + "px";
+    qrow.style.right = right + "px";
+    qrow.style.maxWidth = Math.max(96, root.clientWidth - right - 10) + "px";
+  }
+  function qClose(){
+    qOpen = false; clearTimeout(qTimer); qTimer = null;
+    if (qrow) qrow.classList.remove("on");
+    if (qbtn) qbtn.classList.remove("on");
+  }
+  function qShow(){
+    qOpen = true; qPlace(); qRender();
+    if (qrow) qrow.classList.add("on");
+    if (qbtn) qbtn.classList.add("on");
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => qClose(), 15000);
+  }
+  function qPick(it){
+    qClose();
+    if (it.k === "lvl"){
+      if (!hls) return;
+      try { hls.currentLevel = it.v; } catch (e) {}
+      qRender();
+      return;
+    }
+    qSwap(it.v);
+  }
+  /* تبديل المصدر جوه نفس المشغّل: نحمّل الجديد مخفي، وأول ما يشتغل نستبدله في نفس اللحظة،
+     فالصوت وملء الشاشة والقص بيفضلوا زي ما هم */
+  function qSwap(i){
+    if (qBusy || !QC || !QC.items) return;
+    const item = QC.items[i] || {}, url = normUrl(item.url || "");
+    if (!url) return;
+    const s = streamKind(url);
+    const nk = s.k === "iframe" ? "page" : (s.k === "hls" ? "hls" : (s.k === "video" ? "video" : ""));
+    if (!nk){ if (QC.rebuild) QC.rebuild(i); return; }
+    const wasPage = (mode === "page");
+    qBusy = true;
+    const oldEl = fx.firstElementChild, oldV = (oldEl && oldEl.tagName === "VIDEO") ? oldEl : null;
+    const wasMuted = oldV ? (oldV.muted || oldV.volume === 0) : true;
+    const keepT = oldV ? oldV.currentTime : 0;
+    let h2 = null, done = false;
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;inset:0;opacity:0;pointer-events:none;z-index:0;overflow:hidden";
+    const finish = ok => {
+      if (done) return;
+      done = true; clearTimeout(TO);
+      if (!ok){
+        if (h2){ try { h2.destroy(); } catch (e) {} h2 = null; }
+        try { host.remove(); } catch (e) {}
+        qBusy = false;
+        if (QC.onPick){ try { QC.onPick(i, false); } catch (e) {} }
+        qRender();
+        return;
+      }
+      const el = host.firstElementChild;
+      if (hls){ try { hls.destroy(); } catch (e) {} hls = null; }
+      if (oldV){ try { oldV.pause(); oldV.removeAttribute("src"); oldV.load(); } catch (e) {} }
+      fx.innerHTML = "";
+      if (el) fx.appendChild(el);
+      if (h2){ hls = h2; h2 = null; }
+      /* القص بيتغيّر حسب نوع اللي دخل: صفحة ليها قصها بالموقع، وفيديو ليه قص الجودة نفسها */
+      if (nk === "page" && !wasPage){
+        const gc = (SETTINGS.crops && SETTINGS.crops[spHost(s.u)]) || item.crop || null;
+        S = spClean(gc); savedJson = gc ? spSer(S) : ""; cropOn = hasRegion();
+      } else if (nk !== "page" && wasPage){
+        S = spClean(item.crop || null); savedJson = ""; cropOn = hasRegion();
+      }
+      mode = nk;
+      if (nk !== "page" && el){
+        el.muted = wasMuted;
+        if (!wasMuted) el.volume = 1;
+        if (keepT > 0.5 && el.duration && isFinite(el.duration) && keepT < el.duration - 2){ try { el.currentTime = keepT; } catch (e) {} }
+        startPlay(el);
+      }
+      qLevels = (hls && hls.levels && hls.levels.length > 1) ? hls.levels.slice() : null;
+      qSel = i; qBusy = false;
+      if (ctl){ try { ctl.destroy(); } catch (e) {} ctl = null; }
+      attachCtl();
+      apply(); setTimeout(apply, 60);
+      if (QC.onPick){ try { QC.onPick(i, true); } catch (e) {} }
+      qRender();
+    };
+    const TO = setTimeout(() => finish(false), 12000);
+    if (nk === "page"){
+      const f = document.createElement("iframe");
+      f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+      f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+      f.src = toEmbed(s.u);
+      f.onload = () => setTimeout(() => finish(true), 120);
+      host.appendChild(f);
+    } else {
+      const v = document.createElement("video");
+      v.autoplay = true; v.muted = true; v.playsInline = true;
+      v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+      v.onerror = () => finish(false);
+      host.appendChild(v);
+      if (nk === "video"){ v.src = s.u; v.oncanplay = () => finish(true); }
+      else {
+        loadLib("hls").then(() => {
+          if (done || dead) return;
+          if (window.Hls && Hls.isSupported()){
+            h2 = new Hls(HLS_CFG);
+            h2.on(Hls.Events.ERROR, (e, d) => { if (d && d.fatal) finish(false); });
+            h2.loadSource(s.u); h2.attachMedia(v);
+            v.oncanplay = () => finish(true);
+            v.onplaying = () => finish(true);
+          } else { v.src = s.u; v.oncanplay = () => finish(true); }
+        }).catch(() => finish(false));
+      }
+    }
+    fx.appendChild(host);
+  }
+  if (qbtn){
+    qbtn.onclick = ev => {
+      ev.stopPropagation();
+      if (qOpen) qClose(); else qShow();
+    };
+    qRender();
+  }
+
   const vid = () => { const e = fx.firstElementChild; return e && e.tagName === "VIDEO" ? e : null; };
 
   function say(t, cls){
@@ -5854,11 +6103,12 @@ function SmartPlayer(root, o){
       }
       const vl = Math.max(0, rl), vt = Math.max(0, rt), vr2 = Math.min(W, rl + rW), vb = Math.min(H, rt + rH);
       VR = (vr2 - vl > 20 && vb - vt > 20) ? {l: vl, t: vt, w: vr2 - vl, h: vb - vt} : null;
+      placeCtl();
       applyOv();
 
       if (el.tagName === "VIDEO"){
         const identity = !S.L && !S.R && !S.T && !S.B && S.z === 1 && !S.x && !S.y;
-        el.controls = identity;
+        el.controls = identity && !ctl;
         /* زرار ملء الشاشة بتاعنا دايمًا ظاهر (فوق لو أزرار الفيديو الأصلية ظاهرة) عشان الكلام يفضل على الفيديو */
         ful.style.display = "";
         ful.style.top = identity ? "10px" : ""; ful.style.bottom = identity ? "auto" : "";
@@ -5879,7 +6129,7 @@ function SmartPlayer(root, o){
   }
   function makeVideo(){
     const v = document.createElement("video");
-    v.controls = true; v.autoplay = true; v.playsInline = true;
+    v.controls = false; v.autoplay = true; v.playsInline = true;
     if (o.muted){ v.muted = true; v.setAttribute("muted", ""); }
     v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
     v.setAttribute("controlsList", "nofullscreen");
@@ -5906,6 +6156,10 @@ function SmartPlayer(root, o){
         if (d.type === Hls.ErrorTypes.NETWORK_ERROR && net++ < 2){ hls.startLoad(); return; }
         if (d.type === Hls.ErrorTypes.MEDIA_ERROR && med++ < 2){ hls.recoverMediaError(); return; }
         fail("تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
+      });
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        qLevels = (hls && hls.levels && hls.levels.length > 1) ? hls.levels.slice() : null;
+        qRender();
       });
       hls.loadSource(o.url);
       hls.attachMedia(v);
@@ -6816,7 +7070,66 @@ function SmartPlayer(root, o){
     });
     ro.observe(root);
   }
-  fx.addEventListener("click", () => { const v = vid(); if (v && !v.controls) v.paused ? v.play() : v.pause(); });
+  fx.addEventListener("click", () => {
+    const v = vid(); if (!v) return;
+    if (ctl && !ctl.isOn()){ ctl.show(); return; }
+    if (!v.controls) v.paused ? v.play() : v.pause();
+  });
+
+  /* ---------- شريط التحكم الموحّد ---------- */
+  let ctl = null;
+  /* في ملء الشاشة على موبايل طويل: الشريط العلوي والسفلي بيقربوا على مساحة الفيديو مش على الشاشة كلها */
+  function placeCtl(){
+    try{
+      const st = root.querySelector(".sptop");
+      if (st) st.style.top = (VR ? Math.max(8, Math.round(VR.t) + 8) : 10) + "px";
+      if (ctl && ctl.el){
+        const gap = VR ? Math.max(0, Math.round(root.clientHeight - (VR.t + VR.h))) : 0;
+        ctl.el.style.bottom = gap + "px";
+      }
+    }catch(e){}
+  }
+  function reloadStream(){
+    try { if (hls){ hls.destroy(); hls = null; } } catch (e) {}
+    fx.innerHTML = "";
+    msgEl.style.display = "none";
+    if (mode === "page") mountFrame();
+    else if (mode === "hls") playHls();
+    else playVideo();
+    apply();
+    if (ctl) ctl.sync();
+  }
+  function attachCtl(){
+    if (admin || ctl) return;
+    /* لو الشريط القديم شايل «ممتد» و«تكبير» نرجّعهم للجذر قبل ما يتمسح */
+    const oldBar = root.querySelector(".spctl");
+    if (oldBar){
+      if (vwb && oldBar.contains(vwb)) root.appendChild(vwb);
+      if (ful && oldBar.contains(ful)) root.appendChild(ful);
+    }
+    if (mode === "page"){
+      const st = root.querySelector(".sptop");
+      if (st){
+        if (ful) st.appendChild(ful);
+        if (vwb) st.appendChild(vwb);
+      }
+      ctl = spCtl(root, {
+        kind: "page",
+        reload: () => { reloadStream(); toast("جارٍ إعادة تحميل الصفحة", 2200); },
+        openTab: () => { try { window.open(o.url, "_blank", "noopener"); } catch (e) {} }
+      });
+      return;
+    }
+    ctl = spCtl(root, {
+      kind: "video",
+      media: vid,
+      reload: () => { reloadStream(); toast("جارٍ إعادة تشغيل البث", 2200); }
+    });
+    /* «ممتد» و«تكبير» ينقلوا جوه الشريط على اليمين قبل زرار التشغيل */
+    const row = ctl.el ? ctl.el.querySelector(".spc-r") : null;
+    if (row && vwb && ful){ row.prepend(vwb); row.prepend(ful); }
+    root.addEventListener("pointerdown", () => { if (ctl) ctl.show(); }, {passive: true});
+  }
 
   /* ---------- تشغيل ---------- */
   cropOn = mode === "page" && hasRegion();
@@ -6827,6 +7140,7 @@ function SmartPlayer(root, o){
     if (admin) T.frame = setTimeout(() => say("لو الشاشة فاضية فالموقع غالبًا بيمنع عرضه داخل صفحة تانية — جرّب «فتح في تبويب».", "err"), 6000);
   } else if (mode === "hls") playHls();
   else playVideo();
+  attachCtl();
   apply();
   setTimeout(apply, 80);
   if (admin && mode === "page" && !cropOn) say("اضغط «تحديد الفيديو من جديد» ثم اضغط على الفيديو مرة واحدة، اضبط الإطار ثم «تأكيد»، وبعدها «حفظ للزوار».");
@@ -6853,6 +7167,7 @@ function SmartPlayer(root, o){
 
   this.destroy = function(){
     dead = true; closeBar();
+    if (ctl){ try { ctl.destroy(); } catch (e) {} ctl = null; }
     if (onSet){ const k = SP_SET_LIST.indexOf(onSet); if (k >= 0) SP_SET_LIST.splice(k, 1); }
     clearTimeout(T.frame); clearTimeout(T.anim); clearTimeout(dimT);
     if (hls){ try { hls.destroy(); } catch (e) {} hls = null; }
@@ -6872,6 +7187,139 @@ function SmartPlayer(root, o){
   };
 }
 
+/* ==================== شريط التحكم الموحّد ====================
+   بيشتغل على الروابط اللي الفيديو/الصوت بتاعها في إيدينا (m3u8 · mp4/webm · mpd · ts/flv · webrtc · راديو).
+   الروابط المضمّنة (iframe) مش في إيدينا: بنعرض بس اللي بنقدر نتحكم فيه فعلاً (إعادة تحميل + فتح في تبويب). */
+var SPC_I = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.4 4.6c-.62-.37-1.4.07-1.4.8v13.2c0 .73.78 1.17 1.4.8l11-6.6a.93.93 0 0 0 0-1.6z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.1" y="4.7" width="4.1" height="14.6" rx="1.5"/><rect x="13.8" y="4.7" width="4.1" height="14.6" rx="1.5"/></svg>',
+  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3.1L12 5.3v13.4L7.1 14.6H4z"/><path d="M16.1 8.6a4.7 4.7 0 0 1 0 6.8"/><path d="M18.5 6a8.1 8.1 0 0 1 0 12"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3.1L12 5.3v13.4L7.1 14.6H4z"/><path d="M16.1 9.5l4.8 4.8M20.9 9.5l-4.8 4.8"/></svg>',
+  rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 12a8.2 8.2 0 1 1-2.7-6.1"/><path d="M20.6 4.4v4.8h-4.8"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 4.2h6.2v6.2"/><path d="M19.8 4.2l-8.4 8.4"/><path d="M17.9 14.2V19a1.6 1.6 0 0 1-1.6 1.6H5.2A1.6 1.6 0 0 1 3.6 19V7.9a1.6 1.6 0 0 1 1.6-1.6h4.6"/></svg>'
+};
+var SP_STRETCH_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg>';
+function spFs(el){
+  if (!el) return;
+  const d = document, cur = d.fullscreenElement || d.webkitFullscreenElement;
+  if (cur){ try { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (e) {} return; }
+  const nat = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!nat) return;
+  try { const r = nat.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+}
+/* host: الحاوية · o: {kind:"video"|"page"|"audio", media:()=>el, fs:fn, reload:fn, openTab:fn} */
+function spCtl(host, o){
+  o = o || {};
+  if (!host) return null;
+  const prev = host.querySelector(".spctl"); if (prev) prev.remove();
+  const kind = o.kind || "video";
+  const isPage = kind === "page", isAudio = kind === "audio";
+  const wrap = document.createElement("div");
+  wrap.className = "spctl";
+  wrap.setAttribute("data-kind", kind);
+  wrap.innerHTML =
+    ((isPage || isAudio) ? "" : '<div class="spc-p"><i class="spc-f"></i><span class="spc-k"></span></div>') +
+    '<div class="spc-r">' +
+      (isPage ? "" : '<button type="button" class="spc-b spc-play" aria-label="تشغيل أو إيقاف">' + SPC_I.play + '</button>') +
+      ((isPage || isAudio) ? "" : '<span class="spc-t"></span>') +
+      '<span class="spc-sp"></span>' +
+      (isPage ? "" : '<button type="button" class="spc-b spc-vol" aria-label="الصوت">' + SPC_I.vol + '</button>') +
+      '<button type="button" class="spc-b spc-rl" aria-label="إعادة تشغيل البث">' + SPC_I.rl + '</button>' +
+      (isPage ? '<button type="button" class="spc-b spc-ext" aria-label="فتح في تبويب">' + SPC_I.ext + '</button>' : "") +
+      (o.fs ? '<button type="button" class="spc-b spc-fs" aria-label="ملء الشاشة">' + (o.fsIcon || SP_FS_ICON) + '</button>' : "") +
+    '</div>';
+  host.appendChild(wrap);
+  const q = s => wrap.querySelector(s);
+  const P = q(".spc-p"), F = q(".spc-f"), K = q(".spc-k"), T = q(".spc-t");
+  const playB = q(".spc-play"), volB = q(".spc-vol"), rlB = q(".spc-rl"), fsB = q(".spc-fs"), extB = q(".spc-ext");
+  const media = () => { try { return o.media ? o.media() : null; } catch (e) { return null; } };
+  let hideT = null, bound = null, tick = null, dragging = false;
+
+  const fmt = t => {
+    if (!isFinite(t) || t < 0) t = 0;
+    const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = Math.floor(t % 60);
+    return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  };
+  function sync(){
+    const v = media();
+    if (playB && v){
+      const on = !v.paused && !v.ended;
+      if (playB.dataset.on !== String(on)){ playB.dataset.on = String(on); playB.innerHTML = on ? SPC_I.pause : SPC_I.play; }
+    }
+    if (volB && v){
+      const mu = !!v.muted || v.volume === 0;
+      if (volB.dataset.mu !== String(mu)){ volB.dataset.mu = String(mu); volB.innerHTML = mu ? SPC_I.mute : SPC_I.vol; }
+      volB.classList.toggle("off", mu);
+    }
+    if (P){
+      const dur = v ? v.duration : NaN, seek = !!v && isFinite(dur) && dur > 0;
+      P.classList.toggle("live", !seek);
+      if (seek){
+        const r = Math.max(0, Math.min(1, (v.currentTime || 0) / dur));
+        F.style.width = (r * 100) + "%"; K.style.left = (r * 100) + "%";
+        if (T) T.innerHTML = "<b>" + fmt(v.currentTime) + "</b> / " + fmt(dur);
+      } else {
+        F.style.width = "100%"; K.style.left = "0%";
+        if (T) T.innerHTML = '<span class="spc-lv"><i></i>مباشر</span>';
+      }
+    }
+  }
+  function show(stay){
+    wrap.classList.add("on");
+    clearTimeout(hideT);
+    if (stay) return;
+    hideT = setTimeout(() => {
+      const v = media();
+      if (v && !v.paused && !wrap.matches(":hover")) wrap.classList.remove("on");
+    }, 4000);
+  }
+  function hide(){ clearTimeout(hideT); wrap.classList.remove("on"); }
+  const isOn = () => wrap.classList.contains("on");
+
+  if (P){
+    const seekAt = e => {
+      const v = media(); if (!v || !isFinite(v.duration) || v.duration <= 0) return;
+      const r = P.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      try { v.currentTime = x * v.duration; } catch (e2) {}
+      sync();
+    };
+    P.addEventListener("pointerdown", e => {
+      if (P.classList.contains("live")) return;
+      e.stopPropagation(); dragging = true; P.classList.add("act");
+      try { P.setPointerCapture(e.pointerId); } catch (e2) {}
+      seekAt(e); show(true);
+    });
+    P.addEventListener("pointermove", e => { if (dragging) seekAt(e); });
+    P.addEventListener("pointerup", () => { dragging = false; P.classList.remove("act"); show(); });
+    P.addEventListener("pointercancel", () => { dragging = false; P.classList.remove("act"); });
+  }
+  if (playB) playB.onclick = e => {
+    e.stopPropagation(); const v = media(); if (!v) return;
+    if (v.paused){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } else v.pause();
+    sync(); show();
+  };
+  if (volB) volB.onclick = e => {
+    e.stopPropagation(); const v = media(); if (!v) return;
+    v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = 1;
+    sync(); show();
+  };
+  if (rlB) rlB.onclick = e => { e.stopPropagation(); if (o.reload) o.reload(); show(); };
+  if (fsB) fsB.onclick = e => { e.stopPropagation(); if (o.fs) o.fs(); hide(); };
+  if (extB) extB.onclick = e => { e.stopPropagation(); if (o.openTab) o.openTab(); };
+
+  const bind = v => {
+    if (!v || v === bound) return;
+    bound = v;
+    ["play", "pause", "volumechange", "timeupdate", "durationchange", "loadedmetadata", "ended", "emptied", "waiting"].forEach(ev => v.addEventListener(ev, sync));
+    sync();
+  };
+  tick = setInterval(() => { bind(media()); if (isOn()) sync(); }, 900);
+  bind(media()); sync();
+  if (!isPage) show();
+
+  return { el: wrap, sync: sync, show: show, hide: hide, isOn: isOn, destroy: function(){ clearInterval(tick); wrap.remove(); } };
+}
 /* معاينة سيرفر داخل لوحة الأدمن (زر "تجربة"): نفس المشغّل بأدواته، والقص يُحفظ مع السيرفر عند "حفظ المباراة" */
 function spPreview(r, sel, saveBtn){
   const p = $("#atp"), wc = r.querySelector(".wc");
@@ -6974,6 +7422,8 @@ function mqRender(){
   const src = mq.m && (mq.m.sources || [])[mq.k], qs = src ? qsOf(src) : [];
   if (!src || qs.filter(q => q.url).length < 1){ el.classList.add("hide"); el.innerHTML = ""; return; }
   el.classList.remove("hide"); el.innerHTML = "";
+  /* الشريط القديم بيتشال لما زرار الجودة جوه المشغّل بيبقى موجود */
+  if (mq.chip){ el.classList.add("hide"); return; }
   qs.forEach((q, i) => {
     const has = !!q.url, on = i === mq.sel, bad = has && mq.bad[i];
     const b = document.createElement("button"); b.type = "button";
@@ -7070,22 +7520,24 @@ function spPlay(m, k, p, qi){
     try { const sv = parseInt(localStorage.getItem("sk_mq"), 10); if (sv >= 0 && sv < 3 && qs[sv].url) qi = sv; } catch (e) {}
     if (qi == null) qi = qs.findIndex(q => q.url);
   }
-  mq.m = m; mq.k = k; mq.ok = false; mq.sel = qi;
+  mq.m = m; mq.k = k; mq.ok = false; mq.sel = qi; mq.chip = false;
   if (qi < 0 || !qs[qi] || !qs[qi].url){ mq.sel = -1; mqRender(); curKill = mountStream("", p); return; }
-  mqRender();
   const q = qs[qi], url = normUrl(q.url);
   const s = streamKind(url);
+  const qOk = !!s && (s.k === "hls" || s.k === "video" || s.k === "iframe");
+  mq.chip = qOk && qs.filter(x => x.url).length >= 2;
+  mqRender();
   const onFail = () => mqFail(qi);
   /* صفحة LIVE الخاصة بـ aflam4you.php ليست ملف فيديو مباشر؛ افتح الصفحة الأصلية داخل إطار مستقل
      بدون sandbox حتى يعمل زر LIVE والسكريبتات وطلبات الصفحة كما تعمل عند فتح الرابط في المتصفح. */
   if (s.k === "iframe" && /^https?:\/\/channel\.aflam4you\.net\/zzremb472\.php(?:[?#]|$)/i.test(s.u)){
+    mq.chip = false; mqRender();
     p.innerHTML = "";
     p.classList.remove("rdbox");
     const f = document.createElement("iframe");
     f.src = s.u;
     f.title = "مشغل البث المباشر";
-    f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-    f.allowFullscreen = true;
+    f.allow = "autoplay; encrypted-media; picture-in-picture";   /* من غير fullscreen: التكبير من زرار الموقع بس عشان اسم الموقع يفضل ظاهر */
     f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     f.setAttribute("loading", "eager");
     f.style.cssText = "width:100%;height:100%;border:0;background:#000;display:block";
@@ -7093,7 +7545,22 @@ function spPlay(m, k, p, qi){
     curKill = () => { try { f.src = "about:blank"; f.remove(); } catch(e) {} };
     return;
   }
-  if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe"){ curKill = mountStream(q.url, p, {onFail}); mqWatch(); return; }
+  if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe"){
+    curKill = mountStream(q.url, p, {onFail}); mqWatch();
+    if (!adminUi()){
+      let c = null, n = 0;
+      const attach = () => {
+        const v = p.querySelector("video");
+        if (!v) return false;
+        v.controls = false;
+        if (c){ try { c.destroy(); } catch (e) {} c = null; }
+        c = spCtl(p, { kind: "video", media: () => p.querySelector("video"), fs: () => spFs(p), reload: () => spPlay(mq.m, mq.k, p, qi) });
+        return true;
+      };
+      if (!attach()){ const t = setInterval(() => { if (attach() || ++n > 20) clearInterval(t); }, 500); }
+    }
+    return;
+  }
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
@@ -7101,6 +7568,18 @@ function spPlay(m, k, p, qi){
     lg: q.lg,
     admin: adminUi(),
     onFail,
+    qc: mq.chip ? {
+      sel: qi,
+      items: qs.map((x, xi) => ({ n: bcLbl(x, xi), url: x.url, bad: !!mq.bad[xi] })),
+      onPick: (xi, ok) => {
+        if (!ok){ mq.bad[xi] = 1; mqFail(xi); return; }
+        mq.sel = xi; mq.bad[xi] = 0;
+        try { localStorage.setItem("sk_mq", String(xi)); } catch (e) {}
+        lsSet(mKey(m), k);
+        toast("تم التحويل إلى جودة " + bcLbl(qs[xi], xi), 3000);
+      },
+      rebuild: xi => spPlay(m, k, p, xi)
+    } : null,
     onSave: crop => {
       const cur = spFindMatch(m), sr = cur && (cur.sources || [])[k];
       if (!sr){ toast("تعذر الحفظ: المباراة غير موجودة"); return false; }
