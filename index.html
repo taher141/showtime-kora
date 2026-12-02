@@ -2003,6 +2003,48 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
 /* ===== (تعديل) لوجو البث الأساسي: الخلفية على قد الاسم بالظبط (الحجم بيتحسب من سلايدر حجم اللوجو) ===== */
 .splg[data-id="main"] .lgm{width:max-content;margin-inline:auto;padding:.12em .22em .1em;border-radius:.42em}
 </style>
+<style>
+/* ===== وضع الشاشتين (v66) ===== */
+#dual2{margin-top:8px}
+#d2bar{display:flex;align-items:center;gap:6px;background:#05152c;border:1px solid #123f78;border-radius:10px;padding:6px 8px;margin-bottom:6px}
+#d2bar .d2lv{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#ff8798;white-space:nowrap}
+#d2bar .d2lv i{width:6px;height:6px;border-radius:50%;background:#ff3b57;box-shadow:0 0 8px #ff3b57}
+#d2name{font-size:12px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#d2bar .d2sp{flex:1 1 auto}
+#d2bar button{flex:none;background:#06254b;border:1px solid #123f78;color:#8fa6c4;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer}
+#d2bar button:hover{color:#fff;border-color:#0b8bfb}
+#d2x{color:#ff8798!important}
+#p2wrap{position:relative}
+#player2{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid #123f78}
+#player2 video,#player2 iframe{width:100%;height:100%;display:block;border:0}
+#d2snd{position:absolute;top:8px;left:8px;z-index:6;display:flex;align-items:center;gap:5px;border-radius:14px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:rgba(3,10,22,.78);color:#c7d6ec}
+#d2snd.on{background:rgba(11,139,251,.92);color:#fff;border-color:#0b8bfb}
+#d2cov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,12,24,.62);cursor:pointer;text-align:center;padding:10px}
+#d2cov .cb{background:#0b8bfb;color:#fff;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:900}
+#d2cov .cs{color:#c7d6ec;font-size:11px}
+#d2pick{position:fixed;inset:0;z-index:96;background:rgba(3,8,17,.66);display:flex;align-items:flex-end;justify-content:center}
+#d2pick .sh{background:var(--bg);border:1px solid var(--bd2);border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:72vh;overflow-y:auto;padding:12px}
+#d2pick h4{margin:0 0 4px;font-size:14.5px;color:#fff}
+#d2pick .hint{font-size:11.5px;color:var(--muted);margin:0 0 10px}
+#d2pick .row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#05152c;border:1px solid #123f78;border-radius:10px;padding:9px 10px;margin-bottom:7px}
+#d2pick .row .tt{font-size:13px;font-weight:700;color:var(--text)}
+#d2pick .row .lg{font-size:10.5px;color:var(--muted);font-weight:400}
+#d2pick .row .go{flex:none;background:#0b8bfb;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:900;cursor:pointer}
+#d2pick .empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 6px}
+#d2pick .cx{width:100%;background:#06254b;border:1px solid #123f78;color:#8fa6c4;border-radius:10px;padding:9px;font-size:13px;font-weight:700;cursor:pointer}
+#player{position:relative}
+.d2tag{position:absolute;top:8px;z-index:30;display:flex;align-items:center;gap:6px;background:rgba(3,10,22,.72);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;color:#fff;pointer-events:none;direction:rtl;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.d2tag i{flex:none;width:7px;height:7px;border-radius:50%;background:#d41c44;box-shadow:0 0 6px #d41c44}
+#player>.d2tag{left:8px}
+#p2wrap>.d2tag{right:8px}
+#dualBarBtn{color:#fff;background:linear-gradient(145deg,rgba(11,139,251,.4),rgba(8,13,22,.8));border:1px solid rgba(11,139,251,.55)}
+@media(min-width:900px){
+  #watch.dual{display:flex;flex-wrap:wrap}
+  #watch.dual>*{flex:0 0 100%}
+  #watch.dual #player,#watch.dual #dual2{flex:1 1 46%;min-width:0}
+  #watch.dual #dual2{margin-top:0}
+}
+</style>
 </head>
 <body>
 <noscript><p style="padding:24px;text-align:center;color:#fff;background:#040c18">الموقع محتاج تفعيل جافاسكريبت عشان يعرض المباريات.</p></noscript>
@@ -2010,6 +2052,7 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
   <div class="brand"><h1 class="hbw" aria-label="ShowTime Kora"><span>sho</span><span class="hbk"><span class="hbb" aria-hidden="true">⚽</span><span class="hbl">w</span></span><span>time</span><span class="hbq">.kora</span></h1><div class="hbar"><span class="hbln"></span><span class="hbar2">شوتايم كورة</span><span class="hbln"></span></div></div>
   <div class="tools">
     <button class="ib" id="nbaBtn" aria-label="مباريات NBA"><img id="nbaImg" class="hide" alt="NBA"><span id="nbaSvg" class="nbat"><b>N</b><b>B</b><b>A</b></span></button>
+    <button class="ib hide" id="dualHdr" aria-label="مباراة أخرى: شغّل مباراتين مع بعض" title="مباراة أخرى"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="2.5"/><rect x="11" y="8" width="10" height="11" rx="2.5" fill="currentColor" stroke="none" opacity=".45"/></svg></button>
     <button class="ib" id="favBtn" aria-label="تنبيهات الأهداف" aria-pressed="false"><span id="favIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a5.9 5.9 0 0 0-5.9 5.9v3.1c0 1.25-.48 2.32-1.28 3.18l-.86.92c-.4.43-.1 1.15.5 1.15h15.08c.6 0 .9-.72.5-1.15l-.86-.92a4.6 4.6 0 0 1-1.28-3.18V10.1A5.9 5.9 0 0 0 12 4.2z"/><path d="M9.9 20.6a2.25 2.25 0 0 0 4.2 0"/></svg></span></button>
     <button id="menuBtn" aria-label="القائمة"><i></i><i></i><i></i></button>
   </div>
@@ -2116,6 +2159,11 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
     <div id="mq" class="hide"></div>
     <div id="spBar" class="spbar hide"></div>
     <div id="player"></div>
+    <div id="dual2" class="hide">
+      <div id="d2bar"><span class="d2lv"><i></i>الشاشة التانية</span><span id="d2name"></span><span class="d2sp"></span><button type="button" id="d2swap" title="تبديل مكان الشاشتين">⇅ تبديل</button><button type="button" id="d2chg" title="تغيير المباراة الأخرى">↻ تغيير</button><button type="button" id="d2x" title="رجوع لشاشة واحدة">✕</button></div>
+      <div id="spBar2" class="spbar hide"></div>
+      <div id="p2wrap"><div id="player2"></div><div class="d2tag" id="d2tag2"><i></i><span id="d2tag2t"></span></div><div id="d2cov" class="hide"></div><button type="button" id="d2snd" class="hide"></button></div>
+    </div>
     <div id="srv"></div>
     <div id="spTools" class="sptools hide"></div>
     <div id="dtl"></div>
@@ -2261,6 +2309,8 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
       <label>البريد الإلكتروني للمراسلة (جيميل)، وعند الضغط عليه يفتح الزائر صفحة كتابة رسالة في جيميل</label>
       <input id="smail" type="email" class="l" placeholder="name@gmail.com" autocapitalize="off" autocorrect="off" spellcheck="false">
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:16px 0 8px"><input type="checkbox" id="pvOn" style="width:22px;height:22px;padding:0"> فيديو قبل المباراة في المشغل (بدل الموسيقى)</label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:6px 0"><input type="checkbox" id="dualBarSet" style="width:22px;height:22px;padding:0"> شاشة تانية: زرار «+ مباراة أخرى» جوه شريط المشغّل</label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:6px 0 8px"><input type="checkbox" id="dualHdrSet" style="width:22px;height:22px;padding:0"> شاشة تانية: أيقونة جنب جرس الإشعارات فوق</label>
       <p class="note" style="margin-top:0">لما تكون العلامة مفعّلة، الفيديو ده بيشتغل في المشغل قبل أي بث بستين دقيقة (من T-60 لـ T-10) وفوقه النص والعد التنازلي، والموسيقى بتقف. أول ما البث يبدأ الفيديو بيتشال لوحده.</p>
       <label>رابط الفيديو (mp4 مباشر أو يوتيوب). سيبه فاضي والموسيقى هتفضل زي ما هي</label>
       <input id="pvUrl" class="l" placeholder="https://...mp4" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -2435,7 +2485,7 @@ let MATCHES = [
 ];
 
 /* إعدادات الموقع (تُعدَّل من الأدمن): day = النص بجانب "جدول المباريات"، wa = واتساب، fb = فيسبوك */
-let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2};
+let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2, dualBar:true, dualHdr:true};
 
 /* ===== ملفات البيانات التلقائية (data/schedule.json و data/standings.json): بتتقرا لما الصفحة تفتح، وأي ملف ناقص أو بايظ بيتجاهل بصمت.
    المباريات بتتدمج في الذاكرة بس (مش بتتحفظ على Firebase) وما بتلمسش أي مباراة اتعدّلت من الأدمن، والترتيب بيتدمج فوق اللي في Firebase. لما الأدمن يفتح كل ده بيتشال. ===== */
@@ -4355,7 +4405,7 @@ try {
   const bcMo = new MutationObserver(() => { try { bcSync(); } catch (e) {} try { slSync(); } catch (e) {} });
   ["#home", "#admin"].forEach(q => { const e = $(q); if (e) bcMo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
 } catch (e) {}
-function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2}, d || {}); try { dfStand(); } catch (e) {} applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
+function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2, dualBar:true, dualHdr:true}, d || {}); try { dfStand(); } catch (e) {} applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
 
 /* ===== بطاقات المباريات ===== */
 function logoUrl(t){
@@ -8249,6 +8299,7 @@ function persistSettings(){
 $("#ssave").onclick = () => {
   SETTINGS.day = $("#sday").value.trim(); SETTINGS.wa = $("#swa").value.trim(); SETTINGS.fb = $("#sfb").value.trim(); SETTINGS.mail = $("#smail").value.trim();
   SETTINGS.pvOn = !!$("#pvOn").checked; SETTINGS.pvUrl = $("#pvUrl").value.trim(); SETTINGS.pvTxt = $("#pvTxt").value.trim();
+  SETTINGS.dualBar = !!$("#dualBarSet").checked; SETTINGS.dualHdr = !!$("#dualHdrSet").checked;
   SETTINGS.pvColor = $("#pvCol").value || "#ffffff"; SETTINGS.pvSize = Number($("#pvSize").value) || 2;
   const onp = $("#pvPos .on"); SETTINGS.pvPos = onp ? onp.dataset.p : "tc";
   persistSettings();
@@ -8269,6 +8320,7 @@ function pvFormFill(){
   try {
     const a = $("#pvOn"), b = $("#pvUrl"), c = $("#pvTxt"); if (!a) return;
     a.checked = !!SETTINGS.pvOn; b.value = SETTINGS.pvUrl || ""; c.value = SETTINGS.pvTxt || "";
+    const dba = $("#dualBarSet"), dbh = $("#dualHdrSet"); if (dba) dba.checked = SETTINGS.dualBar !== false; if (dbh) dbh.checked = SETTINGS.dualHdr !== false;
     $("#pvCol").value = SETTINGS.pvColor || "#ffffff";
     $("#pvSize").value = String(SETTINGS.pvSize || 2);
     [].forEach.call(document.querySelectorAll("#pvPos button"), x => x.classList.toggle("on", x.dataset.p === (SETTINGS.pvPos || "tc")));
@@ -11689,6 +11741,211 @@ if (fbOn){
   window.nsToggle=function(){ showEn=!showEn; apply() };
   apply();
 })();
+</script>
+<script>
+/* ==================== وضع الشاشتين (v66) ====================
+   «+ مباراة أخرى»: شاشة تانية تحت الأساسية (جنبها على الشاشات الكبيرة). أوتوماتيك:
+   الزرار والأيقونة بيظهروا بس لما يكون في مباريات لايف تانية تتشغل، والقايمة بتتحدث لوحدها —
+   ماتش يخلص يختفي منها. الصوت من واحدة بس:
+   - فيديو/HLS: كتم حقيقي للتانية، والضغط على زرار الصوت بينقله.
+   - iframe (بث خارجي): مابنقدرش نكتمه، فبنغطّيه بغطاء «اضغط للتبديل» ونكتم الأساسية لو فيديو.
+   المفاتيح: SETTINGS.dualBar (زرار المشغّل) وSETTINGS.dualHdr (أيقونة الهيدر) — كل واحد لوحده. */
+var D2 = {on:false, m:null, kill:null, iframe:false, sound2:false, pickT:null};
+function d2MainVid(){ return document.querySelector("#player video"); }
+function d2Vid(){ return document.querySelector("#player2 video"); }
+function d2Live(){ try { return MATCHES.filter(m => !m.ended && hasSrc(m) && streamOn(m)); } catch (e) { return []; } }
+function d2Others(){ const cur = (typeof WT !== "undefined" && WT.m) || null; return d2Live().filter(m => m !== cur); }
+function d2WatchOpen(){ const w = document.getElementById("watch"); return !!w && !w.classList.contains("hide") && typeof WT !== "undefined" && !!WT.m; }
+function d2Avail(){
+  /* الزرار بيظهر بس لو في مباراة لايف تانية تتشغل فعلا */
+  if (d2WatchOpen()) return d2Others().length >= 1;
+  return d2Live().length >= 2;
+}
+function d2TagMain(){
+  /* اسم الفريقين على الشاشة الأساسية — بيتحدث مع كل تشغيل/تغيير ماتش */
+  try {
+    const pl = document.getElementById("player"); if (!pl) return;
+    const old = pl.querySelector(":scope > .d2tag"); if (old) old.remove();
+    if (!d2WatchOpen()) return;
+    const t = document.createElement("div"); t.className = "d2tag";
+    t.innerHTML = "<i></i><span></span>";
+    t.querySelector("span").textContent = (WT.m.home || "") + " × " + (WT.m.away || "");
+    pl.appendChild(t);
+  } catch (e) {}
+}
+function d2BarInject(){
+  try {
+    d2TagMain();
+    const old = document.getElementById("dualBarBtn"); if (old) old.remove();
+    if (SETTINGS.dualBar === false || !d2Avail()) return;
+    const w = document.getElementById("watch"); if (!w || w.classList.contains("hide")) return;
+    const row = document.querySelector("#player .spctl .spc-r"); if (!row) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "dualBarBtn"; b.className = "spc-b"; b.title = "+ مباراة أخرى: شغّل مباراتين مع بعض";
+    b.setAttribute("aria-label", "+ مباراة أخرى");
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="2.5"/><rect x="11" y="8" width="10" height="11" rx="2.5" fill="currentColor" stroke="none" opacity=".45"/></svg>';
+    b.addEventListener("click", e => { e.stopPropagation(); d2OpenPick(); });
+    row.appendChild(b);
+  } catch (e) {}
+}
+function d2Apply(){
+  try {
+    const hb = document.getElementById("dualHdr");
+    if (hb) hb.classList.toggle("hide", SETTINGS.dualHdr === false || !d2Avail());
+    d2BarInject();
+  } catch (e) {}
+}
+function d2Url(m){
+  const ss = (m && m.sources) || [];
+  for (let k = 0; k < ss.length; k++){
+    let qs = []; try { qs = qsOf(ss[k]); } catch (e) {}
+    for (let i = 0; i < qs.length; i++){ if (qs[i] && qs[i].url) return normUrl(qs[i].url); }
+  }
+  return "";
+}
+function d2Sound(){
+  try {
+    const chip = document.getElementById("d2snd"), cov = document.getElementById("d2cov");
+    const v2 = d2Vid(), v1 = d2MainVid();
+    if (D2.iframe){
+      /* بث خارجي: الغطاء على التانية لما تكون غير نشطة؛ لما تنشط بنكتم الأساسية لو فيديو */
+      if (cov){
+        cov.classList.toggle("hide", !!D2.sound2);
+        cov.innerHTML = '<span class="cb">اضغط هنا للتبديل لهذه الشاشة</span><span class="cs">بث خارجي (iframe): الصوت بيشتغل من شاشة واحدة بس</span>';
+      }
+      if (chip){ chip.classList.remove("hide"); chip.classList.toggle("on", !!D2.sound2); chip.textContent = D2.sound2 ? "🔊 الشاشة دي شغالة — اضغط للرجوع للأساسية" : "🔇 معتمة — اضغط للتبديل هنا"; }
+      if (v1) v1.muted = !!D2.sound2;
+    } else {
+      if (cov) cov.classList.add("hide");
+      if (v2) v2.muted = !D2.sound2;
+      if (v1) v1.muted = D2.sound2;
+      if (chip){ chip.classList.remove("hide"); chip.classList.toggle("on", !!D2.sound2); chip.textContent = D2.sound2 ? "🔊 الصوت من هنا — اضغط للرجوع للأساسية" : "🔇 مكتومة — اضغط لنقل الصوت هنا"; }
+    }
+  } catch (e) {}
+}
+function d2Play(m){
+  try {
+    d2Close();
+    D2.on = true; D2.m = m; D2.sound2 = false;
+    const url = d2Url(m);
+    let k = null; if (url){ try { k = streamKind(url); } catch (e) {} }
+    D2.iframe = !!k && k.k === "iframe";
+    const nm = document.getElementById("d2name"); if (nm) nm.textContent = (m.home || "") + " × " + (m.away || "");
+    const tg = document.getElementById("d2tag2t"); if (tg) tg.textContent = (m.home || "") + " × " + (m.away || "");
+    document.getElementById("dual2").classList.remove("hide");
+    document.getElementById("watch").classList.add("dual");
+    /* الشاشة التانية بنفس المشغّل الذكي وشريط التحكم الموحّد زي الأساسية بالظبط؛ الأنواع اللي مابيدعمهاش بترجع للمشغّل العادي */
+    const box = document.getElementById("player2");
+    let kill = null;
+    try { kill = spRun(box, url, {muted: true, bar: document.getElementById("spBar2"), onFail: () => { try { toast("المباراة التانية مااشتغلتش — جرّب غيرها"); } catch (e2) {} }}); } catch (e) {}
+    if (!kill) kill = mountStream(url || "", box, {muted: true, empty: "لا يوجد رابط بث لهذه المباراة بعد"});
+    D2.kill = kill;
+    setTimeout(d2Sound, 300); setTimeout(d2Sound, 1500);
+    toast("اتفتحت الشاشة التانية — الصوت من الأساسية", 2600);
+  } catch (e) {}
+}
+function d2Close(){
+  try { if (D2.kill){ D2.kill(); } } catch (e) {}
+  D2.kill = null; D2.on = false; D2.m = null; D2.sound2 = false; D2.iframe = false;
+  try { const v1 = d2MainVid(); if (v1) v1.muted = false; } catch (e) {}
+  const p2 = document.getElementById("player2"); if (p2) p2.innerHTML = "";
+  const d = document.getElementById("dual2"); if (d) d.classList.add("hide");
+  const w = document.getElementById("watch"); if (w) w.classList.remove("dual");
+  d2PickClose();
+}
+function d2Swap(){
+  try {
+    if (!D2.on || !D2.m){ return; }
+    const mA = WT.m, mB = D2.m;
+    const iB = MATCHES.indexOf(mB);
+    if (iB < 0){ toast("المباراة التانية مش موجودة في القايمة"); return; }
+    d2Close();
+    openMatch(iB);
+    setTimeout(() => { try { d2Play(mA); } catch (e) {} }, 900);
+  } catch (e) {}
+}
+function d2PickClose(){
+  if (D2.pickT){ clearInterval(D2.pickT); D2.pickT = null; }
+  const pk = document.getElementById("d2pick"); if (pk) pk.remove();
+}
+function d2PickFill(box){
+  const list = d2Others();
+  box.querySelectorAll(".row,.empty").forEach(x => x.remove());
+  const cx = box.querySelector(".cx");
+  if (!list.length){
+    const em = document.createElement("div"); em.className = "empty"; em.textContent = "مفيش مباراة لايف تانية متاحة دلوقتي";
+    box.insertBefore(em, cx); return;
+  }
+  list.forEach(m => {
+    const r = document.createElement("div"); r.className = "row";
+    const t = document.createElement("div"); t.className = "tt";
+    t.innerHTML = (m.home || "") + " × " + (m.away || "") + "<br><span class='lg'>" + (m.league || "") + "</span>";
+    const g = document.createElement("button"); g.className = "go"; g.type = "button"; g.textContent = "+ شغّل";
+    g.onclick = () => { d2PickClose(); d2Play(m); };
+    r.appendChild(t); r.appendChild(g);
+    box.insertBefore(r, cx);
+  });
+}
+function d2OpenPick(){
+  try {
+    if (!d2WatchOpen()){
+      /* من الصفحة الرئيسية: نفتح أول ماتش لايف كأساسية وبعدها القايمة */
+      const live = d2Live();
+      if (live.length >= 2){
+        const i = MATCHES.indexOf(live[0]); if (i >= 0){ openMatch(i); setTimeout(d2OpenPick, 1300); return; }
+      }
+      toast("مفيش مباراتين لايف دلوقتي"); return;
+    }
+    d2PickClose();
+    const sh = document.createElement("div"); sh.id = "d2pick";
+    const box = document.createElement("div"); box.className = "sh";
+    box.innerHTML = "<h4>اختار المباراة الأخرى:</h4><p class='hint'>كل المباريات اللايف دلوقتي — اللي تخلص بتختفي من القايمة لوحدها. الصوت من شاشة واحدة وبيتنقل بزرار الصوت</p>";
+    const cx = document.createElement("button"); cx.className = "cx"; cx.type = "button"; cx.textContent = "إلغاء";
+    cx.onclick = () => d2PickClose();
+    box.appendChild(cx);
+    sh.appendChild(box);
+    sh.addEventListener("click", e => { if (e.target === sh) d2PickClose(); });
+    document.body.appendChild(sh);
+    d2PickFill(box);
+    /* القايمة بتتحدث كل 15 ثانية: ماتش يخلص يختفي، وماتش يبدأ يظهر */
+    D2.pickT = setInterval(() => {
+      const cur = document.getElementById("d2pick"); if (!cur){ d2PickClose(); return; }
+      try { d2PickFill(box); } catch (e) {}
+    }, 15000);
+  } catch (e) {}
+}
+/* ربط الأزرار */
+try {
+  document.getElementById("dualHdr").onclick = () => d2OpenPick();
+  document.getElementById("d2x").onclick = () => { d2Close(); toast("رجعنا لشاشة واحدة"); };
+  document.getElementById("d2swap").onclick = () => d2Swap();
+  document.getElementById("d2chg").onclick = () => d2OpenPick();
+  document.getElementById("d2snd").onclick = e => { e.stopPropagation(); D2.sound2 = !D2.sound2; d2Sound(); };
+  document.getElementById("d2cov").onclick = e => { e.stopPropagation(); D2.sound2 = true; d2Sound(); };
+} catch (e) {}
+/* خطاطيف: حقن الزرار في شريط المشغّل بعد كل تشغيل، وقفل التانية عند فتح ماتش جديد أو الرجوع، وتحديث الإتاحة مع تغيّر الماتشات */
+var spPlayOrig = spPlay;
+spPlay = function(m, k, p, qi){
+  const r = spPlayOrig.apply(this, arguments);
+  try {
+    if (p && p.id === "player"){
+      setTimeout(d2BarInject, 80); setTimeout(d2BarInject, 700); setTimeout(d2BarInject, 2000);
+      setTimeout(() => { if (D2.on && D2.sound2){ const v1 = d2MainVid(); if (v1) v1.muted = true; } }, 1400);
+    }
+  } catch (e) {}
+  return r;
+};
+var openMatchOrig = openMatch;
+openMatch = function(i){ try { d2Close(); } catch (e) {} return openMatchOrig.apply(this, arguments); };
+var showHomeOrig = showHome;
+showHome = function(){ try { d2Close(); } catch (e) {} return showHomeOrig.apply(this, arguments); };
+try { const bk = document.getElementById("back"); if (bk) bk.onclick = showHome; } catch (e) {}
+var applySettingsOrig = applySettings;
+applySettings = function(){ const r = applySettingsOrig.apply(this, arguments); try { d2Apply(); } catch (e) {} return r; };
+var renderOrig44 = (typeof render === "function") ? render : null;
+if (renderOrig44) render = function(){ const r = renderOrig44.apply(this, arguments); try { d2Apply(); } catch (e) {} return r; };
+setInterval(() => { try { if (!document.hidden) d2Apply(); } catch (e) {} }, 20000);
+d2Apply();
 </script>
 </body>
 </html>
