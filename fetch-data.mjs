@@ -2,7 +2,7 @@
 /**
  * showtime-kora — تحديث بيانات الموقع بدون أي تدخل
  * ------------------------------------------------------------------
- * بيكتب ٣ ملفات جوه الريبو:
+ * بيكتب ملفين جوه الريبو:
  *   data/schedule.json   المباريات (مقسّمة على البطولات)
  *   data/standings.json  جداول الترتيب
  *   data/news.json       عناوين الأخبار (اليوم السابع: عنوان + وصف قصير + رابط المصدر)
@@ -957,10 +957,13 @@ function stamp(body, updated) {
 /* بـ NEWS_ENABLED = false (وساعتها data/news.json بيتمسح).              */
 /* ------------------------------------------------------------------ */
 const NEWS_ENABLED = true;    /* مفتوحة: توتو اختار عناوين اليوم السابع من غير صور */
-const NEWS_MAX = 20;
+const NEWS_MAX = 40;
+const NEWS_PER_SOURCE = 20;   /* سقف كل مصدر قبل الخلط */
 const NEWS_MAX_AGE_DAYS = 3;
+/* مصدرين: اليوم السابع (مصري + عربي) وسكاي نيوز عربية رياضة (عالمي) */
 const NEWS_SOURCES = [
-  { s: "اليوم السابع", url: "https://www.youm7.com/rss/SectionRss?SectionID=298" }
+  { s: "اليوم السابع", url: "https://www.youm7.com/rss/SectionRss?SectionID=298" },
+  { s: "سكاي نيوز عربية", url: "https://www.skynewsarabia.com/rss/sport.xml" }
 ];
 
 const xmlText = v => String(v || "")
@@ -1065,7 +1068,7 @@ async function newsFrom(src, now) {
     if (!t || !/^https:\/\//.test(l) || isNaN(d)) continue;
     if (now - d > NEWS_MAX_AGE_DAYS * 864e5 || d - now > 864e5) continue;
     const desc = shortDesc(t, (b.match(/<description>([\s\S]*?)<\/description>/) || [])[1]);
-    out.push({ t, d: desc, s: src.s, l, g: "خبر", n: newsLeague(t + " " + desc) });
+    out.push({ t, d: desc, s: src.s, l, g: "خبر", n: newsLeague(t + " " + desc), p: new Date(d).toISOString() });
   }
   return out;
 }
@@ -1088,15 +1091,26 @@ async function previousNews() {
 async function runNews(now) {
   if (!NEWS_ENABLED) { try { await rm(NEWS_FILE, { force: true }); } catch (e) {} return; }
   const prevNews = await previousNews();
-  let items = [], okSrc = 0;
+  /* كل مصدر لوحده، وبعدين نخلط بالتبادل عشان أخبار العالم تبان مش مصري بس */
+  const lists = [];
+  let okSrc = 0;
   for (const src of NEWS_SOURCES) {
-    try { items = items.concat(await newsFrom(src, now)); okSrc++; }
-    catch (e) { console.log(`• أخبار ${src.s}: فشل — ${(e && e.message) || e}`); }
+    try {
+      const arr = (await newsFrom(src, now)).sort((a, b) => (a.p < b.p ? 1 : a.p > b.p ? -1 : 0)).slice(0, NEWS_PER_SOURCE);
+      lists.push(arr); okSrc++;
+      console.log(`• أخبار ${src.s}: ${arr.length} عنوان`);
+    } catch (e) { console.log(`• أخبار ${src.s}: فشل — ${(e && e.message) || e}`); }
     await sleep(PAUSE);
   }
   if (!okSrc) { console.log("• أخبار: المصدر وقع، الملف القديم اتحفظ"); return; }
+  let items = [];
+  for (let k = 0; items.length < NEWS_MAX; k++) {
+    let added = false;
+    for (const L of lists) { if (L[k]) { items.push(L[k]); added = true; if (items.length >= NEWS_MAX) break; } }
+    if (!added) break;
+  }
   const seen = new Set();
-  items = items.filter(x => (seen.has(x.l) ? false : (seen.add(x.l), true))).slice(0, NEWS_MAX);
+  items = items.filter(x => (seen.has(x.l) ? false : (seen.add(x.l), true)));
   const body = formatNews("__UPDATED__", items);
   const same = sameExceptUpdated(prevNews.raw, body);
   await mkdir(DATA_DIR, { recursive: true });
