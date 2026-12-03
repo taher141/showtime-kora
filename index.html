@@ -458,8 +458,8 @@ main{max-width:960px;margin:0 auto;padding:16px}
 /* مشغّل قبل البث: نفس إطار #player الأسود، فيه رسالة وعد تنازلي وشريط تحكم زي مشغّل الفيديو */
 #player{position:relative}
 .pvb.vid{background:#000;justify-content:flex-start}
-.pvb.vid .pvb-mid{margin-top:2px;gap:2px}
-.pvb .pvtxt{position:absolute;left:14px;right:14px;z-index:2;font-weight:800;line-height:1.35;text-shadow:0 2px 12px rgba(0,0,0,.95);pointer-events:none}
+.pvb.vid .pvb-mid{display:none}
+.pvb .pvtxt{position:absolute;left:14px;right:14px;z-index:2;font-weight:800;line-height:1.35;text-shadow:0 1px 2px #000,0 2px 14px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.8);pointer-events:none}
 .pvtxt.pv-t{top:94px}.pvtxt.pv-m{top:50%;transform:translateY(-50%)}.pvtxt.pv-b{bottom:62px}
 .pvtxt.pv-l{text-align:left}.pvtxt.pv-c{text-align:center}.pvtxt.pv-r{text-align:right}
 .pvtxt.pv-s1{font-size:14px}.pvtxt.pv-s2{font-size:16px}.pvtxt.pv-s3{font-size:21px}
@@ -474,7 +474,7 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .pvprev span.pv-l{text-align:left}.pvprev span.pv-c{text-align:center}.pvprev span.pv-r{text-align:right}
 .pvprev span.pv-s1{font-size:12px}.pvprev span.pv-s2{font-size:14px}.pvprev span.pv-s3{font-size:17px}
 .pvprev .pvpcd{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:16px;font-weight:800;color:#fff;opacity:.75}
-@media(max-width:699px){.pvtxt.pv-t{top:82px}.pvtxt.pv-s1{font-size:12px}.pvtxt.pv-s2{font-size:14px}.pvtxt.pv-s3{font-size:18px}}
+@media(max-width:699px){.pvtxt.pv-t{top:44px}.pvtxt.pv-s1{font-size:12px}.pvtxt.pv-s2{font-size:14px}.pvtxt.pv-s3{font-size:18px}}
 .pvb.vid .pvb-bar{margin-top:auto}
 .pvb .pvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;border:0;z-index:0}
 .pvb.vid::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.12) 42%,rgba(0,0,0,.72))}
@@ -1971,6 +1971,8 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
 #watch.dual #tlx,#watch.dual #dtl,#watch.dual #spTools{display:none!important}
 /* البانر الكبير مبيظهرش خالص جوه لوحة الأدمن */
 body.adm #bigB{display:none!important}
+/* البانر الكبير في الصفحة الرئيسية بس: أي صفحة بتخفي الرئيسية (صفحة المباراة وغيرها) البانر مايظهرش فيها */
+body:has(#home.hide) #bigB{display:none!important}
 </style>
 <style id="skm70">
 /* ===== v70 — موبايل فقط: قائمة على شكل شبكة كروت ===== */
@@ -5459,8 +5461,8 @@ function pvDraw(pl, m, t0){
     '<div class="pvb-mid"><div class="pvb-msg"></div><div class="pvb-lbl">يبدأ البث بعد</div><div class="pvb-cd" dir="ltr"></div></div>' +
     '<div class="pvb-hint hide">اضغط لتشغيل الصوت</div>' +
     '<div class="pvb-bar"><button type="button" class="pvb-snd" aria-label="الصوت"></button><div class="pvb-prog"><b></b></div><span class="pvb-time" dir="ltr"></span></div>';
-  box.querySelector(".pvb-msg").textContent = (SETTINGS.pvTxt && String(SETTINGS.pvTxt).trim()) || "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق";
-  const pvMsg = (SETTINGS.pvTxt && String(SETTINGS.pvTxt).trim()) || "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق";
+  const pvMsg = ((m && m.note && String(m.note).trim()) || (SETTINGS.pvTxt && String(SETTINGS.pvTxt).trim()) || "سيتم تشغيل المباراة قبل بدء المباراة بـ 10 دقائق");
+  box.querySelector(".pvb-msg").textContent = pvMsg;
   if (vurl){
     /* النص بيتحط طبقة لوحده جوه الفيديو عشان مكانه ولونه وحجمه يتحكموا من الأدمن */
     const tx = document.createElement("div");
@@ -5581,20 +5583,26 @@ function openMatch(i){
     let first = srv.querySelector("button");
     if (first) first.click(); else playUrl("");
   };
-  if (hasSrc(m) && !m.ended && !streamOn(m)){
-    /* قبل الميعاد: ولا رابط بيتحمّل ولا زرار سيرفر بيتبني. رسالة + عد تنازلي لحد ما البث يشتغل لوحده قبل البداية بـ 10 دقائق */
+  let preDrawn = false;
+  const kickMs = new Date(m.time).getTime();
+  const preNow = !m.ended && (hasSrc(m) ? !streamOn(m) : !!(kickMs && kickMs > Date.now()));
+  if (preNow){
+    /* قبل الميعاد: ولا رابط بيتحمّل ولا زرار سيرفر بيتبني. رسالة + عد تنازلي لحد ما البث يشتغل لوحده قبل البداية بـ 10 دقائق
+       وكمان لو الماتش لسه مبدئش ولسه مفيش سيرفر: بنعرض نفس شاشة ما قبل المباراة بدل صندوق "مفيش مصدر" */
+    preDrawn = true;
     stop();
-    const pl = $("#player"), t0 = new Date(m.time).getTime() - COUNTDOWN_MIN*60000;
+    /* لو فيه سيرفر: العدّاد لحد ما البث يشتغل (قبل البداية بـ 10 دقايق). لو مفيش سيرفر لسه: العدّاد لحد ضربة البداية نفسها */
+    const pl = $("#player"), t0 = hasSrc(m) ? (kickMs - COUNTDOWN_MIN*60000) : kickMs;
     const draw = pvDraw(pl, m, t0);
     draw();
     PRE.m = m;
     PRE.t = setInterval(() => {
       if (PRE.m !== m || $("#watch").classList.contains("hide")){ preStop(); return; }
-      if (streamOn(m)){ preStop(); go(); return; }
+      if (hasSrc(m) ? streamOn(m) : (kickMs && Date.now() >= kickMs)){ preStop(); go(); return; }
       draw();
     }, 1000);
   } else go();
-  const noStream = !hasSrc(m) && hasInfo(m);
+  const noStream = !hasSrc(m) && hasInfo(m) && !preDrawn;
   $("#player").classList.toggle("hide", noStream); $("#srv").classList.toggle("hide", noStream);
   window.scrollTo(0, 0);
   try { eiOpen(m); } catch (e) {}
@@ -12454,7 +12462,7 @@ d2Apply();
     var wide = !!(window.matchMedia && window.matchMedia("(min-width:900px)").matches);
     var body;
     if (!rows.length){
-      body = '<div class="tlempty">لسه ما فيش أحداث في الماتش ده</div>';
+      body = '<div class="tlempty">الأحداث مع بداية المباراة</div>';
     } else if (wide){
       var A = rows.filter(function(r){ return r.side === 1; }), B = rows.filter(function(r){ return r.side === 2; });
       body = '<div class="tlcols">'
@@ -12469,8 +12477,7 @@ d2Apply();
       + '<div class="tlsc"><span class="ts">' + (m.homeLogo ? '<img src="' + esc(m.homeLogo) + '" alt="">' : "") + '<span>' + esc(m.home || "") + '</span></span>'
       + '<span class="tnum">' + esc(score) + '</span>'
       + '<span class="ts">' + (m.awayLogo ? '<img src="' + esc(m.awayLogo) + '" alt="">' : "") + '<span>' + esc(m.away || "") + '</span></span></div>'
-      + body
-      + '<div class="tlf">كل الأحداث من ESPN · بتتحدّث كل دقيقة</div>';
+      + body;
   }
 
   function tlLoad(m){
