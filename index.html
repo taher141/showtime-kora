@@ -1958,14 +1958,19 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
 @media(min-width:900px){
   #watch.dual{display:flex;flex-wrap:wrap}
 #watch.dual #p1wrap{flex:1 1 46%;min-width:0}
-/* سطر إرشادي صغير بره الفيديو — يظهر بس في الشاشتين وللشاشات اللي مصدرها iframe */
-.sndnote{margin:6px 2px 0;font-size:10.5px;line-height:1.45;font-weight:700;color:#7f9dc4;text-align:center;direction:rtl;letter-spacing:.1px}
-@media(min-width:900px){.sndnote{font-size:11px}}
-.sndnote b{color:#a9c6ea;font-weight:900}
   #watch.dual>*{flex:0 0 100%}
   #watch.dual #player,#watch.dual #dual2{flex:1 1 46%;min-width:0}
   #watch.dual #dual2{margin-top:0}
 }
+/* ===== بره الميديا كويري: لازم تشتغل على الموبايل كمان ===== */
+/* سطر إرشادي صغير بره الفيديو — في الشاشتين وللشاشات اللي مصدرها iframe بس */
+.sndnote{margin:6px 2px 0;font-size:10.5px;line-height:1.45;font-weight:700;color:#7f9dc4;text-align:center;direction:rtl;letter-spacing:.1px}
+@media(min-width:900px){.sndnote{font-size:11px}}
+.sndnote b{color:#a9c6ea;font-weight:900}
+/* الشاشتين: مفيش أحداث ولا أي حاجة تحت الشاشات — السيرفرات بس */
+#watch.dual #tlx,#watch.dual #dtl,#watch.dual #spTools{display:none!important}
+/* البانر الكبير مبيظهرش خالص جوه لوحة الأدمن */
+body.adm #bigB{display:none!important}
 </style>
 <style id="skm70">
 /* ===== v70 — موبايل فقط: قائمة على شكل شبكة كروت ===== */
@@ -2315,7 +2320,7 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
         <div style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px"><input id="aended" type="checkbox" style="width:auto"> انتهت المباراة (تظهر بالنتيجة في الخارج وتختفي كلمة مباشر)</label></div>
         <div style="grid-column:1/-1"><label>فيديو قبل المباراة لهذه المباراة بس (اختياري) — ياخد الأولوية على الفيديو الثابت</label><input id="apv" class="l" placeholder="https://...mp4 أو رابط يوتيوب" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="note">سيبه فاضي والفيديو الثابت من الإعدادات هو اللي يشتغل.</p></div>
         <div style="grid-column:1/-1"><label>نص يظهر مكان زر "مباشر" (اختياري)</label><input id="anote" placeholder="مثال: البث بعد قليل"><p class="note">لو كتبت هنا نصاً يظهر بدل الزر مهما كان الوقت، وسيبه فاضياً ليشتغل تلقائياً (قبل الموعد بـ 9 ساعات يظهر زر مباشر). ولو أضفت رابط بث، يتحول الكارت تلقائياً إلى "مباشر" وتفتح البث عند حلول موعد المباراة حتى لو النص موجود.</p></div>
-        <div style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px"><input id="apin" type="checkbox" style="width:auto"> 📌 ثبّت المباراة دي في البانر الكبير (الأولوية على الاختيار التلقائي)</label><p class="note">التثبيت لمباراة واحدة بس. من غير تثبيت، البانر بيختار تلقائياً: مباراة شغالة الآن، وإلا أهم مباراة جاية خلال 36 ساعة.</p></div>
+        <div style="grid-column:1/-1"><label style="display:none"><input id="apin" type="checkbox"></label><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--text);font-size:14px"><b>📌 البانر الكبير:</b><span id="apinSt" style="font-size:12.5px;font-weight:700;color:#8fa6c4">مش مثبّت</span></div><p class="note">البانر مبيظهرش لوحده خلاص. بعد ما تحفظ المباراة، اضغط «حفظ» جنب المباراة في قايمة المباريات تحت عشان تثبّتها في البانر، و«إلغاء» عشان تشيل البانر. التثبيت لمباراة واحدة بس وبيتحفظ مع المباراة.</p></div>
       </div>
       <details id="adet" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--team)">تفاصيل المباراة: التشكيلات والأحداث والإحصائيات (اختياري)</summary>
       <div class="g2">
@@ -8681,6 +8686,7 @@ function aReset(){
   ["ahome","aaway","ahl","aal","aleague","achan","acomm","atime","asch","asca","anote","apv"].forEach(id => $("#" + id).value = "");
   $("#aended").checked = false;
   if ($("#apin")) $("#apin").checked = false;
+  try { const st = $("#apinSt"); if (st) st.textContent = "مش مثبّت"; } catch (e) {}
   $("#arows").innerHTML = ""; aRow();
   infoToForm(null);
   editing = -1; libAutoFrom = "";
@@ -9290,10 +9296,15 @@ function aListRaw(){
     const ed = document.createElement("button"); ed.type = "button"; ed.className = "ed"; ed.textContent = "تعديل";
     const rm = document.createElement("button"); rm.type = "button"; rm.className = "d rm"; rm.textContent = "حذف";
     const tb = document.createElement("button"); tb.type = "button"; tb.className = "ed"; tb.textContent = "فحص";
-    const pn = document.createElement("button"); pn.type = "button"; pn.className = "ed"; pn.textContent = m.pin ? "📌 مثبّت" : "📌";
-    pn.title = "ثبّت المباراة في البانر الكبير";
-    pn.onclick = () => { const was = !!m.pin; MATCHES.forEach(x => { if (x && x.pin) delete x.pin; }); if (!was) m.pin = true; aSave(); toast(was ? "تم إلغاء تثبيت البانر" : "تم تثبيت المباراة في البانر ✓"); };
-    a.append(sm, tb, pn, ed, rm);
+    /* البانر: «حفظ» يثبّت المباراة، «إلغاء» يشيل البانر — والحالة بتتحفظ فورًا */
+    const pOn = document.createElement("button"); pOn.type = "button"; pOn.className = "ed"; pOn.textContent = "حفظ";
+    pOn.title = "ثبّت المباراة دي في البانر الكبير";
+    pOn.onclick = () => { MATCHES.forEach(x => { if (x && x !== m && x.pin) delete x.pin; }); m.pin = true; aSave(); toast("تم تثبيت المباراة في البانر ✓"); };
+    const pOff = document.createElement("button"); pOff.type = "button"; pOff.className = "d"; pOff.textContent = "إلغاء";
+    pOff.title = "إلغاء البانر (شيل التثبيت)";
+    pOff.onclick = () => { MATCHES.forEach(x => { if (x && x.pin) delete x.pin; }); aSave(); toast("تم إلغاء البانر"); };
+    if (m.pin) sm.textContent = ["📌 مثبّت في البانر", sm.textContent].filter(Boolean).join(" · ");
+    a.append(sm, tb, pOn, pOff, ed, rm);
     d.append(top, mcInfoRow(m), a); ncWrap(d, m, st, note);
     const res = document.createElement("div"); res.className = "srvt"; d.appendChild(res);
     const runTest = async () => {
@@ -9312,7 +9323,7 @@ function aListRaw(){
       $("#ahome").value = m.home; $("#aaway").value = m.away;
       $("#ahl").value = m.homeLogo || ""; $("#aal").value = m.awayLogo || "";
       $("#aleague").value = m.league || ""; $("#achan").value = m.channel || ""; $("#acomm").value = m.commentator || ""; $("#atime").value = toLocalInput(m.time);
-      $("#asch").value = (m.scoreHome ?? ""); $("#asca").value = (m.scoreAway ?? ""); $("#aended").checked = !!m.ended; $("#anote").value = m.note || ""; if ($("#apin")) $("#apin").checked = !!m.pin; $("#apv").value = m.pv || ""; infoToForm(m.info);
+      $("#asch").value = (m.scoreHome ?? ""); $("#asca").value = (m.scoreAway ?? ""); $("#aended").checked = !!m.ended; $("#anote").value = m.note || ""; if ($("#apin")) $("#apin").checked = !!m.pin; try { const st = $("#apinSt"); if (st) st.textContent = m.pin ? "مثبّت في البانر ✓" : "مش مثبّت"; } catch (e) {} $("#apv").value = m.pv || ""; infoToForm(m.info);
       $("#arows").innerHTML = "";
       (m.sources && m.sources.length ? m.sources : [{}]).forEach(x => aRow(x));
       $("#aft").textContent = "تعديل مباراة";
@@ -9565,7 +9576,7 @@ function renderInfo(m){
       const pb = dEl("div", "dp lu lup"); pb.appendChild(luBench(m, f)); panels.push([T("البدلاء", "Substitutes"), pb]);
     }
   }
-  if ((f.events || []).length){
+  if (false && (f.events || []).length){ /* اتقفل: الأحداث بقت في الخط الزمني #tlx بس (منع التكرار) */
     const p = dEl("div", "dp evp");
     const tl = dEl("div", "evl");
     f.events.slice().reverse().forEach(e => {
@@ -11877,7 +11888,17 @@ function d2TagMain(){
     void t;
   } catch (e) {}
 }
+function placeSrv(){
+  try {
+    const srv = document.getElementById("srv"), w = document.getElementById("watch"),
+          d2 = document.getElementById("dual2"), tlx = document.getElementById("tlx");
+    if (!srv || !w || !d2 || !tlx) return;
+    if (w.classList.contains("dual")){ if (srv.previousElementSibling !== d2) d2.after(srv); }
+    else { if (srv.nextElementSibling !== tlx) tlx.before(srv); }
+  } catch (e) {}
+}
 function updSndNote(){
+  try { placeSrv(); } catch (e) {}
   try {
     const w = document.getElementById("watch");
     const dual = !!(w && w.classList.contains("dual"));
@@ -12277,23 +12298,14 @@ d2Apply();
   var bigSig = "", bigCur = null;
 
   function bigPick(){
-    var now = Date.now(), a = list(), i, m, t;
+    /* مفيش اختيار تلقائي خلاص: البانر بيظهر بس للمباراة اللي الأدمن ثبّتها بنفسه */
+    var a = list(), i, m;
     for (i = 0; i < a.length; i++){
-      m = a[i]; if (!m || !m.pin || m.ended) continue;
-      t = kickT(m);
-      if (liveOf(m) || (t && t > now - 90 * 60000)) return m;
+      m = a[i];
+      if (!m || !m.pin || m.ended) continue;
+      return m;
     }
-    for (i = 0; i < a.length; i++){ if (a[i] && liveOf(a[i])) return a[i]; }
-    var best = null, bestT = 0, bestBig = false;
-    for (i = 0; i < a.length; i++){
-      m = a[i]; if (!m || m.ended) continue;
-      t = kickT(m); if (!t || t < now - 30 * 60000 || t > now + 36 * 3600000) continue;
-      var big = BIG_RE.test(String(m.home || "") + " " + String(m.away || ""));
-      if (!best){ best = m; bestT = t; bestBig = big; continue; }
-      if (big && !bestBig){ best = m; bestT = t; bestBig = big; }
-      else if (big === bestBig && t < bestT){ best = m; bestT = t; bestBig = big; }
-    }
-    return best;
+    return null;
   }
 
   function hmOf(t){
