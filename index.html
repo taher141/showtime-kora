@@ -2556,7 +2556,10 @@ const LV_SDBG = {"4328":1,"4335":1,"4332":1,"4331":1,"4334":1,"4339":1};
 /* أسماء الأندية المصرية بالإنجليزي زي ما TheSportsDB بيكتبها (نفس قاموس ملف fetch-data) */
 const LV_EGN = {"Abou Qir Fertilizers": "أبو قير للأسمدة", "Al Ittihad Alexandria": "الاتحاد السكندري", "Al-Mokawloon al-Arab": "المقاولون العرب", "Asyut Petroleum": "بترول أسيوط", "Ceramica Cleopatra": "سيراميكا كيلوباترا", "ENPPI": "إنبي", "El Gouna": "الجونة", "Ghazl El Mahalla": "غزل المحلة", "Modern Sport": "مودرن سبورت", "National Bank of Egypt": "البنك الأهلي", "Petrojet": "بتروجيت", "Pyramids": "بيراميدز", "Smouha": "سموحة", "Tala'ea El Gaish": "طلائع الجيش", "Wadi Degla": "وادي دجلة"};
 const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","دوري أبطال أوروبا":"uefa.champions","الدوري السعودي":"ksa.1","الدوري التركي":"tur.1","الدوري الأوروبي":"uefa.europa","دوري المؤتمرات الأوروبي":"uefa.europa.conf","كأس ألمانيا":"ger.dfb_pokal","كأس فرنسا":"fra.coupe_de_france","كأس إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","دوري أبطال آسيا النخبة":"afc.champions","دوري أبطال أفريقيا":"caf.champions","الكونفدرالية الأفريقية":"caf.confed","كأس العالم تحت ١٧":"fifa.world.u17"};
-function lvManual(m){ return !m._lv && (!dfEmpty(m.scoreHome) || !dfEmpty(m.scoreAway) || !!m.ended); }
+/* v74: النتيجة المحفوظة لوحدها مش دليل إن الماتش "يدوي" — الأدمن بينشر النتيجة اللايف على Firebase،
+   وكان ده بيوقف البولّينج لكل الزوار عند آخر نتيجة منشورة (مثال: الهلال 2-0 فضل واقف والنتيجة الحقيقية 3-0).
+   بقى الماتش اليدوي = المنتهي بس، أو اللي مش ليه أي مصدر بيانات. */
+function lvManual(m){ return !m._lv && (!!m.ended || (!m.eid && !m.eslug && !LV_SLUG[m.league] && !LV_SDB[m.league])); }
 function lvCands(){
   const now = Date.now();
   return MATCHES.filter(m => {
@@ -6064,7 +6067,16 @@ function SmartPlayer(root, o){
   const HK = mode === "page" ? spHost(o.url) : "";
   const cachedGC = () => { try { const c = JSON.parse(localStorage.getItem("sk_settings") || "null"); const v = c && c.crops && c.crops[HK]; return (v && typeof v === "object") ? v : null; } catch (e) { return null; } };
   const GC = (HK && SETTINGS.crops && typeof SETTINGS.crops === "object" && SETTINGS.crops[HK] && typeof SETTINGS.crops[HK] === "object") ? SETTINGS.crops[HK] : (HK ? cachedGC() : null);
-  const baseCrop = GC || o.crop;
+  /* حماية من قص قديم/غلط: قص محفوظ لموقع (iframe) بيقطع أكتر من 20% من أي ناحية أو أكتر من 50% إجمالي
+     بيخلي الصفحة تبان مكبّرة ومقطوعة (أشرطة الموقع فوق + زراير موقع تاني) → بيتجاهل وتتعرض الصفحة كاملة.
+     الأدمن لسه شايف قصه زي ما هو عشان يقدر يعدله أو يمسحه. */
+  const SP_CUT_SIDE = 20, SP_CUT_ALL = 50;
+  const spSane = c => {
+    if (!c || typeof c !== "object") return null;
+    const s = spClean(c), a = [s.L, s.R, s.T, s.B].map(v => Math.abs(Number(v) || 0));
+    return (a.some(v => v > SP_CUT_SIDE) || a.reduce((x, y) => x + y, 0) > SP_CUT_ALL) ? null : c;
+  };
+  const baseCrop = admin ? (GC || o.crop) : (spSane(GC) || spSane(o.crop));
   let S = spClean(baseCrop), savedJson = baseCrop ? spSer(S) : "", preloaded = false;
   let hls = null, dead = false, cropOn = false, selecting = false, selStart = null;
   const T = {frame: null, anim: null};
