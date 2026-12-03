@@ -2033,6 +2033,16 @@ h1.hbw{direction:ltr;display:flex;align-items:flex-end;font-family:Cairo,Tahoma,
 @keyframes skDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.18;transform:scale(.78)}}
 @media (prefers-reduced-motion:reduce){#dualHdr .d2dot{animation:none;opacity:1}}
 </style>
+<style id="skstand71">
+/* ===== v71 — الموبايل: جدول الترتيب تحت المباريات اتشال، الترتيب من صفحة القائمة ===== */
+@media (max-width:640px){#stand{display:none!important}}
+/* v73: الموبايل — شريط لوجوهات الدوريات تحت المباريات رجع، والجدول مخفي لحد ما يدوس على لوجو */
+@media (max-width:699px){
+  #sdM .sdb{height:100%!important}
+  #sdM .sds-p{display:none!important}
+  #sdM.open .sds-p{display:flex!important}
+}
+</style>
 </head>
 <body>
 <noscript><p style="padding:24px;text-align:center;color:#fff;background:#040c18">الموقع محتاج تفعيل جافاسكريبت عشان يعرض المباريات.</p></noscript>
@@ -4995,13 +5005,14 @@ function renderStand(){
   if(selected) stUnpack(selected).r.forEach(r=>teamNames.add(String(r[0]).toLowerCase()));
   const news=String(SETTINGS.news||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
   const tickerRel=news.filter(x=>alias.test(x)||Array.from(teamNames).some(t=>t.length>2&&x.toLowerCase().includes(t)));
+  const autoNews=(typeof DF!=="undefined"&&Array.isArray(DF.newsAll))?DF.newsAll.filter(x=>x&&x.t&&x.l&&x.n===activeLeagueLabel):[];
   const ownL=(SETTINGS.lnews&&Array.isArray(SETTINGS.lnews.l))?SETTINGS.lnews.l.find(x=>x&&x.n===activeLeagueLabel):null;
   const ownA=ownL&&Array.isArray(ownL.a)?ownL.a.filter(Boolean):[];
-  const relevant=ownA.concat(tickerRel.filter(x=>!ownA.includes(x)));
+  const relevant=autoNews.concat(ownA).concat(tickerRel.filter(x=>!ownA.includes(x)));
   const ns=document.createElement("section");ns.className="league-detail-section";
   const nh=document.createElement("h3");nh.textContent="أخبار الدوري";ns.appendChild(nh);
   const nl=document.createElement("div");nl.className="league-news-list";
-  if(relevant.length){nl.className="ln-feed";relevant.forEach((x,i)=>{const it=lnNorm(x);if(it)nl.appendChild(lnCard(it,activeLeagueLabel,i===0&&ownA.length>0));});}
+  if(relevant.length){nl.className="ln-feed";relevant.forEach((x,i)=>{const it=lnNorm(x);if(it)nl.appendChild(lnCard(it,activeLeagueLabel,i===0));});}
   else {const e=document.createElement("div");e.className="league-detail-empty";e.textContent="لا توجد أخبار مسجلة لهذا الدوري حاليًا.";nl.appendChild(e);}
   ns.appendChild(nl);
   if(ownA.length&&ownL.u){let f=ownL.u;try{const d=new Date(ownL.u+"T12:00:00");if(!isNaN(d))f=new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(d);}catch(e){}const up=document.createElement("div");up.className="stupd";up.textContent="آخر تحديث: "+f;ns.appendChild(up);}
@@ -5051,6 +5062,9 @@ function leagueAlias(name){
   const strip=document.getElementById("leagueStrip"),panel=document.getElementById("stand");if(!strip||!panel)return;
   strip.querySelectorAll(".league-chip").forEach(chip=>chip.addEventListener("click",()=>{
     const name=chip.dataset.league||chip.innerText.trim();
+    if (window.matchMedia && window.matchMedia("(max-width:640px)").matches && typeof openPage === "function"){
+      try { openPage("standpg"); window.skStandRender && skStandRender(name); return; } catch (e) {}
+    }
     const aliases=leagueAlias(name);
     const match=stRaw().find(x=>aliases.test(String(x.n))) || stRaw().find(x=>{
       const n=String(x.n).toLowerCase(),k=name.toLowerCase();
@@ -11110,8 +11124,7 @@ function lnCard(it, lg, big){
   if (it.d){ const d = document.createElement("p"); d.className = "ln-d"; d.textContent = it.d; b.appendChild(d); }
   const mt = document.createElement("div"); mt.className = "ln-m";
   const tg = document.createElement("span"); tg.className = "ln-tag" + (tag === "عاجل" ? " hot" : ""); tg.textContent = tag; mt.appendChild(tg);
-  if (it.s){ const s = document.createElement("span"); s.textContent = it.s; mt.appendChild(s); }
-  b.appendChild(mt);
+    b.appendChild(mt);
   a.appendChild(m); a.appendChild(b);
   return a;
 }
@@ -11467,6 +11480,7 @@ if (fbOn){
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function newsItems(){
     var a=[];
+    try{ if(typeof DF!=="undefined"&&Array.isArray(DF.newsAll)){ DF.newsAll.slice(0,12).forEach(function(x){ if(x&&x.t&&x.l) a.push({t:x.t,l:x.l,g:x.g||"خبر"}) }) } }catch(e){}
     try{ (SETTINGS.lnews&&Array.isArray(SETTINGS.lnews.l)?SETTINGS.lnews.l:[]).forEach(function(l){ (Array.isArray(l.a)?l.a:[]).forEach(function(x){var it=lnNorm(x); if(it){it=Object.assign({},it); if(!it.s&&l.n) it.s=l.n; a.push(it)}}) }); }catch(e){}
     String(SETTINGS.news||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(x){a.push({t:x,g:/^عاجل/.test(x)?"عاجل":"خبر"})});
     return a;
@@ -11479,7 +11493,7 @@ if (fbOn){
     if(!items.length) l.appendChild(el("div","sd-empty","لا توجد أخبار حالياً"));
     items.forEach(function(it){
       var a=el(it.l&&/^https?:\/\//i.test(it.l)?"a":"article","sdn-i"); if(a.tagName==="A"){ a.href=it.l; a.target="_blank"; a.rel="noopener noreferrer" }
-      var tag=it.g||"خبر", m=el("div","sdn-m"); m.appendChild(el("span","sdn-tag"+(tag==="عاجل"?" hot":""),tag)); if(it.s) m.appendChild(el("span","",it.s)); a.appendChild(m);
+      var tag=it.g||"خبر", m=el("div","sdn-m"); m.appendChild(el("span","sdn-tag"+(tag==="عاجل"?" hot":""),tag));  a.appendChild(m);
       if(it.i){var im=document.createElement("img"); im.alt=""; im.loading="lazy"; try{lnLoadImg(im,it.i,function(){im.remove()})}catch(e){im.remove()} a.appendChild(im)}
       a.appendChild(el("div","sdn-t",it.t)); l.appendChild(a);
     });
@@ -11488,7 +11502,7 @@ if (fbOn){
   function rotList(){return chips().filter(function(c){return findTable(c.dataset.league)}).map(function(c){return c.dataset.league})}
   function sdStopT(){ if(sdT){clearTimeout(sdT); sdT=null} }
   function sdSchedule(){
-    sdStopT(); var L=rotList(); if(L.length<2||sdHover) return;
+    sdStopT(); if(window.matchMedia&&window.matchMedia("(max-width:699px)").matches) return; var L=rotList(); if(L.length<2||sdHover) return;
     sdT=setTimeout(function(){ sdT=null; var L2=rotList(); if(L2.length<2) return; var i=L2.indexOf(sdSel); sdSel=L2[(i+1)%L2.length]; buildSt() },5000);
   }
   function chips(){return Array.prototype.slice.call(document.querySelectorAll("#leagueStrip .league-chip"))}
@@ -11509,7 +11523,18 @@ if (fbOn){
     cs.forEach(function(c){
       var n=c.dataset.league, b=el("button","sds-ic"+(n===sdSel?" on":"")+(findTable(n)?"":" nt")); b.type="button"; b.title=n; b.setAttribute("aria-label",n);
       var ci=c.querySelector("img"); if(ci){var im=document.createElement("img"); im.alt=""; im.src=ci.currentSrc||ci.src||""; b.appendChild(im)}
-      b.onclick=function(){ if(moved){moved=false;return} sdSel=n; sdUser=1; buildSt() }; rail.appendChild(b);
+      b.onclick=function(){
+        if(moved){moved=false;return}
+        var M=document.getElementById("sdM"), ph=!!(window.matchMedia&&window.matchMedia("(max-width:699px)").matches);
+        if(ph&&M){
+          var wasOpen=M.classList.contains("open")&&sdSel===n;
+          if(wasOpen) M.classList.remove("open"); else M.classList.add("open");
+          sdSel=n; sdUser=1; sdSSig=""; buildSt();
+          if(wasOpen){ var rr=M.querySelector(".sds-rail"); if(rr) Array.prototype.forEach.call(rr.querySelectorAll(".sds-ic.on"),function(x){x.classList.remove("on")}) }
+          return;
+        }
+        sdSel=n; sdUser=1; buildSt()
+      }; rail.appendChild(b);
     });
     var cur=cs.find(function(c){return c.dataset.league===sdSel}), tb=findTable(sdSel);
     var t=el("div","sds-t"); var ci2=cur&&cur.querySelector("img"); if(ci2&&(ci2.currentSrc||ci2.src)){var li=document.createElement("img"); li.alt=""; li.src=ci2.currentSrc||ci2.src; t.appendChild(li)} t.appendChild(el("span","",sdSel)); pan.appendChild(t); if(rotList().length>1){var pgr=el("div","sds-pg"); pgr.appendChild(document.createElement("i")); pan.appendChild(pgr)}
@@ -11537,6 +11562,13 @@ if (fbOn){
       var on=rail.querySelector(".on");
       if(on){ var rr=rail.getBoundingClientRect(), br=on.getBoundingClientRect(); rail.scrollLeft+=(br.left+br.width/2)-(rr.left+rr.width/2) }
     })();
+    try{
+      var M2=document.getElementById("sdM");
+      if(M2 && window.matchMedia && window.matchMedia("(max-width:699px)").matches){
+        if(M2.classList.contains("open")) M2.style.height="470px";
+        else { var rl=M2.querySelector(".sds-rail"); M2.style.height=(rl?(Math.round(rl.getBoundingClientRect().height)+8):60)+"px" }
+      } else if(M2){ M2.style.height="" }
+    }catch(e){}
     sdSchedule();
     if(!retry&&srcs.indexOf("0")>-1){retry=1;setTimeout(function(){sdSSig="";sideSync()},2500)}
   }
@@ -11905,7 +11937,7 @@ d2Apply();
   function closePages(){
     ["newspg","standpg"].forEach(function(id){ var e = document.getElementById(id); if (e) e.classList.add("hide"); });
   }
-  window.skClosePages = closePages;
+  window.skClosePages = closePages; window.openPage = openPage;
 
   function openPage(id){
     try { stop(); } catch (e) {}
@@ -11978,11 +12010,11 @@ d2Apply();
     var h = '<div class="nhero" style="--c:' + (col || "var(--team)") + '"><div class="glow"></div>';
     if (crest) h += '<div class="nh-tile"><img src="' + crest + '" alt=""></div>';
     h += '<div class="nh-tx"><span class="nh-tag">' + esc(lead.g) + '</span><h3>' + esc(lead.t) + '</h3>' +
-         '<div class="nh-src">' + esc([lead.s, lead.n].filter(Boolean).join(" · ")) + '</div></div></div>';
+         '<div class="nh-src">' + esc(lead.n || "") + '</div></div></div>';
     hero.innerHTML = lead.l ? '<a href="' + esc(lead.l) + '" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none">' + h + '</a>' : h;
     list.innerHTML = rest.map(function(x){
       var inner = '<h4>' + esc(x.t) + '</h4>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') +
-        '<div class="nf"><span class="nft">' + esc(x.g) + '</span>' + (x.s ? '<span>' + esc(x.s) + '</span>' : '') +
+        '<div class="nf"><span class="nft">' + esc(x.g) + '</span>' + 
         (x.l ? '<span style="margin-inline-start:auto">اقرأ الخبر ←</span>' : '') + '</div>';
       return x.l ? '<a class="ncard" href="' + esc(x.l) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
                  : '<div class="ncard">' + inner + '</div>';
