@@ -2,16 +2,17 @@
 /**
  * showtime-kora — تحديث بيانات الموقع بدون أي تدخل
  * ------------------------------------------------------------------
- * بيكتب ملفين جوه الريبو:
+ * بيكتب ٣ ملفات جوه الريبو:
  *   data/schedule.json   المباريات (مقسّمة على البطولات)
  *   data/standings.json  جداول الترتيب
- *   (الأخبار مقفولة: NEWS_ENABLED=false، وأي data/news.json قديم بيتمسح)
+ *   data/news.json       عناوين الأخبار (اليوم السابع: عنوان + وصف قصير + رابط المصدر)
  *
  * من غير أي مكتبات خارجية — Node 20 فيه fetch جاهز.
  * لو بطولة فشلت، باقي البطولات بتكمل عادي، والملف القديم بيتحفظ للبطولة دي
  * بدل ما يتمسح.
  *
- * التشغيل:  node fetch-data.mjs
+ * التشغيل:  node fetch-data.mjs              (كل حاجة)
+ *           node fetch-data.mjs --news-only  (الأخبار بس)
  */
 
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
@@ -947,27 +948,38 @@ function stamp(body, updated) {
 }
 
 /* ------------------------------------------------------------------ */
-/* الأخبار — عنوان + رابط للمصدر + اسم المصدر، ومفيش نص خبر ولا صور       */
+/* الأخبار — عنوان + وصف قصير + اسم المصدر + رابط، ومن غير صور            */
 /*                                                                      */
-/* المصدر: BBC Sport (كرة القدم). شروط الـ BBC لتغذيات RSS (فقرة 15):       */
-/*  - مسموح تعرض التغذية في موقعك بشرط ما تغيّرهاش وتذكر المصدر ("BBC Sport")*/
-/*    وماتستخدمش شعار الـ BBC.                                           */
-/*  - الاستخدام التجاري محتاج إذن منهم.                                   */
-/* عشان كده الملف بيكتب العنوان زي ما هو بالظبط، من غير ترجمة ولا تعديل.     */
-/* لو الموقع بيكسب فلوس (إعلانات مثلاً)، اطلب إذنهم أو اقفل الأخبار بـ        */
-/* NEWS_ENABLED = false وامسح data/news.json.                           */
+/* المصدر: اليوم السابع (RSS قسم كرة القدم). بنكتب العنوان زي ما هو،      */
+/* وأول جملة من الوصف اللي المصدر نفسه بيبعتها، واسم المصدر، ورابط الخبر.  */
+/* مفيش صور ولا نص كامل ولا ترجمة ولا تعديل على العنوان.                  */
+/* لو الموقع بقى تجاري (إعلانات مثلاً)، الأفضل تتفق معاهم أو تقفل الأخبار  */
+/* بـ NEWS_ENABLED = false (وساعتها data/news.json بيتمسح).              */
 /* ------------------------------------------------------------------ */
-const NEWS_ENABLED = false;   /* الأخبار مقفولة بقرار توتو */
-const NEWS_MAX = 8;
+const NEWS_ENABLED = true;    /* مفتوحة: توتو اختار عناوين اليوم السابع من غير صور */
+const NEWS_MAX = 20;
 const NEWS_MAX_AGE_DAYS = 3;
 const NEWS_SOURCES = [
-  { s: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/football/rss.xml" }
+  { s: "اليوم السابع", url: "https://www.youm7.com/rss/SectionRss?SectionID=298" }
 ];
 
 const xmlText = v => String(v || "")
   .replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "")
-  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-  .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&apos;/g, "'")
+  .replace(/&lt;/g, "\u0001").replace(/&gt;/g, "\u0002")
+  .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+  .replace(/&#0?39;/g, "'").replace(/&amp;/g, "&")
+  .replace(/\u0001/g, "<").replace(/\u0002/g, ">")
+  .replace(/\s+/g, " ").trim();
+
+/* فك أي كيان رقمي فاضل (&#8217; / &#x2019;) وبعدين شيل تاجات الـ HTML */
+const decodeNum = s => String(s || "")
+  .replace(/&#x([0-9a-fA-F]+);/g, (m, h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch { return " "; } })
+  .replace(/&#(\d+);/g, (m, d) => { try { return String.fromCodePoint(parseInt(d, 10)); } catch { return " "; } });
+
+/* CDATA الأول، بعدين التاجات، بعدين فك الكيانات — الترتيب مهم */
+const plainText = v => decodeNum(xmlText(String(v || "")
+  .replace(/<!\[CDATA\[/g, " ").replace(/\]\]>/g, " ")
+  .replace(/<[^>]*>/g, " ")))
   .replace(/\s+/g, " ").trim();
 
 async function getText(url) {
@@ -984,24 +996,84 @@ async function getText(url) {
   throw last || new Error("request failed");
 }
 
+/* الدوريات: بنطابق اسم الفريق أو البطولة في العنوان، وأول مطابقة بتكسب */
+const NEWS_LEAGUES = [
+  ["الدوري المصري", /الأهلي|الزمالك|بيراميدز|المصري|إنبي|سموحة|طلائع الجيش|الإسماعيلي|الاتحاد السكندري|المحلة|فاركو|البنك الأهلي|غزل|بتروجت|الدوري المصري|منتخب مصر|حوريا|كوناكري/],
+  ["الدوري الإنجليزي", /ليفربول|مانشستر|أرسنال|تشيلسي|توتنهام|نيوكاسل|أستون فيلا|إيفرتون|وست هام|كريستال بالاس|الدوري الإنجليزي|بريميرليج/],
+  ["الدوري الإسباني", /ريال مدريد|برشلونة|أتلتيكو|إشبيلية|فالنسيا|بيتيس|ريال سوسيداد|الدوري الإسباني|الليجا/],
+  ["الدوري الإيطالي", /يوفنتوس|إنتر ميلان|ميلان|نابولي|روما|لاتسيو|أتلانتا|الدوري الإيطالي|الكالتشيو/],
+  ["الدوري الألماني", /بايرن|دورتموند|ليفركوزن|لايبزيج|شتوتجارت|فرانكفورت|البوندسليجا|الدوري الألماني/],
+  ["الدوري الفرنسي", /باريس سان جيرمان|مارسيليا|ليون|موناكو|الدوري الفرنسي|ليج 1/],
+  ["الدوري السعودي", /الهلال|النصر|الاتحاد|الشباب|الفتح|دوري روشن|الدوري السعودي/],
+  ["دوري أبطال أوروبا", /دوري أبطال أوروبا|أبطال أوروبا|تشامبيونز/],
+  ["دوري أبطال أفريقيا", /دوري أبطال أفريقيا|أبطال أفريقيا/],
+  ["الدوري التركي", /غلطة سراي|فنربخشة|بشكتاش|طرابزون|الدوري التركي/]
+];
+
+const newsLeague = text => {
+  for (const [name, re] of NEWS_LEAGUES) if (re.test(text)) return name;
+  return "";
+};
+
+/* وصف قصير: أول جملة لو طولها معقول، وإلا أول ~160 حرف */
+function shortDesc(title, raw) {
+  let d = plainText(raw).replace(/المصدر\s*:\s*اليوم السابع/g, " ").replace(/\s+/g, " ").trim();
+  if (title && d.includes(title)) d = d.replace(title, " ").replace(/\s+/g, " ").trim();
+  if (!d) return "";
+  const first = d.split(/(?<=[.!؟])\s+/)[0].trim();
+  if (first.length >= 40 && first.length <= 200) return first;
+  if (d.length <= 160) return d;
+  return d.slice(0, 160).replace(/\s+\S*$/, "") + "…";
+}
+
+/* تاريخ الخبر في تغذية اليوم السابع عربي: "الخميس، 03 ديسمبر 2026 01:13 م" */
+const AR_MONTHS = {
+  "يناير": 1, "فبراير": 2, "مارس": 3, "ابريل": 4, "أبريل": 4, "مايو": 5, "يونيو": 6,
+  "يوليو": 7, "اغسطس": 8, "أغسطس": 8, "سبتمبر": 9, "اكتوبر": 10, "أكتوبر": 10,
+  "نوفمبر": 11, "ديسمبر": 12
+};
+
+const plainDigits = s => String(s || "")
+  .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+  .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+
+function newsDate(raw) {
+  const s = plainDigits(plainText(raw)).replace(/[،,]/g, " ");
+  const m = s.match(/(\d{1,2})\s+([^\d\s]+)\s+(\d{4})\s+(\d{1,2}):(\d{2})\s*(ص|م|AM|PM|am|pm)?/);
+  if (m && AR_MONTHS[m[2]]) {
+    let h = +m[4];
+    const ap = (m[6] || "").toLowerCase();
+    if ((ap === "م" || ap === "pm") && h < 12) h += 12;
+    if ((ap === "ص" || ap === "am") && h === 12) h = 0;
+    const pad = n => String(n).padStart(2, "0");
+    const local = `${m[3]}-${pad(AR_MONTHS[m[2]])}-${pad(+m[1])}T${pad(h)}:${pad(+m[5])}`;
+    const ms = Date.parse(local + cairoOffset(local));
+    if (!isNaN(ms)) return ms;
+  }
+  const d = Date.parse(s);
+  return isNaN(d) ? NaN : d;
+}
+
 async function newsFrom(src, now) {
   const xml = await getText(src.url);
   const out = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
     const b = m[1];
-    const t = xmlText((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
-    const l = xmlText((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
-    const d = Date.parse(xmlText((b.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]));
+    const t = plainText((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
+    const l = plainText((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1]).replace(/\s+/g, "");
+    const d = newsDate((b.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]);
     if (!t || !/^https:\/\//.test(l) || isNaN(d)) continue;
     if (now - d > NEWS_MAX_AGE_DAYS * 864e5 || d - now > 864e5) continue;
-    out.push({ t, s: src.s, l, p: new Date(d).toISOString() });
+    const desc = shortDesc(t, (b.match(/<description>([\s\S]*?)<\/description>/) || [])[1]);
+    out.push({ t, d: desc, s: src.s, l, g: "خبر", n: newsLeague(t + " " + desc) });
   }
   return out;
 }
 
 function formatNews(updated, items) {
   const body = items.length ? items.map(x => "    " + JSON.stringify(x)).join(",\n") + "\n" : "";
-  return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "items": [\n' + body + "  ]\n}\n";
+  return '{\n  "updated": ' + JSON.stringify(updated) + ',\n  "source": ' + JSON.stringify(NEWS_SOURCES[0].s) +
+    ',\n  "items": [\n' + body + "  ]\n}\n";
 }
 
 async function previousNews() {
@@ -1010,6 +1082,27 @@ async function previousNews() {
     const j = JSON.parse(raw);
     return { raw, items: Array.isArray(j.items) ? j.items : [] };
   } catch { return { raw: null, items: [] }; }
+}
+
+/* كتابة الأخبار: لو المصدر وقع بنسيب الملف القديم زي ما هو */
+async function runNews(now) {
+  if (!NEWS_ENABLED) { try { await rm(NEWS_FILE, { force: true }); } catch (e) {} return; }
+  const prevNews = await previousNews();
+  let items = [], okSrc = 0;
+  for (const src of NEWS_SOURCES) {
+    try { items = items.concat(await newsFrom(src, now)); okSrc++; }
+    catch (e) { console.log(`• أخبار ${src.s}: فشل — ${(e && e.message) || e}`); }
+    await sleep(PAUSE);
+  }
+  if (!okSrc) { console.log("• أخبار: المصدر وقع، الملف القديم اتحفظ"); return; }
+  const seen = new Set();
+  items = items.filter(x => (seen.has(x.l) ? false : (seen.add(x.l), true))).slice(0, NEWS_MAX);
+  const body = formatNews("__UPDATED__", items);
+  const same = sameExceptUpdated(prevNews.raw, body);
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(NEWS_FILE, same ? prevNews.raw : stamp(body, new Date().toISOString()), "utf8");
+  console.log(`• أخبار: ${items.length} عنوان من ${NEWS_SOURCES.map(s => s.s).join(" + ")}`);
+  console.log(`✓ ${NEWS_FILE}${same ? "  (مفيش تغيير)" : ""}`);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1154,29 +1247,7 @@ async function main() {
     await sleep(PAUSE);
   }
 
-  // الأخبار: لو المصدر وقع، بنسيب الملف القديم زي ما هو
-  let newsLine = "";
-  let newsBody = null, prevNews = null;
-  if (!NEWS_ENABLED) { try { await rm(NEWS_FILE, { force: true }); } catch (e) {} }
-  if (NEWS_ENABLED) {
-    prevNews = await previousNews();
-    let items = [], okSrc = 0;
-    for (const src of NEWS_SOURCES) {
-      try { items = items.concat(await newsFrom(src, now)); okSrc++; }
-      catch (e) { console.log(`• أخبار ${src.s}: فشل — ${(e && e.message) || e}`); }
-      await sleep(PAUSE);
-    }
-    if (okSrc) {
-      const seen = new Set();
-      items = items.filter(x => (seen.has(x.l) ? false : (seen.add(x.l), true)))
-        .sort((x, y) => (x.p < y.p ? 1 : x.p > y.p ? -1 : 0)).slice(0, NEWS_MAX);
-      newsBody = formatNews("__UPDATED__", items);
-      newsLine = `• أخبار: ${items.length} عنوان`;
-    } else {
-      newsLine = "• أخبار: المصدر وقع، الملف القديم اتحفظ";
-    }
-    console.log(newsLine);
-  }
+  await runNews(now);
 
   await mkdir(DATA_DIR, { recursive: true });
   const now2 = new Date().toISOString();
@@ -1189,12 +1260,6 @@ async function main() {
 
   await writeFile(SCHEDULE_FILE, schedUnchanged ? prev.rawSchedule : stamp(schedBody, now2), "utf8");
   await writeFile(STANDINGS_FILE, standUnchanged ? prev.rawStandings : stamp(standBody, now2), "utf8");
-
-  if (newsBody) {
-    const same = sameExceptUpdated(prevNews && prevNews.raw, newsBody);
-    await writeFile(NEWS_FILE, same ? prevNews.raw : stamp(newsBody, now2), "utf8");
-    console.log(`✓ ${NEWS_FILE}${same ? "  (مفيش تغيير)" : ""}`);
-  }
 
   const totalMatches = Object.values(competitions).reduce((n, a) => n + a.length, 0);
   console.log(`\n✓ ${SCHEDULE_FILE}${schedUnchanged ? "  (مفيش تغيير)" : ""}`);
@@ -1209,7 +1274,14 @@ async function main() {
   if (!totalMatches && !tables.length) process.exitCode = 1;
 }
 
-main().catch(e => {
-  console.error("فشل التشغيل:", (e && e.stack) || e);
-  process.exitCode = 1;
-});
+if (process.argv.includes("--news-only")) {
+  runNews(Date.now()).catch(e => {
+    console.error("فشل تحديث الأخبار:", (e && e.stack) || e);
+    process.exitCode = 1;
+  });
+} else {
+  main().catch(e => {
+    console.error("فشل التشغيل:", (e && e.stack) || e);
+    process.exitCode = 1;
+  });
+}
