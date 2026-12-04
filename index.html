@@ -1796,6 +1796,18 @@ a.ln-card:active{transform:scale(.99)}
    السهمين طلعوا مع سطر الاسم على الشمال، ورابط البث خد عرض الصف كله، و«انتظار» بقى آخر سطر الأزرار */
 #atp .spdead{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:190px;height:100%;padding:18px;text-align:center;background:#0b1220;color:#fca5a5;font-weight:800;font-size:16px;line-height:1.5}
 #atp .spdead span{font-size:12.5px;font-weight:600;color:#94a3b8}
+/* (تعديل) الشاشة التانية: أزرار السيرفرات صغيرة وفوق كل بث + علامة الصوت شفافة وبتغمق عند الضغط */
+#d2srv{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 0}
+#d2srv.hide{display:none}
+#d2srv button{border:1px solid var(--bd);background:var(--card);color:var(--text);padding:3px 9px;border-radius:7px;font:inherit;font-size:11px;line-height:1.35;cursor:pointer}
+#d2srv button.on{background:var(--team);border-color:var(--team);color:var(--onteam);font-weight:700}
+#watch.dual #srv{flex:0 0 100%;margin:0 0 6px;gap:5px}
+#watch.dual #srv button{padding:4px 10px;font-size:11.5px;border-radius:7px;line-height:1.35}
+#watch.dual #spBar2{margin:0 0 5px;gap:5px}
+#watch.dual #spBar2 button{padding:3px 9px;font-size:11px;border-radius:7px;line-height:1.35}
+.d2snd1,#d2snd{opacity:.55;transition:opacity .25s ease,background .2s ease,color .2s ease}
+.d2snd1.on,#d2snd.on{opacity:.55}
+.d2snd1.tap,#d2snd.tap{opacity:1;background:rgba(11,139,251,.95);color:#fff;border-color:#0b8bfb}
 @media(max-width:699px){
   #admin #arows .row.qrow:has(.cpy){grid-template-columns:auto minmax(0,1fr) auto auto auto!important;grid-template-areas:"m n n n n" "u u u u u" "t c p w d"!important;gap:6px!important}
   #admin #arows .row.qrow:has(.cpy)>input.n{grid-area:n!important}
@@ -2090,6 +2102,10 @@ body:has(#home.hide) #bigB{display:none!important}
 </style>
 <style id="skdot70">
 /* ===== v70 — نقطة حمراء نابضة على أيقونة الشاشتين: بتظهر بس لما الأيقونة ظاهرة ===== */
+/* (تعديل) أيقونة الشاشتين: نفس حجم وخط الجرس بالظبط + أيقونتين فوق بعض جوه الدايرة */
+#dualHdr{align-self:center;margin:0;width:38px;height:38px;flex:0 0 auto}
+#dualHdr svg{width:22px;height:22px}
+#dualHdr .d2dot{top:0;right:0}
 #dualHdr{position:relative}
 #dualHdr .d2dot{position:absolute;top:-1px;right:-1px;width:8px;height:8px;border-radius:50%;background:#ff2d55;
   box-shadow:0 0 0 2px rgba(4,12,24,.95),0 0 7px rgba(255,45,85,.85);pointer-events:none;
@@ -2168,7 +2184,7 @@ body:has(#home.hide) #bigB{display:none!important}
   <div class="brand"><h1 class="hbw" aria-label="ShowTime Kora"><span>sho</span><span class="hbk"><span class="hbb" aria-hidden="true">⚽</span><span class="hbl">w</span></span><span>time</span><span class="hbq">.kora</span></h1><div class="hbar"><span class="hbln"></span><span class="hbar2">شوتايم كورة</span><span class="hbln"></span></div></div>
   <div class="tools">
     <button class="ib" id="nbaBtn" aria-label="مباريات NBA"><img id="nbaImg" class="hide" alt="NBA"><span id="nbaSvg" class="nbat"><b>N</b><b>B</b><b>A</b></span></button>
-    <button class="ib hide" id="dualHdr" aria-label="مباراة أخرى: شغّل مباراتين مع بعض" title="مباراة أخرى"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="2.5"/><rect x="11" y="8" width="10" height="11" rx="2.5" fill="currentColor" stroke="none" opacity=".45"/></svg><span class="d2dot" aria-hidden="true"></span></button>
+    <button class="ib hide" id="dualHdr" aria-label="مباراة أخرى: شغّل مباراتين مع بعض" title="مباراة أخرى"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="7.2" rx="1.8"/><rect x="4" y="12.4" width="16" height="7.2" rx="1.8"/><path d="M9.6 21.9h4.8"/></svg><span class="d2dot" aria-hidden="true"></span></button>
     <button class="ib" id="favBtn" aria-label="تنبيهات الأهداف" aria-pressed="false"><span id="favIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a5.9 5.9 0 0 0-5.9 5.9v3.1c0 1.25-.48 2.32-1.28 3.18l-.86.92c-.4.43-.1 1.15.5 1.15h15.08c.6 0 .9-.72.5-1.15l-.86-.92a4.6 4.6 0 0 1-1.28-3.18V10.1A5.9 5.9 0 0 0 12 4.2z"/><path d="M9.9 20.6a2.25 2.25 0 0 0 4.2 0"/></svg></span></button>
     <button id="menuBtn" aria-label="القائمة"><i></i><i></i><i></i></button>
   </div>
@@ -2282,6 +2298,7 @@ body:has(#home.hide) #bigB{display:none!important}
       <div id="d2bar"><span class="d2lv"><i></i>الشاشة التانية</span><span id="d2name"></span><span class="d2sp"></span><button type="button" id="d2swap" title="تبديل مكان الشاشتين">⇅ تبديل</button><button type="button" id="d2chg" title="تغيير المباراة الأخرى">↻ تغيير</button><button type="button" id="d2x" title="رجوع لشاشة واحدة">✕</button></div>
       <div id="spBar2" class="spbar hide"></div>
       <div id="p2wrap"><div id="player2"></div><div class="sndnote hide" id="sndnote2">الصوت من هنا: اضغط زر الصوت جوه المشغل</div><div class="d2tag" id="d2tag2"><i></i><span id="d2tag2t"></span></div><div id="d2cov" class="hide"></div><button type="button" id="d2snd" class="hide"></button></div>
+      <div id="d2srv"></div>
     </div>
     <div id="srv"></div>
     <div id="spTools" class="sptools hide"></div>
@@ -5642,6 +5659,15 @@ function openMatch(i){
   try { eiOpen(m); } catch (e) {}
 }
 
+/* (تعديل) علامة الصوت: شفافة، وعند الضغط تغمق لحظة وبعدين ترجع شفافة */
+document.addEventListener("click", function(e){
+  var el = e.target && e.target.closest ? e.target.closest("#d2snd,.d2snd1") : null;
+  if (!el) return;
+  el.classList.add("tap");
+  clearTimeout(el._tapT);
+  el._tapT = setTimeout(function(){ el.classList.remove("tap"); }, 1100);
+}, true);
+
 function showHome(){
   try { sessionStorage.removeItem(WKEY); } catch (e) {}
   pendingWatch = null; setHash(""); try { eiStop(); } catch (e) {} WT.m = null;
@@ -8860,20 +8886,17 @@ $("#asave").onclick = () => {
 function libList(){ return Array.isArray(SETTINGS.lib) ? SETTINGS.lib : []; }
 /* معاينة المكتبة بترسو تحت الشاشة (نفس صندوق «تجربة الرابط» بس متثبت) — مفيش نطة لفوق الصفحه */
 function libDock(on, row){
+  /* (تعديل) رجعنا معاينة المكتبة لمكانها الأصلي فوق الصفحة بدل ما تترسى تحت الشاشة.
+     اللي فضل: طوية «أدوات المشغّل» + النطة لمكان المعاينة. */
   const b = $("#atpBox"); if (!b) return;
-  const x = $("#atpDockX");
-  if (x && !x._w){ x._w = 1; x.onclick = () => { libDock(false); try { stop(); } catch (e) {} }; }
-  b.classList.toggle("dock", !!on);
-  document.body.classList.toggle("libdock", !!on);
+  b.classList.remove("dock");
+  document.body.classList.remove("libdock");
   const t = $("#spToolsA");
   if (on && t) t.classList.add("fold");
-  if (on && row) setTimeout(() => {
+  if (on) setTimeout(() => {
     try {
-      /* منطة صغيرة بس: نظبّط الصف اللي داس عليه فوق حد المعاينة، مش نروح لأول الصفحه */
-      const top = window.innerHeight - b.offsetHeight - 16;
-      const rr = row.getBoundingClientRect();
-      if (rr.bottom > top) window.scrollBy({top: rr.bottom - top, behavior: "smooth"});
-      else if (rr.top < 8) window.scrollBy({top: rr.top - 12, behavior: "smooth"});
+      const r = b.getBoundingClientRect();
+      window.scrollTo({ top: r.top + window.scrollY - 70, behavior: "smooth" });
     } catch (e) {}
   }, 80);
 }
@@ -12014,7 +12037,12 @@ function placeSrv(){
     const srv = document.getElementById("srv"), w = document.getElementById("watch"),
           d2 = document.getElementById("dual2"), tlx = document.getElementById("tlx");
     if (!srv || !w || !d2 || !tlx) return;
-    if (w.classList.contains("dual")){ if (srv.previousElementSibling !== d2) d2.after(srv); }
+    if (w.classList.contains("dual")){
+      /* (تعديل) في وضع الشاشتين: أزرار سيرفرات الشاشة الأساسية فوق بثها، مش تحت الشاشة التانية */
+      const pl2 = document.getElementById("player");
+      if (pl2 && pl2.parentElement && srv.nextElementSibling !== pl2) pl2.before(srv);
+      else if (!pl2 && srv.previousElementSibling !== d2) d2.after(srv);
+    }
     else { if (srv.nextElementSibling !== tlx) tlx.before(srv); }
   } catch (e) {}
 }
@@ -12049,7 +12077,7 @@ function d2BarInject(){
     const b = document.createElement("button");
     b.type = "button"; b.id = "dualBarBtn"; b.className = "spc-b"; b.title = "+ مباراة أخرى: شغّل مباراتين مع بعض";
     b.setAttribute("aria-label", "+ مباراة أخرى");
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="2.5"/><rect x="11" y="8" width="10" height="11" rx="2.5" fill="currentColor" stroke="none" opacity=".45"/></svg>';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="7.2" rx="1.8"/><rect x="4" y="12.4" width="16" height="7.2" rx="1.8"/><path d="M9.6 21.9h4.8"/></svg>';
     b.addEventListener("click", e => { e.stopPropagation(); d2OpenPick(); });
     row.appendChild(b);
   } catch (e) {}
@@ -12131,6 +12159,23 @@ function d2Play(m, kk, qi){
     const tg = document.getElementById("d2tag2t"); if (tg) tg.textContent = (m.home || "") + " × " + (m.away || "");
     document.getElementById("dual2").classList.remove("hide");
     document.getElementById("watch").classList.add("dual");
+    /* (تعديل) أزرار سيرفرات الشاشة التانية تحت بثها بحجم صغير */
+    try {
+      const sr2 = document.getElementById("d2srv");
+      if (sr2){
+        sr2.innerHTML = "";
+        const list2 = (m.sources || []);
+        list2.forEach(function(s2, kk2){
+          const b2 = document.createElement("button");
+          b2.type = "button";
+          b2.textContent = (function(){ try { return srvLabel(s2.name, m.channel, kk2); } catch (e) { return "سيرفر " + (kk2 + 1); } })();
+          if (kk2 === k2) b2.classList.add("on");
+          b2.onclick = function(){ try { d2Play(m, kk2); } catch (e) {} };
+          sr2.appendChild(b2);
+        });
+        sr2.classList.toggle("hide", list2.length < 2);
+      }
+    } catch (e) {}
     /* الشاشة التانية بنفس المشغّل الذكي وشريط التحكم الموحّد زي الأساسية بالظبط؛ الأنواع اللي مابيدعمهاش بترجع للمشغّل العادي */
     const box = document.getElementById("player2");
     let kill = null;
