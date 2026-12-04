@@ -6023,7 +6023,7 @@ const isAdmin = () => fbOn ? !!fbUser : adminSeen;
 const adminUi = () => isAdmin() && !$("#admin").classList.contains("hide");
 
 const SP_VW = 1280;
-const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vh:720, sb:false};
+const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vm:"all", vh:720, sb:false};
 const SP_AUTO = 0.20;   /* تلقائي: يملّى الشاشة لو اللي هيتقص ≤ 20%، وإلا يعرضه كامل */
 const SP_KEYS = Object.keys(SP_BASE);
 const SP_GROUPS = [
@@ -6162,6 +6162,7 @@ function spClean(c){
     else if (typeof d === "boolean") r[k] = !!v;
     else if (k === "fit") r[k] = "stretch";
     else if (k === "fs") r[k] = "stretch";
+    else if (k === "vm") r[k] = (c[k] === "stretch" || c[k] === "fit" || c[k] === "fill") ? c[k] : "all";
   });
   ["L","T","R","B"].forEach(k => { r[k] = Math.min(90, Math.max(0, r[k])); });
   if (r.L + r.R > 95) r.L = r.R = 0;
@@ -6239,7 +6240,8 @@ function SmartPlayer(root, o){
   const T = {frame: null, anim: null};
   const inFS = () => !!(document.fullscreenElement === root || document.webkitFullscreenElement === root || root.classList.contains("sp-pfs"));
   const hasRegion = () => !!(S.L || S.T || S.R || S.B);
-  const prefMode = fs => (V === "fit" || V === "fill") ? V : "stretch";   /* عرض الصورة: ممتد (الافتراضي) / أصلي / تكبير */
+  const vmF = () => (S.vm === "stretch" || S.vm === "fit" || S.vm === "fill") ? S.vm : null;   /* وضع عرض مثبّت للدومين: بيغلب اختيار الزائر */
+  const prefMode = fs => vmF() || ((V === "fit" || V === "fill") ? V : "stretch");   /* عرض الصورة: ممتد (الافتراضي) / أصلي / تكبير */
 
   if (!baseCrop && admin && mode === "page"){
     const last = spLast(HK);
@@ -6602,7 +6604,7 @@ function SmartPlayer(root, o){
       fx.style.filter = "brightness(" + S.br + "%) contrast(" + S.ct + "%) saturate(" + S.sa + "%)";
       fx.style.transform = "scale(" + (S.fh ? -1 : 1) + "," + (S.fv ? -1 : 1) + ")";
       const isPage = mode === "page", fs = inFS();
-      const live = !isPage || (cropOn && !selecting);
+      const live = !isPage || ((cropOn || !!vmF()) && !selecting);
       const L = live ? S.L : 0, Rr = live ? S.R : 0, Tp = live ? S.T : 0, Bt = live ? S.B : 0;
       const z = live ? S.z : 1, ox = live ? S.x : 0, oy = live ? S.y : 0, po = (isPage && live) ? S.po : 0;
       if (isPage && el.tagName === "IFRAME"){
@@ -6616,7 +6618,7 @@ function SmartPlayer(root, o){
         const tall = admin && !live && !fs;
         root.classList.toggle("sp-tall", tall);
         /* اختيار الزائر (أصلي/تكبير/تمديد) يشتغل جوه صندوق 16:9 ثابت عشان الفرق يبان فورًا */
-        root.style.aspectRatio = tall ? (SP_VW / S.vh).toFixed(4) : ((live && !fs && !(V && V !== "auto")) ? (rw0 / rh0).toFixed(4) : "");
+        root.style.aspectRatio = tall ? (SP_VW / S.vh).toFixed(4) : ((live && !fs && !(vmF() ? vmF() !== "stretch" : (V && V !== "auto"))) ? (rw0 / rh0).toFixed(4) : "");
       } else { root.style.aspectRatio = ""; root.classList.remove("sp-tall"); }
 
       const W = root.clientWidth, H = root.clientHeight;
@@ -6629,6 +6631,7 @@ function SmartPlayer(root, o){
       let m = "fit";
       if (isPage){
         if (live){ m = prefMode(fs); if (m === "auto") m = (1 - fitS / covS) <= SP_AUTO ? "fill" : "fit"; }
+        else if (vmF()) m = vmF();
         else if (V && V !== "auto") m = V;
       }
       let sx = (m === "fill" ? covS : fitS) * z, sy = sx;
@@ -6663,7 +6666,7 @@ function SmartPlayer(root, o){
         ful.style.display = "";
         ful.style.top = identity ? "10px" : ""; ful.style.bottom = identity ? "auto" : "";
       } else ful.style.display = "";
-      if (vwb) vwb.style.display = (admin && !live) ? "none" : "";   /* الأدمن: مخفي وهو بيحدد/بيشوف الصفحة كاملة */
+      if (vwb) vwb.style.display = (vmF() || (admin && !live)) ? "none" : "";   /* الأدمن: مخفي وهو بيحدد/بيشوف الصفحة كاملة */
       placeView();
       if (selecting) drawBox();
     }catch(e){}
@@ -7250,6 +7253,7 @@ function SmartPlayer(root, o){
     }));
     tools.querySelectorAll('[data-a="fit"]').forEach(b => b.classList.toggle("on", b.dataset.v === S.fit));
     tools.querySelectorAll('[data-a="fsm"]').forEach(b => b.classList.toggle("on", b.dataset.v === S.fs));
+    tools.querySelectorAll('[data-a="vm"]').forEach(b => b.classList.toggle("on", b.dataset.v === S.vm));
     const fh = tools.querySelector('[data-a="fh"]'), fv = tools.querySelector('[data-a="fv"]');
     if (fh) fh.classList.toggle("on", S.fh); if (fv) fv.classList.toggle("on", S.fv);
     const sbt = tools.querySelector('[data-a="sbt"]');
@@ -7363,8 +7367,8 @@ function SmartPlayer(root, o){
     h += '<div class="spr"><button type="button" class="p" data-a="save">💾 حفظ للزوار</button><button type="button" data-a="reset">↺ إعادة الضبط</button><button type="button" class="d" data-a="del">🗑 حذف المحفوظ</button><button type="button" data-a="tab">↗ فتح في تبويب</button></div>';
     h += '<div class="spn" data-s="st"></div><div class="spn" data-s="msg"></div>';
     h += '<details open><summary>🖥 عرض الصورة</summary><div class="spr seg" style="margin:6px 0">' +
-      '<button type="button" data-a="fsm" data-v="stretch">تمديد</button></div>' +
-      '<div class="spn">الصورة بتتمدّد وتملّى الإطار بالكامل (ده الوضع الوحيد دلوقتي).</div></details>';
+      '<button type="button" data-a="vm" data-v="all">الكل</button><button type="button" data-a="vm" data-v="stretch">ممتد</button><button type="button" data-a="vm" data-v="fit">أصلي</button><button type="button" data-a="vm" data-v="fill">تكبير</button></div>' +
+      '<div class="spn">«الكل»: الزائر يختار شكل الصورة بنفسه. اختيار شكل معيّن: ده بس اللي يظهر للزوار على الرابط/الموقع ده وزرار الزائر بيختفي. بيتحفظ مع «حفظ للزوار».</div></details>';
     SP_GROUPS.forEach(g => {
       if (g[0] === "page" && !isP) return;
       h += '<details><summary>' + g[1] + '</summary><div data-g="' + g[0] + '"></div>';
@@ -7465,6 +7469,7 @@ function SmartPlayer(root, o){
         case "del": doDelete(); break;
         case "tab": window.open(o.url, "_blank", "noopener"); break;
         case "fit": S.fit = b.dataset.v; sync(); apply(); break;
+        case "vm": S.vm = b.dataset.v; sync(); animate(); apply(); setTimeout(apply, 80); say(S.vm === "all" ? "الزائر هيختار شكل الصورة بنفسه — اضغط «حفظ للزوار»" : "هيظهر للزوار بالشكل ده بس — اضغط «حفظ للزوار»", ""); break;
         case "fsm": S.fs = b.dataset.v; sync(); apply(); say(inFS() ? "" : "ده الافتراضي للزوار، وبيظهر عندك في وضع ملء الشاشة — جرّبه بزر ⤢", ""); break;
         case "r169": to169(); break;
         case "sbt":
