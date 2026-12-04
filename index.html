@@ -2103,8 +2103,8 @@ body:has(#home.hide) #bigB{display:none!important}
 <style id="skdot70">
 /* ===== v70 — نقطة حمراء نابضة على أيقونة الشاشتين: بتظهر بس لما الأيقونة ظاهرة ===== */
 /* (تعديل) أيقونة الشاشتين: نفس حجم وخط الجرس بالظبط + أيقونتين فوق بعض جوه الدايرة */
-#dualHdr{align-self:center;margin:0;width:38px;height:38px;flex:0 0 auto}
-#dualHdr svg{width:22px;height:22px}
+#dualHdr,#favBtn{align-self:center;margin:0;box-sizing:border-box;width:36px;height:36px;min-width:36px;min-height:36px;flex:0 0 36px}
+#dualHdr svg{width:21px;height:21px}
 #dualHdr .d2dot{top:0;right:0}
 #dualHdr{position:relative}
 #dualHdr .d2dot{position:absolute;top:-1px;right:-1px;width:8px;height:8px;border-radius:50%;background:#ff2d55;
@@ -6233,7 +6233,7 @@ function SmartPlayer(root, o){
     const s = spClean(c), a = [s.L, s.R, s.T, s.B].map(v => Math.abs(Number(v) || 0));
     return (a.some(v => v > SP_CUT_SIDE) || a.reduce((x, y) => x + y, 0) > SP_CUT_ALL) ? null : c;
   };
-  const baseCrop = admin ? (GC || o.crop) : (spSane(GC) || spSane(o.crop));
+  const baseCrop = GC || o.crop;   /* نفس القص للزائر والأدمن بالظبط (كان الزائر بيتجاهل أي قص بيقطع أكتر من 20% وده كان بيفرّق عن اللي الأدمن شايفه) */
   let S = spClean(baseCrop), savedJson = baseCrop ? spSer(S) : "", preloaded = false;
   let hls = null, dead = false, cropOn = false, selecting = false, selStart = null;
   const T = {frame: null, anim: null};
