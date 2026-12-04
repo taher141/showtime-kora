@@ -837,7 +837,66 @@ const STATIC_STANDINGS = {
   }
 };
 
+/* ------------------------------------------------------------------ */
+/* الدوري المصري: ESPN مابيغطيهوش، فالترتيب من LiveScore وبعده FilGoal      */
+/* (لو الاتنين وقعوا بنكمل زي الأول: الجدول الثابت/المحفوظ)                  */
+/* ------------------------------------------------------------------ */
+const EG_AR = {"Pyramids FC":"بيراميدز","El Zamalek":"الزمالك","Zamalek":"الزمالك","Al Ahly":"الأهلي","Ceramica Cleopatra":"سيراميكا كيلوباترا","Al-Ittihad Alexandria":"الاتحاد السكندري","Al Ittihad Alexandria":"الاتحاد السكندري","Al Mokawloon Al Arab":"المقاولون العرب","Modern Sport FC":"مودرن سبورت","Al Masry":"المصري","National Bank":"البنك الأهلي","Smouha SC":"سموحة","ZED FC":"زد","ENPPI":"إنبي","Ghazl Al Mehalla":"غزل المحلة","Petrojet":"بتروجيت","El Geish":"طلائع الجيش","Wadi Degla FC":"وادي دجلة","Olympic El Qanah FC":"القناة","Asyut Petroleum":"بترول أسيوط","Abo Qir Semad":"أبو قير للأسمدة","El Gounah":"الجونة"};
+const EG_AR_K = {};
+Object.keys(EG_AR).forEach(k => { EG_AR_K[k.toLowerCase().replace(/[^a-z]/g, "")] = EG_AR[k]; });
+const egAr = n => EG_AR_K[String(n || "").toLowerCase().replace(/[^a-z]/g, "")] || "";
+
+async function egTableLivescore() {
+  const j = await getJSON("https://prod-cdn-public-api.livescore.com/v1/api/app/competition/94/leagueTable?locale=en");
+  const st = j && j.Stages && j.Stages[0];
+  if (!st || String(st.Cnm) !== "Egypt") throw new Error("livescore: مش مرحلة مصر");
+  const L = (st.LeagueTable && st.LeagueTable.L && st.LeagueTable.L[0]) || {};
+  const tb = (L.Tables || []).find(t => Number(t.LTT) === 1);   /* الجدول الكلي (مش داخل/خارج) */
+  const t = (tb && tb.team) || [];
+  if (t.length < 16) throw new Error("livescore: جدول ناقص (" + t.length + ")");
+  const n = x => { const v = parseInt(x, 10); return isNaN(v) ? 0 : v; };
+  const rows = t.slice().sort((a, b) => n(a.rnk) - n(b.rnk)).map(x => ({ name: egAr(x.Tnm), p: n(x.pld), w: n(x.win), d: n(x.drw), l: n(x.lst), gd: n(x.gd), pts: n(x.pts) }));
+  if (rows.some(r => !r.name)) throw new Error("livescore: اسم نادي مش معروف");
+  if (rows.every(r => !r.p)) throw new Error("livescore: كله صفر");
+  if (rows.some((r, i) => r.w + r.d + r.l !== r.p)) throw new Error("livescore: أرقام مش متسقة");
+  return rows;
+}
+
+async function egTableFilgoal() {
+  const url = "https://www.filgoal.com/championships/1667/standings/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A";
+  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; showtime-kora-data/1.0)" } });
+  if (!res.ok) throw new Error("filgoal: HTTP " + res.status);
+  const tx = (await res.text()).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const re = /(\d{1,2}) ([^\d<>]{2,40}?) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) بطاقات صفراء/g;
+  const fix = x => x.trim().replace("كليوباترا", "كيلوباترا").replace("بتروجت", "بتروجيت").replace(/^الشرقية\s+/, "").replace(/^م\.\s*الس\S*ويس\s+/, "");
+  const rows = []; let m;
+  while ((m = re.exec(tx))) rows.push({ r: +m[1], name: fix(m[2]), p: +m[3], w: +m[6], l: +m[7], d: +m[8], gd: +m[9] - +m[10], pts: +m[11] });
+  if (rows.length < 16 || rows.length > 24) throw new Error("filgoal: عدد الصفوف " + rows.length);
+  rows.sort((a, b) => a.r - b.r);
+  rows.forEach((x, i) => { if (x.r !== i + 1 || x.w + x.d + x.l !== x.p) throw new Error("filgoal: أرقام مش متسقة"); });
+  return rows;
+}
+
+/* بيرجّع جدول مصر الجديد، أو null لو المصدرين وقعوا */
+async function egTable() {
+  const errs = [];
+  for (const [name, fn] of [["LiveScore", egTableLivescore], ["FilGoal", egTableFilgoal]]) {
+    try {
+      const rows = await fn();
+      const r = rows.map(x => [x.name, x.p, x.w, x.d, x.l, x.gd, x.pts].join("|"));
+      console.log("• ترتيب الدوري المصري من " + name + ": " + r.length + " فريق");
+      return { n: "الدوري المصري", u: cairoDay(Date.now()), z: [], r };
+    } catch (e) { errs.push(name + ": " + ((e && e.message) || e)); }
+  }
+  console.log("• ترتيب الدوري المصري: المصدرين وقعوا (" + errs.join(" | ") + ")");
+  return null;
+}
+
 async function standingsFor(comp) {
+  if (comp.ar === "الدوري المصري") {
+    const eg = await egTable();
+    if (eg) return { table: eg };
+  }
   if (comp.groups) return { skip: "نظام مجموعات — اتخطّى" };
   if (comp.noTable) return { skip: "كأس — مفيش جدول" };
   if (!comp.espn) return { skip: "مفيش مصدر ترتيب — اتخطّى" };
