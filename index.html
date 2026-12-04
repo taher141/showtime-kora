@@ -1776,6 +1776,30 @@ a.ln-card:active{transform:scale(.99)}
 #libChList button.empty small{color:var(--amb)}
 #libChList button.on{border-color:var(--og);color:var(--og);background:color-mix(in srgb,var(--og) 14%,var(--card));box-shadow:0 0 0 1px var(--og)}
 #libChList button.on small{color:var(--og)}
+/* ===== ترتيب وحذف مجموعات المكتبة (الأيقونات الكبيرة) ===== */
+#libEdBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 8px}
+#libEdBar button{padding:7px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+#libEdBar button.on{border-color:var(--og);color:var(--og);background:color-mix(in srgb,var(--og) 14%,var(--card))}
+#libEdBar .hint{font-size:11.5px;color:var(--muted);flex:1 1 100%}
+#libStrip.ed{scroll-snap-type:none;scroll-behavior:auto;padding:16px 6px 10px;user-select:none;-webkit-user-select:none;cursor:default}
+#libStrip.ed .league-chip{position:relative;cursor:grab;-webkit-touch-callout:none}
+#libStrip.ed .league-chip img{border:2px dashed var(--og);pointer-events:none}
+#libStrip.ed .league-chip.dragging{opacity:.28}
+#libStrip.ed .league-chip .lx{position:absolute;top:-8px;inset-inline-start:-4px;width:26px;height:26px;border-radius:50%;background:#dc2626;color:#fff;border:2px solid var(--card);font-size:14px;font-weight:800;line-height:22px;text-align:center;z-index:2;cursor:pointer}
+.lgghost{position:fixed;z-index:100001;pointer-events:none;opacity:.92;transform:scale(1.08);box-shadow:0 10px 26px rgba(0,0,0,.55);border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:#fb923c;font-weight:700;box-sizing:border-box}
+.lgghost img{display:block;width:100%;height:66px;object-fit:contain;border:2px solid #fb923c;border-radius:11px;background:#fff;padding:6px;box-sizing:border-box}
+#libMod{position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:18px}
+#libMod .mb{width:100%;max-width:380px;max-height:86vh;overflow:auto;background:var(--card,#111827);border:1px solid var(--bd,#334155);border-radius:16px;padding:16px;color:var(--text,#e5e7eb);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#libMod h3{margin:0 0 8px;font-size:16px}
+#libMod p{margin:6px 0;font-size:13.5px;line-height:1.7}
+#libMod ul{margin:6px 0;padding:0 18px;font-size:12.5px;color:var(--muted,#94a3b8)}
+#libMod .bt{display:flex;gap:8px;margin-top:12px}
+#libMod .bt button{flex:1;padding:11px 8px;border-radius:10px;border:1px solid var(--bd,#334155);background:var(--card2,#1e293b);color:var(--text,#e5e7eb);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#libMod .bt button.dng{background:#dc2626;border-color:#dc2626;color:#fff}
+#libMod .tr{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bd2,#243044);font-size:13px}
+#libMod .tr button{padding:6px 12px;border-radius:9px;border:1px solid #22c55e;background:transparent;color:#22c55e;font:inherit;font-weight:700;cursor:pointer}
+#libUndo{min-width:min(320px,92vw);justify-content:space-between;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:100003;background:#1f2937;border:1px solid #fb923c;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:94vw}
+#libUndo button{background:#fb923c;color:#3d1a00;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer}
 /* ===== (تعديل) أزرار تحريك السيرفرات ▲ ▼ ===== */
 #admin .row>.mv{grid-area:m;display:inline-flex;gap:4px;justify-self:end;align-self:center}
 #admin .row>.mv button{padding:2px 8px;min-width:30px;font-size:12px;line-height:1.4}
@@ -2486,7 +2510,7 @@ body:has(#home.hide) #bigB{display:none!important}
     <div class="box" id="libBox">
       <h2>🔗 مكتبة الروابط</h2>
       <p class="note" style="margin-top:0">مخزن لروابط القنوات: لكل قناة اسمها وعدد من السيرفرات. مش بتظهر للزوار كقائمة، هي بس مخزن ليك. من صفحة «إضافة مباراة» تقدر تسحب سيرفرات أي قناة للمباراة بضغطة، أو تخليها تتضاف تلقائي أول ما تكتب اسم القناة الناقلة. «تجربة» بتشغّل الرابط في المعاينة.</p>
-      <div id="libStripWrap"><div class="league-strip" id="libStrip" role="list"></div><div id="libChList" role="list"></div></div>
+      <div id="libStripWrap"><div class="league-strip" id="libStrip" role="list"></div><div id="libEdBar"><button type="button" id="libEd">↕ ترتيب وحذف المجموعات</button><button type="button" id="libTrB" class="hide">↩ المحذوف</button><span class="hint hide" id="libEdHint">اضغط على أي أيقونة وكمّل ضغط لحظة ثم اسحبها لمكان تاني (الصف بيتحرك يمين وشمال زي الأول)، والترتيب بيتحفظ لوحده. علامة ✕ الحمرا لحذف المجموعة بكل قنواتها وروابطها (فيه تأكيد وتراجع).</span></div><div id="libChList" role="list"></div></div>
       <div id="libGBar" class="hide"></div>
       <input type="file" id="libGFile" accept="image/*" hidden>
       <div id="libSRow"><input id="libSearch" placeholder="بحث باسم القناة..."><button type="button" id="libShowAll" title="إظهار كل القنوات من كل المجموعات">📋 كل القنوات</button><button type="button" id="libGNew" title="إضافة مجموعة جديدة">+ مجموعة</button></div>
@@ -8996,7 +9020,7 @@ function libCollect(){
   return [...document.querySelectorAll("#libRows .chc")].map(libCardData).filter(c => c.name || c.sources.length);
 }
 /* ===== مجموعات المكتبة: أيقونات بتفتح وتقفل قنوات كل مجموعة ===== */
-var libOpenG = "", LIBG = {}, LIBGRP = [], libShowAll = false, libVis = [], libSelCard = null;
+var libEd = false, libOpenG = "", LIBG = {}, LIBGRP = [], libShowAll = false, libVis = [], libSelCard = null;
 const LIB_GSTYLE = {"beIN Sports":["beIN","#5b2a86"],"ON Sport":["ON","#c9342a"],"Abu Dhabi Sports":["AD","#a8812a"],"Starzplay":["STARZ","#1f2937"],"UAE":["UAE","#0e7c4a"],"Qatar":["QA","#8a1538"],"Kuwait, Oman & Bahrain":["GCC","#1d6fb8"],"Egypt":["EG","#b91c1c"],"Maghreb":["MG","#0f766e"],"Iraq & Jordan":["IQ·JO","#4b5563"],"Other":["TV","#475569"]};
 function libBadge(g){
   let hh = 0; for (const ch of String(g)) hh = (hh * 31 + ch.charCodeAt(0)) % 360;
@@ -9072,7 +9096,9 @@ function libStripBuild(){
     const n = document.createElement("span"); n.textContent = g[0];
     const c = document.createElement("span"); c.className = "lc";
     b.append(im, n, c);
+    if (libEd){ const x = document.createElement("span"); x.className = "lx"; x.textContent = "✕"; x.title = "حذف المجموعة"; x.setAttribute("role", "button"); x.setAttribute("aria-label", "حذف المجموعة"); b.appendChild(x); }
     b.onclick = () => {
+      if (libEd) return;
       libShowAll = false;
       libOpenG = libOpenG === g[0] ? "" : g[0];
       $("#libSearch").value = "";
@@ -9133,6 +9159,146 @@ function libListBuild(){
   window.addEventListener("pointerup", () => { down = false; });
   st.addEventListener("click", e => { if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 })();
+/* ===== ترتيب وحذف المجموعات: سحب الأيقونات + حذف بتأكيد + تراجع + سلة محذوفات ===== */
+function libPersist(){
+  const l = libCollect();
+  if (l.some(c => !c.name)){ toast("في قناة من غير اسم، اكتب اسمها الأول عشان الحفظ يتم", 4500); return false; }
+  SETTINGS.lib = l; SETTINGS.libG = Object.assign({}, LIBG); SETTINGS.libGrp = LIBGRP.slice();
+  persistSettings(); libNames(); return true;
+}
+function libTrashGet(){ try { const a = JSON.parse(localStorage.getItem("sk_lib_trash_g") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function libTrashSet(a){ try { localStorage.setItem("sk_lib_trash_g", JSON.stringify(a.slice(0, 10))); } catch (e) { try { const b = a.slice(0, 10).map(x => Object.assign({}, x, {logo: ""})); localStorage.setItem("sk_lib_trash_g", JSON.stringify(b)); } catch (e2) {} } libTrashBtn(); }
+function libTrashBtn(){ const b = $("#libTrB"), n = libTrashGet().length; if (!b) return; b.classList.toggle("hide", !n || !libEd); b.textContent = "↩ المحذوف (" + n + ")"; }
+function libModClose(){ const m = $("#libMod"); if (m) m.remove(); }
+function libModal(html){ libModClose(); const m = document.createElement("div"); m.id = "libMod"; m.innerHTML = '<div class="mb" role="dialog" aria-modal="true">' + html + '</div>'; m.addEventListener("pointerdown", e => { if (e.target === m) libModClose(); }); document.body.appendChild(m); return m; }
+function libEsc(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
+function libGCards(g){ return [...document.querySelectorAll("#libRows .chc")].filter(c => libGroupOfCard(c) === g); }
+function libGAsk(g){
+  const cards = libGCards(g).map(libCardData), nl = cards.reduce((a, c) => a + c.sources.length, 0);
+  const m = libModal('<h3>🗑 حذف المجموعة «' + libEsc(g) + '»</h3>' + (cards.length ? '<p>المجموعة دي فيها <b>' + cards.length + '</b> ' + (cards.length === 1 ? 'قناة' : 'قناة') + (nl ? ' و<b>' + nl + '</b> ' + (nl === 1 ? 'رابط' : 'روابط') : ' (من غير روابط)') + ' وهتتحذف كلها معاها:</p><ul>' + cards.slice(0, 6).map(c => '<li>' + libEsc(c.name || "قناة من غير اسم") + ' · ' + c.sources.length + ' رابط</li>').join("") + (cards.length > 6 ? '<li>… و' + (cards.length - 6) + ' قناة كمان</li>' : '') + '</ul><p>تقدر ترجعها بعد الحذف من «تراجع» أو من «↩ المحذوف».</p>' : '<p>المجموعة فاضية (مفيش فيها قنوات).</p>') + '<div class="bt"><button type="button" id="libMNo">إلغاء</button><button type="button" class="dng" id="libMYes">' + (cards.length ? 'احذف المجموعة وقنواتها' : 'احذف المجموعة') + '</button></div>');
+  $("#libMNo").onclick = libModClose; $("#libMNo").focus();
+  $("#libMYes").onclick = () => { libModClose(); libGDelDo(g); };
+}
+function libGDelDo(g){
+  const cs = libGCards(g), data = cs.map(libCardData), idx = LIBGRP.indexOf(g), nl = data.reduce((a, c) => a + c.sources.length, 0);
+  const ent = {t: Date.now(), g, idx, logo: LIBG[g] || "", cards: data};
+  const tr = libTrashGet(); tr.unshift(ent); libTrashSet(tr);
+  cs.forEach(c => c.remove());
+  LIBGRP = LIBGRP.filter(x => x !== g); delete LIBG[g];
+  if (libOpenG === g) libOpenG = "";
+  libSelCard = null; libLastSel = null;
+  libStripBuild(); libRefreshGsels(); libNames(); libApplyView();
+  const ok = libPersist();
+  libUndoBar("اتحذفت المجموعة «" + g + "»" + (data.length ? " و" + data.length + " قناة" + (nl ? " و" + nl + " رابط" : "") : "") + (ok ? "" : " (لسه مش متحفوظة)"), () => libRestore(ent.t));
+}
+function libRestore(t){
+  const tr = libTrashGet(), k = tr.findIndex(x => x.t === t); if (k < 0) return;
+  const ent = tr[k]; let g = ent.g;
+  if (LIBGRP.some(x => libKey(x) === libKey(g))) g = g + " (مسترجعة)";
+  const at = Math.min(Math.max(ent.idx, 0), LIBGRP.length); LIBGRP.splice(at, 0, g);
+  if (ent.logo) LIBG[g] = ent.logo;
+  const have = new Set([...document.querySelectorAll("#libRows .cn")].map(i => libKey(i.value)));
+  let n = 0, skipped = 0;
+  (ent.cards || []).forEach(c => { if (have.has(libKey(c.name))){ skipped++; return; } have.add(libKey(c.name)); libCard(Object.assign({}, c, {g})); n++; });
+  tr.splice(k, 1); libTrashSet(tr);
+  libOpenG = g; libShowAll = false; libSelCard = null;
+  libStripBuild(); libRefreshGsels(); libNames(); libApplyView(); libPersist();
+  toast("اترجعت المجموعة «" + g + "» و" + n + " قناة بروابطها" + (skipped ? " (" + skipped + " قناة موجودة بنفس الاسم اتخطّت)" : ""), 4500);
+}
+function libUndoBar(msg, fn){
+  const old = $("#libUndo"); if (old) old.remove();
+  const b = document.createElement("div"); b.id = "libUndo";
+  b.innerHTML = '<span></span><button type="button">↩ تراجع</button>'; b.querySelector("span").textContent = msg;
+  b.querySelector("button").onclick = () => { b.remove(); fn(); };
+  document.body.appendChild(b); setTimeout(() => { if (b.isConnected) b.remove(); }, 20000);
+}
+function libTrashOpen(){
+  const tr = libTrashGet();
+  if (!tr.length){ toast("مفيش مجموعات محذوفة"); return; }
+  const m = libModal('<h3>↩ المجموعات المحذوفة</h3><p style="color:var(--muted)">آخر ' + tr.length + ' مجموعة اتحذفت من المكتبة على الجهاز ده. استرجاعها بيرجّع قنواتها وروابطها كمان.</p>' + tr.map(x => '<div class="tr"><span>' + libEsc(x.g) + ' · ' + (x.cards || []).length + ' قناة · ' + (x.cards || []).reduce((a, c) => a + (c.sources || []).length, 0) + ' رابط</span><button type="button" data-t="' + x.t + '">استرجاع</button></div>').join("") + '<div class="bt"><button type="button" id="libMNo">إغلاق</button></div>');
+  $("#libMNo").onclick = libModClose;
+  m.querySelectorAll("button[data-t]").forEach(b => b.onclick = () => { libModClose(); libRestore(+b.dataset.t); });
+}
+function libEdSet(on){
+  libEd = !!on;
+  const l = $("#libStrip"), b = $("#libEd");
+  l.classList.toggle("ed", libEd); b.classList.toggle("on", libEd);
+  b.textContent = libEd ? "✓ خلصت الترتيب" : "↕ ترتيب وحذف المجموعات";
+  $("#libEdHint").classList.toggle("hide", !libEd);
+  libStripBuild(); libChips(); libTrashBtn();
+}
+(function(){
+  $("#libEd").onclick = () => libEdSet(!libEd);
+  $("#libTrB").onclick = libTrashOpen;
+  const list = $("#libStrip"); let st = null, ghost = null, dragged = false, auto = 0, autoT = null;
+  list.addEventListener("click", e => {
+    if (!libEd) return;
+    const x = e.target.closest && e.target.closest(".lx");
+    if (x){ e.stopPropagation(); e.preventDefault(); const bt = x.closest(".league-chip"); if (bt) libGAsk(bt.dataset.g); return; }
+    if (dragged){ e.stopPropagation(); e.preventDefault(); dragged = false; }
+  }, true);
+  list.addEventListener("contextmenu", e => { if (libEd) e.preventDefault(); });
+  function begin(){
+    if (!st || st.on) return;
+    st.on = true; dragged = true;
+    const r = st.b.getBoundingClientRect(); ghost = document.createElement("div");
+    ghost.className = "lgghost"; ghost.style.width = r.width + "px"; ghost.style.left = r.left + "px"; ghost.style.top = r.top + "px";
+    const im = st.b.querySelector("img").cloneNode(true), nm = document.createElement("span"); nm.textContent = st.b.dataset.g;
+    ghost.append(im, nm); st.dx = st.cx - r.left; st.dy = st.cy - r.top;
+    document.body.appendChild(ghost); st.b.classList.add("dragging");
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+    if (!autoT) autoT = setInterval(() => { if (auto && st && st.on){ list.scrollLeft += auto; follow(); } }, 16);
+  }
+  function follow(){
+    if (!st || !st.on) return;
+    ghost.style.left = (st.cx - st.dx) + "px"; ghost.style.top = (st.cy - st.dy) + "px";
+    const lr = list.getBoundingClientRect();
+    auto = st.cx > lr.right - 44 ? 10 : (st.cx < lr.left + 44 ? -10 : 0);
+    const el = document.elementFromPoint(st.cx, st.cy), t = el && el.closest && el.closest("#libStrip .league-chip");
+    if (t && t !== st.b){
+      const kids = [...list.children];
+      if (kids.indexOf(st.b) < kids.indexOf(t)) t.after(st.b); else t.before(st.b);
+    }
+  }
+  list.addEventListener("pointerdown", e => {
+    if (!libEd || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (e.target.closest && e.target.closest(".lx")) return;
+    const b = e.target.closest && e.target.closest(".league-chip"); if (!b) return;
+    st = {b, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, id: e.pointerId, on: false, touch: e.pointerType !== "mouse", tm: 0};
+    dragged = false;
+    /* باللمس: ضغطة مطوّلة (حوالي ثلث ثانية) بتمسك الأيقونة. السحب السريع قبلها بيحرّك الصف عادي */
+    if (st.touch) st.tm = setTimeout(begin, 320);
+  });
+  document.addEventListener("touchmove", e => { if (st && st.on && e.cancelable) e.preventDefault(); }, {passive: false});
+  window.addEventListener("pointermove", e => {
+    if (!st || e.pointerId !== st.id) return;
+    st.cx = e.clientX; st.cy = e.clientY;
+    if (!st.on){
+      const mv = Math.abs(e.clientX - st.x) + Math.abs(e.clientY - st.y);
+      if (st.touch){ if (mv > 10){ clearTimeout(st.tm); } return; }
+      if (mv < 8) return;
+      begin();
+    }
+    e.preventDefault(); follow();
+  }, {passive: false});
+  const end = e => {
+    if (!st || (e && e.pointerId !== st.id)) return;
+    const s = st; st = null; auto = 0; clearTimeout(s.tm);
+    if (autoT){ clearInterval(autoT); autoT = null; }
+    if (ghost){ ghost.remove(); ghost = null; }
+    s.b.classList.remove("dragging");
+    if (!s.on) return;
+    const order = [...list.children].map(x => x.dataset.g).filter(Boolean);
+    const same = order.length === LIBGRP.length && order.every((g, k) => g === LIBGRP[k]);
+    if (order.length === LIBGRP.length) LIBGRP = order;
+    const sl = list.scrollLeft;
+    libStripBuild(); libRefreshGsels(); libApplyView(); list.scrollLeft = sl;
+    if (!same){ if (libPersist()) toast("✓ الترتيب اتحفظ", 2200); }
+    setTimeout(() => { dragged = false; }, 60);
+  };
+  window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+  libTrashBtn();
+})();
 function libApplyView(){
   const q = libKey($("#libSearch").value);
   $("#libShowAll").classList.toggle("on", libShowAll);
@@ -9158,7 +9324,7 @@ function libApplyView(){
   const n = [...document.querySelectorAll("#libRows .chc")].filter(c => libGroupOfCard(c) === libOpenG).length;
   bar.querySelector("span").textContent = n + " قناة · اضغط الأيقونة تاني عشان تقفل";
   bar.querySelector(".up").onclick = () => $("#libGFile").click();
-  bar.querySelector(".gdel").onclick = () => libGDel(libOpenG);
+  bar.querySelector(".gdel").onclick = () => libGAsk(libOpenG);
   const rm = bar.querySelector(".rm");
   if (rm) rm.onclick = () => { delete LIBG[libOpenG]; libStripBuild(); libApplyView(); toast("اتشال اللوجو، اضغط حفظ المكتبة"); };
 }
@@ -9180,7 +9346,7 @@ $("#libGFile").onchange = ev => {
 /* سحب الشريط بالماوس زي شريط الترتيب */
 (function(){
   const st = $("#libStrip"); let x0 = 0, sl = 0, down = false, moved = false;
-  st.addEventListener("pointerdown", e => { if (e.pointerType === "touch") return; down = true; moved = false; x0 = e.clientX; sl = st.scrollLeft; });
+  st.addEventListener("pointerdown", e => { if (e.pointerType === "touch" || libEd) return; down = true; moved = false; x0 = e.clientX; sl = st.scrollLeft; });
   window.addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) moved = true; if (moved) st.scrollLeft = sl - dx; });
   window.addEventListener("pointerup", () => { down = false; });
   st.addEventListener("click", e => { if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
@@ -9281,14 +9447,22 @@ function libFillMatch(c, auto){
     const us = [...card.querySelectorAll(".qrow .u")].map(i => wtStrip(normUrl(i.value))).filter(Boolean);
     if (!us.length) card.remove(); else { us.forEach(u => have.add(u)); used.add(libKey(card.querySelector(".sn").value)); }
   });
+  const miss0 = c.sources.filter(sv => { const k = wtStrip(sv.url); if (have.has(k)) return false; have.add(k); return true; });
+  /* الخانات الفاضية الأول (مثلا لو لصقت رابط بإيدك)، والباقي بس يبقى سيرفرات جديدة تحت */
+  const q0 = miss0.slice();
+  document.querySelectorAll("#arows .srvc:not([data-lib]) .qrow").forEach(r => {
+    if (!q0.length || r.querySelector(".u").value.trim()) return;
+    const sv = q0.shift(); r.querySelector(".n").value = sv.name || ""; r.querySelector(".u").value = sv.url;
+    if (sv.crop) r._crop = sv.crop; if (sv.lg) r._lg = sv.lg;
+  });
   let cnt = document.querySelectorAll("#arows .srvc").length;
-  const miss = c.sources.filter(sv => { const k = wtStrip(sv.url); if (have.has(k)) return false; have.add(k); return true; });
+  const miss = q0;
   libChunks(miss).forEach(ch => {
     aRow({name: libNextName(used, ++cnt), qs: ch.map(sv => { const q = {n: sv.name, url: sv.url}; if (sv.crop) q.crop = sv.crop; if (sv.lg) q.lg = sv.lg; return q; })});
     if (auto){ const cards = document.querySelectorAll("#arows .srvc"); cards[cards.length - 1].dataset.lib = "1"; }
   });
   if (!document.querySelector("#arows .srvc")) aRow();
-  return miss.length;
+  return miss0.length;
 }
 function libAuto(){
   if (!$("#aLibAuto").checked) return;
@@ -9305,14 +9479,50 @@ function libAuto(){
   const k = libFillMatch(r.c, true);
   if (k) toast("اتعرّفت على «" + r.c.name + "» واتضاف " + k + " رابط تلقائي في " + Math.ceil(k / LIB_PER) + " سيرفر ✓ (اضغط حفظ المباراة)", 4000);
 }
-$("#aLibAdd").onclick = () => {
-  const n = $("#aLibSel").value;
-  if (!n){ toast("اختار قناة من القايمة الأول"); return; }
+/* قنوات ألوان سبورت (ON Sport...) من المكتبة: سيرفراتها بس بتتضاف تحت سيرفرات القناة الأساسية */
+function alwanChans(){
+  const ok = t => /alwan\s*sports?|on\s*sport|ألوان|الوان/i.test(t || "");
+  return libCollect().filter(c => c.sources.length && (ok(c.g) || ok(c.name)));
+}
+function alwanFill(c){
+  const have = new Set();
+  document.querySelectorAll("#arows .srvc").forEach(card => {
+    const us = [...card.querySelectorAll(".qrow .u")].map(i => wtStrip(normUrl(i.value))).filter(Boolean);
+    if (!us.length) card.remove(); else us.forEach(u => have.add(u));
+  });
+  const miss = c.sources.filter(sv => { const k = wtStrip(sv.url); if (have.has(k)) return false; have.add(k); return true; });
+  let a = 0, b = 0; const q = miss.slice();
+  document.querySelectorAll("#arows .srvc .qrow").forEach(r => {
+    if (!q.length || r.querySelector(".u").value.trim()) return;
+    const sv = q.shift(); r.querySelector(".n").value = sv.name || ""; r.querySelector(".u").value = sv.url;
+    if (sv.crop) r._crop = sv.crop; if (sv.lg) r._lg = sv.lg; a++;
+  });
+  const used = new Set([...document.querySelectorAll("#arows .srvc .sn")].map(i => libKey(i.value)));
+  let cnt = document.querySelectorAll("#arows .srvc").length;
+  libChunks(q).forEach(ch => { aRow({name: libNextName(used, ++cnt), qs: ch.map(sv => { const o = {n: sv.name, url: sv.url}; if (sv.crop) o.crop = sv.crop; if (sv.lg) o.lg = sv.lg; return o; })}); b += ch.length; });
+  if (!document.querySelector("#arows .srvc")) aRow();
+  return {n: a + b, a, b};
+}
+function alwanIs(name){ const k = libKey(name); return alwanChans().some(c => libKey(c.name) === k); }
+/* القايمة والزرار الأصليين: لو في قناة أساسية متكتبة والمختارة من ألوان سبورت، سيرفراتها بتتضاف تحت سيرفرات الأساسية (الخانة الناقصة الأول، وبعدين سيرفر جديد)، من غير ما تغيّر القناة الناقلة */
+function libPickAdd(auto){
+  const sel = $("#aLibSel"), n = sel.value;
+  if (!n){ if (!auto) toast("اختار قناة من القايمة الأول"); return; }
   const c = libCollect().find(x => x.name === n);
+  const main = $("#achan").value.trim();
+  if (c && main && libKey(main) !== libKey(n) && alwanIs(n)){
+    const r = alwanFill(c);
+    toast(r.n ? "اتضاف " + r.n + " رابط من «" + n + "» تحت سيرفرات «" + main + "»" + (r.a ? " (" + r.a + " في خانات ناقصة)" : "") + (r.b ? " (" + r.b + " في " + Math.ceil(r.b / LIB_PER) + " سيرفر جديد)" : "") + "، اضغط حفظ المباراة" : "سيرفرات «" + n + "» موجودة بالفعل في المباراة", 4500);
+    if (auto) sel.value = "";
+    return;
+  }
+  if (auto) return;
   const k = libFillMatch(c, false);
   if (!$("#achan").value.trim()) $("#achan").value = n;
   toast(k ? "اتضاف " + k + " رابط من «" + n + "»، اضغط حفظ المباراة" : "كل سيرفرات القناة دي موجودة بالفعل");
-};
+}
+$("#aLibAdd").onclick = () => libPickAdd(false);
+$("#aLibSel").addEventListener("change", () => libPickAdd(true));
 var libAT = null;
 $("#achan").addEventListener("input", () => { clearTimeout(libAT); libAT = setTimeout(libAuto, 700); });
 $("#achan").addEventListener("change", () => { clearTimeout(libAT); libAuto(); });
