@@ -74,6 +74,8 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 #menu button{cursor:pointer}
 #menu button:hover{background:var(--card2)}
 #menu button.on{color:var(--team);font-weight:700}
+/* لوحة الأدمن في القائمة: خلفية بلون «غداً» (#fb923c). لون الكلمة من المتغير --admt: #000 أسود أو #fff أبيض */
+#menu #menuAdmin{--admt:#000;background:#fb923c;border-color:#fb923c;color:var(--admt);font-weight:700}
 #menu #themeBtn{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #menu #themeBtn svg{width:20px;height:20px;display:block}
 #menu #themeBtn.on{color:var(--text);font-weight:400}
@@ -157,6 +159,8 @@ h1{font-size:22px;margin:0;color:var(--team);cursor:default;user-select:none;lin
 #admin button{border:1px solid var(--bd);background:var(--card2);color:var(--text);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
 #admin button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 #admin button.d{color:#ef4444}
+/* الزر المختار في أدوات المشغّل جوه الأدمن: قاعدة #admin button كانت بتغلب .sptools button.on فاللون ماكانش بيظهر */
+#admin .sptools button.on{background:var(--team);border-color:var(--team);color:var(--onteam);font-weight:700}
 #admin .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #admin .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}
 #admin .it:first-of-type{border-top:0}
@@ -2048,6 +2052,7 @@ body:has(#home.hide) #bigB{display:none!important}
     background:rgba(13,26,43,.9);color:var(--text);font:800 12px system-ui
   }
   #menu #menuAdmin{grid-column:1/-1}
+  #menu #themeBtn{grid-column:1/-1}
   #menu #menuNba{display:flex}
   #menu #themeRow{grid-column:1/-1;margin:0;justify-content:center}
   #menu button.on{color:#eaf7ff;border-color:rgba(56,189,248,.85);font-weight:800;
