@@ -2658,7 +2658,7 @@ function dfStand(){
   if (DF.off || dfAdminOpen()) return;
   if (Array.isArray(DF.st) && DF.st.length){
     const old = DF.base && Array.isArray(DF.base.l) ? DF.base.l : [], list = old.slice();
-    DF.st.forEach(t => { const k = list.findIndex(z => z && z.n === t.n); if (k >= 0) list[k] = t; else list.push(t); });
+    DF.st.forEach(t => { const k = list.findIndex(z => z && z.n === t.n); if (k >= 0){ if (String(list[k].u || "") > String(t.u || "")) return; list[k] = t; } else list.push(t); });  /* الأحدث بالتاريخ يكسب: جدول محفوظ من الأدمن أحدث من الملف مش بيتمسح */
     SETTINGS.stand = Object.assign({}, DF.base, {l: list});
   }
   /* الأخبار: عنوان + رابط المصدر + اسم المصدر بس، بتتضاف بعد أخبارك أنت في نفس كروت الأخبار */
@@ -3509,6 +3509,7 @@ function dfLoad(){
     try { lvReapply(); lvTick(); } catch (e) {}
     if ((DF.st && DF.st.length) || (DF.news && DF.news.length)){ if (!DF.seen){ DF.base = SETTINGS.stand; DF.baseL = SETTINGS.lnews; } dfStand(); stSig = ""; }
     render();
+    try { dfFresh(); } catch (e) {}
   }).catch(() => {});
 }
 (function(){ const o = openAdmin; openAdmin = function(){ dfOff(); try { eiOff(); } catch (e) {} try { dfxLoad(); } catch (e) {} try { pvFormFill(); } catch (e) {} return o.apply(this, arguments); }; })();
@@ -11051,6 +11052,68 @@ fxBuild();
   }, 4000);
 })();
 
+/* ===== الدوري المصري: الترتيب من LiveScore (وبعده FilGoal) والمباريات من LiveScore، كله عبر الووركر ===== */
+const EG_AR = {"Pyramids FC":"بيراميدز","El Zamalek":"الزمالك","Zamalek":"الزمالك","Al Ahly":"الأهلي","Ceramica Cleopatra":"سيراميكا كيلوباترا","Al-Ittihad Alexandria":"الاتحاد السكندري","Al Ittihad Alexandria":"الاتحاد السكندري","Al Mokawloon Al Arab":"المقاولون العرب","Modern Sport FC":"مودرن سبورت","Al Masry":"المصري","National Bank":"البنك الأهلي","Smouha SC":"سموحة","ZED FC":"زد","ENPPI":"إنبي","Ghazl Al Mehalla":"غزل المحلة","Petrojet":"بتروجيت","El Geish":"طلائع الجيش","Wadi Degla FC":"وادي دجلة","Olympic El Qanah FC":"القناة","Asyut Petroleum":"بترول أسيوط","Abo Qir Semad":"أبو قير للأسمدة","El Gounah":"الجونة"};
+const EG_AR_K = {}; Object.keys(EG_AR).forEach(k => { EG_AR_K[k.toLowerCase().replace(/[^a-z]/g, "")] = EG_AR[k]; });
+function egAr(n){ return EG_AR_K[String(n || "").toLowerCase().replace(/[^a-z]/g, "")] || ""; }
+async function egGet(url, asText){
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(STREAM_PROXY + "/?u=" + encodeURIComponent(url), {signal: ctl.signal, cache: "no-store"});
+    if (!r.ok) throw new Error("http " + r.status);
+    return asText ? await r.text() : await r.json();
+  } finally { clearTimeout(tm); }
+}
+async function egTableLs(){
+  const j = await egGet("https://prod-cdn-public-api.livescore.com/v1/api/app/competition/94/leagueTable?locale=en");
+  const st = j && j.Stages && j.Stages[0];
+  if (!st || String(st.Cnm) !== "Egypt") throw new Error("ls-stage");
+  const L = st.LeagueTable && st.LeagueTable.L && st.LeagueTable.L[0], tb = L && L.Tables && (L.Tables.find(q => Number(q.LTT) === 1) || null), t = (tb && tb.team) || [];
+  if (t.length < 16) throw new Error("ls-short");
+  const num = x => { const n = parseInt(x, 10); return isNaN(n) ? 0 : n; };
+  const rows = t.slice().sort((a, b) => num(a.rnk) - num(b.rnk)).map(x => ({name: egAr(x.Tnm), p: num(x.pld), w: num(x.win), d: num(x.drw), l: num(x.lst), gd: num(x.gd), pts: num(x.pts)}));
+  if (rows.some(r => !r.name)) throw new Error("ls-names");
+  if (rows.every(r => !r.p)) throw new Error("ls-empty");
+  return {rows, z: [], ar: true};
+}
+async function egTableFg(){
+  const h = await egGet("https://www.filgoal.com/championships/1667/standings/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A", true);
+  const tx = String(h).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const re = /(\d{1,2}) ([^\d<>]{2,40}?) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) بطاقات صفراء/g;
+  const fix = n => n.trim().replace("كليوباترا", "كيلوباترا").replace("بتروجت", "بتروجيت");
+  const rows = []; let m;
+  while ((m = re.exec(tx))) rows.push({r: +m[1], name: fix(m[2]), p: +m[3], w: +m[6], l: +m[7], d: +m[8], gd: +m[9] - +m[10], pts: +m[11]});
+  if (rows.length < 16 || rows.length > 24) throw new Error("fg-rows");
+  rows.sort((a, b) => a.r - b.r);
+  rows.forEach((x, i) => { if (x.r !== i + 1 || x.w + x.d + x.l !== x.p) throw new Error("fg-check"); });
+  return {rows, z: [], ar: true};
+}
+/* الزوار: لو جدول مصر في الملف أقدم من النهارده، بنجيبه طازة (LiveScore ثم FilGoal) في الذاكرة بس. مابيلمسش المباريات ولا Firestore، ولو فشل بيفضل الملف زي ما هو */
+async function dfFresh(){
+  if (DF.off || dfAdminOpen() || DF.freshBusy) return;
+  const NM = "الدوري المصري", cur = (DF.st || []).find(t => t && t.n === NM), today = stToday();
+  if (cur && String(cur.u || "") >= today) return;
+  let c = null; try { c = JSON.parse(localStorage.getItem("sk_eg_fresh") || "null"); } catch (e) {}
+  let ent = null;
+  if (c && c.u === today && Date.now() - c.t < 3 * 3600000 && c.e && Array.isArray(c.e.r) && c.e.r.length >= 16) ent = c.e;
+  else if (c && Date.now() - c.t < 30 * 60000) return;
+  if (!ent){
+    DF.freshBusy = true;
+    try {
+      let res = null;
+      try { res = await egTableLs(); } catch (e) {}
+      if (!res){ try { res = await egTableFg(); } catch (e) {} }
+      if (res && res.rows && res.rows.length >= 16) ent = {n: NM, u: today, z: (cur && Array.isArray(cur.z)) ? cur.z : [], r: res.rows.map(x => [x.name, x.p, x.w, x.d, x.l, x.gd, x.pts].join("|"))};
+      try { localStorage.setItem("sk_eg_fresh", JSON.stringify({t: Date.now(), u: today, e: ent})); } catch (e) {}
+    } finally { DF.freshBusy = false; }
+  }
+  if (!ent || DF.off || dfAdminOpen()) return;
+  if (!Array.isArray(DF.st)) DF.st = [];
+  const k = DF.st.findIndex(t => t && t.n === NM);
+  if (k >= 0){ if (String(DF.st[k].u || "") >= ent.u) return; DF.st[k] = ent; } else DF.st.push(ent);
+  if (!DF.seen){ DF.base = SETTINGS.stand; DF.baseL = SETTINGS.lnews; }
+  dfStand(); stSig = ""; try { render(); } catch (e) {}
+}
 /* ===== جلب المباريات تلقائياً: بيشتغل لوحده لما تفتح الأدمن (زي الشعارات)، والأيام بتتجدد قدام ===== */
 (function(){
   const LG = [
@@ -11137,6 +11200,30 @@ fxBuild();
     if (!okc) throw new Error("espn");
     return out;   /* مصفوفة فاضية معناها مفيش مباريات دلوقتي (مثلاً بين الأدوار) وده طبيعي */
   }
+  async function egFixRows(miss, lgName){
+    const out = [], today = fxCairo(Date.now()).slice(0, 10), t0 = Date.now(), days = []; let okc = 0;
+    for (let i = -1; i <= DAYS; i++) days.push(fxCairo(t0 + i * 864e5).slice(0, 10).replace(/-/g, ""));
+    for (let b = 0; b < days.length; b += 3){
+      const part = await Promise.all(days.slice(b, b + 3).map(d => egGet("https://prod-cdn-mev-api.livescore.com/v1/api/app/date/soccer/" + d + "/0?locale=en").then(j => { okc++; return j; }).catch(() => null)));
+      part.forEach(j => ((j && j.Stages) || []).forEach(stg => {
+        if (String(stg.Cnm || "") !== "Egypt" || !/^Premier League/i.test(String(stg.Snm || ""))) return;
+        (stg.Events || []).forEach(e => {
+          const eps = String(e.Eps || "");
+          if (/^(FT|AET|PEN|Postp|Canc|Aband|AWD|Susp)/i.test(eps)) return;
+          const esd = String(e.Esd || ""); if (!/^\d{14}$/.test(esd)) return;
+          const ms = Date.UTC(+esd.slice(0, 4), +esd.slice(4, 6) - 1, +esd.slice(6, 8), +esd.slice(8, 10), +esd.slice(10, 12), +esd.slice(12, 14));
+          const hn = (e.T1 && e.T1[0] && e.T1[0].Nm) || "", an = (e.T2 && e.T2[0] && e.T2[0].Nm) || "";
+          if (!hn || !an) return;
+          const local = fxCairo(ms), day = local.slice(0, 10);
+          if (day < today || day > dayEnd()) return;
+          const h = egAr(hn), a = egAr(an); if (!h) miss.add(hn); if (!a) miss.add(an);
+          out.push([local, h || hn, a || an, lgName, 0]);
+        });
+      }));
+    }
+    if (!okc) throw new Error("livescore");
+    return out;
+  }
   async function apiRows(rev, miss){
     const out = [], ids = {}, failed = new Set(); let err = "";
     LG.forEach(l => { ids[l.api] = l.ar; });
@@ -11185,11 +11272,12 @@ fxBuild();
         else { miss.clear(); }
       }
       if (!ok || failed){
-        let good = 0, fail = 0, sdb = [];
+        let good = 0, fail = 0, sdb = [], egUsed = false;
         for (let i = 0; i < LG.length; i++){
           if (!adminOpen()) break;
           msg("جاري جلب المباريات: " + LG[i].ar + " (" + (i + 1) + " من " + LG.length + ")");
           let evs = null, evR = null;
+          if (LG[i].ar === "الدوري المصري"){ try { const r = await egFixRows(miss, LG[i].ar); if (r.length){ evR = r; egUsed = true; } } catch (e) {} }
           if (LG[i].esp){ try { evR = await espnRows(rev, miss, LG[i]); } catch (e) { evR = null; } }
           for (let t = 0; !evR && t < 2 && evs === null; t++){
             try { evs = await sdbLeague(LG[i].sdb); }
@@ -11201,6 +11289,7 @@ fxBuild();
         if (!ok && !good){ next = Date.now() + 10 * 60000; msg("تعذّر الاتصال بمصدر المباريات دلوقتي، هحاول تاني بعد شوية." + (apiErr ? " (API-Football: " + why(apiErr) + " — " + apiErr.slice(0, 160) + ")" : "")); return; }
         if (failed){ rows = rows.concat(sdb.filter(r => failed.has(r[0].slice(0, 10)))); src = "API-Football + TheSportsDB"; }
         else { rows = sdb; ok = true; }
+        if (egUsed) src += " + LiveScore (الدوري المصري)";
         if (fail) src += " (" + fail + " بطولات ما اتجابتش)";
       }
       const m = merge(rows, rev);
@@ -11606,7 +11695,11 @@ function demoMatches(){
         if (!adminOpen()) break;
         const lg = LG[i]; msg("جاري جلب الترتيب: " + lg.ar + " (" + (i + 1) + " من " + LG.length + ")");
         let res = null, src = "";
-        try { res = await viaEspn(lg); src = "ESPN"; } catch (e) {}
+        if (lg.ar === "الدوري المصري"){
+          try { res = await egTableLs(); src = "LiveScore"; } catch (e) {}
+          if (!res){ try { res = await egTableFg(); src = "FilGoal"; } catch (e) {} }
+        }
+        if (!res){ try { res = await viaEspn(lg); src = "ESPN"; } catch (e) {} }
         if (!res && useApi){
           try { res = await viaApi(lg, yr); src = "API-Football"; }
           catch (e) { if (/plan|free|season|token|key|limit|request/i.test((e && e.message) || "")) useApi = false; }
@@ -11625,7 +11718,7 @@ function demoMatches(){
           continue;
         }
         used.add(src);
-        const ar = en => { const a = rev.get(nm(en)); if (!a) miss.add(en); return a || String(en); };
+        const ar = res.ar ? (en => String(en)) : (en => { const a = rev.get(nm(en)); if (!a) miss.add(en); return a || String(en); });
         const r = res.rows.map(x => [ar(x.name), x.p, x.w, x.d, x.l, x.gd, x.pts].join("|"));
         const j = list.findIndex(x => x.n === lg.ar);
         let z = j >= 0 && Array.isArray(list[j].z) && list[j].z.length ? list[j].z : res.z;
