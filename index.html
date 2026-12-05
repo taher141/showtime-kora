@@ -1452,6 +1452,7 @@ a.ln-card:active{transform:scale(.99)}
 .sl-mid{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 22px}
 .sl-time{font-size:17px;font-weight:900;color:var(--text);line-height:1;direction:ltr;letter-spacing:.3px}
 .sl-time.cdn{color:var(--amb)}
+.sl-time.rs{direction:rtl;unicode-bidi:isolate}
 .sl-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:9px;border:1px solid var(--team);background:var(--team);color:var(--onteam);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .sl-btn svg{width:10px;height:10px;fill:currentColor;flex:none}
 .sl-btn.off{background:transparent;color:var(--muted);border-color:var(--bd);cursor:default}
@@ -3859,6 +3860,14 @@ let lastNews = null;
    كل هدف وكل نتيجة نهائية بتتضاف، وبيتشال أي حاجة من يوم قبل النهارده. لو مفيش ماتش شغال بيعرض آخر النتايج اللي خلصت =====*/
 var TK = {log: []};
 function tkDay(ms){ return fxCairo(ms).slice(0, 10); }
+/* ترتيب النتيجة على الكروت: البيت على اليمين، فالرقم الشمال لازم يبقى للضيف عشان كل رقم يبقى جنب فريقه.
+   الكروت اللي عندها direction:rtl (زي .mc-big.rs و .sl-time.rs) بتعمل الترتيب ده لوحدها بالـ bidi،
+   فدي بتستخدم بس في اللي بيترسم LTR: البانر (.bbsc) وصورة المشاركة (كانفس مش متوصّل بالصفحة). */
+function scRtl(m){
+  var ok = function(v){ return v !== null && v !== undefined && v !== ""; };
+  if (!m || !ok(m.scoreHome) || !ok(m.scoreAway)) return "";
+  return String(m.scoreAway) + " - " + String(m.scoreHome);
+}
 function tkSc(m){ return m.scoreHome + " - " + m.scoreAway; }
 function tkOk(m){ return Number.isInteger(m.scoreHome) && Number.isInteger(m.scoreAway); }
 function tkPush(m, kind, ph, pa, min){
@@ -6305,14 +6314,15 @@ function loadLib(k){
   return libP[k];
 }
 
-/* اسم السيرفر للزائر: لو الاسم هو اسم القناة (أو "اسم القناة - سيرفر N") يتعرض "سيرفر رقم" بالترتيب */
+/* اسم المشغل للزائر: لو الاسم هو اسم القناة (أو "اسم القناة - سيرفر N") يتعرض "مشغل رقم" بالترتيب،
+   وأي اسم متخزّن فيه كلمة "سيرفر" بيتعرض "مشغل" (الكلمة القديمة مش بتتغير في البيانات، بس في العرض) */
 function srvLabel(name, chan, k){
   const nm = String(name || "").trim();
-  if (!nm) return "سيرفر " + (k + 1);
+  if (!nm) return "مشغل " + (k + 1);
   const key = nm.toLowerCase(), lib = Array.isArray(SETTINGS.lib) ? SETTINGS.lib : [];
   const names = [chan].concat(lib.map(c => c && c.name)).filter(Boolean).map(x => String(x).trim().toLowerCase());
-  if (names.some(n => key === n || key.indexOf(n + " - سيرفر") === 0)) return "سيرفر " + (k + 1);
-  return nm;
+  if (names.some(n => key === n || key.indexOf(n + " - سيرفر") === 0 || key.indexOf(n + " - مشغل") === 0)) return "مشغل " + (k + 1);
+  return nm.replace(/سيرفر/g, "مشغل");
 }
 const MSG_FAIL = "تعذر تشغيل هذا السيرفر، جرّب سيرفراً آخر";
 const MSG_AUTO = "تعذر تشغيل الرابط جوه الموقع: السيرفر غالبًا مش بيدعم https أو بيمنع التشغيل من موقع تاني (CORS)";
@@ -8881,9 +8891,8 @@ function shDay(t){
   try { return new Date(t).toLocaleDateString("ar-EG", {weekday:"long"}); } catch(e){ return ""; }
 }
 function shSc(m){
-  var ok = function(v){ return v !== null && v !== undefined && v !== ""; };
-  if (!m || !ok(m.scoreHome) || !ok(m.scoreAway)) return "";
-  return String(m.scoreHome) + " - " + String(m.scoreAway);
+  /* الكانفس مش متوصّل بالصفحة فبيترسم LTR، والبيت على يمين الصورة: نفس ترتيب البانر */
+  return scRtl(m);
 }
 function shMin(m){
   var s = "";
@@ -9052,7 +9061,10 @@ function shCanvas(m, size){
     x.fillStyle = "#ffffff";
     x.font = F(ST ? (mainTxt.length > 6 ? 120 : 170) : (mainTxt.length > 6 ? 76 : 100), 900);
     x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 30; x.shadowOffsetY = 4;
+    /* النتيجة والوقت بيتكتبوا LTR مهما كان اتجاه الصفحة، عشان الأرقام تفضل جنب فرقها */
+    try { x.direction = "ltr"; } catch(e){}
     x.fillText(mainTxt, W / 2, ST ? 985 : 395);
+    try { x.direction = "inherit"; } catch(e){}
     x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetY = 0;
     x.fillStyle = "#93a3ba"; x.font = F(ST ? 38 : 30, 800);
     x.fillText(subTxt, W / 2, ST ? 1095 : 470);
@@ -13308,7 +13320,7 @@ function d2Play(m, kk, qi){
         list2.forEach(function(s2, kk2){
           const b2 = document.createElement("button");
           b2.type = "button";
-          b2.textContent = (function(){ try { return srvLabel(s2.name, m.channel, kk2); } catch (e) { return "سيرفر " + (kk2 + 1); } })();
+          b2.textContent = (function(){ try { return srvLabel(s2.name, m.channel, kk2); } catch (e) { return "مشغل " + (kk2 + 1); } })();
           if (kk2 === k2) b2.classList.add("on");
           b2.onclick = function(){ try { d2Play(m, kk2); } catch (e) {} };
           sr2.appendChild(b2);
@@ -13611,9 +13623,8 @@ d2Apply();
     return (Date.now() - t) < 2 * 3600000;
   }
   function bbSc(m){
-    var ok = function(v){ return v !== null && v !== undefined && v !== ""; };
-    if (!ok(m.scoreHome) || !ok(m.scoreAway)) return "";
-    return String(m.scoreHome) + " - " + String(m.scoreAway);
+    /* البانر direction:ltr، فالرقم الشمال للضيف (شوف scRtl) */
+    return scRtl(m);
   }
   function bbMin(m){
     var s = "";
@@ -13665,7 +13676,7 @@ d2Apply();
       tag = "انتهت المباراة";
       center = '<div class="bbsc">' + esc(bbSc(m) || "—") + '</div>'
              + '<div class="bbwhen">النتيجة النهائية</div>';
-      btn = "▶ صفحة الماتش";
+      btn = "▶ صفحة المباراة";
     } else {
       cls += " up";
       var same = new Date(t).toDateString() === new Date(now).toDateString();
@@ -13677,7 +13688,7 @@ d2Apply();
              + '<span data-cd="m">' + pad2(Math.floor(left % 3600000 / 60000)) + '</span>'
              + '<span data-cd="s">' + pad2(Math.floor(left % 60000 / 1000)) + '</span></div>'
              + '<div class="bbcl"><span>ساعة</span><span>دقيقة</span><span>ثانية</span></div>';
-      btn = "▶ صفحة الماتش";
+      btn = "▶ صفحة المباراة";
     }
     return '<div class="bbring"><i></i></div><div class="bbglow"></div><div class="bbin">'
       + '<div class="bbtop"><span class="' + cls + '"><i></i>' + esc(tag) + '</span>'
