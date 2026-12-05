@@ -13638,8 +13638,8 @@ d2Apply();
   }
 
   function hmOf(t){
-    try { return new Date(t).toLocaleTimeString("ar-EG-u-nu-latn", {hour:"2-digit", minute:"2-digit", hour12:false}); }
-    catch(e){ var d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+    try { return new Intl.DateTimeFormat("en-US", {hour:"numeric", minute:"2-digit"}).format(new Date(t)); }
+    catch(e){ var d = new Date(t); var hh = d.getHours() % 12; if (!hh) hh = 12; return hh + ":" + pad2(d.getMinutes()) + (d.getHours() < 12 ? " AM" : " PM"); }
   }
   function dayOf(t){
     try { return new Date(t).toLocaleDateString("ar-EG", {weekday:"long"}); }
@@ -13884,6 +13884,135 @@ d2Apply();
     if (st === "post" || m.ended) return;
     if (Date.now() - TL.at >= 60000) tlLoad(m);
   }, 15000);
+})();
+</script>
+
+<script>
+/* ===== (١) أسماء الفرق: حل بديل للاسم الإنجليزي لو الفريق مكتوب بصيغة تانية في البيانات =====
+   المشكلة اللي اتأكدت منها: القاموس (DF.nm.en) مفهرس بالاسم العربي زي ما هو، وبعض الفرق بتيجي في
+   بيانات الماتشات بصيغة تانية (الرجاء المغربي / الإفريقي التونسي / عزام) فمكانش بيلاقيها، فكان الاسم
+   بيفضل عربي للأبد. الحل: بعد البحث المباشر، بندور بالكلمات المميزة، وبنجيب الاسم الإنجليزي لو
+   المرشح واحد بس — مفيش تخمين لو في أكتر من فريق ممكن. ===== */
+(function(){
+  var GEN = {"النادي":1,"نادي":1,"فريق":1,"كلوب":1,"سبورت":1,"ال":1};
+  var ALIAS = {"الرجاء المغربي":"الرجاء","الإفريقي التونسي":"النادي الإفريقي","عزام":"عزام يونايتد"};
+  function nmk(x){ try { return nmKey(x); } catch(e){ return String(x||"").trim(); } }
+  function sig(k){ return String(k||"").split(" ").filter(function(t){ return t.length >= 3 && !GEN[t]; }); }
+  var softCache = {n: -1, map: null};
+  function softKey(k){
+    return String(k||"").replace(/\u067E/g,"\u0628").replace(/\u06A4/g,"\u0641")
+      .replace(/\u0686/g,"\u062C").replace(/\u06AF/g,"\u0643").replace(/\u0698/g,"\u0632")
+      .replace(/\u063A/g,"\u062C");
+  }
+  function softIndex(en){
+    var n = 0, k; for (k in en) n++;
+    if (softCache.n === n && softCache.map) return softCache.map;
+    var m = {};
+    for (k in en){
+      var sk = softKey(k), v = en[k];
+      if (!m.hasOwnProperty(sk)) m[sk] = v;
+      else if (m[sk] !== v) m[sk] = "";
+    }
+    softCache = {n: n, map: m};
+    return m;
+  }
+  function enVariant(name){
+    try {
+      var raw = String(name||"").trim(); if (!raw) return "";
+      if (!/[\u0600-\u06FF]/.test(raw)) return "";
+      var en = window.DF && DF.nm && DF.nm.en; if (!en) return "";
+      var k = nmk(raw);
+      if (en[k]) return en[k];
+      var a = ALIAS[raw] || ALIAS[k];
+      if (a){ var q = en[nmk(a)]; if (q) return q; }
+      var st = sig(k); if (!st.length) return "";
+      var S = {}; st.forEach(function(t){ S[t] = 1; });
+      var bestN = 1e9, best = "", ties = 0;
+      for (var kk in en){
+        var kt = sig(kk); if (!kt.length) continue;
+        var T = {}; kt.forEach(function(t){ T[t] = 1; });
+        var ok = true, small = (st.length <= kt.length) ? st : kt, big = (st.length <= kt.length) ? T : S;
+        for (var i = 0; i < small.length; i++){ if (!big[small[i]]){ ok = false; break; } }
+        if (!ok) continue;
+        if (kt.length < bestN){ bestN = kt.length; best = en[kk]; ties = 1; }
+        else if (kt.length === bestN){ ties++; }
+      }
+      if (ties === 1 && best) return best;
+      /* (٣) فرق الحروف في نقل الأسماء الأجنبية: نفس الفريق بيتكتب بحرف مختلف
+         (سينغيدا/سينجيدا، يانغ/يانج أفريكانز) فالاسم مش بيتلاقى أبداً. بنحاول
+         بعد كل المحاولات بصيغة مبسّطة، وبنسيبها فاضية لو أكتر من فريق اتطابق. */
+      var s2 = softIndex(en)[softKey(k)];
+      return s2 || "";
+    } catch(e){ return ""; }
+  }
+  window.enVariant = enVariant;
+  var base = window.enTeam;
+  if (typeof base === "function"){
+    window.enTeam = function(n){
+      var r; try { r = base(n); } catch(e){ r = n; }
+      if (r && !/[\u0600-\u06FF]/.test(String(r))) return r;
+      var v = enVariant(n);
+      return v || r;
+    };
+  }
+})();
+</script>
+<script>
+/* ===== (٢) أسماء الفرق الطويلة: بتصغر لوحدها على قد ما تحتاج بس، والأسماء العادية بتفضل بحجمها ===== */
+(function(){
+  var RULES = [
+    {sel: ".sl-n",  lines: 1},
+    {sel: ".mc-n",  lines: 1},
+    {sel: ".bbt b", lines: 2},
+    {sel: ".tm .n", lines: 1}
+  ];
+  var MIN = 8.5;
+  function px(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function availText(el){
+    var cs = getComputedStyle(el);
+    var par = el.parentElement;
+    var pw;
+    if (par){ var ps = getComputedStyle(par); pw = par.clientWidth - px(ps.paddingLeft) - px(ps.paddingRight); }
+    else pw = el.clientWidth;
+    var w = pw - px(cs.paddingLeft) - px(cs.paddingRight);
+    var mw = String(cs.maxWidth || "");
+    if (/px$/.test(mw)){ var mwn = parseFloat(mw); if (isFinite(mwn) && mwn > 0) w = Math.min(w, mwn - px(cs.paddingLeft) - px(cs.paddingRight)); }
+    return Math.max(0, w);
+  }
+  function textW(el){
+    try { var r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width || 0; }
+    catch(e){ return el.scrollWidth || 0; }
+  }
+  function fit(el, lines){
+    if (!el.getClientRects || !el.getClientRects().length) return;   /* مخفي: منقيسهوش */
+    var av = availText(el);
+    if (!av || av < 14) return;
+    el.style.fontSize = "";
+    var base = px(getComputedStyle(el).fontSize) || 13;
+    var need = textW(el);
+    if (!need || need <= av * lines + 0.5) return;
+    var size = Math.max(MIN, Math.min(base, base * (av * lines) / need * 0.99));
+    el.style.fontSize = size.toFixed(2) + "px";
+    var guard = 0;
+    while (textW(el) > av * lines + 0.5 && size > MIN && guard++ < 3){
+      size = Math.max(MIN, size * 0.96);
+      el.style.fontSize = size.toFixed(2) + "px";
+    }
+  }
+  function fitAll(){
+    for (var i = 0; i < RULES.length; i++){
+      var a; try { a = document.querySelectorAll(RULES[i].sel); } catch(e){ continue; }
+      for (var j = 0; j < a.length; j++){ try { fit(a[j], RULES[i].lines); } catch(e){} }
+    }
+  }
+  window.skFitNames = fitAll;
+  var t = null;
+  function sched(){ if (t) return; t = setTimeout(function(){ t = null; fitAll(); }, 120); }
+  try { new MutationObserver(sched).observe(document.body, {childList: true, subtree: true, characterData: true}); } catch(e){}
+  window.addEventListener("resize", sched);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) sched(); });
+  setTimeout(fitAll, 300); setTimeout(fitAll, 1200); setTimeout(fitAll, 3000);
+  setInterval(function(){ if (!document.hidden) fitAll(); }, 4000);
 })();
 </script>
 </body>
