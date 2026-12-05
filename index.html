@@ -2301,6 +2301,17 @@ body:has(#home.hide) #bigB{display:none!important}
 .tlx .tlcols .tlf{border-top:1px solid #0b2a52}
 .tlx .tldiv{width:1px;background:#0b2a52;flex:0 0 1px}
 </style>
+<style id="bcrCss">
+/* ===== (جديد) البث الرئيسي الدوّار: بانر الهدف + شاشة مفيش ماتش + اختيار الوضع ===== */
+#bcg{position:absolute;left:50%;top:12px;transform:translateX(-50%) translateY(-12px);opacity:0;pointer-events:none;z-index:6;display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:linear-gradient(180deg,#12a86a,#0a7a4c);color:#eafff5;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 8px 22px rgba(10,120,76,.5),0 0 0 1px rgba(111,198,144,.35) inset;transition:opacity .25s ease,transform .25s ease}
+#bcg.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#bcg .bcgb{font-size:15px;line-height:1}
+#bcg .bcgs{font-size:12px;font-weight:800;opacity:.92}
+#bcgChip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#6fc690;border:1px solid rgba(111,198,144,.45);background:rgba(111,198,144,.12);border-radius:999px;padding:3px 10px}
+#bcgChip i{width:6px;height:6px;border-radius:50%;background:#6fc690;box-shadow:0 0 8px 2px rgba(111,198,144,.7)}
+.bcempty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:120px;color:var(--muted);font-size:13px;font-weight:700}
+#bcMode button.on{background:var(--team)!important;border-color:var(--team)!important;color:#fff!important}
+</style>
 </head>
 <body>
 <noscript><p style="padding:24px;text-align:center;color:#fff;background:#040c18">الموقع محتاج تفعيل جافاسكريبت عشان يعرض المباريات.</p></noscript>
@@ -2361,7 +2372,7 @@ body:has(#home.hide) #bigB{display:none!important}
 <div id="bigB" class="bigb hide"></div>
   <div id="stage"><aside id="sdN" class="sdb"><div class="sdi" id="sdNi"></div></aside><div id="stC">
 <div id="bc" class="hide">
-    <div class="bch"><h2 id="bcName" class="hide"></h2><span class="bclive"><i></i>بث مباشر</span></div>
+    <div class="bch"><h2 id="bcName" class="hide"></h2><span class="bclive"><i></i>بث مباشر</span><span class="bcgc hide" id="bcgChip"><i></i>هدف</span></div>
     <div id="bcQ" class="hide"></div>
     <div id="bcw"><div id="bcp"></div><button type="button" id="bcSnd" class="hide"></button></div>
     <div id="spBarBc" class="spbar hide"></div><div id="spToolsBc" class="sptools hide"></div>
@@ -2531,6 +2542,13 @@ body:has(#home.hide) #bigB{display:none!important}
       <h2>📡 البث الرئيسي (تحت شريط الأخبار)</h2>
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:0 0 8px"><input type="checkbox" id="bcOn" style="width:22px;height:22px;padding:0"> إظهار البث في الموقع</label>
       <p class="note" style="margin-top:0">لو شلت العلامة يختفي البث من الموقع بالكامل، والرابط والقص بيفضلوا محفوظين لحد ما ترجّعه.</p>
+      <label style="margin:14px 0 6px">وضع البث الرئيسي</label>
+      <div id="bcMode" style="display:flex;flex-direction:column;gap:10px;margin:0 0 10px">
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="auto" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">تلقائي<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">البث بيلف لوحده على الماتشات المباشرة، كل ماتش ٥ دقايق، وأي هدف بيفتح ماتشه دقيقتين</span></span></label>
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="fx" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">بث ثابت<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">نفس البث بتاعك النهارده بالجودات، من غير أي لفة (ده الافتراضي)</span></span></label>
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="sl" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">السلايدر فقط<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">البث مقفول خالص</span></span></label>
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="slg" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">سلايدر + هدف<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">السلايدر شغال عادي، ولما هدف يحصل البث يفتح دقيقتين وبعدها يرجع</span></span></label>
+      </div>
       <label>اسم القناة (يظهر فوق البث)</label>
       <input id="bcName2" placeholder="مثال: beIN Sports 1">
       <label>جودات البث (حتى 3 — أي نوع رابط: m3u8 / mpd / mp4 / ts / flv / embed / iframe / WebRTC / صفحة / يوتيوب)</label>
@@ -2863,6 +2881,7 @@ function lvSet(m, u){
   }
   try {
     if (!sameSc && /^\d+$/.test(String(tkPh)) && /^\d+$/.test(String(tkPa))) tkPush(m, "goal", +tkPh, +tkPa, u.min);
+    if (wasBound && wasLive) try { bcrGoal(m, +tkPh, +tkPa); } catch (e) {}
     if (wasBound && !sameSc && /^\d+$/.test(String(tkPh)) && /^\d+$/.test(String(tkPa))) goalFlash(m, +tkPh, +tkPa);
     if (u.state === "post" && !tkWas){ tkPush(m, "ft"); if (wasLive) alFt(m); }
   } catch (e) {}
@@ -3188,7 +3207,7 @@ async function lvTick(){
     }
     if (changed){ listSig = ""; lastSig = ""; slSig = ""; try { render(); } catch (e) {} try { slSync(); } catch (e) {} try { slMinUpd(); } catch (e) {} }
   } catch (e) {}
-  finally { LV.busy = false; }
+  finally { LV.busy = false; try { bcrSync(); } catch (e) {} }
 }
 function lvStart(){
   if (LV.timer) return;
@@ -4576,7 +4595,180 @@ function qsOf(c){
   return qs.map(q => { q = q || {}; const o = {n: String(q.n || "").trim(), url: normUrl(q.url || "")}; if (q.crop) o.crop = q.crop; if (q.lg && typeof q.lg === "object") o.lg = q.lg; return o; });
 }
 function bcQs(){ return qsOf(SETTINGS.bc); }
-function bcKey(){ const c = SETTINGS.bc || {}; if (!c.on) return ""; const qs = bcQs(); return qs.some(q => q.url) ? JSON.stringify(qs) : ""; }
+/* ===== (جديد) البث الرئيسي الدوّار: بيلف لوحده على الماتشات المباشرة =====
+   القواعد: كل ماتش مباشر بياخد ٥ دقايق في المشغل وبعدها اللي بعده. أي هدف بيقطع اللفة ويفتح الماتش صاحب الهدف
+   دقيقتين وبعدها اللفة ترجع تكمل. الأهداف مش بتلمس السلايدر. مفيش ماتش مباشر = البث يختفي والسلايدر يظهر.
+   السيرفرات: أول سيرفر في ترتيب الماتش، ولو مشتغلش اللي بعده، والشغال بيتحفظ للماتش عشان مش يتجرب كل لفة. */
+var BCR = {
+  cur: "", start: 0, goalKey: "", goalUntil: 0, srv: {}, dead: {},
+  idx: 0, mountKey: "", kill: null, tryT: null, bt: null, stuck: 0, lastT: 0,
+  ROT: 300000, HOLD: 120000, SRV_WAIT: 12000, DEAD: 300000
+};
+function bcrMode(){ try { const v = String((SETTINGS && SETTINGS.bcMode) || "fx"); if (v === "bc") return "fx"; return (v === "sl" || v === "fx" || v === "slg" || v === "auto") ? v : "fx"; } catch (e) { return "fx"; } }
+function bcrLoadSrv(){ try { const j = JSON.parse(localStorage.getItem("sk_bcsrv") || "{}"); if (j && typeof j === "object" && !Array.isArray(j)) BCR.srv = j; } catch (e) {} }
+function bcrSaveSrv(){ try { localStorage.setItem("sk_bcsrv", JSON.stringify(BCR.srv)); } catch (e) {} }
+bcrLoadSrv();
+function bcrSrvs(m){ return ((m && m.sources) || []).filter(s => s && String(s.url || "").trim()); }
+function bcrKeyOf(m){ try { return mKey(m); } catch (e) { return ""; } }
+function bcrLive(){
+  const now = Date.now(), out = [];
+  try {
+    MATCHES.forEach(m => {
+      try {
+        if (!m || !isLive(m) || !bcrSrvs(m).length) return;
+        const k = bcrKeyOf(m), d = BCR.dead[k];
+        if (d && now - d < BCR.DEAD) return;
+        out.push(m);
+      } catch (e) {}
+    });
+  } catch (e) {}
+  return out;
+}
+function bcrFind(k){ try { return MATCHES.find(m => { try { return m && bcrKeyOf(m) === k; } catch (e) { return false; } }) || null; } catch (e) { return null; } }
+function bcrTitle(m){ try { return arName(m.home) + " × " + arName(m.away); } catch (e) { return String((m && m.home) || "") + " × " + String((m && m.away) || ""); } }
+/* آلة الحالة: مين المفروض يظهر دلوقتي */
+function bcrTick(){
+  const now = Date.now(), mode = bcrMode(), before = BCR.cur;
+  if (mode === "slg"){
+    /* سلايدر + هدف: البث مبيظهرش غير لما هدف يحصل، دقيقتين ويرجع سلايدر */
+    if (BCR.goalKey && now >= BCR.goalUntil){ BCR.goalKey = ""; BCR.cur = ""; BCR.start = 0; }
+    else if (!BCR.goalKey && BCR.cur){ BCR.cur = ""; BCR.start = 0; }
+  }
+  else if (mode !== "auto"){ BCR.cur = ""; BCR.goalKey = ""; BCR.start = 0; }
+  else {
+    const L = bcrLive();
+    if (BCR.goalKey && now >= BCR.goalUntil) BCR.goalKey = "";
+    if (BCR.goalKey){
+      const g = L.find(x => bcrKeyOf(x) === BCR.goalKey);
+      if (g){ BCR.cur = BCR.goalKey; if (!BCR.start) BCR.start = now - BCR.ROT; }
+      else BCR.goalKey = "";
+    }
+    if (!L.length){ BCR.cur = ""; BCR.start = 0; }
+    else if (BCR.goalKey){ /* مستنيين دقيقتين الهدف يخلصوا */ }
+    else {
+      const cur = BCR.cur ? L.find(x => bcrKeyOf(x) === BCR.cur) : null;
+      if (!cur){ BCR.cur = bcrKeyOf(L[0]); BCR.start = now; }
+      else if (now - BCR.start >= BCR.ROT){
+        const i = L.indexOf(cur), nx = L[(i + 1) % L.length];
+        BCR.cur = bcrKeyOf(nx); BCR.start = now;
+      }
+    }
+  }
+  try { const ch = $("#bcgChip"); if (ch) ch.classList.toggle("hide", !(BCR.goalKey && now < BCR.goalUntil)); } catch (e) {}
+  return before !== BCR.cur;
+}
+/* مفتاح العرض: "" = سلايدر بس، bcr| = بث دوّار، bcf| = بث يدوي مفروض، bcn| = بث بس مفيش حاجة، null = سيب السلوك القديم */
+function bcrKey(){
+  try { bcrTick(); } catch (e) {}
+  const mode = bcrMode();
+  if (mode === "sl") return "";
+  if (mode === "fx") return null;   /* بث ثابت = سلوك الموقع الحالي بالظبط (bcOn + الجودات) من غير أي لفة */
+  if (BCR.cur){
+    let i = +BCR.srv[BCR.cur]; if (!(i >= 0)) i = 0;
+    return "bcr|" + BCR.cur + "|" + i;
+  }
+  return "";   /* تلقائي ومفيش ماتش مباشر = البث يختفي والسلايدر يظهر */
+}
+function bcrOk(key, i){ try { if (+BCR.srv[key] !== i){ BCR.srv[key] = i; bcrSaveSrv(); } } catch (e) {} clearTimeout(BCR.tryT); BCR.tryT = null; }
+function bcrFail(m){
+  try {
+    const key = bcrKeyOf(m), list = bcrSrvs(m), i = BCR.idx;
+    clearTimeout(BCR.tryT); BCR.tryT = null;
+    if (i + 1 < list.length){ BCR.srv[key] = i + 1; bcrSaveSrv(); bcSig = ""; bcSync(); return; }
+    BCR.dead[key] = Date.now(); delete BCR.srv[key]; bcrSaveSrv();
+    if (BCR.cur === key) BCR.cur = "";
+    if (BCR.goalKey === key) BCR.goalKey = "";
+    bcrTick();
+    bcSig = ""; bcSync(); slSync();
+  } catch (e) {}
+}
+/* تركيب المشغل على الماتش الحالي */
+function bcrMount(){
+  const p = $("#bcp"); if (!p) return;
+  const nmEl = $("#bcName");
+  let m = null;
+  try { m = BCR.cur ? bcrFind(BCR.cur) : null; } catch (e) {}
+  if (m && !bcrSrvs(m).length) m = null;
+  if (BCR.kill){ try { BCR.kill(); } catch (e) {} BCR.kill = null; }
+  clearTimeout(BCR.tryT); BCR.tryT = null; BCR.mountKey = "";
+  p.innerHTML = ""; p.className = "";
+  if (nmEl){ nmEl.textContent = m ? bcrTitle(m) : ""; nmEl.classList.toggle("hide", !m); }
+  if (!m){ const d = document.createElement("div"); d.className = "bcempty"; d.textContent = "مفيش ماتش مباشر دلوقتي"; p.appendChild(d); return; }
+  const list = bcrSrvs(m), key = bcrKeyOf(m);
+  let i = +BCR.srv[key]; if (!(i >= 0 && i < list.length)) i = 0;
+  BCR.idx = i;
+  const tok = key + "|" + i; BCR.mountKey = tok;
+  const fail = () => { if (BCR.mountKey === tok) bcrFail(m); };
+  const ok = () => { if (BCR.mountKey === tok) bcrOk(key, i); };
+  try { BCR.kill = spRun(p, list[i].url, {muted: true, onFail: fail}) || mountStream(list[i].url, p, {muted: true, onFail: fail}); } catch (e) {}
+  const hook = () => {
+    const v = p.querySelector("video"); if (!v || v._bcr) return; v._bcr = 1;
+    v.addEventListener("playing", ok); v.addEventListener("loadeddata", ok);
+  };
+  hook(); setTimeout(hook, 600); setTimeout(hook, 2200);
+  BCR.tryT = setTimeout(() => {
+    if (BCR.mountKey !== tok) return;
+    const v = p.querySelector("video"), f = p.querySelector("iframe");
+    if (v && (v.readyState >= 2 || v.currentTime > 0)){ ok(); return; }
+    if (f){ ok(); return; }   /* iframe مفيش طريقة نتأكد إنه شغال، فبنعتبره شغال */
+    bcrFail(m);
+  }, BCR.SRV_WAIT);
+  BCR.lastT = 0; BCR.stuck = 0;
+}
+/* بانر الهدف جوه البث */
+function bcrBanner(m, side){
+  const w = $("#bcw"); if (!w) return;
+  let el = document.getElementById("bcg");
+  if (!el){ el = document.createElement("div"); el.id = "bcg"; el.className = "bcg"; w.appendChild(el); }
+  el.innerHTML = "";
+  const b1 = document.createElement("span"); b1.className = "bcgb"; b1.textContent = "⚽";
+  const b2 = document.createElement("b"); b2.textContent = "هدف";
+  const b3 = document.createElement("span"); b3.className = "bcgs";
+  let who = ""; try { who = arName(side === "home" ? m.home : m.away); } catch (e) { who = String(side === "home" ? m.home : m.away); }
+  b3.textContent = who + " ";
+  const b4 = document.createElement("b"); b4.textContent = String(m.scoreHome) + " - " + String(m.scoreAway); b3.appendChild(b4);
+  el.append(b1, b2, b3);
+  el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(BCR.bt); BCR.bt = setTimeout(() => { try { el.classList.remove("on"); } catch (e) {} }, 9000);
+}
+/* هدف: بيتنادى من lvSet بعد ما النتيجة تتغيّر لماتش كان مباشر أصلاً */
+function bcrGoal(m, ph, pa){
+  try {
+    if (!m || (bcrMode() !== "auto" && bcrMode() !== "slg")) return;
+    if (!isLive(m) || !bcrSrvs(m).length) return;
+    const h = Number(m.scoreHome), a = Number(m.scoreAway);
+    if (!(h > ph || a > pa)) return;
+    BCR.goalKey = bcrKeyOf(m); BCR.goalUntil = Date.now() + BCR.HOLD;
+    BCR.cur = BCR.goalKey; BCR.start = Date.now() - BCR.ROT;
+    bcrBanner(m, h > ph ? "home" : "away");
+    try { const ch = $("#bcgChip"); if (ch) ch.classList.remove("hide"); } catch (e) {}
+    bcSig = ""; bcSync(); slSync();
+  } catch (e) {}
+}
+/* مراقبة: فيديو واقف ٢٠ ثانية = السيرفر اللي بعده */
+function bcrWatch(){
+  try {
+    const p = $("#bcp"); if (!p || !BCR.cur) return;
+    const v = p.querySelector("video"); if (!v || v.paused || v.ended){ BCR.stuck = 0; return; }
+    if (Math.abs(v.currentTime - BCR.lastT) < 0.05) BCR.stuck++; else BCR.stuck = 0;
+    BCR.lastT = v.currentTime;
+    if (BCR.stuck >= 20){ BCR.stuck = 0; const m = bcrFind(BCR.cur); if (m) bcrFail(m); }
+  } catch (e) {}
+}
+/* اللفة: كل ثانية نتأكد مين المفروض يظهر، وأي تغيير بيعيد تركيب البث/السلايدر */
+function bcrSync(){
+  try {
+    const ch = bcrTick();
+    bcrWatch();
+    if (ch){ bcSig = ""; bcSync(); slSync(); }
+  } catch (e) {}
+}
+try { setInterval(bcrSync, 1000); } catch (e) {}
+
+function bcKey(){
+  try { const k = bcrKey(); if (k !== null) return k; } catch (e) {}
+  const c = SETTINGS.bc || {}; if (!c.on) return ""; const qs = bcQs(); return qs.some(q => q.url) ? JSON.stringify(qs) : "";
+}
 function bcLbl(q, i){ return q.n || ("جودة " + (i + 1)); }
 function bcQRender(){
   const el = $("#bcQ"); if (!el) return;
@@ -4660,7 +4852,9 @@ function bcSync(){
   const homeOn = !$("#home").classList.contains("hide") && $("#admin").classList.contains("hide");
   const sig = homeOn ? bcKey() : "";
   sec.classList.toggle("hide", !sig);
-  const nmEl = $("#bcName"), nm = ((SETTINGS.bc || {}).name || "").trim();
+  const nmEl = $("#bcName");
+  let nm = ((SETTINGS.bc || {}).name || "").trim();
+  if (sig && sig.indexOf("bcr|") === 0){ try { const mm = bcrFind(BCR.cur); nm = mm ? bcrTitle(mm) : ""; } catch (e) { nm = ""; } }
   if (nmEl){ nmEl.textContent = nm; nmEl.classList.toggle("hide", !nm); }
   if (sig === bcSig) return;
   if (sig !== bcLast){ bcLast = sig; bcRetry = 0; clearTimeout(bcRetryT); bcBad = [0, 0, 0]; bcSel = -1; }
@@ -4669,6 +4863,7 @@ function bcSync(){
   p.innerHTML = ""; p.className = ""; bcSndSync();
   ["#spBarBc", "#spToolsBc"].forEach(q => { const e = $(q); e.innerHTML = ""; e.classList.add("hide"); });
   if (!sig){ clearInterval(bcStuckT); bcQRender(); return; }
+  if (sig.indexOf("bcr|") === 0){ bcQRender(); bcrMount(); return; }
   const qs = bcQs();
   let i = (bcSel >= 0 && qs[bcSel].url) ? bcSel : -1;
   if (i < 0){ try { const sv = parseInt(localStorage.getItem("sk_bcq"), 10); if (sv >= 0 && sv < 3 && qs[sv].url) i = sv; } catch (e) {} }
@@ -9624,11 +9819,18 @@ function bcQRow(q, k){
 }
 function fillBc(){
   const c = SETTINGS.bc || {};
-  $("#bcOn").checked = !!c.on; $("#bcName2").value = c.name || "";
+  $("#bcOn").checked = !!c.on; $("#bcName2").value = c.name || ""; try { bcModePaint(); } catch (e) {}
   const box = $("#bcQRows"); box.innerHTML = "";
   bcQs().forEach((q, k) => box.appendChild(bcQRow(q, k)));
 }
 $("#bcOn").onchange = () => { SETTINGS.bc = Object.assign({}, SETTINGS.bc, {on: $("#bcOn").checked}); persistSettings(); };
+function bcModePaint(){ try { document.querySelectorAll("#bcMode input[data-m]").forEach(i => { i.checked = (String(SETTINGS.bcMode || "fx")) === i.dataset.m; }); } catch (e) {} }
+$("#bcMode").onchange = e => {
+  const i = e.target && e.target.closest ? e.target.closest("input[data-m]") : null; if (!i) return;
+  if (!i.checked){ i.checked = true; return; }   /* اختيار واحد بس: مش مسموح تقفل الكل */
+  SETTINGS.bcMode = i.dataset.m; bcModePaint(); persistSettings();
+  try { bcSig = ""; bcSync(); slSync(); } catch (e2) {}
+};
 $("#bcSave").onclick = () => {
   const qs = [...$("#bcQRows").children].map(r => {
     const o = {n: r.querySelector(".n").value.trim(), url: wtVal(r, ".u")};
