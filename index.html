@@ -7839,7 +7839,7 @@ function SmartPlayer(root, o){
   let VR = null;   /* مساحة الفيديو الفعلية جوه الحاوية {l,t,w,h} — الكلام بيتثبت عليها مش على الحاوية كلها */
   const ovRect = () => { const W = root.clientWidth, H = root.clientHeight; return (VR && VR.w > 20 && VR.h > 20) ? VR : {l: 0, t: 0, w: W, h: H}; };
   /* ---------- اللوجوهات ---------- */
-  let LGS = (o && o.wm) ? [Object.assign({id:"main"}, SP_LG_BASE, {on:true})] : [], lgSel = "main", lgDirty = false, lgSig = "";
+  let LGS = (o && o.wm) ? [Object.assign({id:"main"}, SP_LG_BASE, {on:true})] : (o && o.lgFull) ? lgFix(spLgsClean()).filter(x => x.id === "main") : [], lgSel = "main", lgDirty = false, lgSig = "";
   /* لو مفيش لوجوهات (المشغّل مش بيحط واترمارك) الأدوات بتشتغل على القيم الافتراضية بدل ما ترمي */
   const lgBy = id => LGS.find(x => x.id === id) || LGS[0] || Object.assign({id:"main"}, SP_LG_BASE);
   const lgEsc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7862,11 +7862,13 @@ function SmartPlayer(root, o){
     const W = root.clientWidth, H = root.clientHeight; if (!W || !H) return;
     /* واترمارك أعلى اليمين بس (بلاير التحويل)، وأي لوجو تاني بيتشال */
     const want = (o && o.wm) ? "main" : "";
+    if (!(o && o.lgFull)){
     try {
       lgHost.querySelectorAll(".splg").forEach(e0 => { if (e0.dataset.id !== want) e0.remove(); });
       if (want && !lgHost.querySelector('.splg[data-id="main"]')) lgHost.appendChild(lgBuild(Object.assign({id:"main"}, SP_LG_BASE, {on:true})));
     } catch (e) {}
     LGS = want ? [Object.assign({id:"main"}, SP_LG_BASE, {on:true})] : [];
+    }
     if (!LGS.length) return;
     const vr = ovRect();
     LGS.forEach(l => {
@@ -8737,12 +8739,15 @@ function spCtl(host, o){
           }
           const dodge = (o && o.ctlToggle) ? [".splg", ".spview"] : [".splg"];
           dodge.forEach(function(sel){
-            const el2 = host.querySelector(sel); if (!el2) return;
+            const list2 = (o && o.ctlToggle) ? [].slice.call(host.querySelectorAll(sel)) : [host.querySelector(sel)];
+            list2.forEach(function(el2){
+            if (!el2) return;
             const cs = getComputedStyle(el2); if (cs.display === "none" || cs.visibility === "hidden") return;
             const r = el2.getBoundingClientRect();
             const atTop = (r.top - hostR.top) < 70;
             const onLeft = (r.left - hostR.left) < 60 && (r.right - hostR.left) < 160;
             if (atTop && onLeft && r.height > 4) top = Math.max(top, Math.round(r.bottom - hostR.top + 8));
+            });
           });
         } catch (e) {}
         const maxTop = Math.max(8, (host.clientHeight || 0) - 44);
@@ -8753,6 +8758,7 @@ function spCtl(host, o){
       }
       try {
         placeMenu(); setTimeout(placeMenu, 500); setTimeout(placeMenu, 1500);
+        if (o && o.ctlToggle){ setTimeout(placeMenu, 3000); setTimeout(placeMenu, 6000); }
         window.addEventListener("resize", placeMenu);
         window.addEventListener("scroll", placeMenu, { passive: true });
       } catch (e) {}
@@ -8942,7 +8948,7 @@ function spPreview(r, sel, saveBtn){
     })(),
     savedMsg: "✓ اتحفظ على السيرفر ده — اضغط «" + (saveBtn || "حفظ المباراة") + "» لتثبيته للزوار",
     /* معاينة الأدمن بس: زرار التلات شرط يخفي ويظهر الشريط */
-    ctlToggle: 1, idle: 10000,
+    ctlToggle: 1, idle: 10000, lgFull: 1,
     onSave: crop => { if (crop) r._crop = crop; else delete r._crop; return true; },
     onSaveLg: lg => { if (lg) r._lg = lg; else delete r._lg; return true; }
   });
@@ -8974,7 +8980,7 @@ function spRun(p, raw, opt){
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
-    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail, qc: opt.qc || null, sc: opt.sc || null, idle: opt.idle || 0, wm: !!opt.wm
+    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail, qc: opt.qc || null, sc: opt.sc || null, idle: opt.idle || 0, wm: !!opt.wm, lgFull: !!opt.lgFull
   });
   return () => inst.destroy();
 }
