@@ -4676,11 +4676,18 @@ bcrLoadState();
 function bcrSrvs(m){ return ((m && m.sources) || []).filter(s => s && String(s.url || "").trim()); }
 function bcrKeyOf(m){ try { return mKey(m); } catch (e) { return ""; } }
 function bcrOnBreak(m){ try { return /استراحة/.test(String(liveMin(m) || "")); } catch (e) { return false; } }
-/* كل الماتشات المباشرة اللي ليها سيرفر — بترتيب القائمة نفسه */
+/* كل الماتشات المباشرة اللي ليها سيرفر — بترتيب القائمة اللي على الشاشة ومن غير تكرار */
 function bcrLive(){
-  const out = [];
+  const out = [], seen = {};
   try {
-    MATCHES.forEach(m => { try { if (m && isLive(m) && bcrSrvs(m).length) out.push(m); } catch (e) {} });
+    MATCHES.forEach(m => { try {
+      if (!m || !isLive(m) || !bcrSrvs(m).length) return;
+      const k = bcrKeyOf(m);
+      if (seen[k]) return;
+      seen[k] = 1; out.push(m);
+    } catch (e) {} });
+    /* نفس ترتيب القائمة اللي على الشاشة: وقت الانطلاق الأقل فوق */
+    out.sort((a, b) => new Date(a.time) - new Date(b.time));
   } catch (e) {}
   return out;
 }
