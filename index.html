@@ -2332,7 +2332,7 @@ body:has(#home.hide) #bigB{display:none!important}
 <style id="bcrCss">
 /* ===== (جديد) البث الرئيسي الدوّار: بانر الهدف + شاشة مفيش ماتش + اختيار الوضع ===== */
 #bcw{container-type:inline-size}
-#bcg{position:absolute;left:clamp(10px,3.4cqw,22px);top:calc(var(--menuTop,8px) + clamp(34px,9cqw,50px));z-index:6;display:inline-flex;flex-direction:column;align-items:flex-start;gap:clamp(3px,1cqw,6px);direction:ltr;opacity:0;transform:translateY(7px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#bcg{position:absolute;left:clamp(10px,3.4cqw,22px);top:calc(var(--menuTop,8px) + clamp(18px,4.6cqw,30px));z-index:6;display:inline-flex;flex-direction:column;align-items:flex-start;gap:clamp(3px,1cqw,6px);direction:ltr;opacity:0;transform:translateY(7px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
 #bcg.on{opacity:1;transform:none}
 #bcg .ltb{display:inline-flex;align-items:stretch;direction:ltr;height:clamp(22px,7.4cqw,42px);border-radius:2px;overflow:hidden;background:var(--ltc,var(--team));box-shadow:0 6px 18px rgba(0,0,0,.38)}
 #bcg .ltm{display:flex;align-items:center;justify-content:center;padding:0 .5em;background:rgba(255,255,255,.93);color:#0b1a2b;font-weight:800;font-size:clamp(9px,3cqw,16px);line-height:1;letter-spacing:.2px}
@@ -2582,7 +2582,7 @@ body:has(#home.hide) #bigB{display:none!important}
       <p class="note" style="margin-top:0">لو شلت العلامة يختفي البث من الموقع بالكامل، والرابط والقص بيفضلوا محفوظين لحد ما ترجّعه.</p>
       <label style="margin:14px 0 6px">وضع البث الرئيسي</label>
       <div id="bcMode" style="display:flex;flex-direction:column;gap:10px;margin:0 0 10px">
-        <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="auto" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">تلقائي<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">البث بيلف لوحده على الماتشات المباشرة، كل ماتش ٣ دقايق، وأي هدف بيفتح ماتشه دقيقتين</span></span></label>
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="auto" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">تلقائي<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">البث بيلف لوحده على الماتشات المباشرة، كل ماتش دقيقتين، وأي هدف بيفتح ماتشه دقيقتين</span></span></label>
         <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="fx" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">بث ثابت<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">نفس البث بتاعك النهارده بالجودات، من غير أي لفة (ده الافتراضي)</span></span></label>
         <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="sl" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">السلايدر فقط<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">البث مقفول خالص</span></span></label>
         <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:800;color:var(--text);cursor:pointer"><input type="checkbox" data-m="slg" style="width:22px;height:22px;padding:0;flex:0 0 auto;margin:1px 0 0"><span style="flex:1;min-width:0">سلايدر + هدف<span style="display:block;font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px">السلايدر شغال عادي، ولما هدف يحصل البث يفتح دقيقتين وبعدها يرجع</span></span></label>
@@ -4636,32 +4636,65 @@ function bcQs(){ return qsOf(SETTINGS.bc); }
 /* جودات مشغل واحد (نفس قائمة qs اللي في الأدمن) */
 function bcQSrv(q){ try { return (q && Array.isArray(q.qs) ? q.qs : []).filter(x => x && x.url); } catch (e) { return []; } }
 /* ===== (جديد) البث الرئيسي الدوّار: بيلف لوحده على الماتشات المباشرة =====
-   القواعد: كل ماتش مباشر بياخد ٣ دقايق في المشغل وبعدها اللي بعده. أي هدف بيقطع اللفة ويفتح الماتش صاحب الهدف
+   القواعد: كل ماتش مباشر بياخد دقيقتين في المشغل وبعدها اللي بعده. أي هدف بيقطع اللفة ويفتح الماتش صاحب الهدف
    دقيقتين وبعدها اللفة ترجع تكمل. الأهداف مش بتلمس السلايدر. مفيش ماتش مباشر = البث يختفي والسلايدر يظهر.
    السيرفرات: أول سيرفر في ترتيب الماتش، ولو مشتغلش اللي بعده، والشغال بيتحفظ للماتش عشان مش يتجرب كل لفة. */
 var BCR = {
-  cur: "", start: 0, goalKey: "", goalUntil: 0, srv: {}, dead: {},
+  cur: "", start: 0, pos: 0, goalKey: "", goalUntil: 0, srv: {}, dead: {}, cool: {},
   idx: 0, mountKey: "", kill: null, tryT: null, bt: null, stuck: 0, lastT: 0,
-  ROT: 180000, HOLD: 120000, SRV_WAIT: 12000, DEAD: 300000
+  ROT: 120000, HOLD: 120000, SRV_WAIT: 12000, DEAD: 300000
 };
 function bcrMode(){ try { const v = String((SETTINGS && SETTINGS.bcMode) || "fx"); if (v === "bc") return "fx"; return (v === "sl" || v === "fx" || v === "slg" || v === "auto") ? v : "fx"; } catch (e) { return "fx"; } }
 function bcrLoadSrv(){ try { const j = JSON.parse(localStorage.getItem("sk_bcsrv") || "{}"); if (j && typeof j === "object" && !Array.isArray(j)) BCR.srv = j; } catch (e) {} }
 function bcrSaveSrv(){ try { localStorage.setItem("sk_bcsrv", JSON.stringify(BCR.srv)); } catch (e) {} }
 bcrLoadSrv();
+/* حالة اللفة بتتحفظ عشان الريفريش يكمل من نفس الماتش ومن نفس وقت نافذة الهدف */
+var BCR_S = "";
+function bcrSaveState(){
+  try {
+    if (bcrMode() !== "auto" && bcrMode() !== "slg") return;   /* الوضع مش لفة: منكتبش حالة فاضية */
+    const s = JSON.stringify([BCR.cur, BCR.start, BCR.goalKey, BCR.goalUntil]);
+    if (s === BCR_S) return;
+    BCR_S = s;
+    localStorage.setItem("sk_bcr", JSON.stringify({cur: BCR.cur, start: BCR.start, goalKey: BCR.goalKey, goalUntil: BCR.goalUntil, at: Date.now()}));
+  } catch (e) {}
+}
+function bcrLoadState(){
+  try {
+    const j = JSON.parse(localStorage.getItem("sk_bcr") || "null");
+    if (!j || typeof j !== "object") return;
+    const now = Date.now();
+    if (!j.at || now - (+j.at) > 15 * 60000) return;   /* حالة قديمة: منستعملهاش */
+    if (j.cur){ BCR.cur = String(j.cur); BCR.start = (+j.start || now); }
+    if (j.goalKey && +j.goalUntil > now){ BCR.goalKey = String(j.goalKey); BCR.goalUntil = +j.goalUntil; }
+    /* نسخة للاستخدام أول ما الوضع يبقى تلقائي (الإعدادات ممكن تتأخر عن أول لفة) */
+    BCR.saved = {cur: String(j.cur || ""), start: +j.start || 0, goalKey: String(j.goalKey || ""), goalUntil: +j.goalUntil || 0};
+    BCR.savedAt = now;
+  } catch (e) {}
+}
+bcrLoadState();
 function bcrSrvs(m){ return ((m && m.sources) || []).filter(s => s && String(s.url || "").trim()); }
 function bcrKeyOf(m){ try { return mKey(m); } catch (e) { return ""; } }
+function bcrOnBreak(m){ try { return /استراحة/.test(String(liveMin(m) || "")); } catch (e) { return false; } }
+/* كل الماتشات المباشرة اللي ليها سيرفر — بترتيب القائمة نفسه */
 function bcrLive(){
-  const now = Date.now(), out = [];
+  const out = [];
   try {
-    MATCHES.forEach(m => {
-      try {
-        if (!m || !isLive(m) || !bcrSrvs(m).length) return;
-        const k = bcrKeyOf(m), d = BCR.dead[k];
-        if (d && now - d < BCR.DEAD) return;
-        out.push(m);
-      } catch (e) {}
-    });
+    MATCHES.forEach(m => { try { if (m && isLive(m) && bcrSrvs(m).length) out.push(m); } catch (e) {} });
   } catch (e) {}
+  return out;
+}
+/* الترتيب الثابت: نستثني الاستراحة، والماتش اللي فشل لسه (لفة واحدة بس) */
+function bcrPlayable(list){
+  const now = Date.now(), out = [];
+  (list || []).forEach(m => {
+    try {
+      if (bcrOnBreak(m)) return;
+      const k = bcrKeyOf(m), c = BCR.cool && BCR.cool[k];
+      if (c && now - c < BCR.ROT) return;
+      out.push(m);
+    } catch (e) {}
+  });
   return out;
 }
 function bcrFind(k){ try { return MATCHES.find(m => { try { return m && bcrKeyOf(m) === k; } catch (e) { return false; } }) || null; } catch (e) { return null; } }
@@ -4689,25 +4722,44 @@ function bcrTick(){
   }
   else if (mode !== "auto"){ BCR.cur = ""; BCR.goalKey = ""; BCR.start = 0; }
   else {
-    const L = bcrLive();
+    if (!BCR.savedDone && BCR.saved){
+      BCR.savedDone = 1;
+      const sv = BCR.saved; BCR.saved = null;
+      if (sv.cur && now - BCR.savedAt < 15 * 60000){ BCR.cur = sv.cur; BCR.start = (sv.start || now); }
+      if (sv.goalKey && sv.goalUntil > now){ BCR.goalKey = sv.goalKey; BCR.goalUntil = sv.goalUntil; }
+    }
+    const ALL = bcrLive();
+    if (ALL.length) BCR.seenLive = 1;
     if (BCR.goalKey && now >= BCR.goalUntil) BCR.goalKey = "";
     if (BCR.goalKey){
-      const g = L.find(x => bcrKeyOf(x) === BCR.goalKey);
+      const g = ALL.find(x => bcrKeyOf(x) === BCR.goalKey);
       if (g){ BCR.cur = BCR.goalKey; if (!BCR.start) BCR.start = now - BCR.ROT; }
-      else BCR.goalKey = "";
+      else if (BCR.seenLive) BCR.goalKey = "";
     }
-    if (!L.length){ BCR.cur = ""; BCR.start = 0; }
+    const L = bcrPlayable(ALL);
+    if (!ALL.length){ if (BCR.seenLive){ BCR.cur = ""; BCR.start = 0; } }
     else if (BCR.goalKey){ /* مستنيين دقيقتين الهدف يخلصوا */ }
+    else if (!L.length){
+      const curM = BCR.cur ? ALL.find(x => bcrKeyOf(x) === BCR.cur) : null;
+      if (!curM && BCR.seenLive){ BCR.cur = ""; BCR.start = 0; }
+    }
     else {
-      const cur = BCR.cur ? L.find(x => bcrKeyOf(x) === BCR.cur) : null;
-      if (!cur){ BCR.cur = bcrKeyOf(L[0]); BCR.start = now; }
-      else if (now - BCR.start >= BCR.ROT){
-        const i = L.indexOf(cur), nx = L[(i + 1) % L.length];
-        BCR.cur = bcrKeyOf(nx); BCR.start = now;
+      const keys = L.map(bcrKeyOf);
+      const pos = keys.indexOf(BCR.cur);
+      if (pos < 0){
+        const p2 = Math.min(Math.max(+BCR.pos || 0, 0), keys.length - 1);
+        BCR.pos = p2; BCR.cur = keys[p2]; BCR.start = now;
+      } else {
+        BCR.pos = pos;
+        if (now - BCR.start >= BCR.ROT){
+          BCR.pos = (pos + 1) % keys.length;
+          BCR.cur = keys[BCR.pos]; BCR.start = now;
+        }
       }
     }
   }
   try { const ch = $("#bcgChip"); if (ch) ch.classList.toggle("hide", !(BCR.goalKey && now < BCR.goalUntil)); } catch (e) {}
+  bcrSaveState();
   return before !== BCR.cur;
 }
 /* مفتاح العرض: "" = سلايدر بس، bcr| = بث دوّار، bcf| = بث يدوي مفروض، bcn| = بث بس مفيش حاجة، null = سيب السلوك القديم */
@@ -4728,8 +4780,8 @@ function bcrFail(m){
     const key = bcrKeyOf(m), list = bcrSrvs(m), i = BCR.idx;
     clearTimeout(BCR.tryT); BCR.tryT = null;
     if (i + 1 < list.length){ BCR.srv[key] = i + 1; bcrSaveSrv(); bcSig = ""; bcSync(); return; }
-    BCR.dead[key] = Date.now(); delete BCR.srv[key]; bcrSaveSrv();
-    if (BCR.cur === key) BCR.cur = "";
+    BCR.cool = BCR.cool || {}; BCR.cool[key] = Date.now();
+    delete BCR.srv[key]; bcrSaveSrv();
     if (BCR.goalKey === key) BCR.goalKey = "";
     bcrTick();
     bcSig = ""; bcSync(); slSync();
@@ -4806,9 +4858,11 @@ function bcrBanner(m, side){
   const row = document.createElement("div"); row.className = "bcgsr";
   el.append(lab, bar, row);
   try {
-    let who = ""; try { who = arName(home ? m.home : m.away); } catch (e) { who = String(home ? m.home : m.away); }
-    row.textContent = who + " ";
-    const s = document.createElement("span"); s.textContent = String(m.scoreHome) + " - " + String(m.scoreAway); row.appendChild(s);
+    let who = ""; try { who = arName(home ? m.home : m.away); } catch (e) { who = ""; }
+    who = String(who || (home ? m.home : m.away) || "").trim();
+    row.textContent = who ? (who + " ") : "";
+    const sc1 = Number(m.scoreHome), sc2 = Number(m.scoreAway);
+    const s = document.createElement("span"); s.textContent = (isFinite(sc1) ? sc1 : 0) + " - " + (isFinite(sc2) ? sc2 : 0); row.appendChild(s);
   } catch (e) {}
   el.style.removeProperty("--ltc");
   el.classList.remove("two");
@@ -4825,11 +4879,15 @@ function bcrGoal(m, ph, pa){
     if (!isLive(m) || !bcrSrvs(m).length) return;
     const h = Number(m.scoreHome), a = Number(m.scoreAway);
     if (!(h > ph || a > pa)) return;
-    BCR.goalKey = bcrKeyOf(m); BCR.goalUntil = Date.now() + BCR.HOLD;
-    BCR.cur = BCR.goalKey; BCR.start = Date.now() - BCR.ROT;
+    const gk = bcrKeyOf(m), same = (BCR.cur === gk);
+    BCR.goalKey = gk; BCR.goalUntil = Date.now() + BCR.HOLD;
+    /* هدف على نفس القناة الشغالة: منعملش ريفرش، البث بيكمل والعلامة بس اللي بتظهر */
+    if (!same){ BCR.cur = gk; BCR.start = Date.now() - BCR.ROT; }
     bcrBanner(m, h > ph ? "home" : "away");
     try { const ch = $("#bcgChip"); if (ch) ch.classList.remove("hide"); } catch (e) {}
-    bcSig = ""; bcSync(); slSync();
+    bcrSaveState();
+    if (!same){ bcSig = ""; bcSync(); }
+    slSync();
   } catch (e) {}
 }
 /* اسم صاحب الهدف + الدقيقة من ملخص ESPN: البث بيتحول فورًا بالنتيجة، والاسم بيلحق بعدها */
@@ -9317,6 +9375,7 @@ function spPlay(m, k, p, qi){
     lg: q.lg,
     admin: adminUi(),
     onFail,
+    noCnt1: 1, softFail: 1,
     qc: mq.chip ? {
       sel: qi,
       items: qs.map((x, xi) => ({ n: bcLbl(x, xi), url: x.url, bad: !!mq.bad[xi] })),
