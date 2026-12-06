@@ -4772,7 +4772,7 @@ function bcrMount(){
         rebuild: j => { try { BCR.srv[key] = (j | 0); bcrSaveSrv(); BCR.mountKey = ""; bcrMount(); } catch (e) {} } };
     } catch (e) { return null; }
   })();
-  try { BCR.kill = spRun(p, list[i].url, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1}) || mountStream(list[i].url, p, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1}); } catch (e) {}
+  try { BCR.kill = spRun(p, list[i].url, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1, noCnt1: 1, softFail: 1}) || mountStream(list[i].url, p, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1}); } catch (e) {}
   const hook = () => {
     const v = p.querySelector("video"); if (!v || v._bcr) return; v._bcr = 1;
     v.addEventListener("playing", ok); v.addEventListener("loadeddata", ok);
@@ -4976,10 +4976,10 @@ function bcWatch(){
 }
 function bcPlay(i, qi){
   const qs = bcQs(), q = qs[i], p = $("#bcp"); if (!q || !q.url || !p) return;
-  const alts = bcQSrv(q);
-  let kq = -1;
-  if (qi != null && qi >= 0 && qi < alts.length) kq = qi | 0;
-  else if (alts.length){ try { const m0 = BCR.qUrl && BCR.qUrl[q.url]; if (m0 != null && m0 >= 0 && m0 < alts.length) kq = m0 | 0; } catch (e) {} }
+  /* جودات البث الثابت = صفوف «جودات البث» اللي ليها رابط (قناة واحدة بجودات متعددة) */
+  const alts = [], amap = [];
+  qs.forEach((x, xi) => { if (x && x.url){ alts.push({ n: bcLbl(x, xi), url: x.url }); amap.push(xi); } });
+  let kq = (qi != null && qi >= 0 && qi < alts.length) ? (qi | 0) : amap.indexOf(i);
   if (kq >= 0){ try { BCR.qUrl = BCR.qUrl || {}; BCR.qUrl[q.url] = kq; } catch (e) {} }
   bcSel = i; bcOk = false;
   if (bcKill){ try { bcKill(); } catch (e) {} bcKill = null; }
@@ -4989,12 +4989,11 @@ function bcPlay(i, qi){
   const onFail = () => bcQFail(i);
   const playUrl2 = (kq >= 0 && alts[kq] && alts[kq].url) ? alts[kq].url : q.url;
   bcKill = spRun(p, playUrl2, {
-    crop: q.crop, lg: q.lg, admin: adminUi(), bar: $("#spBarBc"), tools: $("#spToolsBc"), muted: true, onFail, idle: 10000, wm: 1,
+    crop: q.crop, lg: q.lg, admin: adminUi(), bar: $("#spBarBc"), tools: $("#spToolsBc"), muted: true, onFail, idle: 10000, wm: 1, noCnt1: 1, softFail: 1,
     qc: (() => {
-      const alts = bcQSrv(q);
       if (alts.length < 2) return null;
       const curQ = (kq >= 0) ? kq : 0;
-      return { sel: curQ, items: alts.map((q2, qi2) => ({ n: String(q2.n || ("جودة " + (qi2 + 1))), url: q2.url })),
+      return { sel: curQ, items: alts.map(a2 => ({ n: String(a2.n || ""), url: a2.url })),
         rebuild: j => { try { bcPlay(i, j | 0); } catch (e) {} } };
     })(),
     onSave: crop => {
@@ -7459,11 +7458,30 @@ function SmartPlayer(root, o){
   }
   function fail(t){
     if (dead) return;
+    /* معاينة الأدمن: لو الفيديو شغال فعلًا (بيتحرك) مفيش رسالة فشل فوقه */
+    if (o.ctlToggle || o.softFail){
+      try {
+        const pv = fx.querySelector("video");
+        if (pv && !pv.paused && pv.currentTime > 0 && pv.readyState >= 2) return;
+      } catch (e) {}
+    }
     cntStop();
     if (o.onFail){ try { o.onFail(); } catch (e) {} }
     msgEl.textContent = admin ? (t || MSG_FAIL) : MSG_FAIL;
     msgEl.style.display = "flex";
     say(t || MSG_FAIL, "err");
+    /* ولو الفيديو اشتغل بعد كده، الرسالة تتشال (معاينة الأدمن بس) */
+    if (o.ctlToggle || o.softFail){
+      try {
+        const pv2 = fx.querySelector("video");
+        if (pv2 && !pv2._failWatch){
+          pv2._failWatch = 1;
+          pv2.addEventListener("playing", () => {
+            if (pv2.currentTime > 0 || pv2.readyState >= 3){ msgEl.style.display = "none"; say("", ""); }
+          });
+        }
+      } catch (e) {}
+    }
   }
   function animate(){
     fx.classList.add("anim"); clearTimeout(T.anim);
@@ -7571,7 +7589,7 @@ function SmartPlayer(root, o){
     return v;
   }
   async function playHls(){
-    if (SP_WAIT_TICK){ spWaitOn = true; spWaitHold(); } else cntStart("media");
+    if (SP_WAIT_TICK){ spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
     const v = makeVideo();
     const native = v.canPlayType("application/vnd.apple.mpegurl");
     let ok = true;
@@ -7598,7 +7616,7 @@ function SmartPlayer(root, o){
     startPlay(v);
   }
   function playVideo(){
-    if (SP_WAIT_TICK){ spWaitOn = true; spWaitHold(); } else cntStart("media");
+    if (SP_WAIT_TICK){ spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
     const v = makeVideo();
     v.src = o.url;
     startPlay(v);
@@ -8948,7 +8966,7 @@ function spPreview(r, sel, saveBtn){
     })(),
     savedMsg: "✓ اتحفظ على السيرفر ده — اضغط «" + (saveBtn || "حفظ المباراة") + "» لتثبيته للزوار",
     /* معاينة الأدمن بس: زرار التلات شرط يخفي ويظهر الشريط */
-    ctlToggle: 1, idle: 10000, lgFull: 1,
+    ctlToggle: 1, idle: 10000, lgFull: 1, noCnt1: 1, softFail: 1,
     onSave: crop => { if (crop) r._crop = crop; else delete r._crop; return true; },
     onSaveLg: lg => { if (lg) r._lg = lg; else delete r._lg; return true; }
   });
@@ -8980,7 +8998,7 @@ function spRun(p, raw, opt){
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
-    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail, qc: opt.qc || null, sc: opt.sc || null, idle: opt.idle || 0, wm: !!opt.wm, lgFull: !!opt.lgFull
+    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail, qc: opt.qc || null, sc: opt.sc || null, idle: opt.idle || 0, wm: !!opt.wm, lgFull: !!opt.lgFull, noCnt1: !!opt.noCnt1, softFail: !!opt.softFail
   });
   return () => inst.destroy();
 }
@@ -10133,7 +10151,16 @@ function bcModePaint(){ try { document.querySelectorAll("#bcMode input[data-m]")
 $("#bcMode").onchange = e => {
   const i = e.target && e.target.closest ? e.target.closest("input[data-m]") : null; if (!i) return;
   if (!i.checked){ i.checked = true; return; }   /* اختيار واحد بس: مش مسموح تقفل الكل */
-  SETTINGS.bcMode = i.dataset.m; bcModePaint(); persistSettings();
+  SETTINGS.bcMode = i.dataset.m; bcModePaint();
+  /* اختيار وضع بيشغّل البث معاه: الوضع لوحده من غير «إظهار البث في الموقع» مش بيظهر */
+  let bcAutoOn = false;
+  if (i.dataset.m !== "sl" && !(SETTINGS.bc || {}).on){
+    SETTINGS.bc = Object.assign({}, SETTINGS.bc, {on: true});
+    const cb = $("#bcOn"); if (cb) cb.checked = true;
+    bcAutoOn = true;
+  }
+  persistSettings();
+  if (bcAutoOn){ try { toast("«إظهار البث في الموقع» اتفعّل مع وضع البث", 3500); } catch (e3) {} }
   try { bcSig = ""; bcSync(); slSync(); } catch (e2) {}
 };
 $("#bcSave").onclick = () => {
