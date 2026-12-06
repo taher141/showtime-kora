@@ -472,9 +472,9 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .pvb.vid{background:#000;justify-content:flex-start}
 .pvb.vid .pvb-mid{display:none}
 .pvb.vid .pvb-top{display:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp:has(.pvb) .spview,
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp:has(.pvb) .spful,
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp:has(.pvb) .spmenu{display:none!important}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp:has(.pvb) .spview,
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp:has(.pvb) .spful,
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp:has(.pvb) .spmenu{display:none!important}
 .pvb .pvtxt{position:absolute;left:14px;right:14px;z-index:2;font-weight:800;line-height:1.35;text-shadow:0 1px 2px #000,0 2px 14px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.8);pointer-events:none}
 .pvtxt.pv-t{top:94px}.pvtxt.pv-m{top:50%;transform:translateY(-50%)}.pvtxt.pv-b{bottom:62px}
 .pvtxt.pv-l{text-align:left}.pvtxt.pv-c{text-align:center}.pvtxt.pv-r{text-align:right}
@@ -949,73 +949,73 @@ body.adm main{padding-top:calc(var(--atabsH,0px) + 10px)}
 #admin #alist .dayrow{z-index:18}
 html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 /* ===== المشغّل الذكي (SmartPlayer) ===== */
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp{display:block;position:relative;padding:0;max-height:85vh;color:#a3a3a3}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spst{position:absolute;inset:0;overflow:hidden;background:#000}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spx{position:absolute;inset:0;overflow:hidden}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spx>video,:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spx>iframe{position:absolute;top:0;left:0;border:0;background:#000;transform-origin:0 0;max-width:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spx.anim>video,:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spx.anim>iframe{transition:transform .4s ease}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spmsg{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;text-align:center;padding:16px;background:rgba(0,0,0,.88);color:#d4d4d4;font-size:14px;line-height:1.7}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spful{position:absolute;bottom:10px;inset-inline-end:auto;left:auto;right:10px;z-index:5;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;opacity:.7;cursor:pointer;transition:opacity .15s}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spful:hover{opacity:1}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spview{position:absolute;left:0;top:0;z-index:30;height:32px;padding:0 12px 0 9px;display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(18,18,22,.72);text-shadow:0 1px 3px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2);color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.95;transition:opacity .35s,transform .15s}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spview.dim{opacity:.4}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spview:active{transform:scale(.95);cursor:grabbing}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spview svg{color:var(--team);width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp{display:block;position:relative;padding:0;max-height:85vh;color:#a3a3a3}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spst{position:absolute;inset:0;overflow:hidden;background:#000}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spx{position:absolute;inset:0;overflow:hidden}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spx>video,:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spx>iframe{position:absolute;top:0;left:0;border:0;background:#000;transform-origin:0 0;max-width:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spx.anim>video,:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spx.anim>iframe{transition:transform .4s ease}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmsg{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;text-align:center;padding:16px;background:rgba(0,0,0,.88);color:#d4d4d4;font-size:14px;line-height:1.7}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spful{position:absolute;bottom:10px;inset-inline-end:auto;left:auto;right:10px;z-index:5;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;opacity:.7;cursor:pointer;transition:opacity .15s}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spful:hover{opacity:1}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spview{position:absolute;left:0;top:0;z-index:30;height:32px;padding:0 12px 0 9px;display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(18,18,22,.72);text-shadow:0 1px 3px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2);color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.95;transition:opacity .35s,transform .15s}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spview.dim{opacity:.4}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spview:active{transform:scale(.95);cursor:grabbing}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spview svg{color:var(--team);width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
 .sp .spwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:4;pointer-events:none}
 .sp .spwait i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--team);animation:spwt .8s linear infinite,spwtC 3.2s steps(1,end) infinite}
 @keyframes spwt{to{transform:rotate(360deg)}}
 /* شكل أنيق موحّد لزرّ ملء الشاشة وزرّ (أصلي/تكبير/ممتد): زجاجي داكن بحدّ بلون الفريق */
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spful{width:38px;height:38px;border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;opacity:.92;transition:opacity .15s,transform .15s,background .2s,box-shadow .2s}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spful svg{width:19px;height:19px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--team) 70%,transparent))}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spful:hover{opacity:1;background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spful:active{transform:scale(.92)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spview{border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78))}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spful{width:38px;height:38px;border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;opacity:.92;transition:opacity .15s,transform .15s,background .2s,box-shadow .2s}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spful svg{width:19px;height:19px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--team) 70%,transparent))}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spful:hover{opacity:1;background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spful:active{transform:scale(.92)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spview{border-radius:12px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78))}
 
 /* ===== شريط التحكم الموحّد داخل المشغّل ===== */
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl{position:absolute;left:0;right:0;bottom:0;z-index:34;padding:0 10px 9px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl.on{opacity:1;transform:none;pointer-events:auto}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06);cursor:pointer;touch-action:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p::before{content:"";position:absolute;inset:-11px 0}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-f{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#0b8bfb,#22d3ee);box-shadow:0 0 10px rgba(11,139,251,.55)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-k{position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.7);opacity:0;transition:opacity .15s}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p:hover .spc-k,:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p.act .spc-k{opacity:1}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p.live{cursor:default}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p.live .spc-f{width:100%;opacity:.3;animation:spcLive 2.4s ease-in-out infinite}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl{position:absolute;left:0;right:0;bottom:0;z-index:34;padding:0 10px 9px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl.on{opacity:1;transform:none;pointer-events:auto}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06);cursor:pointer;touch-action:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p::before{content:"";position:absolute;inset:-11px 0}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-f{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#0b8bfb,#22d3ee);box-shadow:0 0 10px rgba(11,139,251,.55)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-k{position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.7);opacity:0;transition:opacity .15s}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p:hover .spc-k,:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p.act .spc-k{opacity:1}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p.live{cursor:default}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p.live .spc-f{width:100%;opacity:.3;animation:spcLive 2.4s ease-in-out infinite}
 @keyframes spcLive{0%,100%{opacity:.14}50%{opacity:.45}}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-r{display:flex;align-items:center;gap:5px;direction:rtl;padding:4px 5px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(20,30,46,.82),rgba(7,13,23,.9));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b{flex:none;width:33px;height:33px;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#dce8f8;padding:0;cursor:pointer;transition:background .15s,color .15s,transform .12s}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:19px;height:19px;display:block}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b:hover{background:rgba(255,255,255,.09);color:#fff}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b:active{transform:scale(.9)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b.off{color:#8fa6c4}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:37px;height:37px;border-radius:11px;background:linear-gradient(145deg,#0b8bfb,#0a6fd0);color:#fff;box-shadow:0 4px 14px rgba(11,139,251,.42),inset 0 1px 0 rgba(255,255,255,.28)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-play:hover{background:linear-gradient(145deg,#1a97ff,#0a6fd0);color:#fff}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-fs{background:linear-gradient(145deg,rgba(11,139,251,.34),rgba(8,13,22,.8));border:1px solid rgba(11,139,251,.55);color:#fff}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-fs:hover{background:linear-gradient(145deg,#0b8bfb,#0a6fd0);border-color:#0b8bfb}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-t{flex:none;font-size:11.5px;font-weight:800;color:#b9cbe2;font-variant-numeric:tabular-nums;padding:0 3px;white-space:nowrap;line-height:1;direction:ltr;unicode-bidi:isolate}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-t b{color:#fff;font-weight:900}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-lv{display:inline-flex;align-items:center;gap:4px;color:#ff8798;font-weight:900;letter-spacing:.2px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-lv i{width:6px;height:6px;border-radius:50%;background:#ff3b57;box-shadow:0 0 8px #ff3b57;animation:spcDot 1.6s infinite}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-r{display:flex;align-items:center;gap:5px;direction:rtl;padding:4px 5px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(20,30,46,.82),rgba(7,13,23,.9));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b{flex:none;width:33px;height:33px;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#dce8f8;padding:0;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b svg{width:19px;height:19px;display:block}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b:hover{background:rgba(255,255,255,.09);color:#fff}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b:active{transform:scale(.9)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b.off{color:#8fa6c4}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-play{width:37px;height:37px;border-radius:11px;background:linear-gradient(145deg,#0b8bfb,#0a6fd0);color:#fff;box-shadow:0 4px 14px rgba(11,139,251,.42),inset 0 1px 0 rgba(255,255,255,.28)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-play:hover{background:linear-gradient(145deg,#1a97ff,#0a6fd0);color:#fff}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-fs{background:linear-gradient(145deg,rgba(11,139,251,.34),rgba(8,13,22,.8));border:1px solid rgba(11,139,251,.55);color:#fff}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-fs:hover{background:linear-gradient(145deg,#0b8bfb,#0a6fd0);border-color:#0b8bfb}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-t{flex:none;font-size:11.5px;font-weight:800;color:#b9cbe2;font-variant-numeric:tabular-nums;padding:0 3px;white-space:nowrap;line-height:1;direction:ltr;unicode-bidi:isolate}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-t b{color:#fff;font-weight:900}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-lv{display:inline-flex;align-items:center;gap:4px;color:#ff8798;font-weight:900;letter-spacing:.2px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-lv i{width:6px;height:6px;border-radius:50%;background:#ff3b57;box-shadow:0 0 8px #ff3b57;animation:spcDot 1.6s infinite}
 @keyframes spcDot{0%,100%{opacity:1}50%{opacity:.22}}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-sp{flex:1 1 auto;min-width:2px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-sp{flex:1 1 auto;min-width:2px}
 /* الصفحة المضمّنة: أزرار صغيرة في الركن — مش شريط كامل عشان ما يغطّيش أزرار المشغّل اللي جوه الإطار */
 /* صفحة مدمجة: نفس الشريط السفلي بعرض المشغّل، وظاهر دايمًا (ما ينفعش نستنى لمسة على الصفحة المدمجة) */
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl[data-kind="page"]{transform:none;opacity:1;pointer-events:auto}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl[data-kind="page"]{transform:none;opacity:1;pointer-events:auto}
 /* الشاشة الواحدة بس: شريط iframe مخفي افتراضيًا لحد ما الزائر يدوس الزرار الصغير */
 #watch:not(.dual) :is(#player,#player2) .spctl[data-kind="page"]{opacity:0;pointer-events:none}
 #watch:not(.dual) :is(#player,#player2) .spctl[data-kind="page"].on{opacity:1;pointer-events:auto}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp.spidle .spctl[data-kind="page"]{transform:translateY(8px);opacity:0;pointer-events:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp.spidle .spctl[data-kind="page"].on{opacity:1;transform:none;pointer-events:auto}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp.spidle .spctl[data-kind="page"]{transform:translateY(8px);opacity:0;pointer-events:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp.spidle .spctl[data-kind="page"].on{opacity:1;transform:none;pointer-events:auto}
 /* زرار صغير بره الإطار بيفتح الشريط — لمسات جوه الـiframe ما توصلناش */
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-qb{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#e6eefb;border-radius:8px;padding:4px 10px;font:inherit;font-size:11px;font-weight:800;line-height:1.5;cursor:pointer}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-qb.on{background:var(--team);border-color:var(--team);color:var(--onteam)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-qb.bad{opacity:.5;text-decoration:line-through}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-qb{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#e6eefb;border-radius:8px;padding:4px 10px;font:inherit;font-size:11px;font-weight:800;line-height:1.5;cursor:pointer}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-qb.on{background:var(--team);border-color:var(--team);color:var(--onteam)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-qb.bad{opacity:.5;text-decoration:line-through}
 @media(min-width:900px){
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl{padding:0 14px 12px;gap:8px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:6px;padding:5px 7px;border-radius:16px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:38px;height:38px;border-radius:12px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb{font-size:10px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-qb{font-size:13px;padding:5px 14px;border-radius:9px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl{padding:0 14px 12px;gap:8px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-r{gap:6px;padding:5px 7px;border-radius:16px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b{width:38px;height:38px;border-radius:12px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb{font-size:10px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-qb{font-size:13px;padding:5px 14px;border-radius:9px}
   .spmenu{width:32px;height:32px;border-radius:11px}
 }
 .spmenu{position:absolute;top:8px;left:8px;z-index:36;width:26px;height:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:rgba(3,10,22,.62);cursor:pointer;transition:background .15s,transform .12s,opacity .2s;opacity:.9}
@@ -1027,42 +1027,42 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 #watch.dual .spmenu{display:none}
 #watch:not(.dual) #player.hasmenu .d2snd1{left:40px}
 #watch:not(.dual) #p2wrap.hasmenu #d2snd{left:40px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop{position:absolute;top:10px;right:10px;left:auto;z-index:32;display:flex;align-items:center;gap:6px;direction:rtl}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spq,:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spview,:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spful{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spq{display:flex;opacity:.97}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spview{flex:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spful{width:34px;height:34px;border-radius:12px;flex:none;opacity:1}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spful svg{width:18px;height:18px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop{position:absolute;top:10px;right:10px;left:auto;z-index:32;display:flex;align-items:center;gap:6px;direction:rtl}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spq,:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spview,:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spful{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spq{display:flex;opacity:.97}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spview{flex:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spful{width:34px;height:34px;border-radius:12px;flex:none;opacity:1}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spful svg{width:18px;height:18px}
 /* الشريط بقى أصغر، و«ممتد» و«تكبير» جواه على اليمين قبل زرار التشغيل */
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl{padding:0 8px 7px;gap:5px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p{height:5px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:4px;padding:3px 4px;border-radius:12px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:28px;height:28px;border-radius:9px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:17px;height:17px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:31px;height:31px;border-radius:9px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:10.5px;padding:0 2px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spview{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;height:26px;padding:0 8px 0 6px;gap:5px;font-size:11px;border-radius:9px;opacity:.95;cursor:pointer;touch-action:auto;flex:none;transform:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spview svg{width:14px;height:14px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spview.dim{opacity:.95}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spful{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:28px;height:28px;border-radius:9px;flex:none;opacity:1;transform:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spful svg{width:16px;height:16px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl{padding:0 8px 7px;gap:5px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p{height:5px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-r{gap:4px;padding:3px 4px;border-radius:12px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b{width:28px;height:28px;border-radius:9px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b svg{width:17px;height:17px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-play{width:31px;height:31px;border-radius:9px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-t{font-size:10.5px;padding:0 2px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spview{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;height:26px;padding:0 8px 0 6px;gap:5px;font-size:11px;border-radius:9px;opacity:.95;cursor:pointer;touch-action:auto;flex:none;transform:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spview svg{width:14px;height:14px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spview.dim{opacity:.95}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spful{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:28px;height:28px;border-radius:9px;flex:none;opacity:1;transform:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spful svg{width:16px;height:16px}
 /* موبايل فقط: زرار الجودة والشريط أصغر شوية (الكمبيوتر زي ما هو) */
 @media(max-width:640px){
-  :is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spq{height:27px;padding:0 8px 0 7px;gap:5px;font-size:11px;border-radius:10px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop>.spq svg{width:13px;height:13px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sptop+.spqrow{gap:4px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow>.spqb{height:26px;padding:0 9px;font-size:10.5px;max-width:120px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl{padding:0 5px 2px;gap:4px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-p{height:4px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:3px;padding:2px 3px;border-radius:11px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:24px;height:24px;border-radius:8px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:15px;height:15px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:27px;height:27px;border-radius:8px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:9.5px;padding:0 1px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spview{height:23px;padding:0 7px 0 5px;gap:4px;font-size:10px;border-radius:8px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spview svg{width:12px;height:12px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spful{width:24px;height:24px;border-radius:8px}
-  :is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spful svg{width:13px;height:13px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spq{height:27px;padding:0 8px 0 7px;gap:5px;font-size:11px;border-radius:10px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop>.spq svg{width:13px;height:13px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sptop+.spqrow{gap:4px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow>.spqb{height:26px;padding:0 9px;font-size:10.5px;max-width:120px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl{padding:0 5px 2px;gap:4px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-p{height:4px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-r{gap:3px;padding:2px 3px;border-radius:11px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b{width:24px;height:24px;border-radius:8px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b svg{width:15px;height:15px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-play{width:27px;height:27px;border-radius:8px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-t{font-size:9.5px;padding:0 1px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spview{height:23px;padding:0 7px 0 5px;gap:4px;font-size:10px;border-radius:8px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spview svg{width:12px;height:12px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spful{width:24px;height:24px;border-radius:8px}
+  :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spful svg{width:13px;height:13px}
 }
 
 .srvt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
@@ -1072,62 +1072,62 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 .srvt span.unk{border-color:var(--amb);color:var(--amb)}
 #aTestAll{margin:0 0 10px}
 /* ===== زرار الجودة جوه المشغّل: بيغيّر الجودة من غير ما يخرج من البث ===== */
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq{position:absolute;top:10px;right:10px;z-index:5;height:32px;padding:0 10px 0 9px;display:none;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:1;cursor:pointer;opacity:.94;transition:opacity .15s,background .2s,box-shadow .2s}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq svg{width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq:hover{opacity:1}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq2{flex:none;height:30px;padding:0 10px;display:none;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);border-radius:10px;background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq2 svg{width:14px;height:14px;flex:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq2.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000))}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow{position:absolute;z-index:38;left:10px;bottom:54px;min-width:118px;max-width:62%;flex-direction:column;align-items:stretch;display:none;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(20,30,46,.94),rgba(7,13,23,.96));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.55);overflow-y:auto;scrollbar-width:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq{position:absolute;top:10px;right:10px;z-index:5;height:32px;padding:0 10px 0 9px;display:none;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:1;cursor:pointer;opacity:.94;transition:opacity .15s,background .2s,box-shadow .2s}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq svg{width:16px;height:16px;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--team) 60%,transparent))}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq:hover{opacity:1}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2{flex:none;height:30px;padding:0 10px;display:none;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);border-radius:10px;background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2 svg{width:14px;height:14px;flex:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000))}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow{position:absolute;z-index:38;left:10px;bottom:54px;min-width:118px;max-width:62%;flex-direction:column;align-items:stretch;display:none;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(20,30,46,.94),rgba(7,13,23,.96));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.55);overflow-y:auto;scrollbar-width:none}
 /* قائمة طويلة (مشغلات + جوداتهم): تتقص وتتسحب بدل ما تخرج من البلاير */
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow{max-height:calc(100% - 96px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow::-webkit-scrollbar{display:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow.on{display:flex}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow{max-height:calc(100% - 96px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow::-webkit-scrollbar{display:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow.on{display:flex}
 /* حجم نص الجودة في القائمة = نفس حجم كلمة «الجودة» في الشريط بالظبط */
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb{width:100%;height:auto;min-height:26px;padding:4px 10px;justify-content:space-between;gap:10px;border-radius:8px;font-size:9.5px;max-width:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb.on::after{content:"✓";font-size:10px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqb{flex:none;height:30px;padding:0 11px;display:flex;align-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03)),rgba(18,18,22,.74);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:900px){:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb.spqb{font-size:10px}}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb{width:100%;height:auto;min-height:26px;padding:4px 10px;justify-content:space-between;gap:10px;border-radius:8px;font-size:9.5px;max-width:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb.on::after{content:"✓";font-size:10px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqb{flex:none;height:30px;padding:0 11px;display:flex;align-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03)),rgba(18,18,22,.74);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb.spqb{font-size:10px}}
 /* الجودات تحت المشغل بتاعها في نفس القائمة */
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb.sub{padding-inline-start:24px;opacity:.92;font-weight:700}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb.sub:before{content:"↳";position:absolute;margin-inline-start:-14px;opacity:.65}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqb.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));border-color:color-mix(in srgb,var(--team) 70%,#fff 10%);box-shadow:0 6px 18px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqb.bad{opacity:.55;border-color:rgba(239,68,68,.6)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb.sub{padding-inline-start:24px;opacity:.92;font-weight:700}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb.sub:before{content:"↳";position:absolute;margin-inline-start:-14px;opacity:.65}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqb.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000));border-color:color-mix(in srgb,var(--team) 70%,#fff 10%);box-shadow:0 6px 18px color-mix(in srgb,var(--team) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqb.bad{opacity:.55;border-color:rgba(239,68,68,.6)}
 /* v63 تيتو 50043513: الشريط وزرار «الجودة» والقايمة أصغر خالص زي الشكل المضغوط القديم */
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl{padding:0 5px 2px;gap:4px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-r{gap:3px;padding:2px 3px;border-radius:10px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:24px;height:24px;border-radius:8px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:14px;height:14px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:27px;height:27px;border-radius:8px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:9.5px;padding:0 1px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spview{height:22px;padding:0 6px 0 4px;gap:4px;font-size:9.5px;border-radius:8px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spview svg{width:12px;height:12px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spful{width:24px;height:24px;border-radius:8px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spful svg{width:13px;height:13px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq2{height:24px;padding:0 8px 0 7px;gap:4px;font-size:10px;border-radius:8px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq2 svg{width:12px;height:12px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow{left:6px;min-width:0;width:max-content;padding:4px;gap:2px;border-radius:9px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb{min-height:21px;padding:2px 8px;gap:6px;font-size:9.5px;border-radius:7px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb.on::after{font-size:9px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl{padding:0 5px 2px;gap:4px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-r{gap:3px;padding:2px 3px;border-radius:10px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b{width:24px;height:24px;border-radius:8px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b svg{width:14px;height:14px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-play{width:27px;height:27px;border-radius:8px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-t{font-size:9.5px;padding:0 1px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spview{height:22px;padding:0 6px 0 4px;gap:4px;font-size:9.5px;border-radius:8px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spview svg{width:12px;height:12px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spful{width:24px;height:24px;border-radius:8px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spful svg{width:13px;height:13px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2{height:24px;padding:0 8px 0 7px;gap:4px;font-size:10px;border-radius:8px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2 svg{width:12px;height:12px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow{left:6px;min-width:0;width:max-content;padding:4px;gap:2px;border-radius:9px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb{min-height:21px;padding:2px 8px;gap:6px;font-size:9.5px;border-radius:7px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb.on::after{font-size:9px}
 @media (max-width:640px){
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b{width:22px;height:22px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-b svg{width:13px;height:13px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-play{width:25px;height:25px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np) .spctl .spc-t{font-size:9px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spq2{height:23px;font-size:9.5px}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spqrow .spqb{min-height:21px;font-size:9.5px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b{width:22px;height:22px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-b svg{width:13px;height:13px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-play{width:25px;height:25px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs) .spctl .spc-t{font-size:9px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2{height:23px;font-size:9.5px}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow .spqb{min-height:21px;font-size:9.5px}
 }
 /* ===== عداد التحميل في نص المشغّل وقت تبديل الجودة ===== */
 /* إطار «توهج نيون»: حد بلون الفريق + وهج أزرق/سماوي حوالين المشغّل — CSS بس، من غير أي تأثير على الأداء أو الصورة */
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp{border-radius:16px;border:1.5px solid color-mix(in srgb,var(--team) 80%,#fff 10%);box-shadow:0 0 0 1px rgba(11,139,251,.25),0 0 22px rgba(11,139,251,.45),0 0 46px rgba(34,211,238,.18);overflow:hidden}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp:fullscreen{border:none;border-radius:0;box-shadow:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,12,24,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s ease}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt.on{opacity:1}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt-l{width:150px;max-width:80%;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 21px,transparent 21px 25px);overflow:visible}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt-l i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--acc,#0b8bfb),#22d3ee);-webkit-mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);box-shadow:0 0 8px rgba(34,211,238,.45)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt-n{direction:ltr;unicode-bidi:isolate;font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#eaf1fb;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt.done .spcnt-l i{box-shadow:0 0 14px rgba(34,211,238,.8)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp{border-radius:16px;border:1.5px solid color-mix(in srgb,var(--team) 80%,#fff 10%);box-shadow:0 0 0 1px rgba(11,139,251,.25),0 0 22px rgba(11,139,251,.45),0 0 46px rgba(34,211,238,.18);overflow:hidden}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp:fullscreen{border:none;border-radius:0;box-shadow:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,12,24,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s ease}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt.on{opacity:1}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt-l{width:150px;max-width:80%;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 21px,transparent 21px 25px);overflow:visible}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt-l i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--acc,#0b8bfb),#22d3ee);-webkit-mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);mask:repeating-linear-gradient(90deg,#000 0 21px,transparent 21px 25px);box-shadow:0 0 8px rgba(34,211,238,.45)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt-n{direction:ltr;unicode-bidi:isolate;font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#eaf1fb;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt.done .spcnt-l i{box-shadow:0 0 14px rgba(34,211,238,.8)}
 .spcnt{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,12,24,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s ease}
 .spcnt.on{opacity:1}
 .spcnt-l{width:150px;max-width:80%;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 21px,transparent 21px 25px);overflow:visible}
@@ -1135,25 +1135,25 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 .spcnt-n{direction:ltr;unicode-bidi:isolate;font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:#eaf1fb;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .spcnt.done .spcnt-l i{box-shadow:0 0 14px rgba(34,211,238,.8)}
 @media (max-width:640px){.spcnt-l{width:120px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 16px,transparent 16px 20px)}.spcnt-l i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px);mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px)}.spcnt-n{font-size:9.5px}}
-@media (max-width:640px){:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt-l{width:120px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 16px,transparent 16px 20px)}:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt-l i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px);mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px)}:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spcnt-n{font-size:9.5px}}
+@media (max-width:640px){:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt-l{width:120px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 16px,transparent 16px 20px)}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt-l i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px);mask:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 20px)}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spcnt-n{font-size:9.5px}}
 .spwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:36;pointer-events:none}
 .spwait i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#22d3ee;animation:spwt .8s linear infinite,spwtC 3.2s steps(1,end) infinite;box-sizing:border-box}
 @media (max-width:640px){.spwait i{width:30px;height:30px;border-width:2.5px}}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splgs{position:absolute;inset:0;z-index:4;pointer-events:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg{position:absolute;left:0;top:0;display:none;pointer-events:none;user-select:none;-webkit-user-select:none;transform-origin:0 0}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.7)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg.sel{outline:2px solid #0b8bfb}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg img{display:block;pointer-events:none;-webkit-user-drag:none;max-width:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgb{width:100%;height:auto}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgl{position:absolute;height:auto}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgw{animation:lgw 3.4s ease-in-out infinite;transform-origin:50% 60%}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgc{animation:lgc 3.4s ease-in-out infinite;transform-origin:78% 86%}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgball{animation:lgball 3.4s linear infinite;will-change:transform}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgen,:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgo{animation:lgwave 1.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.1s)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgo{aspect-ratio:1}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .splg .lgo svg{display:block;width:100%;height:100%;pointer-events:none;animation:lgspin2 1.2s linear infinite}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splgs{position:absolute;inset:0;z-index:4;pointer-events:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg{position:absolute;left:0;top:0;display:none;pointer-events:none;user-select:none;-webkit-user-select:none;transform-origin:0 0}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.7)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg.sel{outline:2px solid #0b8bfb}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg img{display:block;pointer-events:none;-webkit-user-drag:none;max-width:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgb{width:100%;height:auto}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgl{position:absolute;height:auto}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgw{animation:lgw 3.4s ease-in-out infinite;transform-origin:50% 60%}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgc{animation:lgc 3.4s ease-in-out infinite;transform-origin:78% 86%}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgball{animation:lgball 3.4s linear infinite;will-change:transform}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgen,:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgo{animation:lgwave 1.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.1s)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgo{aspect-ratio:1}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg .lgo svg{display:block;width:100%;height:100%;pointer-events:none;animation:lgspin2 1.2s linear infinite}
 @keyframes lgwave{0%,100%{transform:translateY(0)}50%{transform:translateY(-11%)}}
 @keyframes lgspin2{to{transform:rotate(360deg)}}
 @keyframes lgw{0%,24%{transform:none}29%{transform:translateX(3%)}33%{transform:translateX(-5%)}38%{transform:translateX(-3%)}47%,100%{transform:none}}
@@ -1164,29 +1164,29 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 .sptools input[type=color]{width:42px;height:34px;padding:2px;border:1px solid var(--bd);border-radius:8px;background:var(--in);cursor:pointer}
 .sptools .spmv{display:grid;grid-template-columns:repeat(3,46px);gap:6px;justify-content:center;margin:8px 0}
 .sptools .spmv button{padding:6px 0;font-size:17px;line-height:1.3}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spsel{position:absolute;inset:0;z-index:7;display:none;cursor:crosshair;touch-action:none;overflow:hidden;background:rgba(0,0,0,.08)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox{position:absolute;display:none;border:2px solid #86efac;pointer-events:none;box-shadow:0 0 0 4000px rgba(0,0,0,.5)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sphint{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.82);color:#fff;padding:6px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .sphint button{border:0;background:#dc2626;color:#fff;border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp:fullscreen,:is(#player,#player2,#atp,#tvp,#bcp,.np).sp:-webkit-full-screen{max-height:none;border-radius:0;aspect-ratio:auto}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp.sp-pfs{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;aspect-ratio:auto!important}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spsel{position:absolute;inset:0;z-index:7;display:none;cursor:crosshair;touch-action:none;overflow:hidden;background:rgba(0,0,0,.08)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox{position:absolute;display:none;border:2px solid #86efac;pointer-events:none;box-shadow:0 0 0 4000px rgba(0,0,0,.5)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sphint{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.82);color:#fff;padding:6px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .sphint button{border:0;background:#dc2626;color:#fff;border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp:fullscreen,:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp:-webkit-full-screen{max-height:none;border-radius:0;aspect-ratio:auto}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp.sp-pfs{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;aspect-ratio:auto!important}
 body.sp-lock{overflow:hidden}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp.sp-tall{max-height:none!important}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:auto;touch-action:none;cursor:pointer;box-sizing:border-box;font-style:normal}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=tl]{left:0;top:0;cursor:nwse-resize}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=tr]{left:100%;top:0;cursor:nesw-resize}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=bl]{left:0;top:100%;cursor:nesw-resize}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=br]{left:100%;top:100%;cursor:nwse-resize;border-color:#dc2626}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=tl]{border-color:var(--g)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=tm],:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=bm],:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=ml],:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=mr]{width:22px;height:22px;margin:-11px 0 0 -11px;border-width:2px;border-color:#86efac}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=tm]{left:50%;top:0;cursor:ns-resize}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=bm]{left:50%;top:100%;cursor:ns-resize}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=ml]{left:0;top:50%;cursor:ew-resize}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=mr]{left:100%;top:50%;cursor:ew-resize}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox i[data-h=mv]{left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;background:rgba(0,0,0,.65);border-color:#fff;color:#fff;font-size:20px;line-height:34px;text-align:center;cursor:move}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox b{position:absolute;font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px;pointer-events:none;white-space:nowrap;color:#fff}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox .spl1{left:8px;top:8px;background:var(--g)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np).sp .spbox .spl2{right:8px;bottom:8px;background:#dc2626}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp.sp-tall{max-height:none!important}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:auto;touch-action:none;cursor:pointer;box-sizing:border-box;font-style:normal}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=tl]{left:0;top:0;cursor:nwse-resize}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=tr]{left:100%;top:0;cursor:nesw-resize}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=bl]{left:0;top:100%;cursor:nesw-resize}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=br]{left:100%;top:100%;cursor:nwse-resize;border-color:#dc2626}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=tl]{border-color:var(--g)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=tm],:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=bm],:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=ml],:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=mr]{width:22px;height:22px;margin:-11px 0 0 -11px;border-width:2px;border-color:#86efac}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=tm]{left:50%;top:0;cursor:ns-resize}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=bm]{left:50%;top:100%;cursor:ns-resize}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=ml]{left:0;top:50%;cursor:ew-resize}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=mr]{left:100%;top:50%;cursor:ew-resize}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox i[data-h=mv]{left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;background:rgba(0,0,0,.65);border-color:#fff;color:#fff;font-size:20px;line-height:34px;text-align:center;cursor:move}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox b{position:absolute;font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px;pointer-events:none;white-space:nowrap;color:#fff}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox .spl1{left:8px;top:8px;background:var(--g)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spbox .spl2{right:8px;bottom:8px;background:#dc2626}
 .spbar2{position:fixed;left:0;right:0;bottom:0;z-index:10000;background:rgba(17,17,17,.97);color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid #86efac;font-size:13.5px;line-height:1.6;box-shadow:0 -6px 20px rgba(0,0,0,.5)}
 .spbar2 .t{margin-bottom:8px;text-align:center}
 .spbar2 .b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -1235,12 +1235,12 @@ body.sp-lock{overflow:hidden}
 /* بث الصفحة الرئيسية */
 #bc{background:var(--bg);border-bottom:0}
 #bcp{width:100%;aspect-ratio:16/9;max-height:75vh;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#a3a3a3;text-align:center;padding:0}
-#bcp video,#bcp iframe{width:100%;height:100%;border:0;background:#000}
+#bcp video,#bcp iframe,.bcs video,.bcs iframe{width:100%;height:100%;border:0;background:#000}
 #bc .spbar{margin:0;padding:6px 8px}
 #bc{padding:14px 12px 12px}
 .bch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 #bcName{margin:0;font-size:18px;font-weight:800;color:var(--text);line-height:1.25}
-#bcCap{display:block;flex:1 0 100%;font-size:11.5px;font-weight:600;color:var(--mut);margin:-2px 0 0;line-height:1.45}
+#bcCap{display:block;flex:1 0 100%;font-size:17px;font-weight:600;color:var(--mut);margin:-2px 0 0;line-height:1.45}
 #bcCap.hide{display:none!important}
 .bclive{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--team);white-space:nowrap}
 .bclive i{display:block;width:10px;height:10px;border-radius:50%;background:var(--team);box-shadow:0 0 0 4px color-mix(in srgb,var(--team) 22%,transparent);animation:bcpulse 1.6s ease-in-out infinite}
@@ -1391,7 +1391,7 @@ a.ln-card:active{transform:scale(.99)}
   #bc>.bch .bclive{font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;background:rgba(11,139,251,.12);border:1px solid rgba(11,139,251,.30);gap:7px}
   #bc>.bch .bclive i{width:6px;height:6px}
   #bc>.bch .bcgc{font-size:11.5px;padding:4px 10px;border-radius:999px}
-  #bcCap{flex:1 0 100%;font-size:12.5px;line-height:1.6;margin:0;color:var(--muted)}
+  #bcCap{flex:1 0 100%;white-space:nowrap;font-size:14px;line-height:1.6;margin:0;color:var(--muted)}
   #bc>#bcw,#bc>#bcQ,#bc>#spBarBc,#bc>#spToolsBc{grid-column:1/-1}
 }
 /* ===== لاب فقط (1024px+): كروت المباريات داخل الأدمن (تحديث المباريات + قسم المباريات) بعرض الصفحة ===== */
@@ -4636,13 +4636,13 @@ function bcQs(){ return qsOf(SETTINGS.bc); }
 /* جودات مشغل واحد (نفس قائمة qs اللي في الأدمن) */
 function bcQSrv(q){ try { return (q && Array.isArray(q.qs) ? q.qs : []).filter(x => x && x.url); } catch (e) { return []; } }
 /* ===== (جديد) البث الرئيسي الدوّار: بيلف لوحده على الماتشات المباشرة =====
-   القواعد: كل ماتش مباشر بياخد دقيقتين في المشغل وبعدها اللي بعده. أي هدف بيقطع اللفة ويفتح الماتش صاحب الهدف
-   دقيقتين وبعدها اللفة ترجع تكمل. الأهداف مش بتلمس السلايدر. مفيش ماتش مباشر = البث يختفي والسلايدر يظهر.
+   القواعد: كل ماتش مباشر بياخد دقيقتين ونص في المشغل وبعدها اللي بعده. أي هدف بيقطع اللفة ويفتح الماتش صاحب الهدف
+   ٣٠ ثانية وبعدها اللفة ترجع تكمل من نفس مكانها. الأهداف مش بتلمس السلايدر. مفيش ماتش مباشر = البث يختفي والسلايدر يظهر.
    السيرفرات: أول سيرفر في ترتيب الماتش، ولو مشتغلش اللي بعده، والشغال بيتحفظ للماتش عشان مش يتجرب كل لفة. */
 var BCR = {
   cur: "", start: 0, pos: 0, goalKey: "", goalUntil: 0, srv: {}, dead: {}, cool: {},
-  idx: 0, mountKey: "", kill: null, tryT: null, bt: null, stuck: 0, lastT: 0,
-  ROT: 120000, HOLD: 120000, SRV_WAIT: 12000, DEAD: 300000
+  idx: 0, mountKey: "", kill: null, tryT: null, tryT2: null, bt: null, stuck: 0, lastT: 0, detour: null,
+  ROT: 150000, HOLD: 30000, SRV_WAIT: 12000, EMB_WAIT: 9000, DEAD: 300000, WARM_LEAD: 15000, WARM_ON: false, warm: null, liveEl: null
 };
 function bcrMode(){ try { const v = String((SETTINGS && SETTINGS.bcMode) || "fx"); if (v === "bc") return "fx"; return (v === "sl" || v === "fx" || v === "slg" || v === "auto") ? v : "fx"; } catch (e) { return "fx"; } }
 function bcrLoadSrv(){ try { const j = JSON.parse(localStorage.getItem("sk_bcsrv") || "{}"); if (j && typeof j === "object" && !Array.isArray(j)) BCR.srv = j; } catch (e) {} }
@@ -4653,10 +4653,11 @@ var BCR_S = "";
 function bcrSaveState(){
   try {
     if (bcrMode() !== "auto" && bcrMode() !== "slg") return;   /* الوضع مش لفة: منكتبش حالة فاضية */
-    const s = JSON.stringify([BCR.cur, BCR.start, BCR.goalKey, BCR.goalUntil]);
+    const d = BCR.detour || null;
+    const s = JSON.stringify([BCR.cur, BCR.start, BCR.goalKey, BCR.goalUntil, BCR.pos, d]);
     if (s === BCR_S) return;
     BCR_S = s;
-    localStorage.setItem("sk_bcr", JSON.stringify({cur: BCR.cur, start: BCR.start, goalKey: BCR.goalKey, goalUntil: BCR.goalUntil, at: Date.now()}));
+    localStorage.setItem("sk_bcr", JSON.stringify({cur: BCR.cur, start: BCR.start, goalKey: BCR.goalKey, goalUntil: BCR.goalUntil, pos: BCR.pos, detour: d, at: Date.now()}));
   } catch (e) {}
 }
 function bcrLoadState(){
@@ -4667,6 +4668,8 @@ function bcrLoadState(){
     if (!j.at || now - (+j.at) > 15 * 60000) return;   /* حالة قديمة: منستعملهاش */
     if (j.cur){ BCR.cur = String(j.cur); BCR.start = (+j.start || now); }
     if (j.goalKey && +j.goalUntil > now){ BCR.goalKey = String(j.goalKey); BCR.goalUntil = +j.goalUntil; }
+    if (j.pos != null) BCR.pos = Math.max(0, +j.pos || 0);
+    if (j.detour && typeof j.detour === "object") BCR.detour = {cur: String(j.detour.cur || ""), pos: Math.max(0, +j.detour.pos || 0), start: +j.detour.start || now};
     /* نسخة للاستخدام أول ما الوضع يبقى تلقائي (الإعدادات ممكن تتأخر عن أول لفة) */
     BCR.saved = {cur: String(j.cur || ""), start: +j.start || 0, goalKey: String(j.goalKey || ""), goalUntil: +j.goalUntil || 0};
     BCR.savedAt = now;
@@ -4713,12 +4716,18 @@ function bcrSetName(txt){
     if (!txt){ if (cap) cap.classList.add("hide"); el.classList.add("hide"); return; }
     el.classList.remove("hide");
     if (!cap) return;
-    cap.textContent = "الشاشة بتتحول تلقائي بين كل الماتشات المباشرة";
+    cap.textContent = "الشاشة بتتحول تلقائي بين كل الماتشات المباشرة وعند تسجيل هدف بتحوله عليه فورا";
     const mode = bcrMode();
     cap.classList.toggle("hide", !(mode === "auto" || mode === "slg"));
   } catch (e) {}
 }
 function bcrTitle(m){ try { return arName(m.home) + " × " + arName(m.away); } catch (e) { return String((m && m.home) || "") + " × " + String((m && m.away) || ""); } }
+/* رجوع اللفة لمكانها بعد نافذة الهدف: نفس الماتش اللي كان دوره ونفس وقت نافذته، مش من أول القائمة */
+function bcrDetourBack(){
+  const d = BCR.detour; BCR.detour = null;
+  if (!d) return;
+  BCR.cur = String(d.cur || ""); BCR.pos = Math.max(0, +d.pos || 0); BCR.start = +d.start || Date.now();
+}
 /* آلة الحالة: مين المفروض يظهر دلوقتي */
 function bcrTick(){
   const now = Date.now(), mode = bcrMode(), before = BCR.cur;
@@ -4727,7 +4736,7 @@ function bcrTick(){
     if (BCR.goalKey && now >= BCR.goalUntil){ BCR.goalKey = ""; BCR.cur = ""; BCR.start = 0; }
     else if (!BCR.goalKey && BCR.cur){ BCR.cur = ""; BCR.start = 0; }
   }
-  else if (mode !== "auto"){ BCR.cur = ""; BCR.goalKey = ""; BCR.start = 0; }
+  else if (mode !== "auto"){ bcrWarmCancel(); BCR.cur = ""; BCR.goalKey = ""; BCR.start = 0; }
   else {
     if (!BCR.savedDone && BCR.saved){
       BCR.savedDone = 1;
@@ -4737,11 +4746,11 @@ function bcrTick(){
     }
     const ALL = bcrLive();
     if (ALL.length) BCR.seenLive = 1;
-    if (BCR.goalKey && now >= BCR.goalUntil) BCR.goalKey = "";
+    if (BCR.goalKey && now >= BCR.goalUntil){ BCR.goalKey = ""; bcrDetourBack(); }
     if (BCR.goalKey){
       const g = ALL.find(x => bcrKeyOf(x) === BCR.goalKey);
       if (g){ BCR.cur = BCR.goalKey; if (!BCR.start) BCR.start = now - BCR.ROT; }
-      else if (BCR.seenLive) BCR.goalKey = "";
+      else if (BCR.seenLive){ BCR.goalKey = ""; bcrDetourBack(); }
     }
     const L = bcrPlayable(ALL);
     if (!ALL.length){ if (BCR.seenLive){ BCR.cur = ""; BCR.start = 0; } }
@@ -4764,6 +4773,18 @@ function bcrTick(){
         }
       }
     }
+    /* تجهيز المشغل الجاي قبل الحدود بـ١٥ ثانية (مش مع هدف ولا مع إعادة لفّة ولا لما الماتش الجاي هو نفسه) */
+    try {
+      const L2 = bcrPlayable(ALL), ks2 = L2.map(bcrKeyOf), p0 = ks2.indexOf(BCR.cur);
+      const left = BCR.ROT - (now - BCR.start);
+      const nk = (p0 >= 0 && ks2.length > 1) ? ks2[(p0 + 1) % ks2.length] : "";
+      if (BCR.WARM_ON && !BCR.goalKey && !BCR.detour && nk && nk !== BCR.cur && left <= BCR.WARM_LEAD && left > 1500){
+        if (!BCR.warm || BCR.warm.key !== nk){ bcrWarmCancel(); bcrWarmStart(L2[(p0 + 1) % ks2.length]); }
+      } else if (BCR.warm && BCR.warm.key !== BCR.cur && (BCR.goalKey || BCR.detour || BCR.warm.key !== nk)){
+        /* المشغل المخفي بقى لماتش مش الجاي: بنلغيه (إلا لو ده الماتش اللي لسه اتحوّلنا له فعلاً) */
+        bcrWarmCancel();
+      }
+    } catch (e) {}
   }
   try { const ch = $("#bcgChip"); if (ch) ch.classList.toggle("hide", !(BCR.goalKey && now < BCR.goalUntil)); } catch (e) {}
   bcrSaveState();
@@ -4781,17 +4802,76 @@ function bcrKey(){
   }
   return "";   /* تلقائي ومفيش ماتش مباشر = البث يختفي والسلايدر يظهر */
 }
-function bcrOk(key, i){ try { if (+BCR.srv[key] !== i){ BCR.srv[key] = i; bcrSaveSrv(); } } catch (e) {} clearTimeout(BCR.tryT); BCR.tryT = null; }
+function bcrOk(key, i){ try { if (+BCR.srv[key] !== i){ BCR.srv[key] = i; bcrSaveSrv(); } } catch (e) {} clearTimeout(BCR.tryT); BCR.tryT = null; clearTimeout(BCR.tryT2); BCR.tryT2 = null; }
 function bcrFail(m){
   try {
     const key = bcrKeyOf(m), list = bcrSrvs(m), i = BCR.idx;
-    clearTimeout(BCR.tryT); BCR.tryT = null;
+    clearTimeout(BCR.tryT); BCR.tryT = null; clearTimeout(BCR.tryT2); BCR.tryT2 = null;
     if (i + 1 < list.length){ BCR.srv[key] = i + 1; bcrSaveSrv(); bcSig = ""; bcSync(); return; }
     BCR.cool = BCR.cool || {}; BCR.cool[key] = Date.now();
     delete BCR.srv[key]; bcrSaveSrv();
-    if (BCR.goalKey === key) BCR.goalKey = "";
+    if (BCR.goalKey === key){ BCR.goalKey = ""; bcrDetourBack(); }
     bcrTick();
     bcSig = ""; bcSync(); slSync();
+  } catch (e) {}
+}
+/* ===== التبديل الدافي: مشغل الماتش الجاي بيتجهز مخفي قبل الحدود، وبعدين بنبدّله في لحظة ===== */
+function bcrWarmSlotEl(){
+  const live = BCR.liveEl || null;
+  const a = document.getElementById("bcwarm"), b2 = document.getElementById("bcwarm2");
+  if (a && a !== live) return a;
+  if (b2 && b2 !== live) return b2;
+  const host = $("#bcp"); if (!host) return null;
+  const d = document.createElement("div");
+  d.id = a ? "bcwarm2" : "bcwarm";
+  d.className = "bcs";
+  d.style.cssText = "position:absolute;inset:0;visibility:hidden;z-index:0;pointer-events:none";
+  host.appendChild(d);
+  return d;
+}
+function bcrWarmCancel(){
+  const w = BCR.warm; BCR.warm = null;
+  if (!w) return;
+  try { clearTimeout(w.t); } catch (e) {}
+  try { if (w.kill) w.kill(); } catch (e) {}
+  try { if (w.el && w.el !== BCR.liveEl) w.el.remove(); } catch (e) {}
+}
+function bcrWarmFail(m, key){
+  bcrWarmCancel();
+  try { BCR.cool = BCR.cool || {}; BCR.cool[key] = Date.now(); delete BCR.srv[key]; bcrSaveSrv(); } catch (e) {}
+  try { bcrTick(); } catch (e) {}
+  try { bcSig = ""; bcSync(); } catch (e) {}
+}
+/* تجهيز المشغل المخفي لماتش معيّن — صامت ومش بياخد فوكس ومش ظاهر */
+function bcrWarmStart(m){
+  try {
+    const host = $("#bcp"); if (!host || !m) return;
+    const list = bcrSrvs(m); if (!list.length) return;
+    const key = bcrKeyOf(m);
+    let i = +BCR.srv[key]; if (!(i >= 0 && i < list.length)) i = 0;
+    const w = bcrWarmSlotEl(); if (!w) return;
+    try { w.innerHTML = ""; } catch (e) {}
+    w.className = "bcs"; w.style.cssText = "position:absolute;inset:0;visibility:hidden;z-index:0;pointer-events:none";
+    const tok = key + "|" + i;
+    const ok = () => { if (BCR.warm && BCR.warm.tok === tok) BCR.warm.ready = 1; };
+    const fail = () => { if (BCR.warm && BCR.warm.tok === tok) bcrWarmFail(m, key); };
+    let kill = null;
+    try { kill = spRun(w, list[i].url, {muted: true, onFail: fail, idle: 10000, wm: 1, noCnt1: 1, softFail: 1}); } catch (e) {}
+    if (!kill){ try { w.innerHTML = ""; } catch (e) {} return; }
+    BCR.warm = {key: key, tok: tok, idx: i, el: w, kill: kill, ready: 0, at: Date.now(), t: null};
+    const hook = () => {
+      const v = w.querySelector("video"); if (v && !v._bcw){ v._bcw = 1; v.addEventListener("playing", ok); v.addEventListener("loadeddata", ok); }
+      const f = w.querySelector("iframe"); if (f && !f._bcf){ f._bcf = 1; f.addEventListener("load", ok); }
+    };
+    hook(); setTimeout(hook, 600); setTimeout(hook, 2200);
+    /* نفس قاعدة المصدر الميت: ماتجهزش في المهلة = فاشل، واللفة تنقل للي بعده */
+    BCR.warm.t = setTimeout(() => {
+      if (!BCR.warm || BCR.warm.tok !== tok) return;
+      const v = w.querySelector("video"), f = w.querySelector("iframe");
+      if (v){ if (v.readyState >= 2 || v.currentTime > 0) return; bcrWarmFail(m, key); return; }
+      if (f){ spProbe(list[i].url).then(a => { if (!a && BCR.warm && BCR.warm.tok === tok) bcrWarmFail(m, key); }).catch(() => {}); return; }
+      bcrWarmFail(m, key);
+    }, BCR.EMB_WAIT);
   } catch (e) {}
 }
 /* تركيب المشغل على الماتش الحالي */
@@ -4801,8 +4881,27 @@ function bcrMount(){
   let m = null;
   try { m = BCR.cur ? bcrFind(BCR.cur) : null; } catch (e) {}
   if (m && !bcrSrvs(m).length) m = null;
+  /* لو المشغل المخفي جاهز لنفس الماتش: بنبدّله في مكانه بدل ما نركّب من جديد */
+  if (m && BCR.warm && BCR.warm.ready && BCR.warm.key === bcrKeyOf(m) && BCR.warm.el){
+    const w = BCR.warm.el, wk = BCR.warm;
+    BCR.warm = null;
+    try { clearTimeout(wk.t); } catch (e) {}
+    try { if (BCR.kill) BCR.kill(); } catch (e) {}
+    BCR.kill = null;
+    clearTimeout(BCR.tryT); BCR.tryT = null; clearTimeout(BCR.tryT2); BCR.tryT2 = null;
+    try { [...p.children].forEach(n => { if (n !== w){ try { n.remove(); } catch (e) {} } }); } catch (e) {}
+    p.className = "";
+    w.style.visibility = "visible"; w.style.zIndex = "1"; w.style.pointerEvents = "";
+    BCR.liveEl = w; BCR.kill = wk.kill; BCR.idx = wk.idx; BCR.mountKey = wk.tok;
+    BCR.lastT = 0; BCR.stuck = 0;
+    if (nmEl) bcrSetName(bcrTitle(m));
+    BCR.warmAdopted = (BCR.warmAdopted || 0) + 1;
+    return;
+  }
+  bcrWarmCancel();
+  BCR.liveEl = null;
   if (BCR.kill){ try { BCR.kill(); } catch (e) {} BCR.kill = null; }
-  clearTimeout(BCR.tryT); BCR.tryT = null; BCR.mountKey = "";
+  clearTimeout(BCR.tryT); BCR.tryT = null; clearTimeout(BCR.tryT2); BCR.tryT2 = null; BCR.mountKey = "";
   p.innerHTML = ""; p.className = "";
   if (nmEl){ if (m) bcrSetName(bcrTitle(m)); else { nmEl.textContent = ""; nmEl.classList.add("hide"); } }
   if (!m){ const d = document.createElement("div"); d.className = "bcempty"; d.textContent = "مفيش ماتش مباشر دلوقتي"; p.appendChild(d); return; }
@@ -4832,16 +4931,50 @@ function bcrMount(){
     } catch (e) { return null; }
   })();
   try { BCR.kill = spRun(p, list[i].url, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1, noCnt1: 1, softFail: 1}) || mountStream(list[i].url, p, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1}); } catch (e) {}
+  /* مؤشر تحميل وقت التبديل: الشاشة السودا بين اللقطتين مكانت بتقول للزائر إن فيه حاجة بتحصل */
+  const ld = document.createElement("div");
+  ld.className = "bcld";
+  ld.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:3;pointer-events:none";
+  ld.innerHTML = '<i style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#22d3ee;animation:spwt .8s linear infinite;display:block"></i>';
+  let ldGone = 0;
+  const ldDone = () => { if (ldGone) return; ldGone = 1; try { ld.remove(); } catch (e) {} };
+  try { p.appendChild(ld); } catch (e) {}
   const hook = () => {
-    const v = p.querySelector("video"); if (!v || v._bcr) return; v._bcr = 1;
-    v.addEventListener("playing", ok); v.addEventListener("loadeddata", ok);
+    const v = p.querySelector("video"); if (v && !v._bcr){ v._bcr = 1;
+      v.addEventListener("playing", ok); v.addEventListener("loadeddata", ok);
+      v.addEventListener("playing", ldDone); v.addEventListener("loadeddata", ldDone);
+    }
+    const f = p.querySelector("iframe"); if (f && !f._bcr){ f._bcr = 1; f._bcrLoaded = 0;
+      const fl = () => {
+        const s0 = String(f.getAttribute("src") || "");
+        if (!s0 || /^about:/i.test(s0)) return;      /* about:blank مش تحميل حقيقي */
+        f._bcrLoaded = 1; ldDone(); try { ok(); } catch (e) {}
+      };
+      f.addEventListener("load", fl);
+      try {
+        const s0 = String(f.getAttribute("src") || "");
+        if (s0 && !/^about:/i.test(s0) && f.contentDocument && f.contentDocument.readyState === "complete") fl();
+      } catch (e) {}
+    }
   };
   hook(); setTimeout(hook, 600); setTimeout(hook, 2200);
+  setTimeout(ldDone, 15000);   /* المؤشر مش بيفضل فوق الشاشة للأبد */
+  /* الإطار المدمج: المتصفح بيطلّع «تحميل» حتى لو الصفحة نفسها فشلت، ومحتوى الإطار مش مقروء
+     (نطاق تاني)، فالمعيار المتاح إن سيرفر الإطار بيرد أصلًا. لو مردّش في المهلة، بنعتبره فاشل
+     وننقل للي بعده بدل ما نسيبه شاشة سودا لحد آخر النافذة. */
+  let embAlive = null;
+  try { if (p.querySelector("iframe")) spProbe(list[i].url).then(a => { embAlive = a; }).catch(() => { embAlive = false; }); } catch (e) {}
+  BCR.tryT2 = setTimeout(() => {
+    if (BCR.mountKey !== tok) return;
+    const f = p.querySelector("iframe"), v = p.querySelector("video");
+    if (!f || v) return;
+    if (embAlive === false) bcrFail(m);
+  }, BCR.EMB_WAIT);
   BCR.tryT = setTimeout(() => {
     if (BCR.mountKey !== tok) return;
     const v = p.querySelector("video"), f = p.querySelector("iframe");
-    if (v && (v.readyState >= 2 || v.currentTime > 0)){ ok(); return; }
-    if (f){ ok(); return; }   /* iframe مفيش طريقة نتأكد إنه شغال، فبنعتبره شغال */
+    if (v && (v.readyState >= 2 || v.currentTime > 0)){ ok(); ldDone(); return; }
+    if (f){ if (f._bcrLoaded) ok(); return; }   /* الإطار بيتراقب على EMB_WAIT فوق */
     bcrFail(m);
   }, BCR.SRV_WAIT);
   BCR.lastT = 0; BCR.stuck = 0;
@@ -4877,7 +5010,9 @@ function bcrBanner(m, side){
   const tok = BCR.bnTok;
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
   try { bcrScorer(m, side, tok); } catch (e) {}
-  clearTimeout(BCR.bt); BCR.bt = setTimeout(() => { try { el.classList.remove("on"); } catch (e) {} }, 7000);
+  /* مدة ظهور البانر: ٥ ثواني، ومحسوبة بحيث ماتعديش نافذة الهدف نفسها */
+  const bnMs = Math.max(3000, Math.min(5000, (+BCR.HOLD || 30000) - 5000));
+  clearTimeout(BCR.bt); BCR.bt = setTimeout(() => { try { el.classList.remove("on"); } catch (e) {} }, bnMs);
 }
 /* هدف: بيتنادى من lvSet بعد ما النتيجة تتغيّر لماتش كان مباشر أصلاً */
 function bcrGoal(m, ph, pa){
@@ -4889,7 +5024,13 @@ function bcrGoal(m, ph, pa){
     const gk = bcrKeyOf(m), same = (BCR.cur === gk);
     BCR.goalKey = gk; BCR.goalUntil = Date.now() + BCR.HOLD;
     /* هدف على نفس القناة الشغالة: منعملش ريفرش، البث بيكمل والعلامة بس اللي بتظهر */
-    if (!same){ BCR.cur = gk; BCR.start = Date.now() - BCR.ROT; }
+    /* هدف على ماتش تاني: بنحفظ مكان اللفة (الماتش اللي كان دوره ووقت نافذته) ونرجعله بعد نافذة الهدف.
+       الحفظ مرة واحدة بس، فأي هدف تاني جوه النافذة مش بيلخبط الترتيب. */
+    if (!same){
+      bcrWarmCancel();
+      if (!BCR.detour) BCR.detour = {cur: String(BCR.cur || ""), pos: Math.max(0, +BCR.pos || 0), start: +BCR.start || Date.now()};
+      BCR.cur = gk;
+    }
     bcrBanner(m, h > ph ? "home" : "away");
     try { const ch = $("#bcgChip"); if (ch) ch.classList.remove("hide"); } catch (e) {}
     bcrSaveState();
@@ -4973,7 +5114,8 @@ function bcrScorer(m, side, tok){
 function bcrWatch(){
   try {
     const p = $("#bcp"); if (!p || !BCR.cur) return;
-    const v = p.querySelector("video"); if (!v || v.paused || v.ended){ BCR.stuck = 0; return; }
+    const lroot = BCR.liveEl || p;
+    const v = lroot.querySelector("video"); if (!v || v.paused || v.ended){ BCR.stuck = 0; return; }
     if (Math.abs(v.currentTime - BCR.lastT) < 0.05) BCR.stuck++; else BCR.stuck = 0;
     BCR.lastT = v.currentTime;
     if (BCR.stuck >= 20){ BCR.stuck = 0; const m = bcrFind(BCR.cur); if (m) bcrFail(m); }
@@ -7922,7 +8064,8 @@ function SmartPlayer(root, o){
   let VR = null;   /* مساحة الفيديو الفعلية جوه الحاوية {l,t,w,h} — الكلام بيتثبت عليها مش على الحاوية كلها */
   const ovRect = () => { const W = root.clientWidth, H = root.clientHeight; return (VR && VR.w > 20 && VR.h > 20) ? VR : {l: 0, t: 0, w: W, h: H}; };
   /* ---------- اللوجوهات ---------- */
-  let LGS = (o && o.wm) ? [Object.assign({id:"main"}, SP_LG_BASE, {on:true})] : (o && o.lgFull) ? lgFix(spLgsClean()).filter(x => x.id === "main") : [], lgSel = "main", lgDirty = false, lgSig = "";
+  /* اللوجو الأساسي بيتحط على كل المشغلات زي النسخة القديمة؛ lgFull بيعرض كل اللوجوهات لتعديل الأدمن بس */
+  let LGS = (o && o.lgFull) ? lgFix(spLgsClean()) : lgFix(spLgsClean()).filter(x => x.id === "main"), lgSel = "main", lgDirty = false, lgSig = "";
   /* لو مفيش لوجوهات (المشغّل مش بيحط واترمارك) الأدوات بتشتغل على القيم الافتراضية بدل ما ترمي */
   const lgBy = id => LGS.find(x => x.id === id) || LGS[0] || Object.assign({id:"main"}, SP_LG_BASE);
   const lgEsc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7944,13 +8087,13 @@ function SmartPlayer(root, o){
   function applyLg(){
     const W = root.clientWidth, H = root.clientHeight; if (!W || !H) return;
     /* واترمارك أعلى اليمين بس (بلاير التحويل)، وأي لوجو تاني بيتشال */
-    const want = (o && o.wm) ? "main" : "";
+    const want = (o && o.lgFull) ? "" : "main";
     if (!(o && o.lgFull)){
     try {
       lgHost.querySelectorAll(".splg").forEach(e0 => { if (e0.dataset.id !== want) e0.remove(); });
-      if (want && !lgHost.querySelector('.splg[data-id="main"]')) lgHost.appendChild(lgBuild(Object.assign({id:"main"}, SP_LG_BASE, {on:true})));
+      if (want && !lgHost.querySelector('.splg[data-id="main"]')) lgHost.appendChild(lgBuild(Object.assign({id:"main"}, lgBy("main"), {on:true})));
     } catch (e) {}
-    LGS = want ? [Object.assign({id:"main"}, SP_LG_BASE, {on:true})] : [];
+    LGS = want ? [Object.assign({id:"main"}, lgBy("main"))] : [];
     }
     if (!LGS.length) return;
     const vr = ovRect();
@@ -14395,7 +14538,8 @@ d2Apply();
   function tlPaint(){
     var b = tlBox(), m = TL.m; if (!b || !m) return;
     if (!TL.rows) return;
-    var rows = TL.rows, h = TL.hdr || {}, live = (h.state === "in"), pre = (h.state === "pre");
+    /* الأحدث فوق والأول تحت: بنعرض الأحداث من آخر دقيقة لأولها (نفس الصفوف بنفس الشكل بالظبط) */
+    var rows = TL.rows.slice().reverse(), h = TL.hdr || {}, live = (h.state === "in"), pre = (h.state === "pre");
     var badge = live ? ('<span class="tlive"><i></i> مباشر' + (h.clock ? " " + esc(String(h.clock).replace(/"/g, "")) : "") + '</span>')
               : (pre ? '<span class="tldone">لسه ما بدأتش</span>' : '<span class="tldone">انتهت</span>');
     var hs = (h.hs == null ? (m.scoreHome == null ? 0 : m.scoreHome) : h.hs);
