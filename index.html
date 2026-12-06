@@ -7840,7 +7840,8 @@ function SmartPlayer(root, o){
   const ovRect = () => { const W = root.clientWidth, H = root.clientHeight; return (VR && VR.w > 20 && VR.h > 20) ? VR : {l: 0, t: 0, w: W, h: H}; };
   /* ---------- اللوجوهات ---------- */
   let LGS = (o && o.wm) ? [Object.assign({id:"main"}, SP_LG_BASE, {on:true})] : [], lgSel = "main", lgDirty = false, lgSig = "";
-  const lgBy = id => LGS.find(x => x.id === id) || LGS[0];
+  /* لو مفيش لوجوهات (المشغّل مش بيحط واترمارك) الأدوات بتشتغل على القيم الافتراضية بدل ما ترمي */
+  const lgBy = id => LGS.find(x => x.id === id) || LGS[0] || Object.assign({id:"main"}, SP_LG_BASE);
   const lgEsc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function lgBuild(l){
     const d = document.createElement("div"); d.className = "splg"; d.dataset.id = l.id;
@@ -7910,7 +7911,7 @@ function SmartPlayer(root, o){
   }
   function syncLg(){
     if (!tools) return;
-    const l = lgBy(lgSel);
+    const l = lgBy(lgSel); if (!l) return;
     SP_LG_DEFS.forEach(d => {
       const r = tools.querySelector('input[data-l="' + d[0] + '"]'); if (r) r.value = l[d[0]];
       const v = tools.querySelector('[data-lv="' + d[0] + '"]'); if (v) v.textContent = Math.round(l[d[0]] * 10) / 10;
@@ -8551,6 +8552,7 @@ function SmartPlayer(root, o){
     if (mode === "page"){
       ctl = spCtl(root, {
         kind: "page",
+        ctlToggle: !!(o && o.ctlToggle), idle: (o && o.idle) || 0,
         reload: () => { reloadStream(); toast("جارٍ إعادة تحميل الصفحة", 2200); },
         openTab: admin ? (() => { try { window.open(o.url, "_blank", "noopener"); } catch (e) {} }) : null
       });
@@ -8563,6 +8565,7 @@ function SmartPlayer(root, o){
     }
     ctl = spCtl(root, {
       kind: "video",
+      ctlToggle: !!(o && o.ctlToggle), idle: (o && o.idle) || 0,
       media: vid,
       reload: () => { reloadStream(); toast("جارٍ إعادة تشغيل البث", 2200); }
     });
@@ -8678,7 +8681,7 @@ function spCtl(host, o){
       (o.fs ? '<button type="button" class="spc-b spc-fs" aria-label="ملء الشاشة">' + (o.fsIcon || SP_FS_ICON) + '</button>' : "") +
     '</div>';
   host.appendChild(wrap);
-  if (isPage){
+  if (isPage || (o && o.ctlToggle)){
     host.classList.add("hasmenu");
     if (host.parentElement) host.parentElement.classList.add("hasmenu");
     let hb = host.querySelector(".spmenu");
@@ -8692,16 +8695,30 @@ function spCtl(host, o){
         hb._t = setTimeout(function tick(){
           const qr = host.querySelector(".spqrow");
           if (qr && qr.classList.contains("on")){ hb._t = setTimeout(tick, 4000); return; }
-          c.classList.remove("on"); hb.classList.remove("act");
+          /* c كانت مش معرّفة جوه التايمر، فكان بيرمي ReferenceError بعد ١٠ ثواني ويسيب الشريط مفتوح */
+          const cc = host.querySelector(".spctl");
+          if (cc) cc.classList.remove("on");
+          hb.classList.remove("act");
         }, 10000);
       }
-      try { host.addEventListener("pointerdown", function(){ if (c.classList.contains("on")) keepCtl(); }, true); } catch (e) {}
+      /* c كانت بتتقرأ بره نطاقها في التلات أماكن دي، فكل لمسة كانت بترمي ReferenceError */
+      const ctlEl = function(){ return host.querySelector(".spctl"); };
+      try { host.addEventListener("pointerdown", function(){ const cc = ctlEl(); if (cc && cc.classList.contains("on")) keepCtl(); }, true); } catch (e) {}
       let keep = wasOn;
       try { if (window.__ctlKeep && Date.now() < window.__ctlKeep) keep = true; } catch (e) {}
-      if (keep){ c.classList.add("on"); hb.classList.add("act"); keepCtl(); }
+      if (keep){ const cc = ctlEl(); if (cc) cc.classList.add("on"); hb.classList.add("act"); keepCtl(); }
+      hb.addEventListener("pointerdown", function(){ const cc = host.querySelector(".spctl"); hb._pdOn = !!(cc && cc.classList.contains("on")); });
       hb.addEventListener("click", function(e){
         e.stopPropagation(); e.preventDefault();
         const c = host.querySelector(".spctl"); if (!c) return;
+        const wasOnNow = (hb._pdOn === undefined) ? c.classList.contains("on") : hb._pdOn;
+        hb._pdOn = undefined;
+        /* معاينة الأدمن بس: التكة بتخفي وتظهر. غير كده بترجّع الشريط زي ما كانت */
+        if (o.ctlToggle && wasOnNow){
+          clearTimeout(hb._t); hb._t = null;
+          c.classList.remove("on"); hb.classList.remove("act");
+          return;
+        }
         c.classList.add("on"); hb.classList.add("act");
         keepCtl();
       });
@@ -8718,15 +8735,15 @@ function spCtl(host, o){
               if (ov > 0 && r.bottom > 0) top = Math.max(8, Math.round(ov + 8));
             }
           }
-          const lg = host.querySelector(".splg");
-          if (lg){
-            const cs = getComputedStyle(lg);
-            const r = lg.getBoundingClientRect();
+          const dodge = (o && o.ctlToggle) ? [".splg", ".spview"] : [".splg"];
+          dodge.forEach(function(sel){
+            const el2 = host.querySelector(sel); if (!el2) return;
+            const cs = getComputedStyle(el2); if (cs.display === "none" || cs.visibility === "hidden") return;
+            const r = el2.getBoundingClientRect();
             const atTop = (r.top - hostR.top) < 70;
-            /* نتجنب بس اللي فوق شمال (مكان الزرار). حاجة على اليمين زي الواترمارك مش بتعارضه */
             const onLeft = (r.left - hostR.left) < 60 && (r.right - hostR.left) < 160;
-            if (cs.display !== "none" && atTop && onLeft && r.height > 4) top = Math.max(top, Math.round(r.bottom - hostR.top + 8));
-          }
+            if (atTop && onLeft && r.height > 4) top = Math.max(top, Math.round(r.bottom - hostR.top + 8));
+          });
         } catch (e) {}
         const maxTop = Math.max(8, (host.clientHeight || 0) - 44);
         hb.style.top = Math.min(top, maxTop) + "px";
@@ -8924,6 +8941,8 @@ function spPreview(r, sel, saveBtn){
         rebuild: i => { const e = els[i]; if (e){ e.value = list[i]; } spPreview(r, sel, saveBtn); } };
     })(),
     savedMsg: "✓ اتحفظ على السيرفر ده — اضغط «" + (saveBtn || "حفظ المباراة") + "» لتثبيته للزوار",
+    /* معاينة الأدمن بس: زرار التلات شرط يخفي ويظهر الشريط */
+    ctlToggle: 1, idle: 10000,
     onSave: crop => { if (crop) r._crop = crop; else delete r._crop; return true; },
     onSaveLg: lg => { if (lg) r._lg = lg; else delete r._lg; return true; }
   });
