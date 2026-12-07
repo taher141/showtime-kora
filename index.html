@@ -1956,6 +1956,18 @@ img.bei{height:14px!important;max-height:14px!important;width:auto!important;max
 .mc-info .mch .bein img{height:30px;width:auto;max-width:130px;object-fit:contain}
 .mc-info .bein img.tp{height:auto;max-height:38px;max-width:190px}
 :root[data-theme=light] .bein img.tp{background:transparent;border-radius:0;padding:0}
+
+/* ===== عدّادات الأدمن (متصل الآن / زوار / مشاهدات) — للأدمن فقط ===== */
+#skStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+#skStats .skc{background:var(--in);border:1px solid var(--bd2);border-radius:10px;padding:8px 4px;text-align:center;min-width:0}
+#skStats .skc small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center}
+#skStats .skc b{display:block;font-size:18px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;margin-top:2px}
+#skStats .skc.on b{color:#22c55e}
+#skStats .skc.on small:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;margin-inline-end:4px;vertical-align:middle}
+#admin #alist .fxc .fxa small .skn{display:block;margin-top:2px;font-size:11.5px;color:#555;font-weight:700;font-variant-numeric:tabular-nums}
+#admin #alist .fxc .fxa small .skn:empty{display:none}
+#admin #alist .fxc .fxa small .skn i{font-style:normal;margin-inline-end:10px;white-space:nowrap}
+#admin #alist .fxc .fxa small .skn i.pl{color:#0b6fd0}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 <style>
@@ -2735,6 +2747,7 @@ body:has(#home.hide) #bigB{display:none!important}
     </div>
     <div class="box">
       <h2>المباريات (<span id="acnt">0</span>)</h2>
+      <div id="skStats" class="hide"><div class="skc on"><small>متصل الآن</small><b id="skOn">–</b></div><div class="skc"><small>زوار اليوم</small><b id="skVis">–</b></div><div class="skc"><small>مشاهدات اليوم</small><b id="skViews">–</b></div><div class="skc"><small>إجمالي المشاهدات</small><b id="skTot">–</b></div></div>
       <div id="alist"></div>
       <p class="note">اضغط على اليوم لعرض مباريات ذلك اليوم فقط. المباراة تُحذف تلقائياً من الموقع بعد يومين من موعدها.</p>
     </div>
@@ -6673,6 +6686,7 @@ if (pendingWatch) setTimeout(() => { pendingWatch = null; }, 12000);
 var WT = {m: null};
 function openMatch(i){
   const m = MATCHES[i]; stopTv(); WT.m = m;
+  try { skcView(m); } catch (e) {}
   try { sessionStorage.setItem(WKEY, mKey(m)); } catch (e) {}
   setHash("#watch");
   $("#home").classList.add("hide");
@@ -6687,7 +6701,7 @@ function openMatch(i){
     (m.sources || []).forEach((s, k) => {
       const b = document.createElement("button");
       b.dataset.k = k; b.textContent = srvLabel(s.name, m.channel, k);
-      b.onclick = () => { if (!srvAutoFlag) delete srvBad[mKey(m)]; srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
+      b.onclick = () => { try { if (s && (s.url || (s.qs && s.qs.length))) skcPlay(m); } catch (e) {} if (!srvAutoFlag) delete srvBad[mKey(m)]; srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
       srv.appendChild(b);
     });
     /* الزائر يبدأ دايمًا من سيرفر 1 — التحويل التلقائي عند السقوط شغال زي ما هو */
@@ -10060,12 +10074,12 @@ async function initFirebase(){
   fbDb.doc("site/settings").onSnapshot(snap => { if (snap.exists) mergeSettings(snap.data()); }, () => {});
   countVisit();
   startPresence();
+  try { skcInit(); } catch (e) {}
 }
 
 function setStat(id, n){
   $("#" + id).textContent = Number(n).toLocaleString("ar-EG");
-  $("#" + id).parentNode.classList.remove("hide");
-  $("#vcWrap").classList.remove("hide");
+  /* العدّادات القديمة في الفوتر مخفية عن الزوار (للأدمن بس): الأرقام بتتحسب لكن مابتظهرش */
 }
 
 /* عدّاد الزوار: يُحسب كل متصفح مرة واحدة */
@@ -10090,18 +10104,113 @@ function startPresence(){
   const beat = () => { if (!document.hidden) ref.set({t: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); };
   const url = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_CONFIG.projectId + "/databases/(default)/documents:runAggregationQuery?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey);
   const count = () => {
-    const body = {structuredAggregationQuery:{aggregations:[{alias:"c", count:{}}], structuredQuery:{from:[{collectionId:"presence"}], where:{fieldFilter:{field:{fieldPath:"t"}, op:"GREATER_THAN", value:{timestampValue:new Date(Date.now() - 150000).toISOString()}}}}}};
+    const body = {structuredAggregationQuery:{aggregations:[{alias:"c", count:{}}], structuredQuery:{from:[{collectionId:"presence"}], where:{fieldFilter:{field:{fieldPath:"t"}, op:"GREATER_THAN", value:{timestampValue:new Date(Date.now() - 100000).toISOString()}}}}}};
     fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)})
       .then(r => r.json())
       .then(a => { const n = Number(a[0].result.aggregateFields.c.integerValue); if (n >= 0) setStat("oc", Math.max(1, n)); })
       .catch(() => {});
   };
   beat(); setTimeout(count, 2000);
-  setInterval(() => { beat(); count(); }, 60000);
+  setInterval(() => { beat(); count(); }, 40000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
   window.addEventListener("pageshow", beat);
   window.addEventListener("pagehide", () => { ref.delete().catch(() => {}); });
 }
+
+/* ===== عدّادات الزوار والمشاهدات =====
+   الكتابة: كل جهاز يُحسب مرة واحدة في اليوم (زوار اليوم)، ومباراة مرة واحدة لكل جهاز في الجلسة (مشاهدات)، وتشغيل البث مرة لكل فتح.
+   كل عدّاد مقسّم على 4 مستندات عشان مايحصلش ضغط على مستند واحد وقت الزحمة. اليوم بتوقيت القاهرة.
+   القراءة: للأدمن المسجّل بس (قواعد Firestore). الزائر مابيقراش ولا بيشوف أي رقم. */
+const SKC = {shards: 4, m: {}, d: {}, t: {}, day: ""};
+function skcDay(){
+  try { return new Intl.DateTimeFormat("en-CA", {timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date()); }
+  catch (e) { return new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10); }
+}
+function skcHash(k){ let h = 5381; for (let i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return h.toString(36); }
+function skcDev(){
+  try { let d = localStorage.getItem("sk_dev"); if (!d){ d = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("sk_dev", d); } return d; }
+  catch (e) { return ""; }
+}
+function skcSkip(){ return !fbDb || DEMO || (typeof spHasSession === "function" && spHasSession()); }   /* الأدمن مابيتحسبش */
+function skcWrite(coll, id, data){
+  try {
+    const o = {ts: firebase.firestore.FieldValue.serverTimestamp()};
+    Object.keys(data).forEach(k => { o[k] = typeof data[k] === "number" ? firebase.firestore.FieldValue.increment(data[k]) : data[k]; });
+    fbDb.collection(coll).doc(id).set(o, {merge: true}).catch(() => {});
+  } catch (e) {}
+}
+function skcSh(){ return Math.floor(Math.random() * SKC.shards); }
+function skcVisit(){
+  if (skcSkip()) return;
+  const day = skcDay(), dev = skcDev();
+  try { if (!dev || localStorage.getItem("sk_vday") === day) return; localStorage.setItem("sk_vday", day); } catch (e) { return; }
+  skcWrite("cnt", "d~" + day + "~" + skcSh(), {day: day, visitors: 1});
+}
+const skcSeen = {};
+function skcView(m){
+  if (skcSkip() || !m) return;
+  const h = skcHash(mKey(m));
+  if (skcSeen["v" + h]) return; skcSeen["v" + h] = 1;
+  const day = skcDay(), sh = skcSh();
+  skcWrite("cnt", "m~" + h + "~" + sh, {h: h, views: 1});
+  skcWrite("cnt", "d~" + day + "~" + sh, {day: day, views: 1});
+  skcWrite("cntT", String(sh), {views: 1});
+}
+function skcPlay(m){
+  if (skcSkip() || !m) return;
+  const h = skcHash(mKey(m));
+  if (skcSeen["p" + h]) return; skcSeen["p" + h] = 1;
+  skcWrite("cnt", "m~" + h + "~" + skcSh(), {h: h, plays: 1});
+  skcWrite("cnt", "d~" + skcDay() + "~" + skcSh(), {day: skcDay(), plays: 1});
+}
+const skcFmt = n => Number(n || 0).toLocaleString("en-US");
+function skcMatchNums(m){ const o = SKC.m[skcHash(mKey(m))] || {v: 0, p: 0}; return o; }
+function skcFillNums(el, m){
+  const o = skcMatchNums(m);
+  el.innerHTML = "";
+  const a = document.createElement("i"); a.textContent = "👁 " + skcFmt(o.v) + " مشاهدة";
+  const b = document.createElement("i"); b.className = "pl"; b.textContent = "▶ " + skcFmt(o.p) + " شغّلوا البث";
+  el.append(a, b);
+}
+function skcPaint(){
+  const q = id => document.getElementById(id); if (!q("skVis")) return;
+  const day = skcDay(); let vis = 0, vw = 0, tot = 0;
+  Object.keys(SKC.d).forEach(k => { const o = SKC.d[k]; if (o.day === day){ vis += o.visitors || 0; vw += o.views || 0; } });
+  Object.keys(SKC.t).forEach(k => { tot += SKC.t[k] || 0; });
+  q("skVis").textContent = skcFmt(vis); q("skViews").textContent = skcFmt(vw); q("skTot").textContent = skcFmt(tot);
+  document.querySelectorAll("#alist .skn[data-h]").forEach(el => {
+    const o = SKC.m[el.dataset.h] || {v: 0, p: 0};
+    const i = el.querySelectorAll("i"); if (i.length === 2){ i[0].textContent = "👁 " + skcFmt(o.v) + " مشاهدة"; i[1].textContent = "▶ " + skcFmt(o.p) + " شغّلوا البث"; }
+  });
+}
+let skcOnTimer = 0, skcSubs = null;
+function skcOnline(){
+  const url = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_CONFIG.projectId + "/databases/(default)/documents:runAggregationQuery?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey);
+  const body = {structuredAggregationQuery:{aggregations:[{alias:"c", count:{}}], structuredQuery:{from:[{collectionId:"presence"}], where:{fieldFilter:{field:{fieldPath:"t"}, op:"GREATER_THAN", value:{timestampValue:new Date(Date.now() - 100000).toISOString()}}}}}};
+  fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}).then(r => r.json())
+    .then(a => { const n = Number(a[0].result.aggregateFields.c.integerValue); if (n >= 0){ const e = document.getElementById("skOn"); if (e) e.textContent = skcFmt(n); } }).catch(() => {});
+}
+/* الأدمن فقط: بعد تسجيل الدخول نسمع للعدّادات ونعرض الشريط */
+function skcAdminStart(){
+  const box = document.getElementById("skStats"); if (!box || !fbDb || !fbUser || DEMO) return;
+  box.classList.remove("hide");
+  if (!skcSubs){
+    const cut = firebase.firestore.Timestamp.fromMillis(Date.now() - 4 * 86400000);
+    const sk = () => { const e = document.getElementById("skVis"); if (e) e.textContent = "–"; };
+    skcSubs = [
+      fbDb.collection("cnt").where("ts", ">=", cut).onSnapshot(sn => {
+        const m = {}, d = {};
+        sn.forEach(doc => { const x = doc.data(), p = doc.id.split("~");
+          if (p[0] === "m"){ const o = m[p[1]] || (m[p[1]] = {v: 0, p: 0}); o.v += x.views || 0; o.p += x.plays || 0; }
+          else if (p[0] === "d") d[doc.id] = x; });
+        SKC.m = m; SKC.d = d; skcPaint();
+      }, sk),
+      fbDb.collection("cntT").onSnapshot(sn => { const t = {}; sn.forEach(doc => { t[doc.id] = Number((doc.data() || {}).views) || 0; }); SKC.t = t; skcPaint(); }, sk)
+    ];
+  }
+  skcOnline(); if (!skcOnTimer) skcOnTimer = setInterval(() => { if (!document.hidden && !$("#admin").classList.contains("hide")) skcOnline(); }, 30000);
+}
+function skcInit(){ skcVisit(); }
 function editingBusy(){ return editing >= 0; }
 
 /* حذف المباريات اللي عدّى عليها يومين تلقائياً (يتم فقط والأدمن مسجّل دخول) */
@@ -10120,6 +10229,7 @@ async function ensureAuth(){
   fbAuth = firebase.auth();
   fbAuth.onAuthStateChanged(u => {
     fbUser = u;
+    if (u){ try { skcAdminStart(); } catch (e) {} }
     if (!$("#admin").classList.contains("hide")) adminGate();
   });
   return fbAuth;
@@ -11260,6 +11370,7 @@ function aListRaw(){
     pOff.title = "إلغاء البانر (شيل التثبيت)";
     pOff.onclick = () => { MATCHES.forEach(x => { if (x && x.pin) delete x.pin; }); aSave(); toast("تم إلغاء البانر"); };
     if (m.pin) sm.textContent = ["📌 مثبّت في البانر", sm.textContent].filter(Boolean).join(" · ");
+    { const sn = document.createElement("span"); sn.className = "skn"; sn.dataset.h = skcHash(mKey(m)); skcFillNums(sn, m); sm.appendChild(sn); }
     a.append(sm, tb, pOn, pOff, ed, rm);
     d.append(top, mcInfoRow(m), a); ncWrap(d, m, st, note);
     const res = document.createElement("div"); res.className = "srvt"; d.appendChild(res);
