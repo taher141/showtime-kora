@@ -7279,6 +7279,15 @@ function spClean(c){
 const spSer = s => JSON.stringify(SP_KEYS.map(k => s[k]));
 /* اسم الموقع (الدومين) من الرابط — بيتحفظ القص باسمه عشان كل موقع له أبعاده */
 function spHost(u){ try { return new URL(u, location.href).hostname.toLowerCase().replace(/^www\./, "").replace(/\./g, "_"); } catch (e) { return ""; } }
+/* التمويه بيتحفظ لكل دومين (أي رابط من نفس الموقع ياخده)، حتى لو الروابط فيديو مباشر بتتحفظ لكل رابط لوحده */
+const MK_KEYS = SP_KEYS.filter(k => /^m[kxywbe]\d?$/.test(k));
+function mkPick(sObj){ const r = {}; MK_KEYS.forEach(k => { r[k] = sObj[k]; }); return r; }
+function mkMerge(sObj, url){
+  const h = spHost(url || ""), m = (h && SETTINGS.masks && typeof SETTINGS.masks === "object") ? SETTINGS.masks[h] : null;
+  if (!m || typeof m !== "object") return sObj;
+  const t = Object.assign({}, sObj); MK_KEYS.forEach(k => { if (m[k] !== undefined) t[k] = m[k]; });
+  return spClean(t);
+}
 function spLast(h){ try { return JSON.parse(localStorage.getItem("sp_last" + (h ? ":" + h : "")) || "null"); } catch (e) { return null; } }
 function spFindMatch(m){ return MATCHES.includes(m) ? m : MATCHES.find(x => x.home === m.home && x.away === m.away && x.time === m.time); }
 
@@ -7339,7 +7348,7 @@ function SmartPlayer(root, o){
     return (a.some(v => v > SP_CUT_SIDE) || a.reduce((x, y) => x + y, 0) > SP_CUT_ALL) ? null : c;
   };
   const baseCrop = GC || o.crop;   /* نفس القص للزائر والأدمن بالظبط (كان الزائر بيتجاهل أي قص بيقطع أكتر من 20% وده كان بيفرّق عن اللي الأدمن شايفه) */
-  let S = spClean(baseCrop), savedJson = baseCrop ? spSer(S) : "", preloaded = false;
+  let curUrl = o.url, S = mkMerge(spClean(baseCrop), o.url), savedJson = baseCrop ? spSer(S) : "", preloaded = false;
   let hls = null, dead = false, cropOn = false, selecting = false, selStart = null;
   const T = {frame: null, anim: null};
   const inFS = () => !!(document.fullscreenElement === root || document.webkitFullscreenElement === root || root.classList.contains("sp-pfs"));
@@ -7349,7 +7358,7 @@ function SmartPlayer(root, o){
 
   if (!baseCrop && admin && mode === "page"){
     const last = spLast(HK);
-    if (last){ S = spClean(last); preloaded = true; }
+    if (last){ S = mkMerge(spClean(last), o.url); preloaded = true; }
   }
 
   /* ---------- الهيكل ---------- */
@@ -7626,11 +7635,12 @@ function SmartPlayer(root, o){
       if (el) fx.appendChild(el);
       if (h2){ hls = h2; h2 = null; }
       /* القص بيتغيّر حسب نوع اللي دخل: صفحة ليها قصها بالموقع، وفيديو ليه قص الجودة نفسها */
+      curUrl = s.u || curUrl;
       if (nk === "page" && !wasPage){
         const gc = (SETTINGS.crops && SETTINGS.crops[spHost(s.u)]) || item.crop || null;
-        S = spClean(gc); savedJson = gc ? spSer(S) : ""; cropOn = hasRegion();
+        S = mkMerge(spClean(gc), s.u); savedJson = gc ? spSer(S) : ""; cropOn = hasRegion();
       } else if (nk !== "page" && wasPage){
-        S = spClean(item.crop || null); savedJson = ""; cropOn = hasRegion();
+        S = mkMerge(spClean(item.crop || null), s.u); savedJson = ""; cropOn = hasRegion();
       }
       mode = nk;
       if (nk !== "page" && el){
@@ -8494,11 +8504,14 @@ function SmartPlayer(root, o){
   function doSave(){
     if (mode === "page" && hasRegion() && !cropOn){ cropOn = true; apply(); }
     const obj = exportObj();
+    const mh = spHost(curUrl);
+    if (mh) SETTINGS.masks = Object.assign({}, SETTINGS.masks, {[mh]: mkPick(S)});
     if (mode === "page"){
       if (!HK) return say("تعذر تحديد الموقع من الرابط", "err");
       SETTINGS.crops = Object.assign({}, SETTINGS.crops, {[HK]: obj}); delete SETTINGS.crop; persistSettings();
     }
     else if (!persist(obj)) return say("تعذر الحفظ", "err");
+    else if (mh) persistSettings();
     savedJson = spSer(S);
     try { localStorage.setItem("sp_last" + (HK ? ":" + HK : ""), JSON.stringify(obj)); } catch (e) {}
     sync(); say(mode === "page" ? "✓ تم حفظ القص الثابت — بيظهر لكل الزوار على كل روابط الموقع ده بس" : (o.savedMsg || "✓ تم الحفظ — الزوار هيشوفوا الفيديو بالقص ده"), "ok");
@@ -8509,6 +8522,7 @@ function SmartPlayer(root, o){
     sync(); say("");
   }
   function doDelete(){
+    { const mh = spHost(curUrl); if (mh && SETTINGS.masks && SETTINGS.masks[mh]){ const c = Object.assign({}, SETTINGS.masks); delete c[mh]; SETTINGS.masks = c; if (mode !== "page") persistSettings(); } }
     if (mode === "page"){
       if (SETTINGS.crops && HK){ const c = Object.assign({}, SETTINGS.crops); delete c[HK]; SETTINGS.crops = c; }
       delete SETTINGS.crop; persistSettings();
@@ -8944,6 +8958,7 @@ function SmartPlayer(root, o){
   if (admin && preloaded) say("تم تطبيق آخر قص استخدمته — راجعه ثم اضغط «حفظ للزوار».", "ok");
 
   /* الزائر: لو القص الثابت وصل (أو اتغيّر) بعد ما المشغّل اتفتح — نطبّقه فورًا بدل ما تفضل الصفحة من أولها */
+  SP_SET_LIST.push(() => { if (dead || admin || selecting) return; const n = mkMerge(S, curUrl); if (spSer(n) === spSer(S)) return; S = n; animate(); apply(); setTimeout(apply, 80); });
   let onSet = null;
   if (mode === "page" && HK){
     onSet = () => {
