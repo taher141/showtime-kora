@@ -1154,6 +1154,10 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 @media (max-width:640px){.spwait i{width:30px;height:30px;border-width:2.5px}}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmk{position:absolute;left:0;top:0;z-index:3;display:none;pointer-events:none;-webkit-backdrop-filter:blur(var(--mb,14px)) saturate(1.05);backdrop-filter:blur(var(--mb,14px)) saturate(1.05);-webkit-mask-image:radial-gradient(ellipse at center,#000 var(--mf,55%),transparent 100%);mask-image:radial-gradient(ellipse at center,#000 var(--mf,55%),transparent 100%)}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf{position:absolute;left:0;top:0;z-index:6;display:none;border:2px dashed #fff;box-shadow:0 0 0 1px #000;cursor:move;touch-action:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i{position:absolute;width:22px;height:22px;background:#14b8a6;border:2px solid #fff;border-radius:50%}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="tl"]{left:-6px;top:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="tr"]{right:-6px;top:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="bl"]{left:-6px;bottom:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="br"]{right:-6px;bottom:-6px}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splgs{position:absolute;inset:0;z-index:4;pointer-events:none}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg{position:absolute;left:0;top:0;display:none;pointer-events:none;user-select:none;-webkit-user-select:none;transform-origin:0 0}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .splg.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.7)}
@@ -7110,14 +7114,15 @@ const isAdmin = () => fbOn ? !!fbUser : adminSeen;
 const adminUi = () => isAdmin() && !$("#admin").classList.contains("hide");
 
 const SP_VW = 1280;
-const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vm:"all", vh:720, sb:false};
+const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vm:"all", vh:720, sb:false, mk:false, mx:27, my:72, mw:46, mh:16, mb:12, mf:30};
 const SP_AUTO = 0.20;   /* تلقائي: يملّى الشاشة لو اللي هيتقص ≤ 20%، وإلا يعرضه كامل */
 const SP_KEYS = Object.keys(SP_BASE);
 const SP_GROUPS = [
   ["view", "🔍 ضبط دقيق للتكبير والمكان", [["z","التكبير",1,4,.02], ["x","إزاحة أفقية",-100,100,.5], ["y","إزاحة رأسية",-100,100,.5]]],
   ["crop", "✂️ قص الحواف بالشرائح", [["T","من أعلى",0,90,.5], ["B","من أسفل",0,90,.5], ["L","من اليسار",0,90,.5], ["R","من اليمين",0,90,.5]]],
   ["page", "📜 إزاحة بداية الصفحة", [["po","إزاحة (بكسل)",-600,1500,5]]],
-  ["color", "🎨 الألوان", [["br","السطوع",40,160,1], ["ct","التباين",40,160,1], ["sa","التشبع",0,200,1]]]
+  ["color", "🎨 الألوان", [["br","السطوع",40,160,1], ["ct","التباين",40,160,1], ["sa","التشبع",0,200,1]]],
+  ["mask", "🫥 تمويه الكلام على البث", [["mx","يمين/شمال",0,100,.5], ["my","فوق/تحت",0,100,.5], ["mw","العرض",4,100,.5], ["mh","الارتفاع",4,100,.5], ["mb","قوة الطمس",4,30,1], ["mf","نعومة الحواف",5,90,1]]]
 ];
 const SP_DEF = {};
 SP_GROUPS.forEach(g => g[2].forEach(d => { SP_DEF[d[0]] = {min: d[2], max: d[3], step: d[4]}; }));
@@ -7257,6 +7262,9 @@ function spClean(c){
   r.z = Math.min(4, Math.max(1, r.z));
   r.po = Math.min(1500, Math.max(-600, r.po));
   r.vh = Math.min(4000, Math.max(300, r.vh));
+  r.mx = Math.min(100, Math.max(0, r.mx)); r.my = Math.min(100, Math.max(0, r.my));
+  r.mw = Math.min(100, Math.max(4, r.mw)); r.mh = Math.min(100, Math.max(4, r.mh));
+  r.mb = Math.min(30, Math.max(4, r.mb)); r.mf = Math.min(90, Math.max(5, r.mf));
   return r;
 }
 const spSer = s => JSON.stringify(SP_KEYS.map(k => s[k]));
@@ -7341,7 +7349,7 @@ function SmartPlayer(root, o){
   if (o && o.idle) root.classList.add("spidle");
   root.innerHTML =
     '<div class="spst"><div class="spx"></div></div>' +
-    '<div class="spov"></div><div class="splgs"></div>' +
+    '<div class="spmk"></div><div class="spmkf"><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spov"></div><div class="splgs"></div>' +
     '<div class="spsel"><div class="spbox"><b class="spl1">▶ ابدأ من هنا</b><b class="spl2">انتهي هنا ◀</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i><i data-h="tm"></i><i data-h="bm"></i><i data-h="ml"></i><i data-h="mr"></i><i data-h="mv">✥</i></div></div>' +
     '<div class="sptop">' +
       '<button type="button" class="spview" aria-label="شكل الصورة">' + SP_STRETCH_ICON + '<span></span></button>' +
@@ -7351,6 +7359,7 @@ function SmartPlayer(root, o){
     '<div class="spmsg"></div>';
   const fx = root.querySelector(".spx"), sel = root.querySelector(".spsel"), box = root.querySelector(".spbox");
   const vwb = root.querySelector(".spview"), ful = root.querySelector(".spful"), msgEl = root.querySelector(".spmsg"), ov = root.querySelector(".spov"), lgHost = root.querySelector(".splgs");
+  const mk = root.querySelector(".spmk"), mkf = root.querySelector(".spmkf"); let mkEdit = false;
   /* v63: زرار الجودة في الشريط السفلي جنب «تكبير» (قرار تيتو 49981379) */
   const qbtn = document.createElement("button");
   qbtn.type = "button"; qbtn.className = "spq2"; qbtn.title = "الجودة"; qbtn.setAttribute("aria-label", "الجودة");
@@ -8302,8 +8311,19 @@ function SmartPlayer(root, o){
     }, {passive: false});
   }
   lgRender();
+  function applyMk(){
+    if (!mk) return;
+    const W = root.clientWidth, H = root.clientHeight;
+    if (!S.mk || selecting || !W || !H){ mk.style.display = "none"; mkf.style.display = "none"; return; }
+    const vr = ovRect();
+    const l = vr.l + vr.w * S.mx / 100, t = vr.t + vr.h * S.my / 100, w = vr.w * S.mw / 100, h = vr.h * S.mh / 100;
+    [mk, mkf].forEach(e => { e.style.left = l + "px"; e.style.top = t + "px"; e.style.width = w + "px"; e.style.height = h + "px"; });
+    mk.style.display = "block";
+    mk.style.setProperty("--mb", S.mb + "px"); mk.style.setProperty("--mf", S.mf + "%");
+    mkf.style.display = (admin && mkEdit) ? "block" : "none";
+  }
   function applyOv(){
-    applyLg();
+    applyLg(); applyMk();
     const t = (OV.t || "").trim();
     if (!t){ ov.style.display = "none"; return; }
     const W = root.clientWidth, H = root.clientHeight; if (!W || !H) return;
@@ -8378,6 +8398,33 @@ function SmartPlayer(root, o){
     const endDrag = () => { if (dr){ dr = null; ovChanged(); } };
     ov.addEventListener("pointerup", endDrag); ov.addEventListener("pointercancel", endDrag);
     window.addEventListener("pointerup", stopRep);
+    /* سحب وتكبير إطار التمويه */
+    let md = null;
+    mkf.addEventListener("pointerdown", e => {
+      if (!root.clientWidth) return;
+      try { mkf.setPointerCapture(e.pointerId); } catch (_) {}
+      md = {h: (e.target.dataset && e.target.dataset.h) || "mv", x: e.clientX, y: e.clientY, s: {mx: S.mx, my: S.my, mw: S.mw, mh: S.mh}};
+      e.preventDefault(); e.stopPropagation();
+    });
+    mkf.addEventListener("pointermove", e => {
+      if (!md) return;
+      const vr = ovRect(), dx = (e.clientX - md.x) / vr.w * 100, dy = (e.clientY - md.y) / vr.h * 100, o2 = md.s, mn = 4;
+      let l = o2.mx, t = o2.my, w = o2.mw, h = o2.mh;
+      if (md.h === "mv"){ l = o2.mx + dx; t = o2.my + dy; }
+      else {
+        if (md.h[1] === "l"){ l = o2.mx + dx; w = o2.mw - dx; } else w = o2.mw + dx;
+        if (md.h[0] === "t"){ t = o2.my + dy; h = o2.mh - dy; } else h = o2.mh + dy;
+      }
+      if (w < mn){ if (md.h[1] === "l") l = o2.mx + o2.mw - mn; w = mn; }
+      if (h < mn){ if (md.h[0] === "t") t = o2.my + o2.mh - mn; h = mn; }
+      w = Math.min(100, w); h = Math.min(100, h);
+      l = Math.max(0, Math.min(100 - w, l)); t = Math.max(0, Math.min(100 - h, t));
+      const q = v => Math.round(v * 10) / 10;
+      S.mx = q(l); S.my = q(t); S.mw = q(w); S.mh = q(h);
+      applyMk(); sync();
+    });
+    const mkEnd = () => { md = null; };
+    mkf.addEventListener("pointerup", mkEnd); mkf.addEventListener("pointercancel", mkEnd);
   }
 
   /* ---------- أدوات الأدمن ---------- */
@@ -8406,6 +8453,10 @@ function SmartPlayer(root, o){
     if (fh) fh.classList.toggle("on", S.fh); if (fv) fv.classList.toggle("on", S.fv);
     const sbt = tools.querySelector('[data-a="sbt"]');
     if (sbt){ sbt.classList.toggle("on", !!S.sb); sbt.textContent = S.sb ? "🛡 منع النوافذ المنبثقة: مفعّل ✓ (اضغط للإلغاء)" : "🛡 منع النوافذ المنبثقة: متوقف (اضغط للتفعيل)"; }
+    const mkb = tools.querySelector('[data-a="mkon"]');
+    if (mkb){ mkb.classList.toggle("on", !!S.mk); mkb.textContent = S.mk ? "🫥 التمويه: مفعّل ✓ (اضغط للإلغاء)" : "🫥 التمويه: متوقف (اضغط للتفعيل)"; }
+    const mke = tools.querySelector('[data-a="mkedit"]');
+    if (mke){ mke.classList.toggle("on", mkEdit); mke.textContent = mkEdit ? "إخفاء الإطار (شوف النتيجة)" : "إظهار الإطار للتحريك"; }
     const vh = tools.querySelector('[data-a="vh"]'); if (vh) vh.value = String(S.vh);
     syncOv();
     status();
@@ -8522,6 +8573,7 @@ function SmartPlayer(root, o){
       h += '<details><summary>' + g[1] + '</summary><div data-g="' + g[0] + '"></div>';
       if (g[0] === "page") h += '<div class="spn" style="margin-top:6px">لو الموقع بيحمّل الصفحة بحيث الفيديو بيطلع أعلى أو أسفل مكانه بكام بكسل (بسبب إعلان أو شريط بيتأخر)، حرّك الصفحة لفوق (+) أو لتحت (−) بدل ما تعيد التحديد. بتتحفظ مع «حفظ للزوار».</div>';
       if (g[0] === "view") h += '<div class="spr seg" style="margin-top:6px"><button type="button" data-a="fh">⇆ قلب أفقي</button><button type="button" data-a="fv">⇅ قلب رأسي</button></div>';
+      if (g[0] === "mask") h += '<div class="spn" style="margin-top:6px">بيطمس الكلام المكتوب على البث (إعلان أو اسم موقع تاني) من غير ما يبوّظ الصورة. فعّله، اسحب الإطار على الكلام وكبّره بالدوائر، وبعدين «حفظ للزوار» فوق. بيتحفظ مع القص لكل موقع لوحده.</div><div class="spr seg" style="margin-top:6px"><button type="button" data-a="mkon"></button><button type="button" data-a="mkedit"></button></div>';
       if (g[0] === "crop" && !isP) h += '<div class="spr seg" style="margin-top:6px"><button type="button" class="g" data-a="bars">🔍 كشف الحواف السوداء تلقائيًا</button></div>';
       h += '</details>';
     });
@@ -8629,6 +8681,8 @@ function SmartPlayer(root, o){
         case "fv": S.fv = !S.fv; sync(); apply(); break;
         case "bars": detectBars(); break;
         case "ovctr": OV.x = 50; ovChanged(); break;
+        case "mkon": S.mk = !S.mk; if (S.mk) mkEdit = true; sync(); apply(); break;
+        case "mkedit": mkEdit = !mkEdit; if (mkEdit && !S.mk) S.mk = true; sync(); apply(); break;
         case "lgsel": lgSelect(b.dataset.id); break;
         case "lgaddanim": lgAddAnim(); break;
         case "lgdel": lgDel(b.dataset.id); break;
