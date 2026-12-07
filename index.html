@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* منع تضمين الموقع داخل موقع تاني: لو الصفحة مفتوحة جوه iframe تطلع شاشة بيضا */
+(function(){
+  try{
+    if (window.top !== window.self){
+      try{ window.stop(); }catch(e){}
+      document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff"></body>';
+      document.documentElement.style.background = '#fff';
+    }
+  }catch(e){}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>شوتايم كورة | مباريات اليوم، بث مباشر وترتيب الدوريات</title>
