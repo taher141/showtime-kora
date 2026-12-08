@@ -1155,6 +1155,7 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmk{position:absolute;left:0;top:0;z-index:3;display:none;pointer-events:none;-webkit-backdrop-filter:blur(var(--mb,14px)) saturate(1.05);backdrop-filter:blur(var(--mb,14px)) saturate(1.05);-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);mask-composite:intersect}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkc{position:absolute;left:0;top:0;z-index:3;display:none;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);mask-composite:intersect}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf{position:absolute;left:0;top:0;z-index:6;display:none;border:2px dashed #fff;box-shadow:0 0 0 1px #000;cursor:move;touch-action:none}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf b{position:absolute;left:4px;top:2px;font:800 12px/1 sans-serif;color:#fff;background:#14b8a6;border-radius:6px;padding:2px 6px;pointer-events:none}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i{position:absolute;width:22px;height:22px;background:#14b8a6;border:2px solid #fff;border-radius:50%}
@@ -7115,7 +7116,7 @@ const isAdmin = () => fbOn ? !!fbUser : adminSeen;
 const adminUi = () => isAdmin() && !$("#admin").classList.contains("hide");
 
 const SP_VW = 1280;
-const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vm:"all", vh:720, sb:false, mk:false, mx:27, my:72, mw:46, mh:16, mb:16, me:6, mn:0, mk2:false, mx2:5, my2:5, mw2:25, mh2:14, mb2:16, me2:6, mn2:1, mk3:false, mx3:70, my3:5, mw3:25, mh3:14, mb3:16, me3:6, mn3:2, mk4:false, mx4:70, my4:80, mw4:25, mh4:14, mb4:16, me4:6, mn4:3};
+const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vm:"all", vh:720, sb:false, mk:false, mx:27, my:72, mw:46, mh:16, mb:16, me:6, mn:0, mt:0, mp:92, mk2:false, mx2:5, my2:5, mw2:25, mh2:14, mb2:16, me2:6, mn2:1, mt2:0, mp2:92, mk3:false, mx3:70, my3:5, mw3:25, mh3:14, mb3:16, me3:6, mn3:2, mt3:0, mp3:92, mk4:false, mx4:70, my4:80, mw4:25, mh4:14, mb4:16, me4:6, mn4:3, mt4:0, mp4:92};
 const SP_AUTO = 0.20;   /* تلقائي: يملّى الشاشة لو اللي هيتقص ≤ 20%، وإلا يعرضه كامل */
 const SP_KEYS = Object.keys(SP_BASE);
 const SP_GROUPS = [
@@ -7123,10 +7124,10 @@ const SP_GROUPS = [
   ["crop", "✂️ قص الحواف بالشرائح", [["T","من أعلى",0,90,.5], ["B","من أسفل",0,90,.5], ["L","من اليسار",0,90,.5], ["R","من اليمين",0,90,.5]]],
   ["page", "📜 إزاحة بداية الصفحة", [["po","إزاحة (بكسل)",-600,1500,5]]],
   ["color", "🎨 الألوان", [["br","السطوع",40,160,1], ["ct","التباين",40,160,1], ["sa","التشبع",0,200,1]]],
-  ["mask", "🫥 تمويه الكلام على البث", [["mx","يمين/شمال",0,100,.5], ["my","فوق/تحت",0,100,.5], ["mw","العرض",4,100,.5], ["mh","الارتفاع",4,100,.5], ["mb","قوة الطمس",4,30,1], ["me","نعومة الحافة (بكسل)",0,30,1]]],
-  ["mask2", "🫥 تمويه رقم 2", [["mx2","يمين/شمال",0,100,.5], ["my2","فوق/تحت",0,100,.5], ["mw2","العرض",4,100,.5], ["mh2","الارتفاع",4,100,.5], ["mb2","قوة الطمس",4,30,1], ["me2","نعومة الحافة (بكسل)",0,30,1]]],
-  ["mask3", "🫥 تمويه رقم 3", [["mx3","يمين/شمال",0,100,.5], ["my3","فوق/تحت",0,100,.5], ["mw3","العرض",4,100,.5], ["mh3","الارتفاع",4,100,.5], ["mb3","قوة الطمس",4,30,1], ["me3","نعومة الحافة (بكسل)",0,30,1]]],
-  ["mask4", "🫥 تمويه رقم 4", [["mx4","يمين/شمال",0,100,.5], ["my4","فوق/تحت",0,100,.5], ["mw4","العرض",4,100,.5], ["mh4","الارتفاع",4,100,.5], ["mb4","قوة الطمس",4,30,1], ["me4","نعومة الحافة (بكسل)",0,30,1]]]
+  ["mask", "🫥 تمويه الكلام على البث", [["mx","يمين/شمال",0,100,.5], ["my","فوق/تحت",0,100,.5], ["mw","العرض",4,100,.5], ["mh","الارتفاع",4,100,.5], ["mb","قوة الطمس",4,30,1], ["me","نعومة الحافة (بكسل)",0,30,1], ["mp","قوة الترقيع (للترقيع الذكي فقط)",40,100,1]]],
+  ["mask2", "🫥 تمويه رقم 2", [["mx2","يمين/شمال",0,100,.5], ["my2","فوق/تحت",0,100,.5], ["mw2","العرض",4,100,.5], ["mh2","الارتفاع",4,100,.5], ["mb2","قوة الطمس",4,30,1], ["me2","نعومة الحافة (بكسل)",0,30,1], ["mp2","قوة الترقيع (للترقيع الذكي فقط)",40,100,1]]],
+  ["mask3", "🫥 تمويه رقم 3", [["mx3","يمين/شمال",0,100,.5], ["my3","فوق/تحت",0,100,.5], ["mw3","العرض",4,100,.5], ["mh3","الارتفاع",4,100,.5], ["mb3","قوة الطمس",4,30,1], ["me3","نعومة الحافة (بكسل)",0,30,1], ["mp3","قوة الترقيع (للترقيع الذكي فقط)",40,100,1]]],
+  ["mask4", "🫥 تمويه رقم 4", [["mx4","يمين/شمال",0,100,.5], ["my4","فوق/تحت",0,100,.5], ["mw4","العرض",4,100,.5], ["mh4","الارتفاع",4,100,.5], ["mb4","قوة الطمس",4,30,1], ["me4","نعومة الحافة (بكسل)",0,30,1], ["mp4","قوة الترقيع (للترقيع الذكي فقط)",40,100,1]]]
 ];
 const SP_DEF = {};
 SP_GROUPS.forEach(g => g[2].forEach(d => { SP_DEF[d[0]] = {min: d[2], max: d[3], step: d[4]}; }));
@@ -7269,7 +7270,7 @@ function spClean(c){
   r.mx = Math.min(100, Math.max(0, r.mx)); r.my = Math.min(100, Math.max(0, r.my));
   r.mw = Math.min(100, Math.max(4, r.mw)); r.mh = Math.min(100, Math.max(4, r.mh));
   r.mb = Math.min(30, Math.max(4, r.mb)); r.me = Math.min(30, Math.max(0, r.me));
-  ["","2","3","4"].forEach(i => { r["mn"+i] = Math.min(3, Math.max(0, Math.round(r["mn"+i]))); });
+  ["","2","3","4"].forEach(i => { r["mn"+i] = Math.min(3, Math.max(0, Math.round(r["mn"+i]))); r["mt"+i] = Math.round(r["mt"+i]) >= 1 ? 1 : 0; r["mp"+i] = Math.min(100, Math.max(40, r["mp"+i])); });
   ["2","3","4"].forEach(i => {
     r["mx"+i] = Math.min(100, Math.max(0, r["mx"+i])); r["my"+i] = Math.min(100, Math.max(0, r["my"+i]));
     r["mw"+i] = Math.min(100, Math.max(4, r["mw"+i])); r["mh"+i] = Math.min(100, Math.max(4, r["mh"+i]));
@@ -7281,7 +7282,7 @@ const spSer = s => JSON.stringify(SP_KEYS.map(k => s[k]));
 /* اسم الموقع (الدومين) من الرابط — بيتحفظ القص باسمه عشان كل موقع له أبعاده */
 function spHost(u){ try { return new URL(u, location.href).hostname.toLowerCase().replace(/^www\./, "").replace(/\./g, "_"); } catch (e) { return ""; } }
 /* التمويه بيتحفظ لكل دومين (أي رابط من نفس الموقع ياخده)، حتى لو الروابط فيديو مباشر بتتحفظ لكل رابط لوحده */
-const MK_KEYS = SP_KEYS.filter(k => /^m[kxywben]\d?$/.test(k));
+const MK_KEYS = SP_KEYS.filter(k => /^m[kxywbenpt]\d?$/.test(k));
 function mkPick(sObj){ const r = {}; MK_KEYS.forEach(k => { r[k] = sObj[k]; }); return r; }
 function mkMerge(sObj, url){
   const h = spHost(url || ""), m = (h && SETTINGS.masks && typeof SETTINGS.masks === "object") ? SETTINGS.masks[h] : null;
@@ -7368,7 +7369,7 @@ function SmartPlayer(root, o){
   if (o && o.idle) root.classList.add("spidle");
   root.innerHTML =
     '<div class="spst"><div class="spx"></div></div>' +
-    '<div class="spmk" data-m=""></div><div class="spmkf" data-m=""><b>1</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="2"></div><div class="spmkf" data-m="2"><b>2</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="3"></div><div class="spmkf" data-m="3"><b>3</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="4"></div><div class="spmkf" data-m="4"><b>4</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spov"></div><div class="splgs"></div>' +
+    '<div class="spmk" data-m=""></div><canvas class="spmkc" data-m=""></canvas><div class="spmkf" data-m=""><b>1</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="2"></div><canvas class="spmkc" data-m="2"></canvas><div class="spmkf" data-m="2"><b>2</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="3"></div><canvas class="spmkc" data-m="3"></canvas><div class="spmkf" data-m="3"><b>3</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="4"></div><canvas class="spmkc" data-m="4"></canvas><div class="spmkf" data-m="4"><b>4</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spov"></div><div class="splgs"></div>' +
     '<div class="spsel"><div class="spbox"><b class="spl1">▶ ابدأ من هنا</b><b class="spl2">انتهي هنا ◀</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i><i data-h="tm"></i><i data-h="bm"></i><i data-h="ml"></i><i data-h="mr"></i><i data-h="mv">✥</i></div></div>' +
     '<div class="sptop">' +
       '<button type="button" class="spview" aria-label="شكل الصورة">' + SP_STRETCH_ICON + '<span></span></button>' +
@@ -7379,7 +7380,7 @@ function SmartPlayer(root, o){
   const fx = root.querySelector(".spx"), sel = root.querySelector(".spsel"), box = root.querySelector(".spbox");
   const vwb = root.querySelector(".spview"), ful = root.querySelector(".spful"), msgEl = root.querySelector(".spmsg"), ov = root.querySelector(".spov"), lgHost = root.querySelector(".splgs");
   const MK_IDS = ["", "2", "3", "4"];
-  const mkEls = MK_IDS.map(id => ({id, mk: root.querySelector('.spmk[data-m="' + id + '"]'), mkf: root.querySelector('.spmkf[data-m="' + id + '"]')})); let mkEdit = false, mkSel = "";
+  const mkEls = MK_IDS.map(id => ({id, cv: root.querySelector('.spmkc[data-m="' + id + '"]'), mk: root.querySelector('.spmk[data-m="' + id + '"]'), mkf: root.querySelector('.spmkf[data-m="' + id + '"]')})); let mkEdit = false, mkSel = "";
   const MK_NAMES = ["كلام تحت", "لوجو الشاشة", "ركن", "أخرى"], MK_NUM = {"": "①", "2": "②", "3": "③", "4": "④"};
   /* v63: زرار الجودة في الشريط السفلي جنب «تكبير» (قرار تيتو 49981379) */
   const qbtn = document.createElement("button");
@@ -8333,18 +8334,20 @@ function SmartPlayer(root, o){
     }, {passive: false});
   }
   lgRender();
+  function mkEff(i){ return (S["mt" + i] && mode !== "page") ? "patch" : "blur"; }
   function applyMk(){
     const W = root.clientWidth, H = root.clientHeight;
     mkEls.forEach(m => {
       if (!m.mk) return;
       const i = m.id;
-      if (!S["mk" + i] || selecting || !W || !H){ m.mk.style.display = "none"; m.mkf.style.display = "none"; return; }
+      if (!S["mk" + i] || selecting || !W || !H){ m.mk.style.display = "none"; m.mkf.style.display = "none"; if (m.cv) m.cv.style.display = "none"; return; }
       const vr = ovRect();
       const l = vr.l + vr.w * S["mx" + i] / 100, t = vr.t + vr.h * S["my" + i] / 100, w = vr.w * S["mw" + i] / 100, h = vr.h * S["mh" + i] / 100;
-      [m.mk, m.mkf].forEach(e => { e.style.left = l + "px"; e.style.top = t + "px"; e.style.width = w + "px"; e.style.height = h + "px"; });
+      [m.mk, m.mkf, m.cv].forEach(e => { if (!e) return; e.style.left = l + "px"; e.style.top = t + "px"; e.style.width = w + "px"; e.style.height = h + "px"; });
       m.mk.style.display = "block";
+      if (m.cv){ m.cv.style.setProperty("--me", S["me" + i] + "px"); m.cv.style.opacity = String((S["mp" + i] || 92) / 100); if (mkEff(i) !== "patch") m.cv.style.display = "none"; }
       m.mk.style.setProperty("--mb", S["mb" + i] + "px"); m.mk.style.setProperty("--me", S["me" + i] + "px");
-      const bd = m.mkf.querySelector("b"); if (bd) bd.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]];
+      const bd = m.mkf.querySelector("b"); if (bd) bd.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]] + (S["mt" + i] ? " 🧩" : "");
       m.mkf.style.display = (admin && mkEdit && i === mkSel) ? "block" : "none";
     });
   }
@@ -8486,11 +8489,13 @@ function SmartPlayer(root, o){
       const mkb = tools.querySelector('[data-a="mkon"][data-m="' + i + '"]');
       if (mkb){ mkb.classList.toggle("on", !!S["mk" + i]); mkb.textContent = S["mk" + i] ? "🫥 التمويه: مفعّل ✓ (اضغط للإلغاء)" : "🫥 التمويه: متوقف (اضغط للتفعيل)"; }
       const sb = tools.querySelector('[data-a="mksel"][data-m="' + i + '"]');
-      if (sb){ sb.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]]; sb.classList.toggle("on", mkSel === i); sb.style.display = (i === "" || S["mk" + i]) ? "" : "none"; sb.style.opacity = (i === "" && !S.mk) ? ".55" : ""; }
+      if (sb){ sb.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]] + (S["mt" + i] ? " 🧩" : ""); sb.classList.toggle("on", mkSel === i); sb.style.display = (i === "" || S["mk" + i]) ? "" : "none"; sb.style.opacity = (i === "" && !S.mk) ? ".55" : ""; }
       const dt = tools.querySelector('details[data-mkd="' + i + '"]');
       if (dt && i){ const vis = !!S["mk" + i] && mkSel === i; dt.style.display = vis ? "" : "none"; if (vis) dt.open = true; }
     });
     const nb = tools.querySelector('[data-a="mkname"]'); if (nb) nb.textContent = "🏷 " + MK_NUM[mkSel] + " الاسم: " + MK_NAMES[S["mn" + mkSel]] + " (غيّر)";
+    const wn = tools.querySelector('[data-mkwarn]');
+    if (wn){ const bad = !!S["mt" + mkSel] && mode === "page"; wn.style.display = bad ? "" : "none"; wn.textContent = bad ? "⚠ الرابط ده صفحة ويب، الترقيع الذكي مش شغال عليه، شغّلت تمويه بداله." : ""; }
     tools.querySelectorAll('[data-mk1],[data-g="mask"]').forEach(e => { e.style.display = mkSel === "" ? "" : "none"; });
     const mke = tools.querySelector('[data-a="mkedit"]');
     if (mke){ mke.classList.toggle("on", mkEdit); mke.textContent = mkEdit ? "إخفاء الإطارات (شوف النتيجة)" : "إظهار الإطارات للتحريك"; }
@@ -8611,7 +8616,7 @@ function SmartPlayer(root, o){
       '<div class="spn">«الكل»: الزائر يختار شكل الصورة بنفسه. اختيار شكل معيّن: ده بس اللي يظهر للزوار على الرابط/الموقع ده وزرار الزائر بيختفي. بيتحفظ مع «حفظ للزوار».</div></details>';
     SP_GROUPS.forEach(g => {
       if (g[0] === "page" && !isP) return;
-      h += '<details' + (g[0].indexOf("mask") === 0 ? ' data-mkd="' + g[0].slice(4) + '"' : '') + '><summary>' + g[1] + '</summary>' + (g[0] === "mask" ? '<div class="spr seg" style="margin-top:6px"><button type="button" data-a="mksel" data-m="">①</button><button type="button" data-a="mksel" data-m="2">②</button><button type="button" data-a="mksel" data-m="3">③</button><button type="button" data-a="mksel" data-m="4">④</button><button type="button" class="g" data-a="mkadd">➕</button></div><div class="spr seg" style="margin-top:6px"><button type="button" data-a="mkname"></button><button type="button" data-a="mkedit"></button></div>' : '') + '<div data-g="' + g[0] + '"></div>';
+      h += '<details' + (g[0].indexOf("mask") === 0 ? ' data-mkd="' + g[0].slice(4) + '"' : '') + '><summary>' + g[1] + '</summary>' + (g[0] === "mask" ? '<div class="spr seg" style="margin-top:6px"><button type="button" data-a="mksel" data-m="">①</button><button type="button" data-a="mksel" data-m="2">②</button><button type="button" data-a="mksel" data-m="3">③</button><button type="button" data-a="mksel" data-m="4">④</button></div><div class="spr seg" style="margin-top:6px"><button type="button" class="g" data-a="mkadd" data-t="blur">➕ تمويه</button><button type="button" class="g" data-a="mkadd" data-t="patch">➕ ترقيع ذكي</button></div><div class="spr seg" style="margin-top:6px"><button type="button" data-a="mkname"></button><button type="button" data-a="mkedit"></button></div><div class="spn" data-mkwarn="1" style="display:none;margin-top:6px"></div>' : '') + '<div data-g="' + g[0] + '"></div>';
       if (g[0] === "page") h += '<div class="spn" style="margin-top:6px">لو الموقع بيحمّل الصفحة بحيث الفيديو بيطلع أعلى أو أسفل مكانه بكام بكسل (بسبب إعلان أو شريط بيتأخر)، حرّك الصفحة لفوق (+) أو لتحت (−) بدل ما تعيد التحديد. بتتحفظ مع «حفظ للزوار».</div>';
       if (g[0] === "view") h += '<div class="spr seg" style="margin-top:6px"><button type="button" data-a="fh">⇆ قلب أفقي</button><button type="button" data-a="fv">⇅ قلب رأسي</button></div>';
       if (g[0] === "mask") h += '<div class="spn" style="margin-top:6px">بيطمس الكلام المكتوب على البث (إعلان أو اسم موقع تاني) من غير ما يبوّظ الصورة. فعّله، اسحب الإطار على الكلام وكبّره بالدوائر، وبعدين «حفظ للزوار» فوق. بيتحفظ مع القص لكل موقع لوحده. اختار الرقم من فوق (① ② ③ ④) وعدّل كل تمويه لوحده، والاسم بيساعدك تفرّق بينهم (كلام تحت، لوجو الشاشة...).</div><div class="spr seg" data-mk1="1" style="margin-top:6px"><button type="button" data-a="mkon" data-m=""></button></div>';
@@ -8728,11 +8733,11 @@ function SmartPlayer(root, o){
         case "mkname": { const k = "mn" + mkSel; S[k] = ((S[k] || 0) + 1) % 4; sync(); apply(); break; }
         case "mkedit": mkEdit = !mkEdit; if (mkEdit && mkSel === "" && !S.mk) S.mk = true; sync(); apply(); break;
         case "mkadd": {
-          const i = ["2", "3", "4"].find(x => !S["mk" + x]);
-          if (!i){ say("وصلت للحد الأقصى: 4 تمويهات", "err"); break; }
-          S["mk" + i] = true; mkSel = i; mkEdit = true; sync(); apply();
+          const i = MK_IDS.find(x => !S["mk" + x]);
+          if (i === undefined){ say("وصلت للحد الأقصى: 4 تمويهات", "err"); break; }
+          S["mk" + i] = true; S["mt" + i] = b.dataset.t === "patch" ? 1 : 0; mkSel = i; mkEdit = true; sync(); apply();
           const dt = tools.querySelector('details[data-mkd="' + i + '"]'); if (dt) dt.open = true;
-          say("اتضاف تمويه رقم " + i + " — اسحبه على المكان المطلوب ثم «حفظ للزوار»", "ok"); break;
+          say("اتضاف " + (S["mt" + i] ? "ترقيع ذكي" : "تمويه") + " رقم " + (i || "1") + " — اسحبه على المكان المطلوب ثم «حفظ للزوار»", "ok"); break;
         }
         case "mkdel": { const i = b.dataset.m || ""; if (i){ S["mk" + i] = false; if (mkSel === i) mkSel = ""; sync(); apply(); } break; }
         case "lgsel": lgSelect(b.dataset.id); break;
@@ -8968,6 +8973,52 @@ function SmartPlayer(root, o){
   if (admin && preloaded) say("تم تطبيق آخر قص استخدمته — راجعه ثم اضغط «حفظ للزوار».", "ok");
 
   /* الزائر: لو القص الثابت وصل (أو اتغيّر) بعد ما المشغّل اتفتح — نطبّقه فورًا بدل ما تفضل الصفحة من أولها */
+  function drawMk(){
+    const v = fx.querySelector("video");
+    if (!v || !v.videoWidth || !v.videoHeight || v.readyState < 2){ mkEls.forEach(m => { if (m.cv) m.cv.style.display = "none"; }); return; }
+    const rr = root.getBoundingClientRect(), vr = ovRect(), b = v.getBoundingClientRect(), ar = v.videoWidth / v.videoHeight, of = getComputedStyle(v).objectFit || "contain";
+    let cw = b.width, ch = b.height;
+    if (of === "contain" || of === "scale-down"){ ch = cw / ar; if (ch > b.height){ ch = b.height; cw = ch * ar; } }
+    else if (of === "cover"){ ch = cw / ar; if (ch < b.height){ ch = b.height; cw = ch * ar; } }
+    const cl = b.left + (b.width - cw) / 2, ct = b.top + (b.height - ch) / 2, kx = v.videoWidth / cw, ky = v.videoHeight / ch;
+    mkEls.forEach(m => {
+      const i = m.id, c = m.cv; if (!c) return;
+      if (!S["mk" + i] || selecting || mkEff(i) !== "patch"){ c.style.display = "none"; return; }
+      const dl = vr.l + vr.w * S["mx" + i] / 100, dt = vr.t + vr.h * S["my" + i] / 100, dw = vr.w * S["mw" + i] / 100, dh = vr.h * S["mh" + i] / 100;
+      const W = Math.max(2, Math.round(dw)), H = Math.max(2, Math.round(dh));
+      if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
+      const sx = (rr.left + dl - cl) * kx, sy = (rr.top + dt - ct) * ky, sw = dw * kx, sh = dh * ky, tx = 6 * kx, ty = 6 * ky;
+      try {
+        const w = m.w || (m.w = {});
+        const T = (n, a, h2) => { let e = w[n]; if (!e || e.width !== a || e.height !== h2){ e = w[n] = document.createElement("canvas"); e.width = a; e.height = h2; } const x = e.getContext("2d"); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, a, h2); x.imageSmoothingQuality = "high"; return e; };
+        const colL = T("cl", 1, H), colR = T("cr", 1, H), rowT = T("rt", W, 1), rowB = T("rb", W, 1);
+        colL.getContext("2d").drawImage(v, sx - tx, sy, tx, sh, 0, 0, 1, H);
+        colR.getContext("2d").drawImage(v, sx + sw, sy, tx, sh, 0, 0, 1, H);
+        rowT.getContext("2d").drawImage(v, sx, sy - ty, sw, ty, 0, 0, W, 1);
+        rowB.getContext("2d").drawImage(v, sx, sy + sh, sw, ty, 0, 0, W, 1);
+        const fade = (src, horiz) => {
+          const t = T(horiz ? "fh" : "fv", W, H), x = t.getContext("2d");
+          x.drawImage(src, 0, 0, horiz ? 1 : W, horiz ? H : 1, 0, 0, W, H);
+          x.globalCompositeOperation = "destination-in";
+          const gd = horiz ? x.createLinearGradient(0, 0, W, 0) : x.createLinearGradient(0, 0, 0, H);
+          gd.addColorStop(0, "rgba(0,0,0,0)"); gd.addColorStop(1, "rgba(0,0,0,1)");
+          x.fillStyle = gd; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "source-over";
+          return t;
+        };
+        const tH = T("th", W, H), tV = T("tv", W, H), gH = tH.getContext("2d"), gV = tV.getContext("2d");
+        gH.drawImage(colL, 0, 0, 1, H, 0, 0, W, H); gH.drawImage(fade(colR, true), 0, 0);
+        gV.drawImage(rowT, 0, 0, W, 1, 0, 0, W, H); gV.drawImage(fade(rowB, false), 0, 0);
+        const g = c.getContext("2d");
+        g.clearRect(0, 0, W, H);
+        if ("filter" in g) g.filter = "blur(2px)";
+        g.drawImage(tH, 0, 0); g.globalAlpha = 0.5; g.drawImage(tV, 0, 0); g.globalAlpha = 1;
+        if ("filter" in g) g.filter = "none";
+        c.style.display = "block";
+      } catch (e) { c.style.display = "none"; }
+    });
+  }
+  let mkT = 0;
+  (function mkTick(t){ if (dead) return; if (t - mkT > 40){ mkT = t; if (mode !== "page" && !selecting && MK_IDS.some(i => S["mk" + i] && mkEff(i) === "patch")) drawMk(); } requestAnimationFrame(mkTick); })(0);
   SP_SET_LIST.push(() => { if (dead || admin || selecting) return; const n = mkMerge(S, curUrl); if (spSer(n) === spSer(S)) return; S = n; animate(); apply(); setTimeout(apply, 80); });
   let onSet = null;
   if (mode === "page" && HK){
