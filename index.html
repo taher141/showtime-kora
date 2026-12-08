@@ -8334,6 +8334,16 @@ function SmartPlayer(root, o){
     }, {passive: false});
   }
   lgRender();
+  var mkRefresh = null, mkSig = "";
+  function mkStatus(i){
+    if (!S["mt" + i]) return "";
+    if (mode === "page") return "page";
+    const v = fx.querySelector("video");
+    if (!v || !v.videoWidth || v.readyState < 2) return "wait";
+    const m = mkEls.find(x => x.id === i);
+    return (m && m.bad) ? "err" : "ok";
+  }
+  function mkIcon(i){ return ({ok: "✅", page: "⚠", wait: "⏳", err: "⚠"})[mkStatus(i)] || ""; }
   function mkEff(i){ return (S["mt" + i] && mode !== "page") ? "patch" : "blur"; }
   function applyMk(){
     const W = root.clientWidth, H = root.clientHeight;
@@ -8347,7 +8357,7 @@ function SmartPlayer(root, o){
       m.mk.style.display = "block";
       if (m.cv){ m.cv.style.setProperty("--me", S["me" + i] + "px"); m.cv.style.opacity = String((S["mp" + i] || 92) / 100); if (mkEff(i) !== "patch") m.cv.style.display = "none"; }
       m.mk.style.setProperty("--mb", S["mb" + i] + "px"); m.mk.style.setProperty("--me", S["me" + i] + "px");
-      const bd = m.mkf.querySelector("b"); if (bd) bd.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]] + (S["mt" + i] ? " 🧩" : "");
+      const bd = m.mkf.querySelector("b"); if (bd) bd.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]] + (S["mt" + i] ? " 🧩" + mkIcon(i) : "");
       m.mkf.style.display = (admin && mkEdit && i === mkSel) ? "block" : "none";
     });
   }
@@ -8472,6 +8482,7 @@ function SmartPlayer(root, o){
     st.textContent = t; st.className = "spn " + c;
   }
   function sync(){
+    mkRefresh = sync;
     if (!tools) return;
     SP_GROUPS.forEach(g => g[2].forEach(d => {
       const k = d[0], r = tools.querySelector('input[data-k="' + k + '"]'); if (!r) return;
@@ -8489,13 +8500,17 @@ function SmartPlayer(root, o){
       const mkb = tools.querySelector('[data-a="mkon"][data-m="' + i + '"]');
       if (mkb){ mkb.classList.toggle("on", !!S["mk" + i]); mkb.textContent = S["mk" + i] ? "🫥 التمويه: مفعّل ✓ (اضغط للإلغاء)" : "🫥 التمويه: متوقف (اضغط للتفعيل)"; }
       const sb = tools.querySelector('[data-a="mksel"][data-m="' + i + '"]');
-      if (sb){ sb.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]] + (S["mt" + i] ? " 🧩" : ""); sb.classList.toggle("on", mkSel === i); sb.style.display = (i === "" || S["mk" + i]) ? "" : "none"; sb.style.opacity = (i === "" && !S.mk) ? ".55" : ""; }
+      if (sb){ sb.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]] + (S["mt" + i] ? " 🧩" + mkIcon(i) : ""); sb.classList.toggle("on", mkSel === i); sb.style.display = (i === "" || S["mk" + i]) ? "" : "none"; sb.style.opacity = (i === "" && !S.mk) ? ".55" : ""; }
       const dt = tools.querySelector('details[data-mkd="' + i + '"]');
       if (dt && i){ const vis = !!S["mk" + i] && mkSel === i; dt.style.display = vis ? "" : "none"; if (vis) dt.open = true; }
     });
     const nb = tools.querySelector('[data-a="mkname"]'); if (nb) nb.textContent = "🏷 " + MK_NUM[mkSel] + " الاسم: " + MK_NAMES[S["mn" + mkSel]] + " (غيّر)";
     const wn = tools.querySelector('[data-mkwarn]');
-    if (wn){ const bad = !!S["mt" + mkSel] && mode === "page"; wn.style.display = bad ? "" : "none"; wn.textContent = bad ? "⚠ الرابط ده صفحة ويب، الترقيع الذكي مش شغال عليه، شغّلت تمويه بداله." : ""; }
+    if (wn){
+      const st = S["mk" + mkSel] ? mkStatus(mkSel) : "";
+      const msg = {ok: "✅ الترقيع الذكي شغال على الرابط ده", page: "⚠ الرابط ده صفحة ويب، الترقيع الذكي مش شغال عليه، شغّلت تمويه بداله.", wait: "⏳ استنى الفيديو يشتغل عشان أتأكد إن الترقيع شغال.", err: "⚠ الترقيع فشل على الرابط ده، شغّلت تمويه بداله."};
+      wn.style.display = st ? "" : "none"; wn.textContent = st ? msg[st] : ""; wn.style.color = st === "ok" ? "#22c55e" : "#f59e0b";
+    }
     tools.querySelectorAll('[data-mk1],[data-g="mask"]').forEach(e => { e.style.display = mkSel === "" ? "" : "none"; });
     const mke = tools.querySelector('[data-a="mkedit"]');
     if (mke){ mke.classList.toggle("on", mkEdit); mke.textContent = mkEdit ? "إخفاء الإطارات (شوف النتيجة)" : "إظهار الإطارات للتحريك"; }
@@ -9013,12 +9028,12 @@ function SmartPlayer(root, o){
         if ("filter" in g) g.filter = "blur(2px)";
         g.drawImage(tH, 0, 0); g.globalAlpha = 0.5; g.drawImage(tV, 0, 0); g.globalAlpha = 1;
         if ("filter" in g) g.filter = "none";
-        c.style.display = "block";
-      } catch (e) { c.style.display = "none"; }
+        c.style.display = "block"; m.bad = false;
+      } catch (e) { c.style.display = "none"; m.bad = true; }
     });
   }
   let mkT = 0;
-  (function mkTick(t){ if (dead) return; if (t - mkT > 40){ mkT = t; if (mode !== "page" && !selecting && MK_IDS.some(i => S["mk" + i] && mkEff(i) === "patch")) drawMk(); } requestAnimationFrame(mkTick); })(0);
+  (function mkTick(t){ if (dead) return; if (t - mkT > 40){ mkT = t; if (mode !== "page" && !selecting && MK_IDS.some(i => S["mk" + i] && mkEff(i) === "patch")) drawMk(); const sig = MK_IDS.map(i => S["mk" + i] ? mkStatus(i) : "").join(","); if (sig !== mkSig){ mkSig = sig; applyMk(); if (mkRefresh) mkRefresh(); } } requestAnimationFrame(mkTick); })(0);
   SP_SET_LIST.push(() => { if (dead || admin || selecting) return; const n = mkMerge(S, curUrl); if (spSer(n) === spSer(S)) return; S = n; animate(); apply(); setTimeout(apply, 80); });
   let onSet = null;
   if (mode === "page" && HK){
