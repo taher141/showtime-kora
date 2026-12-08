@@ -25,7 +25,7 @@
 <meta property="og:title" content="شوتايم كورة | مباريات اليوم وبث مباشر"><meta property="og:description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل."><meta property="og:url" content="https://showtimekora.top/">
 <meta property="og:image" content="https://showtimekora.top/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://showtimekora.top/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="شوتايم كورة"><meta name="twitter:description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل.">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://showtimekora.top/#website","name":"شوتايم كورة","url":"https://showtimekora.top/","inLanguage":"ar"},{"@type":"ItemList","name":"الدوريات والبطولات في شوتايم كورة","numberOfItems":11,"itemListElement":[{"@type":"ListItem","position":1,"name":"دوري أبطال أوروبا"},{"@type":"ListItem","position":2,"name":"الدوري الإنجليزي"},{"@type":"ListItem","position":3,"name":"الدوري الإسباني"},{"@type":"ListItem","position":4,"name":"الدوري الإيطالي"},{"@type":"ListItem","position":5,"name":"الدوري الألماني"},{"@type":"ListItem","position":6,"name":"الدوري الفرنسي"},{"@type":"ListItem","position":7,"name":"الدوري التركي"},{"@type":"ListItem","position":8,"name":"الدوري المصري"},{"@type":"ListItem","position":9,"name":"الدوري السعودي"},{"@type":"ListItem","position":10,"name":"الدوري الأوروبي"},{"@type":"ListItem","position":11,"name":"دوري المؤتمرات الأوروبي"}]}]}</script>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.7/hls.min.js"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.7/hls.min.js"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--wt:#fff;--bg:#040c18;--card:#05152c;--card2:#06254b;--team:#0b8bfb;--onteam:#fff;--text:#eaf1fb;--muted:#8fa6c4;--bd:#123f78;--bd2:#0b2a52;--in:#050f20;--live:#d41c44;--acc:#0b8bfb;--accd:#0a6fd0;--ctx:#0a2447;--g:#0b8bfb;--amb:#f59e0b}
 :root[data-color=black]{--wt:#fff;--bg:#000;--card:#0b0b10;--card2:#14141c;--team:#22d3ee;--onteam:#001418;--text:#f2f2f7;--muted:#9a9ab0;--bd:#26263a;--bd2:#14141f;--in:#07070b;--acc:#a78bfa;--accd:#7c3aed;--g:#34d399;--amb:#fbbf24;--ctx:#14141c}
@@ -1259,7 +1259,7 @@ body.sp-lock{overflow:hidden}
 #bc{padding:14px 12px 12px}
 .bch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 #bcName{margin:0;font-size:18px;font-weight:800;color:var(--text);line-height:1.25}
-#bcCap{display:block;flex:1 0 100%;font-size:17px;font-weight:600;color:var(--mut);margin:-2px 0 0;line-height:1.45}
+#bcCap{display:block;flex:1 0 100%;font-size:17px;font-weight:600;color:var(--muted);margin:-2px 0 0;line-height:1.45}
 #bcCap.hide{display:none!important}
 .bclive{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--team);white-space:nowrap}
 .bclive i{display:block;width:10px;height:10px;border-radius:50%;background:var(--team);box-shadow:0 0 0 4px color-mix(in srgb,var(--team) 22%,transparent);animation:bcpulse 1.6s ease-in-out infinite}
@@ -2383,6 +2383,18 @@ body:has(#home.hide) #bigB{display:none!important}
 #bcgChip i{width:6px;height:6px;border-radius:50%;background:#6fc690;box-shadow:0 0 8px 2px rgba(111,198,144,.7)}
 .bcempty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:120px;color:var(--muted);font-size:13px;font-weight:700}
 #bcMode button.on{background:var(--team)!important;border-color:var(--team)!important;color:#fff!important}
+</style>
+<style>
+/* ===== caption type + unified chips (phone) ===== */
+@media(max-width:1023px){
+  #bcCap{font-family:'Tajawal',Tahoma,"Segoe UI",Arial,sans-serif;font-size:17px;font-weight:400;line-height:1.85;letter-spacing:0;word-spacing:.03em;max-width:356px;margin:0}
+  #bc>.bch .bclive,#bc>.bch .bcgc{display:inline-flex;align-items:center;gap:6px;font-family:'Tajawal',Tahoma,"Segoe UI",Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0;line-height:1.6;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  #bc>.bch .bclive{color:var(--team);background:rgba(11,139,251,.12);border:1px solid rgba(11,139,251,.32)}
+  #bc>.bch .bcgc{color:#6fc690;background:rgba(111,198,144,.12);border:1px solid rgba(111,198,144,.45)}
+  #bc>.bch .bclive i,#bc>.bch .bcgc i{width:5px;height:5px;border-radius:50%}
+  #bc>.bch .bclive i{box-shadow:0 0 0 3px rgba(11,139,251,.18)}
+  #bc>.bch .bcgc i{box-shadow:0 0 0 3px rgba(111,198,144,.18)}
+}
 </style>
 </head>
 <body>
@@ -4757,7 +4769,7 @@ function bcrSetName(txt){
     if (!txt){ if (cap) cap.classList.add("hide"); el.classList.add("hide"); return; }
     el.classList.remove("hide");
     if (!cap) return;
-    cap.textContent = "الشاشة بتتحول تلقائي بين كل الماتشات المباشرة وعند تسجيل هدف بتحوله عليه فورا";
+    cap.textContent = "الشاشة بتلف لوحدها على كل الماتشات المباشرة، وأول ما يتسجل هدف بتحولك على الهدف في الحال.";
     const mode = bcrMode();
     cap.classList.toggle("hide", !(mode === "auto" || mode === "slg"));
   } catch (e) {}
