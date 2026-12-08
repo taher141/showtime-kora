@@ -1155,12 +1155,7 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov{position:absolute;left:0;top:0;z-index:4;display:none;max-width:92%;padding:.15em .6em;border-radius:.4em;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85);word-break:break-word}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmk{position:absolute;left:0;top:0;z-index:3;display:none;pointer-events:none;-webkit-backdrop-filter:blur(var(--mb,14px)) saturate(1.05);backdrop-filter:blur(var(--mb,14px)) saturate(1.05);-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);mask-composite:intersect}
-:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkc{position:absolute;left:0;top:0;z-index:3;display:none;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent),linear-gradient(to bottom,transparent,#000 var(--me,6px),#000 calc(100% - var(--me,6px)),transparent);mask-composite:intersect}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf{position:absolute;left:0;top:0;z-index:6;display:none;border:2px dashed #fff;box-shadow:0 0 0 1px #000;cursor:move;touch-action:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmks{position:absolute;left:0;top:0;z-index:6;display:none;border:2px dashed #f59e0b;box-shadow:0 0 0 1px #000;cursor:move;touch-action:none;background:rgba(245,158,11,.12)}
-:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmks b{position:absolute;left:4px;top:2px;font:800 12px/1 sans-serif;color:#000;background:#f59e0b;border-radius:6px;padding:2px 6px;pointer-events:none}
-:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmks i{position:absolute;width:22px;height:22px;background:#f59e0b;border:2px solid #fff;border-radius:50%}
-:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmks i[data-h="tl"]{left:-6px;top:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmks i[data-h="tr"]{right:-6px;top:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmks i[data-h="bl"]{left:-6px;bottom:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmks i[data-h="br"]{right:-6px;bottom:-6px}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf b{position:absolute;left:4px;top:2px;font:800 12px/1 sans-serif;color:#fff;background:#14b8a6;border-radius:6px;padding:2px 6px;pointer-events:none}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i{position:absolute;width:22px;height:22px;background:#14b8a6;border:2px solid #fff;border-radius:50%}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="tl"]{left:-6px;top:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="tr"]{right:-6px;top:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="bl"]{left:-6px;bottom:-6px}:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spmkf i[data-h="br"]{right:-6px;bottom:-6px}
@@ -7120,7 +7115,7 @@ const isAdmin = () => fbOn ? !!fbUser : adminSeen;
 const adminUi = () => isAdmin() && !$("#admin").classList.contains("hide");
 
 const SP_VW = 1280;
-const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vm:"all", vh:720, sb:false, mk:false, mx:27, my:72, mw:46, mh:16, mb:16, me:6, mt:false, mo:27, mq:45, mu:46, mv:16, mk2:false, mx2:5, my2:5, mw2:25, mh2:14, mb2:16, me2:6, mt2:false, mo2:27, mq2:45, mu2:46, mv2:16, mk3:false, mx3:70, my3:5, mw3:25, mh3:14, mb3:16, me3:6, mt3:false, mo3:27, mq3:45, mu3:46, mv3:16, mk4:false, mx4:70, my4:80, mw4:25, mh4:14, mb4:16, me4:6, mt4:false, mo4:27, mq4:45, mu4:46, mv4:16};
+const SP_BASE = {L:0, T:0, R:0, B:0, po:0, x:0, y:0, z:1, br:100, ct:100, sa:100, fh:false, fv:false, fit:"stretch", fs:"stretch", vm:"all", vh:720, sb:false, mk:false, mx:27, my:72, mw:46, mh:16, mb:16, me:6, mn:0, mk2:false, mx2:5, my2:5, mw2:25, mh2:14, mb2:16, me2:6, mn2:1, mk3:false, mx3:70, my3:5, mw3:25, mh3:14, mb3:16, me3:6, mn3:2, mk4:false, mx4:70, my4:80, mw4:25, mh4:14, mb4:16, me4:6, mn4:3};
 const SP_AUTO = 0.20;   /* تلقائي: يملّى الشاشة لو اللي هيتقص ≤ 20%، وإلا يعرضه كامل */
 const SP_KEYS = Object.keys(SP_BASE);
 const SP_GROUPS = [
@@ -7128,10 +7123,10 @@ const SP_GROUPS = [
   ["crop", "✂️ قص الحواف بالشرائح", [["T","من أعلى",0,90,.5], ["B","من أسفل",0,90,.5], ["L","من اليسار",0,90,.5], ["R","من اليمين",0,90,.5]]],
   ["page", "📜 إزاحة بداية الصفحة", [["po","إزاحة (بكسل)",-600,1500,5]]],
   ["color", "🎨 الألوان", [["br","السطوع",40,160,1], ["ct","التباين",40,160,1], ["sa","التشبع",0,200,1]]],
-  ["mask", "🫥 تمويه / مرايا الكلام على البث", [["mx","يمين/شمال",0,100,.5], ["my","فوق/تحت",0,100,.5], ["mw","العرض",4,100,.5], ["mh","الارتفاع",4,100,.5], ["mb","قوة الطمس",4,30,1], ["me","نعومة الحافة (بكسل)",0,30,1], ["mo","✂ مكان القص يمين/شمال",0,100,.5], ["mq","✂ مكان القص فوق/تحت",0,100,.5], ["mu","✂ عرض القص",4,100,.5], ["mv","✂ ارتفاع القص",4,100,.5]]],
-  ["mask2", "🫥 تمويه / مرايا رقم 2", [["mx2","يمين/شمال",0,100,.5], ["my2","فوق/تحت",0,100,.5], ["mw2","العرض",4,100,.5], ["mh2","الارتفاع",4,100,.5], ["mb2","قوة الطمس",4,30,1], ["me2","نعومة الحافة (بكسل)",0,30,1], ["mo2","✂ مكان القص يمين/شمال",0,100,.5], ["mq2","✂ مكان القص فوق/تحت",0,100,.5], ["mu2","✂ عرض القص",4,100,.5], ["mv2","✂ ارتفاع القص",4,100,.5]]],
-  ["mask3", "🫥 تمويه / مرايا رقم 3", [["mx3","يمين/شمال",0,100,.5], ["my3","فوق/تحت",0,100,.5], ["mw3","العرض",4,100,.5], ["mh3","الارتفاع",4,100,.5], ["mb3","قوة الطمس",4,30,1], ["me3","نعومة الحافة (بكسل)",0,30,1], ["mo3","✂ مكان القص يمين/شمال",0,100,.5], ["mq3","✂ مكان القص فوق/تحت",0,100,.5], ["mu3","✂ عرض القص",4,100,.5], ["mv3","✂ ارتفاع القص",4,100,.5]]],
-  ["mask4", "🫥 تمويه / مرايا رقم 4", [["mx4","يمين/شمال",0,100,.5], ["my4","فوق/تحت",0,100,.5], ["mw4","العرض",4,100,.5], ["mh4","الارتفاع",4,100,.5], ["mb4","قوة الطمس",4,30,1], ["me4","نعومة الحافة (بكسل)",0,30,1], ["mo4","✂ مكان القص يمين/شمال",0,100,.5], ["mq4","✂ مكان القص فوق/تحت",0,100,.5], ["mu4","✂ عرض القص",4,100,.5], ["mv4","✂ ارتفاع القص",4,100,.5]]]
+  ["mask", "🫥 تمويه الكلام على البث", [["mx","يمين/شمال",0,100,.5], ["my","فوق/تحت",0,100,.5], ["mw","العرض",4,100,.5], ["mh","الارتفاع",4,100,.5], ["mb","قوة الطمس",4,30,1], ["me","نعومة الحافة (بكسل)",0,30,1]]],
+  ["mask2", "🫥 تمويه رقم 2", [["mx2","يمين/شمال",0,100,.5], ["my2","فوق/تحت",0,100,.5], ["mw2","العرض",4,100,.5], ["mh2","الارتفاع",4,100,.5], ["mb2","قوة الطمس",4,30,1], ["me2","نعومة الحافة (بكسل)",0,30,1]]],
+  ["mask3", "🫥 تمويه رقم 3", [["mx3","يمين/شمال",0,100,.5], ["my3","فوق/تحت",0,100,.5], ["mw3","العرض",4,100,.5], ["mh3","الارتفاع",4,100,.5], ["mb3","قوة الطمس",4,30,1], ["me3","نعومة الحافة (بكسل)",0,30,1]]],
+  ["mask4", "🫥 تمويه رقم 4", [["mx4","يمين/شمال",0,100,.5], ["my4","فوق/تحت",0,100,.5], ["mw4","العرض",4,100,.5], ["mh4","الارتفاع",4,100,.5], ["mb4","قوة الطمس",4,30,1], ["me4","نعومة الحافة (بكسل)",0,30,1]]]
 ];
 const SP_DEF = {};
 SP_GROUPS.forEach(g => g[2].forEach(d => { SP_DEF[d[0]] = {min: d[2], max: d[3], step: d[4]}; }));
@@ -7274,7 +7269,7 @@ function spClean(c){
   r.mx = Math.min(100, Math.max(0, r.mx)); r.my = Math.min(100, Math.max(0, r.my));
   r.mw = Math.min(100, Math.max(4, r.mw)); r.mh = Math.min(100, Math.max(4, r.mh));
   r.mb = Math.min(30, Math.max(4, r.mb)); r.me = Math.min(30, Math.max(0, r.me));
-  ["","2","3","4"].forEach(i => { r["mo"+i] = Math.min(100, Math.max(0, r["mo"+i])); r["mq"+i] = Math.min(100, Math.max(0, r["mq"+i])); r["mu"+i] = Math.min(100, Math.max(4, r["mu"+i])); r["mv"+i] = Math.min(100, Math.max(4, r["mv"+i])); });
+  ["","2","3","4"].forEach(i => { r["mn"+i] = Math.min(3, Math.max(0, Math.round(r["mn"+i]))); });
   ["2","3","4"].forEach(i => {
     r["mx"+i] = Math.min(100, Math.max(0, r["mx"+i])); r["my"+i] = Math.min(100, Math.max(0, r["my"+i]));
     r["mw"+i] = Math.min(100, Math.max(4, r["mw"+i])); r["mh"+i] = Math.min(100, Math.max(4, r["mh"+i]));
@@ -7286,7 +7281,7 @@ const spSer = s => JSON.stringify(SP_KEYS.map(k => s[k]));
 /* اسم الموقع (الدومين) من الرابط — بيتحفظ القص باسمه عشان كل موقع له أبعاده */
 function spHost(u){ try { return new URL(u, location.href).hostname.toLowerCase().replace(/^www\./, "").replace(/\./g, "_"); } catch (e) { return ""; } }
 /* التمويه بيتحفظ لكل دومين (أي رابط من نفس الموقع ياخده)، حتى لو الروابط فيديو مباشر بتتحفظ لكل رابط لوحده */
-const MK_KEYS = SP_KEYS.filter(k => /^m[kxywbetoquv]\d?$/.test(k));
+const MK_KEYS = SP_KEYS.filter(k => /^m[kxywben]\d?$/.test(k));
 function mkPick(sObj){ const r = {}; MK_KEYS.forEach(k => { r[k] = sObj[k]; }); return r; }
 function mkMerge(sObj, url){
   const h = spHost(url || ""), m = (h && SETTINGS.masks && typeof SETTINGS.masks === "object") ? SETTINGS.masks[h] : null;
@@ -7373,7 +7368,7 @@ function SmartPlayer(root, o){
   if (o && o.idle) root.classList.add("spidle");
   root.innerHTML =
     '<div class="spst"><div class="spx"></div></div>' +
-    '<div class="spmk" data-m=""></div><canvas class="spmkc" data-m=""></canvas><div class="spmkf" data-m=""><b>1</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmks" data-m=""><b>✂ 1</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="2"></div><canvas class="spmkc" data-m="2"></canvas><div class="spmkf" data-m="2"><b>2</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmks" data-m="2"><b>✂ 2</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="3"></div><canvas class="spmkc" data-m="3"></canvas><div class="spmkf" data-m="3"><b>3</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmks" data-m="3"><b>✂ 3</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="4"></div><canvas class="spmkc" data-m="4"></canvas><div class="spmkf" data-m="4"><b>4</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmks" data-m="4"><b>✂ 4</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spov"></div><div class="splgs"></div>' +
+    '<div class="spmk" data-m=""></div><div class="spmkf" data-m=""><b>1</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="2"></div><div class="spmkf" data-m="2"><b>2</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="3"></div><div class="spmkf" data-m="3"><b>3</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spmk" data-m="4"></div><div class="spmkf" data-m="4"><b>4</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div><div class="spov"></div><div class="splgs"></div>' +
     '<div class="spsel"><div class="spbox"><b class="spl1">▶ ابدأ من هنا</b><b class="spl2">انتهي هنا ◀</b><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i><i data-h="tm"></i><i data-h="bm"></i><i data-h="ml"></i><i data-h="mr"></i><i data-h="mv">✥</i></div></div>' +
     '<div class="sptop">' +
       '<button type="button" class="spview" aria-label="شكل الصورة">' + SP_STRETCH_ICON + '<span></span></button>' +
@@ -7384,7 +7379,8 @@ function SmartPlayer(root, o){
   const fx = root.querySelector(".spx"), sel = root.querySelector(".spsel"), box = root.querySelector(".spbox");
   const vwb = root.querySelector(".spview"), ful = root.querySelector(".spful"), msgEl = root.querySelector(".spmsg"), ov = root.querySelector(".spov"), lgHost = root.querySelector(".splgs");
   const MK_IDS = ["", "2", "3", "4"];
-  const mkEls = MK_IDS.map(id => ({id, sf: root.querySelector('.spmks[data-m="' + id + '"]'), cv: root.querySelector('.spmkc[data-m="' + id + '"]'), mk: root.querySelector('.spmk[data-m="' + id + '"]'), mkf: root.querySelector('.spmkf[data-m="' + id + '"]')})); let mkEdit = false;
+  const mkEls = MK_IDS.map(id => ({id, mk: root.querySelector('.spmk[data-m="' + id + '"]'), mkf: root.querySelector('.spmkf[data-m="' + id + '"]')})); let mkEdit = false, mkSel = "";
+  const MK_NAMES = ["كلام تحت", "لوجو الشاشة", "ركن", "أخرى"], MK_NUM = {"": "①", "2": "②", "3": "③", "4": "④"};
   /* v63: زرار الجودة في الشريط السفلي جنب «تكبير» (قرار تيتو 49981379) */
   const qbtn = document.createElement("button");
   qbtn.type = "button"; qbtn.className = "spq2"; qbtn.title = "الجودة"; qbtn.setAttribute("aria-label", "الجودة");
@@ -8342,20 +8338,14 @@ function SmartPlayer(root, o){
     mkEls.forEach(m => {
       if (!m.mk) return;
       const i = m.id;
-      if (!S["mk" + i] || selecting || !W || !H){ m.mk.style.display = "none"; m.mkf.style.display = "none"; if (m.cv) m.cv.style.display = "none"; if (m.sf) m.sf.style.display = "none"; return; }
+      if (!S["mk" + i] || selecting || !W || !H){ m.mk.style.display = "none"; m.mkf.style.display = "none"; return; }
       const vr = ovRect();
       const l = vr.l + vr.w * S["mx" + i] / 100, t = vr.t + vr.h * S["my" + i] / 100, w = vr.w * S["mw" + i] / 100, h = vr.h * S["mh" + i] / 100;
-      [m.mk, m.mkf, m.cv].forEach(e => { if (!e) return; e.style.left = l + "px"; e.style.top = t + "px"; e.style.width = w + "px"; e.style.height = h + "px"; });
-      const mir = !!S["mt" + i] && mode !== "page";
-      m.mk.style.display = mir ? "none" : "block";
-      if (m.cv){ m.cv.style.setProperty("--me", S["me" + i] + "px"); if (!mir) m.cv.style.display = "none"; }
+      [m.mk, m.mkf].forEach(e => { e.style.left = l + "px"; e.style.top = t + "px"; e.style.width = w + "px"; e.style.height = h + "px"; });
+      m.mk.style.display = "block";
       m.mk.style.setProperty("--mb", S["mb" + i] + "px"); m.mk.style.setProperty("--me", S["me" + i] + "px");
-      m.mkf.style.display = (admin && mkEdit) ? "block" : "none";
-      if (m.sf){
-        m.sf.style.display = (admin && mkEdit && mir) ? "block" : "none";
-        m.sf.style.left = (vr.l + vr.w * S["mo" + i] / 100) + "px"; m.sf.style.top = (vr.t + vr.h * S["mq" + i] / 100) + "px";
-        m.sf.style.width = (vr.w * S["mu" + i] / 100) + "px"; m.sf.style.height = (vr.h * S["mv" + i] / 100) + "px";
-      }
+      const bd = m.mkf.querySelector("b"); if (bd) bd.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]];
+      m.mkf.style.display = (admin && mkEdit && i === mkSel) ? "block" : "none";
     });
   }
   function applyOv(){
@@ -8464,37 +8454,6 @@ function SmartPlayer(root, o){
       const mkEnd = () => { md = null; };
       mkf.addEventListener("pointerup", mkEnd); mkf.addEventListener("pointercancel", mkEnd);
     });
-    /* سحب وتكبير إطار القص (المرايا) */
-    mkEls.forEach(m => {
-      if (!m.sf) return;
-      const i = m.id, mkf = m.sf; let md = null;
-      const K = k => ({mx:"mo", my:"mq", mw:"mu", mh:"mv"}[k]) + i;
-      mkf.addEventListener("pointerdown", e => {
-        if (!root.clientWidth) return;
-        try { mkf.setPointerCapture(e.pointerId); } catch (_) {}
-        md = {h: (e.target.dataset && e.target.dataset.h) || "mv", x: e.clientX, y: e.clientY, s: {mx: S[K("mx")], my: S[K("my")], mw: S[K("mw")], mh: S[K("mh")]}};
-        e.preventDefault(); e.stopPropagation();
-      });
-      mkf.addEventListener("pointermove", e => {
-        if (!md) return;
-        const vr = ovRect(), dx = (e.clientX - md.x) / vr.w * 100, dy = (e.clientY - md.y) / vr.h * 100, o2 = md.s, mn = 4;
-        let l = o2.mx, t = o2.my, w = o2.mw, h = o2.mh;
-        if (md.h === "mv"){ l = o2.mx + dx; t = o2.my + dy; }
-        else {
-          if (md.h[1] === "l"){ l = o2.mx + dx; w = o2.mw - dx; } else w = o2.mw + dx;
-          if (md.h[0] === "t"){ t = o2.my + dy; h = o2.mh - dy; } else h = o2.mh + dy;
-        }
-        if (w < mn){ if (md.h[1] === "l") l = o2.mx + o2.mw - mn; w = mn; }
-        if (h < mn){ if (md.h[0] === "t") t = o2.my + o2.mh - mn; h = mn; }
-        w = Math.min(100, w); h = Math.min(100, h);
-        l = Math.max(0, Math.min(100 - w, l)); t = Math.max(0, Math.min(100 - h, t));
-        const q = v => Math.round(v * 10) / 10;
-        S[K("mx")] = q(l); S[K("my")] = q(t); S[K("mw")] = q(w); S[K("mh")] = q(h);
-        applyMk(); sync();
-      });
-      const mkEnd = () => { md = null; };
-      mkf.addEventListener("pointerup", mkEnd); mkf.addEventListener("pointercancel", mkEnd);
-    });
   }
 
   /* ---------- أدوات الأدمن ---------- */
@@ -8526,10 +8485,13 @@ function SmartPlayer(root, o){
     MK_IDS.forEach(i => {
       const mkb = tools.querySelector('[data-a="mkon"][data-m="' + i + '"]');
       if (mkb){ mkb.classList.toggle("on", !!S["mk" + i]); mkb.textContent = S["mk" + i] ? "🫥 التمويه: مفعّل ✓ (اضغط للإلغاء)" : "🫥 التمويه: متوقف (اضغط للتفعيل)"; }
-      const tb = tools.querySelector('[data-a="mktype"][data-m="' + i + '"]');
-      if (tb){ tb.classList.toggle("on", !!S["mt" + i]); tb.textContent = mode === "page" ? "🪞 المرايا مش متاحة في صفحات الويب (شغال تمويه)" : (S["mt" + i] ? "🪞 الوضع: مرايا — اسحب الإطار البرتقالي ✂ على الجزء اللي تقصه" : "🌫 الوضع: تمويه (اضغط للمرايا)"); }
-      const dt = tools.querySelector('details[data-mkd="' + i + '"]'); if (dt && i) dt.style.display = S["mk" + i] ? "" : "none";
+      const sb = tools.querySelector('[data-a="mksel"][data-m="' + i + '"]');
+      if (sb){ sb.textContent = MK_NUM[i] + " " + MK_NAMES[S["mn" + i]]; sb.classList.toggle("on", mkSel === i); sb.style.display = (i === "" || S["mk" + i]) ? "" : "none"; sb.style.opacity = (i === "" && !S.mk) ? ".55" : ""; }
+      const dt = tools.querySelector('details[data-mkd="' + i + '"]');
+      if (dt && i){ const vis = !!S["mk" + i] && mkSel === i; dt.style.display = vis ? "" : "none"; if (vis) dt.open = true; }
     });
+    const nb = tools.querySelector('[data-a="mkname"]'); if (nb) nb.textContent = "🏷 " + MK_NUM[mkSel] + " الاسم: " + MK_NAMES[S["mn" + mkSel]] + " (غيّر)";
+    tools.querySelectorAll('[data-mk1],[data-g="mask"]').forEach(e => { e.style.display = mkSel === "" ? "" : "none"; });
     const mke = tools.querySelector('[data-a="mkedit"]');
     if (mke){ mke.classList.toggle("on", mkEdit); mke.textContent = mkEdit ? "إخفاء الإطارات (شوف النتيجة)" : "إظهار الإطارات للتحريك"; }
     const vh = tools.querySelector('[data-a="vh"]'); if (vh) vh.value = String(S.vh);
@@ -8649,11 +8611,11 @@ function SmartPlayer(root, o){
       '<div class="spn">«الكل»: الزائر يختار شكل الصورة بنفسه. اختيار شكل معيّن: ده بس اللي يظهر للزوار على الرابط/الموقع ده وزرار الزائر بيختفي. بيتحفظ مع «حفظ للزوار».</div></details>';
     SP_GROUPS.forEach(g => {
       if (g[0] === "page" && !isP) return;
-      h += '<details' + (g[0].indexOf("mask") === 0 ? ' data-mkd="' + g[0].slice(4) + '"' : '') + '><summary>' + g[1] + '</summary><div data-g="' + g[0] + '"></div>';
+      h += '<details' + (g[0].indexOf("mask") === 0 ? ' data-mkd="' + g[0].slice(4) + '"' : '') + '><summary>' + g[1] + '</summary>' + (g[0] === "mask" ? '<div class="spr seg" style="margin-top:6px"><button type="button" data-a="mksel" data-m="">①</button><button type="button" data-a="mksel" data-m="2">②</button><button type="button" data-a="mksel" data-m="3">③</button><button type="button" data-a="mksel" data-m="4">④</button><button type="button" class="g" data-a="mkadd">➕</button></div><div class="spr seg" style="margin-top:6px"><button type="button" data-a="mkname"></button><button type="button" data-a="mkedit"></button></div>' : '') + '<div data-g="' + g[0] + '"></div>';
       if (g[0] === "page") h += '<div class="spn" style="margin-top:6px">لو الموقع بيحمّل الصفحة بحيث الفيديو بيطلع أعلى أو أسفل مكانه بكام بكسل (بسبب إعلان أو شريط بيتأخر)، حرّك الصفحة لفوق (+) أو لتحت (−) بدل ما تعيد التحديد. بتتحفظ مع «حفظ للزوار».</div>';
       if (g[0] === "view") h += '<div class="spr seg" style="margin-top:6px"><button type="button" data-a="fh">⇆ قلب أفقي</button><button type="button" data-a="fv">⇅ قلب رأسي</button></div>';
-      if (g[0] === "mask") h += '<div class="spn" style="margin-top:6px">بيطمس الكلام المكتوب على البث (إعلان أو اسم موقع تاني) من غير ما يبوّظ الصورة. فعّله، اسحب الإطار على الكلام وكبّره بالدوائر، وبعدين «حفظ للزوار» فوق. بيتحفظ مع القص لكل موقع لوحده. تقدر تضيف لحد 4 (تمويه أو مرايا، بأي ترتيب)، ولكل واحد وضعه.</div><div class="spr seg" style="margin-top:6px"><button type="button" data-a="mkon" data-m=""></button><button type="button" data-a="mkedit"></button></div><div class="spr seg" style="margin-top:6px"><button type="button" data-a="mktype" data-m=""></button></div><div class="spr seg" style="margin-top:6px"><button type="button" class="g" data-a="mkadd" data-t="blur">➕ إضافة تمويه</button><button type="button" class="g" data-a="mkadd" data-t="mir">➕ إضافة مرايا</button></div>';
-      else if (g[0].indexOf("mask") === 0) h += '<div class="spr seg" style="margin-top:6px"><button type="button" data-a="mktype" data-m="' + g[0].slice(4) + '"></button><button type="button" class="d" data-a="mkdel" data-m="' + g[0].slice(4) + '">🗑 حذف هذا التمويه</button></div>';
+      if (g[0] === "mask") h += '<div class="spn" style="margin-top:6px">بيطمس الكلام المكتوب على البث (إعلان أو اسم موقع تاني) من غير ما يبوّظ الصورة. فعّله، اسحب الإطار على الكلام وكبّره بالدوائر، وبعدين «حفظ للزوار» فوق. بيتحفظ مع القص لكل موقع لوحده. اختار الرقم من فوق (① ② ③ ④) وعدّل كل تمويه لوحده، والاسم بيساعدك تفرّق بينهم (كلام تحت، لوجو الشاشة...).</div><div class="spr seg" data-mk1="1" style="margin-top:6px"><button type="button" data-a="mkon" data-m=""></button></div>';
+      else if (g[0].indexOf("mask") === 0) h += '<div class="spr seg" style="margin-top:6px"><button type="button" class="d" data-a="mkdel" data-m="' + g[0].slice(4) + '">🗑 حذف هذا التمويه</button></div>';
       if (g[0] === "crop" && !isP) h += '<div class="spr seg" style="margin-top:6px"><button type="button" class="g" data-a="bars">🔍 كشف الحواف السوداء تلقائيًا</button></div>';
       h += '</details>';
     });
@@ -8761,17 +8723,18 @@ function SmartPlayer(root, o){
         case "fv": S.fv = !S.fv; sync(); apply(); break;
         case "bars": detectBars(); break;
         case "ovctr": OV.x = 50; ovChanged(); break;
-        case "mkon": { const i = b.dataset.m || ""; S["mk" + i] = !S["mk" + i]; if (S["mk" + i]) mkEdit = true; sync(); apply(); break; }
-        case "mkedit": mkEdit = !mkEdit; if (mkEdit && !S.mk) S.mk = true; sync(); apply(); break;
+        case "mkon": { const i = b.dataset.m || ""; S["mk" + i] = !S["mk" + i]; mkSel = i; if (S["mk" + i]) mkEdit = true; sync(); apply(); break; }
+        case "mksel": { mkSel = b.dataset.m || ""; mkEdit = true; sync(); apply(); break; }
+        case "mkname": { const k = "mn" + mkSel; S[k] = ((S[k] || 0) + 1) % 4; sync(); apply(); break; }
+        case "mkedit": mkEdit = !mkEdit; if (mkEdit && mkSel === "" && !S.mk) S.mk = true; sync(); apply(); break;
         case "mkadd": {
           const i = ["2", "3", "4"].find(x => !S["mk" + x]);
           if (!i){ say("وصلت للحد الأقصى: 4 تمويهات", "err"); break; }
-          S["mk" + i] = true; S["mt" + i] = b.dataset.t === "mir"; mkEdit = true; sync(); apply();
+          S["mk" + i] = true; mkSel = i; mkEdit = true; sync(); apply();
           const dt = tools.querySelector('details[data-mkd="' + i + '"]'); if (dt) dt.open = true;
-          say((S["mt" + i] ? (mode === "page" ? "اتضافت مرايا رقم " + i + " (في صفحات الويب بتشتغل تمويه)" : "اتضافت مرايا رقم " + i) : "اتضاف تمويه رقم " + i) + (S["mt" + i] && mode !== "page" ? " — الإطار الأبيض مكان اللصق والبرتقالي ✂ الجزء اللي هيتقص من المباراة، اسحبهم ثم «حفظ للزوار»" : " — اسحبه على المكان المطلوب ثم «حفظ للزوار»"), "ok"); break;
+          say("اتضاف تمويه رقم " + i + " — اسحبه على المكان المطلوب ثم «حفظ للزوار»", "ok"); break;
         }
-        case "mktype": { const i = b.dataset.m || ""; S["mt" + i] = !S["mt" + i]; sync(); apply(); break; }
-        case "mkdel": { const i = b.dataset.m || ""; if (i){ S["mk" + i] = false; sync(); apply(); } break; }
+        case "mkdel": { const i = b.dataset.m || ""; if (i){ S["mk" + i] = false; if (mkSel === i) mkSel = ""; sync(); apply(); } break; }
         case "lgsel": lgSelect(b.dataset.id); break;
         case "lgaddanim": lgAddAnim(); break;
         case "lgdel": lgDel(b.dataset.id); break;
@@ -9005,26 +8968,6 @@ function SmartPlayer(root, o){
   if (admin && preloaded) say("تم تطبيق آخر قص استخدمته — راجعه ثم اضغط «حفظ للزوار».", "ok");
 
   /* الزائر: لو القص الثابت وصل (أو اتغيّر) بعد ما المشغّل اتفتح — نطبّقه فورًا بدل ما تفضل الصفحة من أولها */
-  function drawMk(){
-    const v = fx.querySelector("video"); if (!v || !v.videoWidth || !v.videoHeight) return;
-    const rr = root.getBoundingClientRect(), vr = ovRect(), b = v.getBoundingClientRect(), ar = v.videoWidth / v.videoHeight;
-    const of = (getComputedStyle(v).objectFit || "contain");
-    let cw = b.width, ch = b.height;
-    if (of === "contain" || of === "scale-down"){ ch = cw / ar; if (ch > b.height){ ch = b.height; cw = ch * ar; } }
-    else if (of === "cover"){ ch = cw / ar; if (ch < b.height){ ch = b.height; cw = ch * ar; } }
-    const cl = b.left + (b.width - cw) / 2, ct = b.top + (b.height - ch) / 2, kx = v.videoWidth / cw, ky = v.videoHeight / ch;
-    mkEls.forEach(m => {
-      const i = m.id, c = m.cv; if (!c) return;
-      if (!(S["mk" + i] && S["mt" + i]) || mode === "page" || selecting){ return; }
-      const dl = vr.l + vr.w * S["mx" + i] / 100, dt = vr.t + vr.h * S["my" + i] / 100, dw = vr.w * S["mw" + i] / 100, dh = vr.h * S["mh" + i] / 100;
-      const sl = vr.l + vr.w * S["mo" + i] / 100, st = vr.t + vr.h * S["mq" + i] / 100, sw = vr.w * S["mu" + i] / 100, sh = vr.h * S["mv" + i] / 100;
-      const W = Math.max(1, Math.round(dw)), H = Math.max(1, Math.round(dh));
-      if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
-      try { const g = c.getContext("2d"); g.clearRect(0, 0, W, H); g.drawImage(v, (rr.left + sl - cl) * kx, (rr.top + st - ct) * ky, sw * kx, sh * ky, 0, 0, W, H); c.style.display = "block"; } catch (e) { c.style.display = "none"; m.mk.style.display = "block"; }
-    });
-  }
-  let mkT = 0;
-  (function mkTick(t){ if (dead) return; if (t - mkT > 33){ mkT = t; if (mode !== "page" && !selecting && (S.mt || S.mt2 || S.mt3 || S.mt4)) drawMk(); } requestAnimationFrame(mkTick); })(0);
   SP_SET_LIST.push(() => { if (dead || admin || selecting) return; const n = mkMerge(S, curUrl); if (spSer(n) === spSer(S)) return; S = n; animate(); apply(); setTimeout(apply, 80); });
   let onSet = null;
   if (mode === "page" && HK){
