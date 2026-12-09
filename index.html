@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script>try{document.documentElement.setAttribute("data-style",localStorage.getItem("sk-style-v2")==="classic"?"classic":"base")}catch(e){document.documentElement.setAttribute("data-style","base")}</script>
 <script>
 /* منع تضمين الموقع داخل موقع تاني: لو الصفحة مفتوحة جوه iframe تطلع شاشة بيضا */
 (function(){
@@ -2397,8 +2397,10 @@ body:has(#home.hide) #bigB{display:none!important}
 }
 </style><style id="slGoneCss">
 @media(min-width:700px){
-html[data-style="classic"] #stage.sdon:has(> #stC > #bc.hide) #stC{display:none}
-html[data-style="classic"] #stage.sdon:has(> #stC > #bc.hide){grid-template-columns:minmax(190px,420px) minmax(190px,420px);justify-content:center;min-height:450px}
+html[data-style="classic"] #stage.sdon{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;max-width:1328px}
+html[data-style="classic"] #stage.sdon #stC{min-height:450px}
+html[data-style="classic"] #stC>.heroK-wrap{max-width:none;margin:0;padding:0;width:100%}
+html[data-style="classic"] #stC>.heroK-wrap>#heroK{margin:0;height:450px}
 }
 </style>
 <style id="flatCss">
@@ -2447,7 +2449,6 @@ html[data-style="classic"] .mframe .tabs2{
 /* classic = heroK only, base = the original slider as it was */
 html[data-style="classic"] #sl{display:none!important}
 html[data-style="base"] .heroK-wrap,html[data-style="base"] #heroK{display:none!important}
-.skStyRow{position:fixed!important;top:8px;inset-inline-start:8px;z-index:99999;margin:0!important;display:flex;gap:6px;align-items:center;background:#040c18e6;border:1px solid #ffffff26;border-radius:10px;padding:4px 6px}
 </style>
 <style id="heroKCss">
 /* ===== شريط البطل (سلايدر) — مبني على نفس حركة onsideplus1 بهوية الموقع ===== */
@@ -2943,7 +2944,176 @@ html[data-style="classic"] #tabs button[data-f]{--tc:var(--k-a);--tt:#06101c}
 /* إطار المباراة الجارية: بلون الثيم بدل الذهبي الثابت */
 html[data-style="classic"] .mframe .mcard.islive.hk-on{border:2px solid var(--k-a)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--k-a) 30%,transparent),0 0 18px var(--k-glow)!important}
 
+</style><style id="skClassicCss">
+/* ================= هوية كلاسيك: فحمي/أخضر غامق + ليموني نيون + ذهبي للزرار ================= */
+html[data-style="classic"]{
+  --sk-acc:#c6f24a;                 /* الليموني: لمسات بس */
+  --sk-gold:#e6bb6d;                /* الذهبي: زرار شاهد الآن */
+  --sk-live:#e34b4b;
+  --sk-acc-d:color-mix(in srgb,var(--sk-acc) 62%,#0b1410);
+  --sk-acc-10:color-mix(in srgb,var(--sk-acc) 10%,transparent);
+  --sk-acc-16:color-mix(in srgb,var(--sk-acc) 16%,transparent);
+  --sk-acc-30:color-mix(in srgb,var(--sk-acc) 30%,transparent);
+  --sk-acc-45:color-mix(in srgb,var(--sk-acc) 45%,transparent);
+  --sk-bg:#0c1411;--sk-bg2:#0a100d;--sk-card:#16211b;--sk-card2:#0b120f;
+  --sk-ink:#eef4ea;--sk-mut:#98a89b;--sk-bd:#22332a;--sk-bd2:#182420}
+/* الباليت الافتراضية للكلاسيك: تتفعل بس لما مفيش ثيم مختار، فقايمة الثيمات تفضل شغالة زي ما هي */
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]){
+  --wt:#fff;--bg:var(--sk-bg);--card:var(--sk-card);--card2:#1b2620;
+  --team:var(--sk-acc);--onteam:#0b1410;--text:var(--sk-ink);--muted:var(--sk-mut);
+  --bd:var(--sk-bd);--bd2:var(--sk-bd2);--in:#0a100d;--live:var(--sk-live);
+  --acc:var(--sk-acc);--accd:var(--sk-acc-d);--ctx:#12201a;--g:var(--sk-acc);--amb:var(--sk-gold);
+  --mc-bg:var(--sk-card);--mc-bd:var(--sk-bd);--mc-t:var(--sk-ink);--mc-lg:var(--sk-acc);
+  --mc-lgb:var(--sk-acc-d);--mc-info:#0a100d;--mc-ib:#22332a;--mc-it:var(--sk-ink)}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) body{background:linear-gradient(180deg,var(--sk-bg),var(--sk-bg2) 60%,#080e0b);color:var(--sk-ink)}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) header{background:linear-gradient(180deg,rgba(20,31,25,.95),rgba(12,20,16,.75));border-bottom-color:var(--sk-bd2)}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) #tk{background:rgba(10,16,13,.9);border-bottom:1px solid var(--sk-bd2)}
+
+/* السلايدر: نفس الروح — أخضر غامق + أشعة ليموني */
+html[data-style="classic"] #heroK{background:var(--sk-card2);--hk-tone-hi:var(--sk-acc)}
+html[data-style="classic"] .heroK-slide{
+  background:
+    radial-gradient(ellipse 75% 90% at 20% 68%, var(--sk-acc-16), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 92% 6%, color-mix(in srgb,var(--sk-acc) 22%,#04120c), transparent 70%),
+    linear-gradient(180deg,#101a15,#080e0b)}
+html[data-style="classic"] .heroK-slide::before{background:radial-gradient(ellipse 60% 70% at 50% 38%, var(--sk-acc-10), transparent 65%)}
+html[data-style="classic"] #heroK .heroK-bgl.veil{background:linear-gradient(180deg,rgba(8,14,11,.9) 0,rgba(8,14,11,.68) 38%,rgba(8,14,11,.32) 70%,rgba(8,14,11,.82) 100%)}
+html[data-style="classic"] #heroK .heroK-bgl.fade{background:linear-gradient(180deg,transparent,#080e0b)}
+html[data-style="classic"] .heroK-hb.b4k{color:var(--sk-acc)}
+html[data-style="classic"] .heroK-hb.bhdr{color:var(--sk-gold)}
+html[data-style="classic"] .heroK{box-shadow:0 18px 46px -26px var(--sk-acc-30)}
+
+/* الكروت: زجاج داكن + خطوط ملعب خفيفة + إضاءة جانبية */
+html[data-style="classic"] .mcard{--hk-tone-hi:var(--sk-acc)}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc){
+  background:
+    radial-gradient(ellipse 60% 75% at 2% 14%, var(--sk-acc-10), transparent 70%),
+    radial-gradient(ellipse 70% 90% at 98% 92%, color-mix(in srgb,var(--sk-acc) 8%,transparent), transparent 72%),
+    linear-gradient(160deg,rgba(26,39,32,.94),rgba(11,18,15,.97))!important;
+  border-color:color-mix(in srgb,var(--sk-acc) 14%,#20302a)!important;
+  border-radius:18px!important;
+  box-shadow:inset 0 1px 0 #ffffff10,0 12px 30px -20px #000!important}
+html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc):hover{
+  border-color:var(--sk-acc-45)!important;
+  box-shadow:inset 0 1px 0 #ffffff10,0 20px 44px -20px var(--sk-acc-30)!important}
+html[data-style="classic"] .hk-pitch{opacity:.6;
+  background:linear-gradient(90deg,transparent calc(50% - .5px),var(--sk-acc-16) 0 calc(50% + .5px),transparent 0)}
+html[data-style="classic"] .hk-pitch::before{border-color:var(--sk-acc-16)}
+html[data-style="classic"] .hk-pitch::after{
+  background:linear-gradient(90deg,var(--sk-acc-16) 1px,transparent 1px) 14% 0/1px 100% no-repeat,
+             linear-gradient(90deg,var(--sk-acc-16) 1px,transparent 1px) 86% 0/1px 100% no-repeat}
+html[data-style="classic"] .hk-bg{
+  background:
+    radial-gradient(circle at 12% 12%,#ffffff2a 0 2px,transparent 3px),
+    radial-gradient(circle at 24% 8%,#ffffff1c 0 3px,transparent 4px),
+    radial-gradient(circle at 41% 17%,#ffffff18 0 2px,transparent 3px),
+    radial-gradient(circle at 63% 11%,#ffffff16 0 2px,transparent 3px),
+    radial-gradient(circle at 78% 21%,#ffffff12 0 3px,transparent 4px),
+    radial-gradient(ellipse 50% 100% at 50% 100%,var(--sk-acc-10),transparent 70%),
+    linear-gradient(180deg,rgba(9,15,12,.50) 0,rgba(9,15,12,.38) 38%,rgba(9,15,12,.16) 70%,rgba(9,15,12,.55) 100%)}
+
+/* زرار شاهد الآن: ذهبي دافي */
+html[data-style="classic"] .hk-cta{background:linear-gradient(180deg,#f0cd8c,var(--sk-gold))!important;
+  border:1px solid #f6dcae!important;color:#1d1407!important;font-weight:800!important}
+html[data-style="classic"] .mcard:hover .hk-cta{background:linear-gradient(180deg,#f7dda3,#eec27a)!important}
+html[data-style="classic"] .hk-cta.is-live{background:linear-gradient(180deg,#e2564c,#b8332b)!important;
+  border-color:#ef7d73!important;color:#fff!important}
+html[data-style="classic"] .heroK-btn{background:linear-gradient(180deg,#f0cd8c,var(--sk-gold));
+  border:1px solid #f6dcae;color:#1d1407}
+html[data-style="classic"] .heroK-btn:hover{background:linear-gradient(180deg,#f7dda3,#eec27a)}
+
+/* أسماء الفرق: صندوق شعار ثابت + الاسم تحته بمسافة ثابتة، سطرين بالكتير */
+html[data-style="classic"] .heroK-title{display:flex;flex-direction:column;align-items:stretch;justify-content:center;row-gap:0;column-gap:0}
+html[data-style="classic"] .heroK-title .t-team{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;max-width:100%}
+html[data-style="classic"] .heroK-title .heroK-lg{grid-column:auto}
+html[data-style="classic"] .heroK-title .t-name{grid-column:auto;white-space:normal;overflow:visible;text-overflow:clip;text-align:center;max-width:100%;line-height:1.18;padding-bottom:1px}
+html[data-style="classic"] .heroK-title .t-vs{grid-column:auto;width:100%;justify-content:center;margin:7px 0}
+html[data-style="classic"] .heroK-title .t-score{grid-column:auto;justify-self:center;align-self:center}
+html[data-style="classic"] .hk-team{gap:0}
+html[data-style="classic"] .hk-crest{width:56px;height:56px;flex:none;overflow:hidden;display:grid;place-items:center;
+  border:0;border-radius:0;background:transparent}
+html[data-style="classic"] .hk-crest img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:0}
+html[data-style="classic"] .hk-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:8px;line-height:1.22;text-align:center;width:100%}
+
+/* على اللاب: السلايدر في العمود الي في النص، تلاتة بنفس العرض والطول */
+@media(min-width:700px){
+  html[data-style="classic"] #stage.sdon{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;max-width:1328px}
+  html[data-style="classic"] #stage.sdon #stC{min-height:450px}
+  html[data-style="classic"] #stC>.heroK-wrap{max-width:none;margin:0;padding:0;width:100%;height:450px}
+  html[data-style="classic"] #stC>.heroK-wrap>#heroK{margin:0;height:450px}
+  html[data-style="classic"] #stC>.heroK-wrap .heroK-slide{min-height:450px}
+}
+
+/* تابات أمس/اليوم/غدا بألوان الهوية */
+html[data-style="classic"] #tabs button[data-f="-1"]{--tc:color-mix(in srgb,var(--sk-acc) 40%,#7d8b80);--tt:#0b1410}
+html[data-style="classic"] #tabs button[data-f="0"]{--tc:var(--sk-acc);--tt:#0b1410}
+html[data-style="classic"] #tabs button[data-f="1"]{--tc:color-mix(in srgb,var(--sk-gold) 80%,#8a6a3a);--tt:#141005}
+
+/* إيطار الصفحة والخلفية الكبيرة: أخضر غامق بدل الكحلي */
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe{
+  background:linear-gradient(180deg,#0f1915,#0a100d)!important;border-color:var(--sk-bd2)!important}
+html[data-style="classic"] .heroK-ctrl button{background:rgba(8,16,12,.72)!important;
+  border-color:color-mix(in srgb,var(--sk-acc) 22%,transparent)!important;color:var(--sk-acc)!important}
+
+/* شعار السلايدر أكبر شوية والاسم تحته */
+html[data-style="classic"] .heroK-title .heroK-lg{width:44px;height:44px}
+html[data-style="classic"] .heroK-slot .heroK-title .heroK-lg{width:38px;height:38px}
+html[data-style="classic"] .heroK-lg .ph{font-size:17px}
+
+/* الأعمدة التلاتة بنفس العرض بالظبط، ومن غير هاله تطلع بره العمود */
+html[data-style="classic"] #stC>.heroK-wrap>#heroK{box-shadow:none}
+html[data-style="classic"] .heroK{box-shadow:none}
+
+/* قايمة ☰: صف الاستايل جوه البانل، اللابل في سطر والتشيب تحتيه */
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) header{position:relative;z-index:60}
+html[data-style="classic"] #menu{z-index:61;min-width:0}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) #tk{z-index:40}
+#menu .skStyRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px!important;padding:8px;
+  border-radius:10px;background:color-mix(in srgb,var(--team) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--team) 22%,transparent)}
+#menu .skStyRow .skStyL{flex:0 0 100%;margin:0;font:700 10.5px 'Tajawal',Tahoma,sans-serif;
+  color:var(--muted);letter-spacing:.4px;line-height:1}
+#menu .skStyRow .skSty{flex:1 1 0;min-width:0;padding:8px 10px;border-radius:9px;white-space:nowrap;
+  border:1px solid color-mix(in srgb,var(--team) 30%,transparent);background:rgba(255,255,255,.05);
+  color:var(--text);font:700 12.5px 'Tajawal',Tahoma,sans-serif;cursor:pointer}
+#menu .skStyRow .skSty.on{background:color-mix(in srgb,var(--team) 26%,transparent);border-color:var(--team);color:#fff}
+@media(min-width:900px){html[data-style="classic"] #menu{min-width:272px}}
+
+/* القايمة نفسها بألوان الهوية */
+html[data-style="classic"] #menu{background:linear-gradient(180deg,#13211b,#0b1410);
+  border-color:var(--sk-bd);color:var(--sk-ink)}
+html[data-style="classic"] #menu button.on{color:var(--sk-acc)!important;
+  border-color:color-mix(in srgb,var(--sk-acc) 65%,transparent)!important;
+  background:linear-gradient(180deg,rgba(20,34,27,.96),rgba(12,22,17,.96))!important;
+  box-shadow:0 0 14px var(--sk-acc-16),inset 0 0 12px var(--sk-acc-10)!important}
+html[data-style="classic"] #menu button.on::after{background:var(--sk-acc)!important;box-shadow:0 0 8px var(--sk-acc)!important}
+html[data-style="classic"] #menu .soon{color:var(--sk-mut);border-top-color:var(--sk-bd)}
+html[data-style="classic"] #msq{background:rgba(9,16,13,.9);border-color:var(--sk-bd);color:var(--sk-ink)}
+
+/* تايلز القايمة: نفس عيلة الأخضر الغامق بدل الكحلي */
+html[data-style="classic"] #menu button[data-m]{background:rgba(18,30,24,.92)!important;
+  border-color:var(--sk-bd)!important;color:var(--sk-ink)!important}
+html[data-style="classic"] #menu button[data-m]:hover{background:rgba(26,42,33,.96)!important}
+html[data-style="classic"] #menu button[data-m].on{color:var(--sk-acc)!important;
+  border-color:color-mix(in srgb,var(--sk-acc) 65%,transparent)!important;
+  background:linear-gradient(180deg,rgba(20,34,27,.96),rgba(12,22,17,.96))!important}
+html[data-style="classic"] #menu #themeBtn{background:rgba(18,30,24,.92)!important;border-color:var(--sk-bd)!important}
+html[data-style="classic"] #menu #themeBtn:hover{background:rgba(26,42,33,.96)!important}
+/* شريط المؤشر مش يتسرح لتحت البانل: بيتشال من تشيب الاستايل (لونه وحدوده كفاية) */
+#menu .skStyRow .skSty::after{display:none!important}
+
+/* أي زرار في القايمة: أخضر غامق (ما عدا شرايط الألوان وتشيب الاستايل وزر القفل) */
+html[data-style="classic"] #menu button:not(#themeRow button):not(.skSty):not(.skm-x):not(#menuAdmin){
+  background:rgba(18,30,24,.92)!important;border-color:var(--sk-bd)!important;color:var(--sk-ink)!important}
+html[data-style="classic"] #menu button:not(#themeRow button):not(.skSty):not(.skm-x):not(#menuAdmin):hover{
+  background:rgba(26,42,33,.96)!important}
+html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not(.skm-x):not(#menuAdmin){
+  color:var(--sk-acc)!important;border-color:color-mix(in srgb,var(--sk-acc) 65%,transparent)!important;
+  background:linear-gradient(180deg,rgba(20,34,27,.96),rgba(12,22,17,.96))!important}
+
 </style>
+
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&amp;display=swap"></head>
 <body>
@@ -2958,7 +3128,7 @@ html[data-style="classic"] .mframe .mcard.islive.hk-on{border:2px solid var(--k-
   </div>
   <div id="menu" class="hide">
     <div class="skm-h"><b>showtime<span>.kora</span></b><button type="button" class="skm-x" id="skmX" aria-label="إغلاق">✕</button></div>
-    <div class="skStyRow"><span class="skStyL">الاستايل</span><button type="button" class="skSty on" data-style="classic">كلاسيك</button><button type="button" class="skSty" data-style="base">الأساسي</button></div><input type="search" id="msq" placeholder="ابحث عن فريق أو مباراة أو دوري" aria-label="بحث" autocomplete="off" enterkeyhint="search">
+    <div class="skStyRow"><span class="skStyL">الاستايل</span><button type="button" class="skSty on" data-style="base">الأساسي</button><button type="button" class="skSty" data-style="classic">كلاسيك</button></div><input type="search" id="msq" placeholder="ابحث عن فريق أو مباراة أو دوري" aria-label="بحث" autocomplete="off" enterkeyhint="search">
     <div id="msr" class="hide"></div>
     <button data-m="admin" id="menuAdmin" class="hide">⚙️ لوحة الأدمن</button>
     <button data-m="home" class="on">الصفحة الرئيسية</button>
@@ -16102,45 +16272,48 @@ d2Apply();
   var bc=document.getElementById('bc');
   var stC=document.getElementById('stC');
   if(!hero||!bc||!stC) return;
-  var home=hero.parentNode, anchor=document.createElement('span');
+  var mover=hero.closest('.heroK-wrap')||hero;
+  var home=mover.parentNode, anchor=document.createElement('span');
   anchor.id='heroKHome'; anchor.style.display='none';
-  home.insertBefore(anchor, hero);
+  home.insertBefore(anchor, mover);
   var busy=false;
   function sync(){
     if(busy) return;
-    var desk = stC.getBoundingClientRect().width > 300;
+    var stg=document.getElementById('stage');
+    var desk = document.documentElement.getAttribute('data-style')==='classic' && !!(stg && stg.classList.contains('sdon')) && stC.getBoundingClientRect().width > 240;
     var off = bc.classList.contains('hide');
     busy=true;
     try{
       if(desk){
-        if(hero.parentNode!==stC) stC.insertBefore(hero, bc);
+        if(mover.parentNode!==stC) stC.insertBefore(mover, bc);
         hero.classList.add('heroK-slot');
-        hero.style.display = off ? '' : 'none';
+        mover.style.display = off ? '' : 'none';
       } else {
-        if(hero.parentNode!==home) home.insertBefore(hero, anchor.nextSibling);
+        if(mover.parentNode!==home) home.insertBefore(mover, anchor.nextSibling);
         hero.classList.remove('heroK-slot');
-        hero.style.display='';
+        mover.style.display='';
       }
     } finally { busy=false; }
   }
   sync();
   try{ new MutationObserver(sync).observe(bc,{attributes:true,attributeFilter:['class']}); }catch(e){}
   window.addEventListener('resize',sync);
+  try{ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-style']}); }catch(e){}
   setInterval(sync,1500);
 })();
 
 
 /* مبدّل الاستايل: كلاسيك (الجديد) أو الأساسي، بيتحفظ في المتصفح */
 (function(){
-  var KEY='sk-style', root=document.documentElement;
+  var KEY='sk-style-v2', root=document.documentElement;
   function apply(v){
     v = (v==='base') ? 'base' : 'classic';
     root.setAttribute('data-style', v);
-    var bs=document.querySelectorAll('#menu .skSty');
+    var bs=document.querySelectorAll('.skSty');
     for(var i=0;i<bs.length;i++){ bs[i].classList.toggle('on', bs[i].getAttribute('data-style')===v); }
   }
-  var saved='classic';
-  try{ saved = localStorage.getItem(KEY) || 'classic'; }catch(e){}
+  var saved='base';
+  try{ saved = localStorage.getItem(KEY) || 'base'; }catch(e){}
   apply(saved);
   /* القائمة بتترسم بعد السكربت، فبنعيد التطبيق بعد التحميل وعند فتح القائمة */
   function bgLayers(hk){
@@ -16150,7 +16323,15 @@ d2Apply();
       hk.insertBefore(d, hk.firstChild);
     });
   }
-  function resync(){ apply(root.getAttribute('data-style') || saved);
+  var row=document.querySelector('.skStyRow'), menuEl=document.getElementById('menu');
+  function placeChip(){
+    if(!row || !menuEl || row.parentNode===menuEl) return;
+    var q=menuEl.querySelector('#msq');
+    if(q) menuEl.insertBefore(row,q); else menuEl.appendChild(row);
+  }
+  placeChip();
+  window.addEventListener('resize',placeChip);
+  function resync(){ placeChip(); apply(root.getAttribute('data-style') || saved);
     try{ var hk=document.getElementById('heroK'); if(hk) bgLayers(hk); }catch(e){}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resync);
@@ -16158,7 +16339,7 @@ d2Apply();
   document.addEventListener('click', function(e){
     var t=e.target; if(!t || !t.closest) return;
     if (t.closest('#menuBtn')) { resync(); return; }
-    var b=t.closest('#menu .skSty'); if(!b) return;
+    var b=t.closest('.skSty'); if(!b) return;
     var v=b.getAttribute('data-style');
     apply(v);
     try{ localStorage.setItem(KEY, v); }catch(err){}
@@ -16249,11 +16430,41 @@ d2Apply();
       card.insertBefore(el("i","hk-pitch"), card.firstChild);
       card.appendChild(top); card.appendChild(fx); card.appendChild(cta);
       card.classList.add("hk-on");
+      try{ setTimeout(function(){ if(window.skFitNames) window.skFitNames(); },60); }catch(e){}
     }catch(e){}
     return card;
   };
 })();
 
+</script>
+<script id="skFitJs">
+(function(){
+  function fit(el, minPx){
+    if(!el) return;
+    var cs=getComputedStyle(el); var fs=parseFloat(cs.fontSize)||13; var guard=0;
+    var lh=parseFloat(cs.lineHeight); if(!isFinite(lh)||lh<=0) lh=fs*1.25;
+    var card=el.classList.contains('hk-name');
+    el.style.fontSize='';
+    while(guard++<20){
+      var over = card ? (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
+                      : (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().height > lh*2.2);
+      if(!over) break;
+      if(fs <= (minPx||9.5)) break;
+      fs = Math.max(minPx||9.5, fs-0.5); el.style.fontSize=fs+'px'; lh=fs*1.22;
+    }
+  }
+  function run(){
+    try{
+      var n=document.querySelectorAll('#heroK .t-name, .hk-name'), i;
+      for(i=0;i<n.length;i++) fit(n[i], n[i].classList.contains('hk-name')?9.5:11);
+    }catch(e){}
+  }
+  window.skFitNames=run;
+  window.addEventListener('resize',function(){ setTimeout(run,120); });
+  window.addEventListener('load',function(){ setTimeout(run,60); setTimeout(run,1200); });
+  setTimeout(run,400); setTimeout(run,1500); setTimeout(run,3000);
+  document.addEventListener('heroK:built',function(){ setTimeout(run,30); });
+})();
 </script>
 </body>
 </html>
