@@ -2401,7 +2401,7 @@ body:has(#home.hide) #bigB{display:none!important}
 html[data-style="classic"] #stage.sdon #stC{min-height:450px}
 html[data-style="classic"] #stC>.heroK-wrap{max-width:none;margin:0;padding:0;width:100%}
 html[data-style="classic"] #stC>.heroK-wrap>#heroK{margin:0;height:450px}
-html[data-style="classic"] #stage.sdon #stC>#bc{height:450px;min-height:450px;max-height:450px}
+html[data-style="classic"] #stage.sdon #stC>#bc{height:auto;min-height:0;max-height:none}
 }
 </style>
 <style id="flatCss">
@@ -2756,9 +2756,9 @@ html[data-style="classic"] .hk-vs.score i{font-style:normal;font-weight:700;opac
 html[data-style="classic"] .hk-cta{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px;
   background:#ffffff1c;border:1px solid #ffffff3a;border-radius:14px;font-weight:600;font-size:14px;color:#fff}
 html[data-style="classic"] .mcard:hover .hk-cta{background:#ffffff2e}
-html[data-style="classic"] .mcard > .mc-top,
-html[data-style="classic"] .mcard > .mc-info,
-html[data-style="classic"] .mcard > .mc-play{display:none!important}
+html[data-style="classic"] body:not(.adm) .mcard > .mc-top,
+html[data-style="classic"] body:not(.adm) .mcard > .mc-info,
+html[data-style="classic"] body:not(.adm) .mcard > .mc-play{display:none!important}
 html[data-style="base"] .hk-top,html[data-style="base"] .hk-fx,html[data-style="base"] .hk-cta,html[data-style="base"] .hk-pitch,html[data-style="base"] .hk-bg{display:none!important}
 @media (max-width:600px){
   html[data-style="classic"] .mcard{min-height:0;padding:12px;gap:10px;border-radius:16px}
@@ -2835,7 +2835,7 @@ html[data-style="classic"] .hk-mid .hk-time{font-size:15px}
 html[data-style="classic"] .hk-mid .hk-time .d{font-size:13px}
 
 /* kill the dead band between the slider and the matches bar */
-html[data-style="classic"] main{padding-top:0}
+html[data-style="classic"] body:not(.adm) main{padding-top:0}
 html[data-style="classic"] .mframe{padding-top:0}
 
 /* meta row: اليوم + الوقت + الدوري على سطر واحد، والدوري بيتقصّر بدل ما ينزل سطر تاني */
@@ -3043,7 +3043,7 @@ html[data-style="classic"] .hk-name{display:-webkit-box;-webkit-line-clamp:2;-we
   html[data-style="classic"] #stage.sdon #stC{min-height:450px}
   html[data-style="classic"] #stC>.heroK-wrap{max-width:none;margin:0;padding:0;width:100%;height:450px}
   html[data-style="classic"] #stC>.heroK-wrap>#heroK{margin:0;height:450px}
-html[data-style="classic"] #stage.sdon #stC>#bc{height:450px;min-height:450px;max-height:450px}
+html[data-style="classic"] #stage.sdon #stC>#bc{height:auto;min-height:0;max-height:none}
   html[data-style="classic"] #stC>.heroK-wrap .heroK-slide{min-height:450px}
 }
 
