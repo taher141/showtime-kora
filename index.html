@@ -1156,9 +1156,11 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spov.ed{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed rgba(255,255,255,.6)}
 /* الشريط المتحرك على البث: تحت الفيديو، نفس شكل شريط الأخبار، واللوجو الإنجليزي في أول الشريط (يمين) */
 .sp .sptkr{position:absolute;left:0;right:0;bottom:0;z-index:5;display:none;align-items:stretch;direction:rtl;overflow:hidden;height:2.1em;font-size:12px;background:linear-gradient(180deg,rgba(3,8,16,.80),rgba(3,8,16,.94));border-top:1px solid rgba(255,255,255,.13);pointer-events:none;transition:bottom .22s ease}
-.sp .sptkb{flex:none;display:flex;align-items:center;gap:.5em;padding:0 .9em;font-size:.76em;font-weight:800;letter-spacing:.2em;direction:ltr;color:#fff;background:rgba(3,8,16,.96);box-shadow:0 0 10px rgba(0,0,0,.6);position:relative;z-index:2;white-space:nowrap}
-.sp .sptkb i{width:.55em;height:.55em;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:bl 1.4s ease-in-out infinite}
-.sp .sptkb b{color:#22c55e;font-weight:800}
+.sp .sptkb{--ac:var(--team,#22d3ee);flex:none;display:flex;align-items:center;gap:.5em;padding:0 .9em;font-size:.98em;font-weight:800;letter-spacing:.04em;direction:ltr;color:var(--ac);background:rgba(3,8,16,.96);box-shadow:0 0 10px rgba(0,0,0,.6);position:relative;z-index:2;white-space:nowrap}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .sp .sptkb{--ac:var(--sk-acc,#ff7a59)}
+.sp .sptkb i{width:.5em;height:.5em;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);animation:bl 1.4s ease-in-out infinite}
+.sp .sptkb em{font-style:normal;color:var(--ac);opacity:.8;font-weight:800;font-size:.62em;letter-spacing:.16em}
+.sp .sptkc{font-variant-numeric:tabular-nums;min-width:5.2em;text-align:center}
 .sp .sptkv{flex:1;min-width:0;overflow:hidden;direction:ltr;display:flex;align-items:center;contain:layout paint}
 .sp .sptkt{display:flex;width:max-content;animation:tkm var(--d,30s) linear infinite;will-change:transform;transform:translate3d(0,0,0)}
 .sp .sptkg{display:flex;flex:none}
@@ -9195,6 +9197,14 @@ function SmartPlayer(root, o){
     if (c){ const cs = getComputedStyle(c); if (cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > .5) off = c.offsetHeight; }
     if (off !== tkrOff){ tkrOff = off; tkrEl.style.bottom = off + "px"; }
   }
+  let tkrCk = null;
+  const tkrFmt = (() => { try { return new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Riyadh", hour:"2-digit", minute:"2-digit", hour12:true}); } catch (e) { return null; } })();
+  function tkrClock(){
+    if (!root.isConnected){ clearInterval(tkrCk); tkrCk = null; return; }
+    const c = tkrEl && tkrEl.querySelector(".sptkc"); if (!c) return;
+    let x = ""; try { x = tkrFmt ? tkrFmt.format(new Date()) : new Date(Date.now() + (new Date().getTimezoneOffset() + 180) * 60000).toLocaleTimeString("en-US", {hour:"2-digit", minute:"2-digit"}); } catch (e) {}
+    if (c.textContent !== x) c.textContent = x;
+  }
   function applyTkr(){
     if (!tkrEl) return;
     const W = root.clientWidth;
@@ -9203,10 +9213,12 @@ function SmartPlayer(root, o){
     const sig = JSON.stringify([TKR.items, TKR.sp, TKR.c, px, Math.round(W / 40)]);
     tkrEl.style.display = "flex"; tkrEl.style.fontSize = px + "px"; tkrEl.style.color = TKR.c;
     if (!tkrTm) tkrTm = setInterval(tkrPos, 350);
+    if (!tkrCk) tkrCk = setInterval(tkrClock, 1000);
     tkrPos();
     if (sig === tkrSig) return;
     tkrSig = sig;
-    tkrEl.innerHTML = '<div class="sptkb"><i></i><span>SHOWTIME <b>KORA</b></span></div><div class="sptkv"><div class="sptkt"></div></div>';
+    tkrEl.innerHTML = '<div class="sptkb"><i></i><span class="sptkc"></span><em>KSA</em></div><div class="sptkv"><div class="sptkt"></div></div>';
+    tkrClock();
     const t = tkrEl.querySelector(".sptkt"), v = tkrEl.querySelector(".sptkv");
     const group = r => { const g = document.createElement("div"); g.className = "sptkg"; for (let k = 0; k < r; k++) TKR.items.forEach(x => { const sp = document.createElement("span"); sp.className = "sptki"; sp.textContent = x; g.appendChild(sp); }); return g; };
     const g1 = group(1); t.appendChild(g1);
@@ -9485,7 +9497,7 @@ function SmartPlayer(root, o){
       '<div class="spr" style="margin-top:8px"><button type="button" class="p" data-a="ovsave">💾 حفظ النص للزوار</button><button type="button" class="d" data-a="ovdel">🗑 حذف النص</button></div>' +
       '</details>';
     h += '<details open><summary>📜 الشريط المتحرك على البث (ثابت لكل المباريات والروابط)</summary>' +
-      '<div class="spn" style="margin-top:6px">اكتب كل جملة في سطر لوحدها، والشريط بيلفّها من اليمين لليسار تحت الفيديو، وشعار SHOWTIME KORA بيظهر في أوله.</div>' +
+      '<div class="spn" style="margin-top:6px">اكتب كل جملة في سطر لوحدها، والشريط بيلفّها من اليمين لليسار تحت الفيديو، وفي أوله ساعة بتوقيت السعودية (KSA).</div>' +
       '<div class="spf"><textarea data-tk="items" rows="4" maxlength="1500" spellcheck="false" placeholder="مثال: تابعونا على قناة التليجرام&#10;مشاهدة ممتعة لكم" style="width:100%;direction:rtl;font-family:inherit;font-size:14px;min-height:90px"></textarea></div>' +
       '<div class="spf"><label class="spc"><input type="checkbox" data-tk="on"> إظهار الشريط للزوار</label><label class="spc">اللون <input type="color" data-tk="c"></label></div>' +
       '<div class="spf"><label class="spc" style="flex:1">السرعة <input type="range" data-tk="sp" min="20" max="200" step="5" style="flex:1"></label></div>' +
