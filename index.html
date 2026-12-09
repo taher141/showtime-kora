@@ -7193,7 +7193,14 @@ function render(){
   const rows = MATCHES.map((m, i) => ({m, i}))
     .filter(r => !expired(r.m) && (live ? isLive(r.m) : dayOffset(r.m) === filter))
     .filter(r => { const k = dkey(r.m); if (seenD[k]) return false; seenD[k] = 1; return true; })
-    .sort((a, b) => new Date(a.m.time) - new Date(b.m.time));   /* v63: الأقل وقتاً فوق وانت نازل دايمًا — المفضلة مش بتثبّت فوق (قرار تيتو 49918536) */
+    .sort((a, b) => {
+      if (document.documentElement.getAttribute("data-style") !== "classic") return new Date(a.m.time) - new Date(b.m.time);
+      /* classic: المنتهية فوق في المقدمة، وبعدها المباشر تحت بعضه، وبعدها اللي لسه ما بدأش */
+      const rk = m => stateOf(m) === "ended" ? 0 : (isLive(m) ? 1 : 2);
+      const d = rk(a.m) - rk(b.m);
+      if (d) return d;
+      return rk(a.m) === 0 ? (new Date(b.m.time) - new Date(a.m.time)) : (new Date(a.m.time) - new Date(b.m.time));
+    });
   try {
     const n = rows.length, cn = $("#schedCnt"), tt = $("#schedTxt");
     if (tt) tt.textContent = filter === -1 ? "مباريات الأمس" : (filter === 1 ? "مباريات الغد" : "أهم مباريات اليوم");
@@ -16437,9 +16444,11 @@ d2Apply();
       fx.appendChild(th); fx.appendChild(mid); fx.appendChild(ta);
 
       var cta=el("div","hk-cta");
-      cta.appendChild(svg("hk-ic fill",'<path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"></path>'));
-      cta.appendChild(document.createTextNode("شاهد الآن"));
+      if (!ended) cta.appendChild(svg("hk-ic fill",'<path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"></path>'));
+      cta.appendChild(document.createTextNode(live ? "شاهد الآن" : (ended ? "انتهت المباراة" : "قريبًا")));
       if (live) cta.classList.add("is-live");
+      if (ended) cta.classList.add("is-ended");
+      if (!live && !ended) cta.classList.add("is-soon");
 
       var bg=el("div","hk-bg");
       bg.appendChild(el("i","b1")); bg.appendChild(el("i","b2")); bg.appendChild(el("i","b3"));
@@ -16491,8 +16500,8 @@ html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .
   box-shadow:0 0 0 1px var(--sk-acc-30),0 0 18px var(--sk-acc-45)!important}
 html[data-style="classic"] .mcard.hk-on:hover,
 html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard.hk-on:hover:not(.fxc):not(.nc){
-  border-color:var(--k-a)!important;
-  box-shadow:inset 0 0 0 1px rgba(212,150,101,.55),0 20px 44px var(--k-glow)!important}
+  border-color:var(--sk-acc)!important;
+  box-shadow:0 0 0 1px var(--sk-acc-30),0 18px 40px rgba(0,0,0,.45)!important}
 html[data-style="classic"] .mcard.hk-on.go,
 html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard.hk-on.go:not(.fxc):not(.nc){
   border-color:var(--k-a)!important;
@@ -16512,7 +16521,7 @@ html[data-style="classic"] .hk-chip.live,
 html[data-style="classic"] .hk-mid .hk-chip.live{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   background:#6fc690!important;color:#fff!important;border:0!important;border-radius:999px!important;
-  padding:2px 10px!important;font-size:11.5px!important;font-weight:600!important;line-height:1.55!important;
+  padding:3px 12px!important;font-size:13.5px!important;font-weight:600!important;line-height:1.5!important;
   box-shadow:none!important;transform:none!important;margin-bottom:0!important;min-height:0!important;
   flex-wrap:nowrap!important;gap:0!important}
 html[data-style="classic"] .hk-chip.live i,
@@ -16525,8 +16534,21 @@ html[data-style="classic"] .hk-chip.live .hk-min::before,
 html[data-style="classic"] .hk-mid .hk-chip.live .hk-min::before{content:"\00a0·\00a0";margin-inline-end:0}
 @media(min-width:641px){
  html[data-style="classic"] .hk-chip.live,
- html[data-style="classic"] .hk-mid .hk-chip.live{padding:3px 18px!important;font-size:15px!important}
+ html[data-style="classic"] .hk-mid .hk-chip.live{padding:3px 20px!important;font-size:17.5px!important}
 }
+
+/* تظليل الكارت لما الماوس يقف عليه (زي الأساسي) ويفضل متظلل طول الوقوف */
+html[data-style="classic"] .mcard{position:relative}
+html[data-style="classic"] .mcard::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(255,255,255,0);transition:background .14s ease}
+html[data-style="classic"] .mcard:hover::after{background:rgba(0,0,0,.45)}
+html[data-style="classic"] .mcard.hk-on.go::after{background:rgba(0,0,0,.55)}
+html[data-style="classic"] .mcard.hk-hov::after{background:rgba(0,0,0,.45)!important}
+html[data-style="classic"] .mcard.hk-hov{border-color:var(--sk-acc)!important;box-shadow:0 0 0 1px var(--sk-acc-30),0 18px 40px rgba(0,0,0,.45)!important;transform:translateY(-5px)!important}
+html[data-style="classic"] .mcard.hk-hov .hk-cta{background:linear-gradient(180deg,#f7dda3,#eec27a)!important}
+html[data-style="classic"] .hk-cta.is-ended{background:rgba(255,255,255,.07)!important;color:#ffffff9e!important;box-shadow:none!important}
+html[data-style="classic"] .hk-cta.is-ended:hover{background:rgba(255,255,255,.11)!important}
+html[data-style="classic"] .hk-cta.is-soon{background:rgba(198,242,74,.12)!important;color:#c6f24a!important;box-shadow:inset 0 0 0 1px rgba(198,242,74,.28)!important}
+html[data-style="classic"] .hk-cta.is-soon:hover{background:rgba(198,242,74,.18)!important}
 
 /* رقم القناة جنب لوجو beIN: أبيض ومتوسّط مع اللوجو */
 html[data-style="classic"] .hk-ch{align-items:center!important}
@@ -16541,6 +16563,24 @@ html[data-style="classic"] .hk-ch b{color:#fff!important;-webkit-text-stroke:0!i
     b.addEventListener('click',function(e){ e.preventDefault(); try{ window.scrollTo(0,0); }catch(x){} });
   }
   bind(); document.addEventListener('DOMContentLoaded',bind); setTimeout(bind,1200); setTimeout(bind,3000);
+})();
+</script>
+<script id="skHoverJs">
+(function(){
+  if(window.__skHover) return; window.__skHover=1;
+  var lx=-1, ly=-1, cur=null, raf=0;
+  function apply(){
+    raf=0; if(lx<0) return;
+    var el=document.elementFromPoint(lx,ly);
+    var c=(el&&el.closest)?el.closest('.mcard'):null;
+    if(c===cur) return;
+    if(cur) try{cur.classList.remove('hk-hov')}catch(e){}
+    cur=c; if(cur) cur.classList.add('hk-hov');
+  }
+  function kick(){ if(!raf) raf=requestAnimationFrame(apply); }
+  document.addEventListener('mousemove',function(e){ lx=e.clientX; ly=e.clientY; kick(); },{passive:true,capture:true});
+  document.addEventListener('mouseleave',function(){ if(cur){try{cur.classList.remove('hk-hov')}catch(e){}} cur=null; lx=-1; ly=-1; },true);
+  try{ new MutationObserver(function(){ if(lx>=0) kick(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 })();
 </script>
 </body>
