@@ -2852,6 +2852,97 @@ html[data-style="classic"] .list{padding-left:10px!important;padding-right:10px!
   html[data-style="classic"] .list{padding-left:12px!important;padding-right:12px!important}
 }
 
+/* ===== كلاسيك: هوية لونية لكل ثيم + VS بدون دايرة + تظبيط "لم تبدأ بعد" والتوقيت ===== */
+html[data-style="classic"]{--k-a:#d49665;--k-glow:rgba(212,150,101,.26);--k-bd:#23415f;--k-g1:rgba(212,150,101,.30);--k-g2:rgba(11,58,95,.70);--k-b1:#06182f;--k-b2:#030b16;--k-tone:#5be3a6}
+html[data-style="classic"][data-color="black"]{--k-a:#a78bfa;--k-glow:rgba(167,139,250,.32);--k-bd:#3b3560;--k-g1:rgba(167,139,250,.30);--k-g2:rgba(34,211,238,.22);--k-b1:#0d0d16;--k-b2:#050508;--k-tone:#22d3ee}
+html[data-style="classic"][data-theme="light"]:not([data-color]){--k-a:#2dd4bf;--k-glow:rgba(13,148,136,.36);--k-bd:#0f766e;--k-g1:rgba(45,212,191,.30);--k-g2:rgba(13,148,136,.45);--k-b1:#0b3a3a;--k-b2:#062524;--k-tone:#2dd4bf}
+html[data-style="classic"][data-theme="light"][data-color="blue"]{--k-a:#60a5fa;--k-glow:rgba(37,99,235,.38);--k-bd:#2563eb;--k-g1:rgba(96,165,250,.32);--k-g2:rgba(37,99,235,.55);--k-b1:#0f2a63;--k-b2:#0a1a40;--k-tone:#60a5fa}
+html[data-style="classic"][data-theme="light"][data-color="purple"]{--k-a:#c4b5fd;--k-glow:rgba(124,58,237,.38);--k-bd:#7c3aed;--k-g1:rgba(167,139,250,.34);--k-g2:rgba(124,58,237,.55);--k-b1:#2a1060;--k-b2:#170a38;--k-tone:#a78bfa}
+html[data-style="classic"][data-theme="light"][data-color="orange"]{--k-a:#fdba74;--k-glow:rgba(234,88,12,.38);--k-bd:#ea580c;--k-g1:rgba(251,146,60,.34);--k-g2:rgba(194,65,12,.50);--k-b1:#4a1d08;--k-b2:#2a1004;--k-tone:#fb923c}
+html[data-style="classic"][data-theme="light"][data-color="pink"]{--k-a:#f9a8d4;--k-glow:rgba(219,39,119,.38);--k-bd:#db2777;--k-g1:rgba(244,114,182,.34);--k-g2:rgba(190,24,93,.50);--k-b1:#4a0f2a;--k-b2:#2a0618;--k-tone:#f472b6}
+html[data-style="classic"][data-pal="obsidian"]{--k-a:#5eead4;--k-glow:rgba(94,234,212,.28);--k-bd:#1f3a3a;--k-g1:rgba(94,234,212,.22);--k-g2:rgba(20,184,166,.25);--k-b1:#0a0f14;--k-b2:#040508;--k-tone:#5eead4}
+html[data-style="classic"][data-pal="carbon"]{--k-a:#f5c76b;--k-glow:rgba(245,199,107,.28);--k-bd:#4a3d1f;--k-g1:rgba(245,199,107,.26);--k-g2:rgba(120,90,30,.35);--k-b1:#17140d;--k-b2:#080808;--k-tone:#f5c76b}
+html[data-style="classic"][data-pal="midnight"]{--k-a:#38bdf8;--k-glow:rgba(56,189,248,.30);--k-bd:#1c3b6b;--k-g1:rgba(56,189,248,.28);--k-g2:rgba(14,60,140,.60);--k-b1:#08163a;--k-b2:#030a1c;--k-tone:#38bdf8}
+html[data-style="classic"][data-pal="emerald"]{--k-a:#34d399;--k-glow:rgba(52,211,153,.30);--k-bd:#17503f;--k-g1:rgba(52,211,153,.28);--k-g2:rgba(6,95,70,.55);--k-b1:#06241c;--k-b2:#02100b;--k-tone:#34d399}
+html[data-style="classic"][data-pal="ivory"]{--k-a:#a5b4fc;--k-glow:rgba(79,70,229,.38);--k-bd:#4338ca;--k-g1:rgba(129,140,248,.34);--k-g2:rgba(67,56,202,.50);--k-b1:#1e1b4b;--k-b2:#0f0d2e;--k-tone:#818cf8}
+
+html[data-style="classic"] .mcard{
+  --hk-tone-hi:var(--k-tone);
+  background:
+    radial-gradient(ellipse 75% 90% at 22% 65%,var(--k-g1),transparent 70%),
+    radial-gradient(ellipse 55% 55% at 92% 8%,var(--k-g2),transparent 70%),
+    linear-gradient(180deg,var(--k-b1),var(--k-b2))!important;
+  border-color:var(--k-bd)!important;box-shadow:none!important}
+html[data-style="classic"] .mcard:hover{border-color:var(--k-a)!important;box-shadow:0 20px 44px var(--k-glow)!important}
+html[data-style="classic"] .hk-ch b{color:var(--k-a)}
+html[data-style="classic"] .hk-bg{background:
+    radial-gradient(circle at 12% 12%,#ffffff2e 0 2px,transparent 3px),
+    radial-gradient(circle at 24% 8%,#ffffff20 0 3px,transparent 4px),
+    radial-gradient(circle at 41% 17%,#ffffff1c 0 2px,transparent 3px),
+    radial-gradient(circle at 63% 11%,#ffffff1a 0 2px,transparent 3px),
+    radial-gradient(circle at 78% 21%,#ffffff16 0 3px,transparent 4px),
+    radial-gradient(circle at 88% 9%,#ffffff1c 0 2px,transparent 3px),
+    radial-gradient(ellipse 50% 100% at 50% 100%,color-mix(in srgb,var(--k-tone) 18%,transparent),transparent 70%),
+    linear-gradient(180deg,rgba(5,11,19,.55) 0,rgba(5,11,19,.42) 38%,rgba(5,11,19,.20) 70%,rgba(5,11,19,.58) 100%),
+    linear-gradient(180deg,transparent 55%,rgba(5,14,20,.62) 100%)}
+
+/* VS: من غير دايرة، حروف أكبر بلون الثيم وخطين رفيعين على الجنبين */
+html[data-style="classic"] .hk-vs:not(.score){
+  width:auto;height:auto;min-width:0;border:0;border-radius:0;background:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;direction:ltr;
+  font-family:Cairo,Tajawal,Tahoma,sans-serif;font-size:23px;font-weight:900;line-height:1;letter-spacing:1.5px;
+  color:var(--k-a);text-shadow:0 0 14px var(--k-glow),0 0 2px var(--k-glow)}
+html[data-style="classic"] .hk-vs:not(.score)::before,
+html[data-style="classic"] .hk-vs:not(.score)::after{content:"";display:block;width:20px;height:2px;border-radius:2px;flex:none}
+html[data-style="classic"] .hk-vs:not(.score)::before{background:linear-gradient(90deg,transparent,var(--k-a))}
+html[data-style="classic"] .hk-vs:not(.score)::after{background:linear-gradient(270deg,transparent,var(--k-a))}
+
+/* "لم تبدأ بعد" والتوقيت: أعلى شوية وخط أكبر */
+html[data-style="classic"] .hk-mid .hk-stack{position:relative;top:-8px;gap:7px}
+html[data-style="classic"] .hk-mid .hk-chip{font-size:15px;padding:3px 13px}
+html[data-style="classic"] .hk-mid .hk-time{font-size:18px;font-weight:800}
+html[data-style="classic"] .hk-mid .hk-time .d{font-size:14px}
+@media (max-width:600px){
+  html[data-style="classic"] .hk-vs:not(.score){font-size:20px;gap:5px}
+  html[data-style="classic"] .hk-vs:not(.score)::before,
+  html[data-style="classic"] .hk-vs:not(.score)::after{width:14px}
+  html[data-style="classic"] .hk-mid .hk-chip{font-size:14px;padding:3px 10px}
+  html[data-style="classic"] .hk-mid .hk-time{font-size:17px}
+}
+
+/* ===== السلايدر والتبويبات وإطار الجاري: بنفس هوية الثيم المختار (كلاسيك بس) ===== */
+html[data-style="classic"]{--k-a2:color-mix(in srgb,var(--k-a) 62%,#fff);--k-a3:color-mix(in srgb,var(--k-a) 82%,#fff)}
+html[data-style="classic"] .heroK{box-shadow:0 18px 46px -26px var(--k-glow)}
+html[data-style="classic"] .heroK-kicker .tag::before{background:var(--k-a);box-shadow:0 0 10px var(--k-a)}
+html[data-style="classic"] .heroK-lg .ph{color:var(--k-a)}
+html[data-style="classic"] .heroK-title .t-vs{color:var(--k-a);font-size:.5em;font-weight:900;letter-spacing:1.5px;text-shadow:0 0 14px var(--k-glow)}
+html[data-style="classic"] .heroK-title .t-vs::before{background:linear-gradient(270deg,var(--k-a),transparent)}
+html[data-style="classic"] .heroK-title .t-vs::after{background:linear-gradient(90deg,var(--k-a),transparent)}
+html[data-style="classic"] .heroK-meta svg{stroke:var(--k-a)}
+html[data-style="classic"] .heroK-meta .time.live{color:var(--k-a2)}
+html[data-style="classic"] .heroK-badge.on{background:color-mix(in srgb,var(--k-a) 16%,transparent);border-color:color-mix(in srgb,var(--k-a) 55%,transparent);color:var(--k-a2)}
+html[data-style="classic"] .heroK-hb.b4k{color:var(--k-a)}
+html[data-style="classic"] .heroK-badges .heroK-ch{border-color:color-mix(in srgb,var(--k-a) 62%,transparent);color:var(--k-a2)}
+html[data-style="classic"] .heroK-badges .heroK-ch b{color:var(--k-a2)}
+html[data-style="classic"] .heroK-btn{background:linear-gradient(180deg,var(--k-a3),var(--k-a));box-shadow:0 8px 20px var(--k-glow)}
+html[data-style="classic"] .heroK-btn:hover{box-shadow:0 10px 24px var(--k-glow)}
+html[data-style="classic"] .heroK-ctrl button:hover{border-color:var(--k-a);color:var(--k-a)}
+html[data-style="classic"] .heroK-thumb .n{color:var(--k-a)}
+html[data-style="classic"] .heroK-thumb .bar i{background:var(--k-a)}
+html[data-style="classic"] .heroK-thumb[aria-current="true"]{border-color:var(--k-a)}
+/* خلفية السلايدر: بنفس ألوان كارت الثيم (الداكن الرئيسي بيفضل بخلفيته الحالية) */
+html[data-style="classic"]:is([data-color],[data-theme],[data-pal]) #heroK{
+  --hk-tone-hi:var(--k-tone);
+  background:
+    radial-gradient(ellipse 75% 90% at 22% 65%,var(--k-g1),transparent 70%),
+    radial-gradient(ellipse 55% 55% at 92% 8%,var(--k-g2),transparent 70%),
+    linear-gradient(180deg,var(--k-b1),var(--k-b2))}
+html[data-style="classic"]:is([data-color],[data-theme],[data-pal]) #heroK .heroK-bgl.fade{background:linear-gradient(180deg,transparent,var(--k-b2))}
+/* تبويبات أمس / اليوم / غدا: بلون الثيم */
+html[data-style="classic"] #tabs button[data-f]{--tc:var(--k-a);--tt:#06101c}
+/* إطار المباراة الجارية: بلون الثيم بدل الذهبي الثابت */
+html[data-style="classic"] .mframe .mcard.islive.hk-on{border:2px solid var(--k-a)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--k-a) 30%,transparent),0 0 18px var(--k-glow)!important}
+
 </style>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&amp;display=swap"></head>
@@ -15570,7 +15661,7 @@ d2Apply();
   var stage = document.getElementById('heroKStage');
   var thumbsBox = document.getElementById('heroKThumbs');
   var prevB = document.getElementById('heroKPrev'), nextB = document.getElementById('heroKNext'), togB = document.getElementById('heroKToggle');
-  var DUR = 8000, MAX = 4;
+  var DUR = 8000, MAX = 60;
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var wantPlay = !reduce, idx = 0, timer = null, hover = false, sig = '', items = [], slides = [], thumbs = [], curKey = '', pendingList = null;
@@ -15596,7 +15687,7 @@ d2Apply();
   function tOf(m){ var x = new Date(m && m.time).getTime(); return isNaN(x) ? 0 : x; }
   function teamName(n){ try { if (typeof dispTeam === 'function') return dispTeam(n); } catch (e) {} return String(n == null ? '' : n); }
   function lgName(l){ try { if (typeof dispLg === 'function') return dispLg(l); } catch (e) {} return String(l == null ? '' : l); }
-  var TZ = 'Africa/Cairo';   /* كل وقت في الشريط بتوقيت القاهرة، مش توقيت الزائر */
+  var TZ;   /* undefined = توقيت الزائر، نفس الكروت وتبويب اليوم */
   function timeStr(m){
     var d = new Date(m && m.time);
     if (isNaN(d.getTime())) return '';
@@ -15633,7 +15724,7 @@ d2Apply();
   function scoreText(m){
     var a = m && m.scoreHome, b = m && m.scoreAway;
     var ok = v => v !== null && v !== undefined && v !== '';
-    return (ok(a) && ok(b)) ? (a + ' - ' + b) : 'ضد';
+    return (ok(a) && ok(b)) ? (a + ' - ' + b) : 'VS';
   }
   function phaseText(m){
     var s = statusOf(m);
@@ -15682,7 +15773,17 @@ d2Apply();
     }
     if (!rows.length) return [];
     var now = Date.now(), live = [], soon = [], done = [];
+    /* مباريات اليوم بس: نفس تعريف تبويب "اليوم" (توقيت الزائر، ومن غير المنتهية القديمة) */
+    function isToday(m){
+      try {
+        if (typeof expired === 'function' && expired(m)) return false;
+        if (typeof dayOffset === 'function') return dayOffset(m) === 0;
+      } catch (e) {}
+      var d = new Date(m && m.time);
+      return !isNaN(d.getTime()) && d.toDateString() === new Date().toDateString();
+    }
     rows.forEach(function(r){
+      if (!isToday(r.m)) return;
       var st = statusOf(r.m), t = tOf(r.m);
       if (st === 'live') live.push(r);
       else if (st === 'ended') done.push(r);
@@ -15691,12 +15792,12 @@ d2Apply();
     });
     live.sort(function(a, b){ return tOf(a.m) - tOf(b.m); });
     soon.sort(function(a, b){ return tOf(a.m) - tOf(b.m); });
-    done.sort(function(a, b){ return tOf(b.m) - tOf(a.m); });
+    done.sort(function(a, b){ return tOf(a.m) - tOf(b.m); });
+    /* كل مباريات اليوم تتبدل بالترتيب: الجارية، ثم القادمة، ثم المنتهية (من غير تقييد بمباراة لكل دوري) */
     var seen = {}, out = [];
     function add(list){
       for (var k = 0; k < list.length && out.length < MAX; k++){
-        var r = list[k], lg = String(r.m.league || '').trim();
-        var kk = lg ? ('L:' + lg) : ('M:' + r.m.home + '|' + r.m.away);
+        var r = list[k], kk = keyOf(r.m);
         if (seen[kk]) continue;
         seen[kk] = 1; out.push(r);
       }
@@ -15854,7 +15955,9 @@ d2Apply();
     var nxt = ((i % slides.length) + slides.length) % slides.length;
     if (pendingList && nxt !== idx){
       var pl = pendingList; pendingList = null;
+      var fwd = (i > idx) || (idx === slides.length - 1 && nxt === 0), prevKey = curKey;
       build(pl);
+      if (items.length > 1 && items[idx] && keyOf(items[idx].m) === prevKey) go(idx + (fwd ? 1 : -1));
       return;
     }
     idx = nxt;
@@ -16103,9 +16206,8 @@ d2Apply();
       var top=el("div","hk-top"), meta=el("span","hk-meta");
       meta.appendChild(el("span","hk-lg", (typeof dispLg==="function" && m.league) ? dispLg(m.league) : (m.league||"")));
       var tm=el("span","hk-time");
-      tm.appendChild(svg("hk-ic",'<circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5l3.2 1.9"></path>'));
       tm.appendChild(document.createTextNode(mcTime(m)));
-      var dw=dayWord(m); if(dw) tm.appendChild(el("span","d",dw));
+      var dw=dayWord(m); if(dw && dw!=="اليوم") tm.appendChild(el("span","d",dw));
       var liveChip=null, stack=null;
       if (live){ liveChip=el("span","hk-chip live"); liveChip.appendChild(el("i")); liveChip.appendChild(document.createTextNode("جارية الآن")); }
       else {
