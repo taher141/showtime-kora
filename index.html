@@ -5445,7 +5445,7 @@ var BCR = {
   ROT: 150000, HOLD: 30000, SRV_WAIT: 12000, EMB_WAIT: 9000, DEAD: 300000, WARM_LEAD: 15000, WARM_ON: false, warm: null, liveEl: null
 };
 function bcrMode(){ try { const v = String((SETTINGS && SETTINGS.bcMode) || "fx"); if (v === "bc") return "fx"; return (v === "sl" || v === "fx" || v === "slg" || v === "auto") ? v : "fx"; } catch (e) { return "fx"; } }
-function bcrLoadSrv(){ try { const j = JSON.parse(localStorage.getItem("sk_bcsrv") || "{}"); if (j && typeof j === "object" && !Array.isArray(j)) BCR.srv = j; } catch (e) {} }
+function bcrLoadSrv(){ /* الزائر يبدأ دايمًا من مشغل 1: مابنسترجعش آخر سيرفر محفوظ (التحويل التلقائي وقت السقوط شغال زي ما هو) */ BCR.srv = {}; try { localStorage.removeItem("sk_bcsrv"); } catch (e) {} }
 function bcrSaveSrv(){ try { localStorage.setItem("sk_bcsrv", JSON.stringify(BCR.srv)); } catch (e) {} }
 bcrLoadSrv();
 /* حالة اللفة بتتحفظ عشان الريفريش يكمل من نفس الماتش ومن نفس وقت نافذة الهدف */
@@ -6042,8 +6042,7 @@ function bcSync(){
   if (sig.indexOf("bcr|") === 0){ bcQRender(); bcrMount(); return; }
   const qs = bcQs();
   let i = (bcSel >= 0 && qs[bcSel].url) ? bcSel : -1;
-  if (i < 0){ try { const sv = parseInt(localStorage.getItem("sk_bcq"), 10); if (sv >= 0 && sv < 3 && qs[sv].url) i = sv; } catch (e) {} }
-  if (i < 0) i = qs.findIndex(q => q.url);
+  if (i < 0) i = qs.findIndex(q => q.url);   /* أول جودة دايمًا */
   bcPlay(i);
 }
 /* زر الصوت: البث بيبدأ بدون صوت والزائر يشغّله من الزر */
@@ -10425,8 +10424,7 @@ function spPlay(m, k, p, qi){
   const src = (m.sources || [])[k] || {}, qs = qsOf(src);
   if (qi == null){
     mq.bad = [0, 0, 0];
-    try { const sv = parseInt(localStorage.getItem("sk_mq"), 10); if (sv >= 0 && sv < 3 && qs[sv].url) qi = sv; } catch (e) {}
-    if (qi == null) qi = qs.findIndex(q => q.url);
+    qi = qs.findIndex(q => q.url);   /* أول جودة دايمًا */
   }
   mq.m = m; mq.k = k; mq.ok = false; mq.sel = qi; mq.chip = false;
   if (qi < 0 || !qs[qi] || !qs[qi].url){ mq.sel = -1; mqRender(); curKill = mountStream("", p); return; }
