@@ -16094,13 +16094,10 @@ d2Apply();
     var h = el('h2', 'heroK-title');
     var scored = hasScore(m);
     h.appendChild(teamRow(m.home, m.homeLogo, 'home', scored ? m.scoreHome : null));
-    if (!scored){
-      var vs = el('span', 't-vs', scoreText(m));
-      vs.setAttribute('data-hk', 'score');
-      h.appendChild(vs);
-    } else {
-      h.classList.add('has-score');
-    }
+    var vs = el('span', 't-vs', 'VS');
+    vs.setAttribute('data-hk', 'score');
+    h.appendChild(vs);
+    if (scored) h.classList.add('has-score');
     h.appendChild(teamRow(m.away, m.awayLogo, 'away', scored ? m.scoreAway : null));
     copy.appendChild(h);
 
@@ -16201,13 +16198,13 @@ d2Apply();
     if (!s || !m) return;
     var hn = s.querySelector('[data-hk="home"]'); if (hn) hn.textContent = teamName(m.home);
     var an = s.querySelector('[data-hk="away"]'); if (an) an.textContent = teamName(m.away);
-    var sc = s.querySelector('[data-hk="score"]'); if (sc) sc.textContent = scoreText(m);
+    var sc = s.querySelector('[data-hk="score"]'); if (sc) sc.textContent = 'VS';
     var sh = s.querySelector('[data-hk="score-home"]'); if (sh) sh.textContent = (m.scoreHome == null ? '' : m.scoreHome);
     var sa = s.querySelector('[data-hk="score-away"]'); if (sa) sa.textContent = (m.scoreAway == null ? '' : m.scoreAway);
     var tt = s.querySelector('.heroK-title');
     if (tt && hasScore(m) !== tt.classList.contains('has-score')){
       if (hasScore(m)){
-        var vsel = tt.querySelector('.t-vs'); if (vsel) vsel.parentNode.removeChild(vsel);
+        var vsel = tt.querySelector('.t-vs'); if (vsel) vsel.textContent = 'VS';
         tt.classList.add('has-score');
         [['home','scoreHome'],['away','scoreAway']].forEach(function(pr){
           var nm = tt.querySelector('[data-hk="' + pr[0] + '"]');
@@ -16221,11 +16218,12 @@ d2Apply();
         var ss = tt.querySelectorAll('.t-score');
         for (var q = 0; q < ss.length; q++) ss[q].parentNode.removeChild(ss[q]);
         tt.classList.remove('has-score');
-        if (!tt.querySelector('.t-vs')){
-          var vs2 = el('span', 't-vs', scoreText(m)); vs2.setAttribute('data-hk', 'score');
+        var vs3 = tt.querySelector('.t-vs');
+        if (!vs3){
+          var vs2 = el('span', 't-vs', 'VS'); vs2.setAttribute('data-hk', 'score');
           var an2 = tt.querySelector('[data-hk="away"]');
           tt.insertBefore(vs2, an2 ? an2.parentNode : null);
-        }
+        } else { vs3.textContent = 'VS'; }
       }
     }
     var slot = timeSlot(m);
@@ -16244,7 +16242,7 @@ d2Apply();
     thumbs.forEach(function(t){ thByKey[t.getAttribute('data-hk-key') || ''] = t; });
     list.forEach(function(it){
       var m = it.m, k = keyOf(m), s = byKey[k], th = thByKey[k];
-      if (s && k !== curKey) updateSlide(s, m);
+      if (s) updateSlide(s, m);
       if (th){
         var tb = th.querySelector('b');
         if (tb) tb.textContent = teamName(m.home) + ' \u00d7 ' + teamName(m.away);
@@ -16415,9 +16413,8 @@ d2Apply();
       var dw=dayWord(m); if(dw && dw!=="اليوم") tm.appendChild(el("span","d",dw));
       var liveChip=null, stack=null;
       if (live){ liveChip=el("span","hk-chip live"); liveChip.appendChild(el("i")); liveChip.appendChild(document.createTextNode("جارية الآن")); }
-      else {
-        var chip = ended ? el("span","hk-chip","انتهت")
-          : ((typeof isCountdown==="function" && isCountdown(m)) ? (function(){ var c=el("span","hk-chip soon","البث بعد قليل"), b=el("b","hk-cd cdn"), tt=new Date(m.time).getTime(); b.dataset.t=tt; try{ b.textContent=cdText(tt-Date.now()); }catch(e){} c.appendChild(b); return c; })() : el("span","hk-chip","لم تبدأ بعد"));
+      else if (!ended) {
+        var chip = ((typeof isCountdown==="function" && isCountdown(m)) ? (function(){ var c=el("span","hk-chip soon","البث بعد قليل"), b=el("b","hk-cd cdn"), tt=new Date(m.time).getTime(); b.dataset.t=tt; try{ b.textContent=cdText(tt-Date.now()); }catch(e){} c.appendChild(b); return c; })() : el("span","hk-chip","لم تبدأ بعد"));
         stack=el("div","hk-stack"); stack.appendChild(chip); stack.appendChild(tm);
       }
       top.appendChild(meta);
@@ -16544,11 +16541,26 @@ html[data-style="classic"] .mcard:hover::after{background:rgba(0,0,0,.45)}
 html[data-style="classic"] .mcard.hk-on.go::after{background:rgba(0,0,0,.55)}
 html[data-style="classic"] .mcard.hk-hov::after{background:rgba(0,0,0,.45)!important}
 html[data-style="classic"] .mcard.hk-hov{border-color:var(--sk-acc)!important;box-shadow:0 0 0 1px var(--sk-acc-30),0 18px 40px rgba(0,0,0,.45)!important;transform:translateY(-5px)!important}
-html[data-style="classic"] .mcard.hk-hov .hk-cta{background:linear-gradient(180deg,#f7dda3,#eec27a)!important}
-html[data-style="classic"] .hk-cta.is-ended{background:rgba(255,255,255,.07)!important;color:#ffffff9e!important;box-shadow:none!important}
-html[data-style="classic"] .hk-cta.is-ended:hover{background:rgba(255,255,255,.11)!important}
-html[data-style="classic"] .hk-cta.is-soon{background:rgba(198,242,74,.12)!important;color:#c6f24a!important;box-shadow:inset 0 0 0 1px rgba(198,242,74,.28)!important}
+html[data-style="classic"] .mcard.hk-hov .hk-cta:not(.is-ended):not(.is-soon){background:linear-gradient(180deg,#f7dda3,#eec27a)!important}
+html[data-style="classic"] .hk-cta.is-ended{background:linear-gradient(180deg,#f7dda3,#eec27a)!important;color:#0d120c!important;font-weight:700!important;box-shadow:none!important;border-color:transparent!important}
+html[data-style="classic"] .hk-cta.is-ended:hover,html[data-style="classic"] .mcard.hk-hov .hk-cta.is-ended{background:linear-gradient(180deg,#f7dda3,#eec27a)!important;color:#0d120c!important}
+html[data-style="classic"] .hk-cta.is-soon{background:rgba(198,242,74,.12)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(198,242,74,.28)!important}
 html[data-style="classic"] .hk-cta.is-soon:hover{background:rgba(198,242,74,.18)!important}
+/* شريط البث في classic: نفس ألوان الموقع (ليموني) بدل الأزرق */
+html[data-style="classic"] .spctl .spc-play{background:linear-gradient(145deg,#c6f24a,#9ed42c)!important;color:#0b1408!important;box-shadow:0 6px 16px rgba(198,242,74,.3),inset 0 1px 0 rgba(255,255,255,.35)!important}
+html[data-style="classic"] .spctl .spc-play:hover{background:linear-gradient(145deg,#d6fb66,#a9de35)!important;color:#0b1408!important}
+html[data-style="classic"] .spctl .spc-k{background:#c6f24a!important}
+html[data-style="classic"] .spctl .spc-p{background:rgba(198,242,74,.22)!important}
+html[data-style="classic"] .spctl .spc-f{background:linear-gradient(90deg,#c6f24a,#9ed42c)!important;box-shadow:0 0 10px rgba(198,242,74,.55)!important}
+html[data-style="classic"] .spctl .spc-fs{background:linear-gradient(145deg,rgba(198,242,74,.26),rgba(6,16,11,.85))!important;border-color:rgba(198,242,74,.5)!important;color:#e8ffc0!important}
+html[data-style="classic"] .spctl .spc-fs:hover{background:linear-gradient(145deg,#c6f24a,#9ed42c)!important;border-color:#c6f24a!important;color:#0b1408!important}
+/* classic: شريط البث والحواف في المباشر/الفول سكرين بلون الموقع */
+html[data-style="classic"] .spctl .spc-r{background:linear-gradient(180deg,rgba(18,34,24,.88),rgba(6,16,11,.94))!important;border-color:rgba(198,242,74,.22)!important;box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(198,242,74,.14)!important}
+html[data-style="classic"] .spctl{background:linear-gradient(180deg,rgba(6,17,11,0),rgba(6,17,11,.92))!important}
+html[data-style="classic"] .sp.sp-pfs,html[data-style="classic"] .sp:fullscreen{background:#06110b!important}
+html[data-style="classic"] .sp.sp-pfs .spst,html[data-style="classic"] .sp:fullscreen .spst{background:#06110b!important}
+html[data-style="classic"] .sp.sp-pfs .spx,html[data-style="classic"] .sp:fullscreen .spx{background:#06110b!important}
+html[data-style="classic"] .sp.sp-pfs .spmsg,html[data-style="classic"] .sp:fullscreen .spmsg{background:rgba(4,14,9,.94)!important}
 
 /* رقم القناة جنب لوجو beIN: أبيض ومتوسّط مع اللوجو */
 html[data-style="classic"] .hk-ch{align-items:center!important}
