@@ -2495,7 +2495,7 @@ background:#040c18}
 .heroK-rail{position:absolute;z-index:4;inset-inline-end:16px;bottom:14px}
 .heroK-rail .rail-in{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px}
 .heroK-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1;max-width:830px}
-.heroK-thumb{position:relative;text-align:start;padding:10px 11px 12px;border-radius:13px;overflow:hidden;background:#03101fb8;border:1px solid #ffffff1c;backdrop-filter:blur(10px);color:#fff;font-family:Tajawal,Tahoma,sans-serif;cursor:pointer;display:flex;flex-direction:column;gap:1px;transition:border-color .25s,background .25s}
+.heroK-thumb{position:relative;text-align:start;padding:10px 11px 12px;border-radius:13px;overflow:hidden;background:#03101fd9;border:1px solid #ffffff1c;color:#fff;font-family:Tajawal,Tahoma,sans-serif;cursor:pointer;display:flex;flex-direction:column;gap:1px;transition:border-color .25s,background .25s}
 .heroK-thumb:hover{border-color:#ffffff45}
 .heroK-thumb .n{font-size:9.5px;font-weight:700;letter-spacing:.6px;color:#d49665;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .heroK-thumb b{font-size:12px;font-weight:700;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2503,14 +2503,14 @@ background:#040c18}
 .heroK-thumb .bar{position:absolute;inset-inline:0;bottom:0;height:3px;background:#ffffff1c}
 .heroK-thumb .bar i{display:block;height:100%;width:0;background:#d49665}
 .heroK-thumb[aria-current="true"]{background:#0a1c2ee6;border-color:#d49665}
-.heroK-thumb[aria-current="true"] .bar i{width:100%;animation:heroKFill var(--dur,8s) linear}
+.heroK-thumb[aria-current="true"] .bar i{width:100%;transform-origin:100% 50%;animation:heroKFill var(--dur,8s) linear}
 #heroK.is-paused .heroK-thumb[aria-current="true"] .bar i{animation-play-state:paused}
 .heroK-ctrl{display:flex;align-items:flex-end;gap:7px;flex:none}
-.heroK-ctrl button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#03101fb8;border:1px solid #ffffff2a;color:#fff;backdrop-filter:blur(10px);cursor:pointer}
+.heroK-ctrl button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#03101fd9;border:1px solid #ffffff2a;color:#fff;cursor:pointer}
 .heroK-ctrl button:hover{border-color:#d49665;color:#d49665}
 .heroK-ctrl button[hidden]{display:none}
 .heroK-ctrl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@keyframes heroKFill{from{width:0}to{width:100%}}
+@keyframes heroKFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes heroKPulse{0%,100%{opacity:1}50%{opacity:.3}}
 @keyframes heroKRise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 .heroK-slide.is-active .heroK-copy>*{animation:heroKRise .8s cubic-bezier(.2,.7,.2,1) both}
@@ -2791,7 +2791,7 @@ html[data-style="classic"] .hk-bg{position:absolute;inset:0;z-index:0;pointer-ev
     radial-gradient(ellipse 50% 100% at 50% 100%,rgba(91,227,166,.16),transparent 70%),
     linear-gradient(180deg,rgba(5,11,19,.55) 0,rgba(5,11,19,.42) 38%,rgba(5,11,19,.20) 70%,rgba(5,11,19,.58) 100%),
     linear-gradient(180deg,transparent 55%,rgba(5,14,20,.62) 100%)}
-html[data-style="classic"] .hk-bg i{position:absolute;top:-14%;width:52%;height:170%;mix-blend-mode:screen;filter:blur(10px);
+html[data-style="classic"] .hk-bg i{position:absolute;top:-14%;width:52%;height:170%;
   clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);
   background:linear-gradient(180deg,color-mix(in srgb,var(--hk-tone-hi,#5be3a6) 55%,#fff) 0,transparent 75%)}
 html[data-style="classic"] .hk-bg i.b1{left:8%;transform:rotate(-14deg);opacity:.30}
