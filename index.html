@@ -2753,6 +2753,8 @@ html[data-style="classic"] .hk-vs{width:46px;height:46px;display:grid;place-item
 html[data-style="classic"] .hk-vs.score{width:auto;min-width:75px;height:46px;border-radius:14px;background:#00000030;color:#fff;font-weight:900;font-size:19.2px;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;direction:ltr;font-variant-numeric:tabular-nums;padding:0 12px}
 html[data-style="classic"] .hk-vs.score i{font-style:normal;font-weight:700;opacity:.7}
+/* الفريق صاحب الأرض على اليمين في classic، فالنتيجة لازم تتبع نفس الترتيب (يمين = صاحب الأرض) */
+html[data-style="classic"] .hk-vs.score{flex-direction:row-reverse}
 html[data-style="classic"] .hk-cta{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px;
   background:#ffffff1c;border:1px solid #ffffff3a;border-radius:14px;font-weight:600;font-size:14px;color:#fff}
 html[data-style="classic"] .mcard:hover .hk-cta{background:#ffffff2e}
@@ -2876,7 +2878,11 @@ html[data-style="classic"] .mcard{
     linear-gradient(180deg,var(--k-b1),var(--k-b2))!important;
   border-color:var(--k-bd)!important;box-shadow:none!important}
 html[data-style="classic"] .mcard:hover{border-color:var(--k-a)!important;box-shadow:0 20px 44px var(--k-glow)!important}
+/* كارت الماتش المباشر في classic: إطار أحمر زي فكرة الأساسي */
+/* وقوف الماوس على الكارت = تظليل خفيف، وأول ضغطة بتثبّت الكارت (go) بتظليل واضح، والضغطة التانية بتفتح الماتش */
+
 html[data-style="classic"] .hk-ch b{color:var(--k-a)}
+html[data-style="classic"] .hk-ch,html[data-style="classic"] .hk-ch b{color:#fff}
 html[data-style="classic"] .hk-bg{background:
     radial-gradient(circle at 12% 12%,#ffffff2e 0 2px,transparent 3px),
     radial-gradient(circle at 24% 8%,#ffffff20 0 3px,transparent 4px),
@@ -3019,6 +3025,12 @@ html[data-style="classic"] .hk-cta{background:linear-gradient(180deg,#f0cd8c,var
 html[data-style="classic"] .mcard:hover .hk-cta{background:linear-gradient(180deg,#f7dda3,#eec27a)!important}
 html[data-style="classic"] .hk-cta.is-live{background:linear-gradient(180deg,#e2564c,#b8332b)!important;
   border-color:#ef7d73!important;color:#fff!important}
+/* البث بعد قليل: العد التنازلي ظاهر زي الأساسي */
+html[data-style="classic"] .hk-mid .hk-chip.soon{flex-wrap:wrap;justify-content:center;row-gap:2px}
+html[data-style="classic"] .hk-mid .hk-chip.soon .hk-cd{flex-basis:100%;text-align:center;font-weight:800;font-size:13px;line-height:1.1;color:var(--sk-gold);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;margin:0}
+/* شارة جارية الآن: نفس لون كلمة اليوم، فوق شوية، والدقايق تحتها */
+html[data-style="classic"] .hk-mid .hk-chip.live{flex-wrap:wrap;justify-content:center;row-gap:2px;color:#ffffffb3;margin-bottom:8px;transform:translateY(-6px)}
+html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{flex-basis:100%;text-align:center;margin:0;font-size:13px;line-height:1.1;color:#ffffffb3}
 html[data-style="classic"] .heroK-btn{background:linear-gradient(180deg,#f0cd8c,var(--sk-gold));
   border:1px solid #f6dcae;color:#1d1407}
 html[data-style="classic"] .heroK-btn:hover{background:linear-gradient(180deg,#f7dda3,#eec27a)}
@@ -16385,6 +16397,9 @@ d2Apply();
       var ended = !!m.ended;
       var ok = function(v){ return v!==null && v!==undefined && v!==""; };
       var scored = ok(m.scoreHome) && ok(m.scoreAway);
+      /* ماتش شغال ومفيش نتيجة من المصدر لسه: بنكتب ٠ - ٠ بدل VS، وبتتحدث لوحدها أول ما الجول يوصل */
+      var scH = scored ? m.scoreHome : 0, scA = scored ? m.scoreAway : 0;
+      if (!scored && live) scored = true;
 
       var top=el("div","hk-top"), meta=el("span","hk-meta");
       meta.appendChild(el("span","hk-lg", (typeof dispLg==="function" && m.league) ? dispLg(m.league) : (m.league||"")));
@@ -16395,7 +16410,7 @@ d2Apply();
       if (live){ liveChip=el("span","hk-chip live"); liveChip.appendChild(el("i")); liveChip.appendChild(document.createTextNode("جارية الآن")); }
       else {
         var chip = ended ? el("span","hk-chip","انتهت")
-          : ((typeof isCountdown==="function" && isCountdown(m)) ? el("span","hk-chip","البث بعد قليل") : el("span","hk-chip","لم تبدأ بعد"));
+          : ((typeof isCountdown==="function" && isCountdown(m)) ? (function(){ var c=el("span","hk-chip soon","البث بعد قليل"), b=el("b","hk-cd cdn"), tt=new Date(m.time).getTime(); b.dataset.t=tt; try{ b.textContent=cdText(tt-Date.now()); }catch(e){} c.appendChild(b); return c; })() : el("span","hk-chip","لم تبدأ بعد"));
         stack=el("div","hk-stack"); stack.appendChild(chip); stack.appendChild(tm);
       }
       top.appendChild(meta);
@@ -16405,7 +16420,7 @@ d2Apply();
       var th=el("div","hk-team"); th.appendChild(crest(m.home, m.homeLogo)); th.appendChild(el("span","hk-name", dispTeam(m.home))); 
       var ta=el("div","hk-team"); ta.appendChild(crest(m.away, m.awayLogo)); ta.appendChild(el("span","hk-name", dispTeam(m.away)));
       var mid;
-      if (scored){ mid=el("div","hk-vs score"); mid.appendChild(el("b",null,String(m.scoreHome))); mid.appendChild(el("i",null,"-")); mid.appendChild(el("b",null,String(m.scoreAway))); }
+      if (scored){ mid=el("div","hk-vs score"); mid.appendChild(el("b",null,String(scH))); mid.appendChild(el("i",null,"-")); mid.appendChild(el("b",null,String(scA))); }
       else mid=el("div","hk-vs","VS");
       if (live){
         var mn=(typeof liveMin==="function")?liveMin(m):"";
@@ -16466,6 +16481,66 @@ d2Apply();
   window.addEventListener('load',function(){ setTimeout(run,60); setTimeout(run,1200); });
   setTimeout(run,400); setTimeout(run,1500); setTimeout(run,3000);
   document.addEventListener('heroK:built',function(){ setTimeout(run,30); });
+})();
+</script>
+<style id="skCardState">
+/* ===== حالة كارت المباراة في classic: مباشر = إطار أحمر، وقوف = تظليل خفيف، ضغطة أولى = تثبيت واضح، ضغطة تانية = فتح الماتش ===== */
+html[data-style="classic"] .mcard.islive,
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard.islive:not(.fxc):not(.nc){
+  border-color:var(--sk-acc)!important;
+  box-shadow:0 0 0 1px var(--sk-acc-30),0 0 18px var(--sk-acc-45)!important}
+html[data-style="classic"] .mcard.hk-on:hover,
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard.hk-on:hover:not(.fxc):not(.nc){
+  border-color:var(--k-a)!important;
+  box-shadow:inset 0 0 0 1px rgba(212,150,101,.55),0 20px 44px var(--k-glow)!important}
+html[data-style="classic"] .mcard.hk-on.go,
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard.hk-on.go:not(.fxc):not(.nc){
+  border-color:var(--k-a)!important;
+  box-shadow:inset 0 0 0 2px var(--k-a),0 22px 48px var(--k-glow)!important;
+  transform:translateY(-5px)!important}
+
+/* الهيدر في classic: ثابت وانزل لتحت، ويرجع مكانه في أول الصفحة زي الأساسي */
+html[data-style="classic"] header,
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) header{position:sticky;top:0;z-index:60}
+
+/* السلايدر: شعار النادي بجانب الاسم بدل فوقه */
+html[data-style="classic"] .heroK-title .t-team{flex-direction:row;gap:10px}
+html[data-style="classic"] .heroK-title .heroK-lg{width:36px;height:36px}
+
+/* شيب "جارية الآن" في classic: نفس لون وحجم وشكل الأساسي بالظبط */
+html[data-style="classic"] .hk-chip.live,
+html[data-style="classic"] .hk-mid .hk-chip.live{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  background:#6fc690!important;color:#fff!important;border:0!important;border-radius:999px!important;
+  padding:2px 10px!important;font-size:11.5px!important;font-weight:600!important;line-height:1.55!important;
+  box-shadow:none!important;transform:none!important;margin-bottom:0!important;min-height:0!important;
+  flex-wrap:nowrap!important;gap:0!important}
+html[data-style="classic"] .hk-chip.live i,
+html[data-style="classic"] .hk-mid .hk-chip.live i{display:none!important}
+html[data-style="classic"] .hk-chip.live .hk-min,
+html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{
+  flex-basis:auto!important;font-size:inherit!important;font-weight:inherit!important;color:#fff!important;
+  line-height:inherit!important;margin:0!important}
+html[data-style="classic"] .hk-chip.live .hk-min::before,
+html[data-style="classic"] .hk-mid .hk-chip.live .hk-min::before{content:"\00a0·\00a0";margin-inline-end:0}
+@media(min-width:641px){
+ html[data-style="classic"] .hk-chip.live,
+ html[data-style="classic"] .hk-mid .hk-chip.live{padding:3px 18px!important;font-size:15px!important}
+}
+
+/* رقم القناة جنب لوجو beIN: أبيض ومتوسّط مع اللوجو */
+html[data-style="classic"] .hk-ch{align-items:center!important}
+html[data-style="classic"] .hk-ch b{color:#fff!important;-webkit-text-stroke:0!important;paint-order:normal;text-shadow:none!important;line-height:1;position:relative;top:2px;align-self:center}
+
+</style>
+<script>
+(function(){
+  function bind(){
+    var b=document.querySelector('header .brand'); if(!b||b._skTop) return;
+    b._skTop=1; b.style.cursor='pointer';
+    b.addEventListener('click',function(e){ e.preventDefault(); try{ window.scrollTo(0,0); }catch(x){} });
+  }
+  bind(); document.addEventListener('DOMContentLoaded',bind); setTimeout(bind,1200); setTimeout(bind,3000);
 })();
 </script>
 </body>
