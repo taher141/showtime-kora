@@ -2191,7 +2191,8 @@ body:has(#home.hide) #bigB{display:none!important}</style>
 #bc>.bch .bcgc{color:#6fc690;background:rgba(111,198,144,.12);border:1px solid rgba(111,198,144,.45)}
 #bc>.bch .bclive i,#bc>.bch .bcgc i{width:5px;height:5px;border-radius:50%}
 #bc>.bch .bclive i{box-shadow:0 0 0 3px rgba(11,139,251,.18)}
-#bc>.bch .bcgc i{box-shadow:0 0 0 3px rgba(111,<style id="slGoneCss">
+#bc>.bch .bcgc i{box-shadow:0 0 0 3px rgba(111,198,144,.18)}
+}</style><style id="slGoneCss">
 @media(min-width:700px){
 #stage.sdon:has(> #stC > #bc.hide) #stC{display:none}
 #stage.sdon:has(> #stC > #bc.hide){grid-template-columns:minmax(190px,420px) minmax(190px,420px);justify-content:center;min-height:450px}
@@ -2242,7 +2243,7 @@ html body .mframe .tabs2{
 <style id="heroKCss">
 /* ===== شريط البطل (سلايدر) — مبني على نفس حركة onsideplus1 بهوية الموقع ===== */
 .heroK-wrap{max-width:1260px;margin:0 auto;padding:0 12px}
-#heroK{position:relative;isolation:isolate;margin:10px 0 14px;border:0;border-radius:0;overflow:hidden;background:#040c18}
+#heroK{position:relative;isolation:isolate;margin:10px 0 0;border:0;border-radius:0;overflow:hidden;background:#040c18}
 #heroK.hide{display:none}
 .heroK-stage{display:grid;position:relative;overflow:hidden}
 .heroK-slide{grid-area:1/1;position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;min-height:clamp(280px,36vw,340px);padding:22px 20px 26px;color:#f3f6f7;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s;
@@ -2309,7 +2310,7 @@ background:#040c18}
 .heroK-slide.is-active .heroK-copy>*:nth-child(6){animation-delay:.34s}
 @media(max-width:820px){
 .heroK-wrap{padding:0 6px}
-#heroK{margin-bottom:12px}
+#heroK{margin-bottom:0}
 .heroK-slide{min-height:0;padding:18px 10px 56px}
 .heroK-copy{max-width:none;align-items:center;text-align:center;gap:9px;margin-inline:auto}
 .heroK-kicker,.heroK-meta,.heroK-badges,.heroK-cta{justify-content:center}
@@ -2618,9 +2619,28 @@ html[data-style="classic"] .hk-mid .hk-chip{padding:2px 10px;background:#0000005
 html[data-style="classic"] .hk-meta{gap:0}
 html[data-style="classic"] .hk-mid .hk-chip.live{margin-bottom:7px}
 
+/* not-started stack: a size bigger and nudged up inside the card */
+html[data-style="classic"] .hk-mid .hk-stack{gap:6px;margin-bottom:6px}
+html[data-style="classic"] .hk-mid .hk-chip{font-size:13.5px;padding:3px 12px}
+html[data-style="classic"] .hk-mid .hk-time{font-size:15px}
+html[data-style="classic"] .hk-mid .hk-time .d{font-size:13px}
+
+/* kill the dead band between the slider and the matches bar */
+body:has(#heroK) main{padding-top:0}
+body:has(#heroK) .mframe{padding-top:0}
+
+/* meta row: اليوم + الوقت + الدوري على سطر واحد، والدوري بيتقصّر بدل ما ينزل سطر تاني */
+.heroK-meta{flex-wrap:nowrap;width:100%;max-width:100%;overflow:hidden}
+.heroK-meta li{flex:0 0 auto;white-space:nowrap}
+.heroK-meta li:last-child{flex:0 1 auto;min-width:0;max-width:52%;overflow:hidden}
+.heroK-meta li:last-child span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* live chip: جارية الآن بدل مباشر، خط أكبر وشوية لفوق */
+html[data-style="classic"] .hk-mid .hk-chip.live{font-size:13.5px;padding:3px 12px;margin-bottom:12px}
+html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{font-size:13px}
+
 </style>
-198,144,.18)}
-}</style>
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&amp;display=swap"></head>
 <body>
 <noscript><p style="padding:24px;text-align:center;color:#fff;background:#040c18">الموقع محتاج تفعيل جافاسكريبت عشان يعرض المباريات.</p></noscript>
@@ -15165,7 +15185,7 @@ d2Apply();
   var DUR = 8000, MAX = 4;
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var wantPlay = !reduce, idx = 0, timer = null, hover = false, sig = '', items = [], slides = [], thumbs = [], curKey = '';
+  var wantPlay = !reduce, idx = 0, timer = null, hover = false, sig = '', items = [], slides = [], thumbs = [], curKey = '', pendingList = null;
 
   var IC = {
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
@@ -15192,13 +15212,28 @@ d2Apply();
   function timeStr(m){
     var d = new Date(m && m.time);
     if (isNaN(d.getTime())) return '';
-    try { return new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:TZ}).format(d); } catch (e) {}
-    try { return new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:TZ}).format(d); } catch (e) { return ''; }
+    try { return new Intl.DateTimeFormat('en-US', {hour:'numeric', minute:'2-digit', hour12:true, timeZone:TZ}).format(d); } catch (e) {}
+    try { return new Intl.DateTimeFormat('en-US', {hour:'numeric', minute:'2-digit', hour12:true, timeZone:TZ}).format(d); } catch (e) { return ''; }
   }
   function dayStr(m){
     var d = new Date(m && m.time);
     if (isNaN(d.getTime())) return '';
     try { return new Intl.DateTimeFormat('ar', {weekday:'long', timeZone:TZ}).format(d); } catch (e) { return ''; }
+  }
+  function dayWordSlider(m){
+    var d = new Date(m && m.time);
+    if (isNaN(d.getTime())) return '';
+    try {
+      var f = function(x){ return new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(x); };
+      var a = f(d), b = f(new Date());
+      if (a === b) return 'اليوم';
+      var t1 = Date.UTC(+a.slice(0,4), +a.slice(5,7)-1, +a.slice(8,10));
+      var t2 = Date.UTC(+b.slice(0,4), +b.slice(5,7)-1, +b.slice(8,10));
+      var diff = Math.round((t1 - t2) / 864e5);
+      if (diff === 1) return 'غدا';
+      if (diff === -1) return 'أمس';
+      return dayStr(m);
+    } catch (e) { return dayStr(m); }
   }
   function statusOf(m){
     var ended = false, live = false;
@@ -15242,7 +15277,7 @@ d2Apply();
       var mn = minText(m);
       if (mn) return {txt: mn, lab: '', live: true};
     }
-    return {txt: timeStr(m), lab: 'بتوقيت القاهرة', live: false};
+    return {txt: timeStr(m), lab: '', live: false};
   }
   function keyOf(m){
     if (!m) return '';
@@ -15322,7 +15357,7 @@ d2Apply();
   }
   function metaEl(m){
     var ul = el('ul', 'heroK-meta');
-    var d = el('li'); d.appendChild(svg(IC.cal)); d.appendChild(el('span', null, dayStr(m))); ul.appendChild(d);
+    var d = el('li'); d.appendChild(svg(IC.cal)); d.appendChild(el('span', null, dayWordSlider(m))); ul.appendChild(d);
     var t = el('li'); t.appendChild(svg(IC.clock));
     var slot = timeSlot(m);
     var tt = el('span', 'time' + (slot.live ? ' live' : ''), slot.txt); tt.setAttribute('data-hk', 'time'); t.appendChild(tt);
@@ -15428,7 +15463,14 @@ d2Apply();
   }
   function go(i){
     if (!slides.length) return;
-    idx = ((i % slides.length) + slides.length) % slides.length;
+    var nxt = ((i % slides.length) + slides.length) % slides.length;
+    if (pendingList && nxt !== idx){
+      var pl = pendingList; pendingList = null;
+      build(pl);
+      return;
+    }
+    idx = nxt;
+    if (items[idx] && slides[idx]) updateSlide(slides[idx], items[idx].m);
     slides.forEach(function(s, k){
       var on = k === idx;
       s.classList.toggle('is-active', on);
@@ -15473,6 +15515,46 @@ d2Apply();
     paint();
     restart();
   }
+  function updateSlide(s, m){
+    if (!s || !m) return;
+    var hn = s.querySelector('[data-hk="home"]'); if (hn) hn.textContent = teamName(m.home);
+    var an = s.querySelector('[data-hk="away"]'); if (an) an.textContent = teamName(m.away);
+    var sc = s.querySelector('[data-hk="score"]'); if (sc) sc.textContent = scoreText(m);
+    var sh = s.querySelector('[data-hk="score-home"]'); if (sh) sh.textContent = (m.scoreHome == null ? '' : m.scoreHome);
+    var sa = s.querySelector('[data-hk="score-away"]'); if (sa) sa.textContent = (m.scoreAway == null ? '' : m.scoreAway);
+    var tt = s.querySelector('.heroK-title');
+    if (tt && hasScore(m) !== tt.classList.contains('has-score')){
+      if (hasScore(m)){
+        var vsel = tt.querySelector('.t-vs'); if (vsel) vsel.parentNode.removeChild(vsel);
+        tt.classList.add('has-score');
+        [['home','scoreHome'],['away','scoreAway']].forEach(function(pr){
+          var nm = tt.querySelector('[data-hk="' + pr[0] + '"]');
+          if (nm && !nm.parentNode.querySelector('[data-hk="score-' + pr[0] + '"]')){
+            var sc2 = el('span', 't-score', String(m[pr[1]] == null ? '' : m[pr[1]]));
+            sc2.setAttribute('data-hk', 'score-' + pr[0]);
+            nm.parentNode.appendChild(sc2);
+          }
+        });
+      } else {
+        var ss = tt.querySelectorAll('.t-score');
+        for (var q = 0; q < ss.length; q++) ss[q].parentNode.removeChild(ss[q]);
+        tt.classList.remove('has-score');
+        if (!tt.querySelector('.t-vs')){
+          var vs2 = el('span', 't-vs', scoreText(m)); vs2.setAttribute('data-hk', 'score');
+          var an2 = tt.querySelector('[data-hk="away"]');
+          tt.insertBefore(vs2, an2 ? an2.parentNode : null);
+        }
+      }
+    }
+    var slot = timeSlot(m);
+    var tm = s.querySelector('[data-hk="time"]');
+    if (tm){ tm.textContent = slot.txt; tm.classList.toggle('live', slot.live); }
+    var tz = s.querySelector('[data-hk="tz"]'); if (tz) tz.textContent = slot.lab;
+    var ph = s.querySelector('[data-hk="phase"]'); if (ph) ph.textContent = phaseText(m);
+    var stt = s.querySelector('[data-hk="status"]'); if (stt) stt.hidden = statusOf(m) !== 'live';
+  }
+  /* تحديث البيانات: الشريحة الظاهرة عمرها ما بتتعدل في مكانها.
+     بتتحدث بس وهي مستخبية، ولما تلف وتظهر تاني بتاخد البيانات الجديدة قبل ما تبان. */
   function refresh(list){
     items = list;
     var byKey = {}, thByKey = {};
@@ -15480,47 +15562,10 @@ d2Apply();
     thumbs.forEach(function(t){ thByKey[t.getAttribute('data-hk-key') || ''] = t; });
     list.forEach(function(it){
       var m = it.m, k = keyOf(m), s = byKey[k], th = thByKey[k];
-      if (s){
-        var hn = s.querySelector('[data-hk="home"]'); if (hn) hn.textContent = teamName(m.home);
-        var an = s.querySelector('[data-hk="away"]'); if (an) an.textContent = teamName(m.away);
-        var sc = s.querySelector('[data-hk="score"]'); if (sc) sc.textContent = scoreText(m);
-        var sh = s.querySelector('[data-hk="score-home"]'); if (sh) sh.textContent = (m.scoreHome == null ? '' : m.scoreHome);
-        var sa = s.querySelector('[data-hk="score-away"]'); if (sa) sa.textContent = (m.scoreAway == null ? '' : m.scoreAway);
-        /* لو النتيجة ظهرت أو اختفت بعد ما الشريحة اتعملت، نظبط الشريحة نفسها */
-        var tt = s.querySelector('.heroK-title');
-        if (tt && hasScore(m) !== tt.classList.contains('has-score')){
-          if (hasScore(m)){
-            var vsel = tt.querySelector('.t-vs'); if (vsel) vsel.parentNode.removeChild(vsel);
-            tt.classList.add('has-score');
-            [['home','scoreHome'],['away','scoreAway']].forEach(function(pr){
-              var nm = tt.querySelector('[data-hk="' + pr[0] + '"]');
-              if (nm && !nm.parentNode.querySelector('[data-hk="score-' + pr[0] + '"]')){
-                var sc2 = el('span', 't-score', String(m[pr[1]] == null ? '' : m[pr[1]]));
-                sc2.setAttribute('data-hk', 'score-' + pr[0]);
-                nm.parentNode.appendChild(sc2);
-              }
-            });
-          } else {
-            var ss = tt.querySelectorAll('.t-score');
-            for (var q = 0; q < ss.length; q++) ss[q].parentNode.removeChild(ss[q]);
-            tt.classList.remove('has-score');
-            if (!tt.querySelector('.t-vs')){
-              var vs2 = el('span', 't-vs', scoreText(m)); vs2.setAttribute('data-hk', 'score');
-              var an2 = tt.querySelector('[data-hk="away"]');
-              tt.insertBefore(vs2, an2 ? an2.parentNode : null);
-            }
-          }
-        }
-        var slot = timeSlot(m);
-        var tm = s.querySelector('[data-hk="time"]');
-        if (tm){ tm.textContent = slot.txt; tm.classList.toggle('live', slot.live); }
-        var tz = s.querySelector('[data-hk="tz"]'); if (tz) tz.textContent = slot.lab;
-        var ph = s.querySelector('[data-hk="phase"]'); if (ph) ph.textContent = phaseText(m);
-        var stt = s.querySelector('[data-hk="status"]'); if (stt) stt.hidden = statusOf(m) !== 'live';
-      }
+      if (s && k !== curKey) updateSlide(s, m);
       if (th){
         var tb = th.querySelector('b');
-        if (tb) tb.textContent = teamName(m.home) + ' × ' + teamName(m.away);
+        if (tb) tb.textContent = teamName(m.home) + ' \u00d7 ' + teamName(m.away);
         var ts = th.querySelector('[data-hk="ts"]');
         if (ts) ts.textContent = thumbTime(m);
       }
@@ -15533,7 +15578,12 @@ d2Apply();
   function tick(){
     var list = pick();
     var s = list.map(function(r){ return keyOf(r.m); }).sort().join('||');
-    if (s !== sig || list.length !== slides.length){ sig = s; build(list); }
+    if (s !== sig || list.length !== slides.length){
+      sig = s;
+      /* الشريحة اللي هو شايفها متتغيرش تحت إيده: البناء الجديد بيستنى الدور */
+      if (slides.length > 1 && curKey){ pendingList = list; }
+      else { build(list); }
+    }
     else if (list.length) refresh(list);
     if (!homeOn()) root.classList.add('hide');
     else if (items.length) root.classList.remove('hide');
@@ -15669,7 +15719,7 @@ d2Apply();
       tm.appendChild(document.createTextNode(mcTime(m)));
       var dw=dayWord(m); if(dw) tm.appendChild(el("span","d",dw));
       var liveChip=null, stack=null;
-      if (live){ liveChip=el("span","hk-chip live"); liveChip.appendChild(el("i")); liveChip.appendChild(document.createTextNode("مباشر")); }
+      if (live){ liveChip=el("span","hk-chip live"); liveChip.appendChild(el("i")); liveChip.appendChild(document.createTextNode("جارية الآن")); }
       else {
         var chip = ended ? el("span","hk-chip","انتهت")
           : ((typeof isCountdown==="function" && isCountdown(m)) ? el("span","hk-chip","البث بعد قليل") : el("span","hk-chip","لم تبدأ بعد"));
