@@ -16788,8 +16788,12 @@ html[data-style="classic"] .hk-chip.live,html[data-style="classic"] .hk-mid .hk-
   color:#1a0a06!important;
   box-shadow:0 0 0 3px color-mix(in srgb,var(--sk-copper) 28%,transparent),
              0 6px 20px color-mix(in srgb,var(--sk-copper) 55%,transparent)!important}
+/* نفس حجم المربع سواء تحته دقيقة (41') أو كلمة (استراحة) */
+html[data-style="classic"] .hk-chip.live,html[data-style="classic"] .hk-mid .hk-chip.live{
+  width:7.2em!important;min-width:7.2em!important;box-sizing:border-box!important;justify-content:center!important}
 html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{
-  color:#1a0a06!important}
+  color:#1a0a06!important;display:block!important;height:1.28em!important;line-height:1.28em!important;
+  white-space:nowrap!important;overflow:hidden!important}
 </style>
 <script>
 (function(){
