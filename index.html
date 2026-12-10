@@ -923,6 +923,10 @@ footer{color:var(--muted);font-size:13px;padding:22px 16px;border-top:1px solid 
 #admin #alist .fxc .fxa small:empty{display:none}
 #admin #alist .fxc .fxa button{width:100%;padding:5px 10px;font-size:12.5px;font-weight:700;line-height:1.3}
 #admin #alist .fxc .fxa button.ed{background:var(--acc);border-color:var(--acc);color:#fff}
+#admin .chpick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fff8e6;border-top:1px solid #e5e7eb;padding:7px 10px;color:#111;font-size:12.5px}
+#admin .chpick>span{color:#6b7280;flex:0 0 auto}
+#admin .chpick select{flex:1 1 130px;min-width:0;padding:6px 6px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111;font-size:12.5px}
+#admin .chpick button{flex:0 0 auto;padding:6px 10px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:#fff;font-size:12px;cursor:pointer}
 #admin #alist .fxc .fxa button.d{background:#fff;border-color:#ef4444;color:#ef4444}
 /* ===== قايمة تحديث المباريات: كروت أصغر ===== */
 #admin #fxList .mcard.fxc{max-width:380px;padding:7px 5px 0;margin-top:8px;border-radius:12px}
@@ -12321,6 +12325,62 @@ async function pingUrl(raw){
   } catch (e) { return ac.signal.aborted ? "bad" : "unk"; }
   finally { clearTimeout(tm); try { ac.abort(); } catch (e) {} }
 }
+/* اختيار القناة بضغطة واحدة من قايمة المباريات: يحفظ القناة ويجيب سيرفراتها من المكتبة على طول */
+function chPickBar(m){
+  const w = document.createElement("div");
+  w.className = "chpick";
+  const lb = document.createElement("span");
+  lb.textContent = "القناة:";
+  const sel = document.createElement("select");
+  sel.setAttribute("aria-label", "قناة المباراة");
+  const o0 = document.createElement("option");
+  o0.value = ""; o0.textContent = String(m.channel || "").trim() ? "— غيّر القناة —" : "— اختر القناة —";
+  sel.appendChild(o0);
+  /* القوايم بتتبني أول ما تدوس على السيلكتور بس، عشان القايمة فيها مئات المباريات ومش هنحط آلاف الاختيارات مرة واحدة */
+  let built = false;
+  const build = () => {
+    if (built) return; built = true;
+    const seen = {};
+    const addGroup = (label, names) => {
+      const g = document.createElement("optgroup"); g.label = label;
+      let any = 0;
+      (names || []).forEach(nm => {
+        nm = String(nm || "").trim();
+        if (!nm || seen[nm.toLowerCase()]) return;
+        seen[nm.toLowerCase()] = 1;
+        const o = document.createElement("option"); o.value = nm; o.textContent = nm; g.appendChild(o); any++;
+      });
+      if (any) sel.appendChild(g);
+    };
+    const libNames = [];
+    try { libList().forEach(c => { if (!c) return; if (c.name) libNames.push(c.name); (c.aliases || []).forEach(a => libNames.push(a)); }); } catch (e) {}
+    addGroup("من المكتبة", libNames);
+    try { CHANNELS.forEach(g => addGroup(g[0], g[1])); } catch (e) {}
+    if (String(m.channel || "").trim()) sel.value = m.channel;
+  };
+  sel.addEventListener("focus", build);
+  sel.addEventListener("pointerdown", build);
+  /* أول ما تختار القناة السيرفرات بتتنزّل لوحدها — مفيش زرار */
+  let last = "";
+  const apply = () => {
+    build();
+    const v = String(sel.value || "").trim();
+    if (!v || v === last) return;
+    last = v;
+    let hit = null;
+    try { const r = libMatch(v); hit = r && r.c; } catch (e) {}
+    m.channel = v;
+    const n = impLibFill(m);
+    aSave();
+    toast(hit ? (n ? "تم: «" + v + "» · " + n + " روابط سيرفرات" : "«" + v + "» في المكتبة بس مفيش روابط") : "«" + v + "» مش في المكتبة — ضيفها من تبويب المكتبة");
+  };
+  sel.onchange = apply;
+  sel.oninput = apply;
+  /* لو المتصفح قفل الاختيار من غير ما يبعت change */
+  sel.onblur = () => { if (String(sel.value || "").trim() && sel.value !== last) apply(); };
+  w.append(lb, sel);
+  return w;
+}
 function aListRaw(){
   $("#acnt").textContent = MATCHES.length;
   const box = $("#alist");
@@ -12410,6 +12470,7 @@ function aListRaw(){
     { const sn = document.createElement("span"); sn.className = "skn"; sn.dataset.h = skcHash(mKey(m)); skcFillNums(sn, m); sm.appendChild(sn); }
     a.append(sm, tb, pOn, pOff, ed, rm);
     d.append(top, mcInfoRow(m), a); ncWrap(d, m, st, note);
+    if (!String(m.channel || "").trim() || !(m.sources || []).length) d.appendChild(chPickBar(m));
     const res = document.createElement("div"); res.className = "srvt"; d.appendChild(res);
     const runTest = async () => {
       tb.disabled = true; tb.textContent = "جارٍ الفحص…"; res.innerHTML = "";
