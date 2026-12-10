@@ -1712,8 +1712,8 @@ a.ln-card:active{transform:scale(.99)}
 .slw .sl-row .sl-tm::before{inset:3px;background:linear-gradient(160deg,rgba(255,255,255,.12),color-mix(in srgb,var(--bc) 10%,transparent))}
 .slw .sl-time::before{inset:3px;background:linear-gradient(160deg,rgba(255,255,255,.14),color-mix(in srgb,var(--bc) 14%,rgba(2,9,22,.25)))}
 @keyframes slbx{
-  0%,100%{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--bc) 75%,transparent)) drop-shadow(0 0 8px color-mix(in srgb,var(--bc) 45%,transparent))}
-  50%{filter:drop-shadow(0 0 6px var(--bc)) drop-shadow(0 0 18px color-mix(in srgb,var(--bc) 90%,transparent))}
+  0%,100%{opacity:.82}
+  50%{opacity:1}
 }
 .slw .sl-row{animation:slbx 1.8s ease-in-out infinite}
 .sl-tw{animation:slbx 1.8s ease-in-out infinite .3s}
@@ -2680,7 +2680,7 @@ html[data-style="base"] .heroK-title .t-score{font-family:'Tajawal',Tahoma,sans-
     linear-gradient(180deg,#06160f,#050b13)}
 #heroK .heroK-bgl.beam{top:-12%;left:8%;right:auto;bottom:auto;width:320px;height:125%;
   background:linear-gradient(180deg,color-mix(in srgb,var(--hk-tone-hi) 55%,#fff) 0,transparent 75%);
-  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);mix-blend-mode:screen;filter:blur(8px);opacity:.55}
+  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(8px);opacity:.55}
 #heroK .heroK-bgl.pitch{inset:auto auto 0 0;width:min(78%,1000px);height:46%;opacity:.5;
   background:radial-gradient(ellipse 50% 100% at 50% 100%,color-mix(in srgb,var(--hk-tone-hi) 40%,transparent),transparent 70%)}
 #heroK .heroK-bgl.veil{
@@ -2704,7 +2704,7 @@ html[data-style="base"] .heroK-bgl{display:none!important}
 #heroK .heroK-bgl.beam2,
 #heroK .heroK-bgl.beam3{
   inset:auto;top:-12%;width:320px;height:125%;z-index:1;pointer-events:none;
-  mix-blend-mode:screen;filter:blur(8px);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);
+  filter:blur(8px);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);
   background:linear-gradient(180deg,color-mix(in srgb,var(--hk-tone-hi) 55%,#fff) 0,transparent 75%)}
 #heroK .heroK-bgl.beam1{left:8%;transform:rotate(-14deg);opacity:.55}
 #heroK .heroK-bgl.beam2{left:34%;transform:rotate(8deg);opacity:.35}
@@ -7620,7 +7620,7 @@ function toEmbed(u){
    لو فاضي: روابط http بتتحوّل لـ https زي الأول (بتشتغل بس لو السيرفر بيدعم https) */
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
 /* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
-const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 2, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 25000};
+const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 3, maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 20, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 25000};
 /* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 5 ثواني */
 const SP_FRAME_HOLD = 5000;
 let SP_WAIT_TICK = false;   /* v68: الرابط اللي بيتفتح عليه علامة ⏳ */
@@ -14738,7 +14738,8 @@ if (!DEMO && ["#radio", "#nba"].includes(location.hash)){
   document.addEventListener("pointerdown", rf, true); document.addEventListener("keydown", rf, true);
   setTimeout(rf, 10000);
 }
-setInterval(() => { applySettings(); if (!$("#home").classList.contains("hide")) render(); try { slMinUpd(); } catch (e) {} }, 15000);
+try { window.addEventListener("scroll", function(){ window.__skScT = Date.now(); }, {passive: true}); } catch (e) {}
+setInterval(() => { applySettings(); if (!$("#home").classList.contains("hide") && Date.now() - (window.__skScT || 0) > 2500) render(); try { slMinUpd(); } catch (e) {} }, 15000);
 if (fbOn){
   initFirebase().catch(() => loadJsonFallback());
   setTimeout(() => { if (!fbDb) loadJsonFallback(); }, 8000);
@@ -15920,12 +15921,12 @@ d2Apply();
   }
   window.skFitNames = fitAll;
   var t = null;
-  function sched(){ if (t) return; t = setTimeout(function(){ t = null; fitAll(); }, 120); }
-  try { new MutationObserver(sched).observe(document.body, {childList: true, subtree: true, characterData: true}); } catch(e){}
+  function sched(){ if (t) return; t = setTimeout(function(){ t = null; fitAll(); }, 700); }
+  try { new MutationObserver(sched).observe(document.body, {childList: true, subtree: true}); } catch(e){}
   window.addEventListener("resize", sched);
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) sched(); });
   setTimeout(fitAll, 300); setTimeout(fitAll, 1200); setTimeout(fitAll, 3000);
-  setInterval(function(){ if (!document.hidden) fitAll(); }, 4000);
+  setInterval(function(){ if (!document.hidden) fitAll(); }, 20000);
 })();
 </script>
 <script id="heroKJs">
@@ -16716,7 +16717,6 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
   function kick(){ if(!raf) raf=requestAnimationFrame(apply); }
   document.addEventListener('mousemove',function(e){ lx=e.clientX; ly=e.clientY; kick(); },{passive:true,capture:true});
   document.addEventListener('mouseleave',function(){ if(cur){try{cur.classList.remove('hk-hov')}catch(e){}} cur=null; lx=-1; ly=-1; },true);
-  try{ new MutationObserver(function(){ if(lx>=0) kick(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 })();
 </script>
 </body>
