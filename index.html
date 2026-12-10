@@ -12808,8 +12808,26 @@ function mergeInfo(a, b){
   });
   return o;
 }
+/* سيرفرات المكتبة بتتضاف لوحدها للمباراة اللي ليها قناة ومالهاش روابط (وقت الاستيراد) */
+function impLibFill(m){
+  if (!m || !String(m.channel || "").trim()) return 0;
+  if (Array.isArray(m.sources) && m.sources.some(s => s && (s.url || (s.qs && s.qs.length)))) return 0;   /* المباراة ليها روابط بالفعل: منلمسهاش */
+  let r; try { r = libMatch(m.channel); } catch (e) { return 0; }
+  const cd = r && r.c; if (!cd) return 0;
+  const srcs = (cd.sources || []).filter(x => x && x.url);
+  if (!srcs.length) return 0;
+  const used = new Set();
+  m.sources = libChunks(srcs).map(ch => {
+    const o = {name: libSrvName(cd.name, used), url: ch[0].url, qs: ch.map(sv => { const q = {n: sv.name || "", url: sv.url}; if (sv.crop) q.crop = sv.crop; if (sv.lg) q.lg = sv.lg; return q; })};
+    if (ch[0].crop) o.crop = ch[0].crop;
+    if (ch[0].lg) o.lg = ch[0].lg;
+    return o;
+  });
+  return srcs.length;
+}
 function impMerge(list){
-  let add = 0, upd = 0, bad = 0;
+  let add = 0, upd = 0, bad = 0, fil = 0; const miss = [];
+  const chk = m => { if (impLibFill(m)) fil++; else if (String(m.channel || "").trim() && !(m.sources || []).length && miss.indexOf(m.channel) < 0) miss.push(m.channel); };
   list.forEach(x => {
     if (!x || !String(x.home || "").trim() || !String(x.away || "").trim() || isNaN(new Date(x.time))){ bad++; return; }
     const iso = new Date(x.time).toISOString();
@@ -12817,6 +12835,7 @@ function impMerge(list){
       (normN(m.home) === normN(x.home) && normN(m.away) === normN(x.away) && Math.abs(new Date(m.time) - new Date(iso)) < 864e5));
     if (i < 0){
       MATCHES.push(Object.assign({homeLogo: "", awayLogo: "", league: ""}, x, {time: iso, sources: Array.isArray(x.sources) ? x.sources : []}));
+      chk(MATCHES[MATCHES.length - 1]);
       add++; return;
     }
     const m = MATCHES[i];
@@ -12829,9 +12848,10 @@ function impMerge(list){
       if (k === "info"){ m.info = mergeInfo(m.info, v); return; }
       m[k] = v;
     });
+    chk(m);
     upd++;
   });
-  return {add, upd, bad};
+  return {add, upd, bad, fil, miss};
 }
 function impSay(id, t){ $("#" + id).textContent = t; }
 $("#impGo").onclick = () => {
@@ -12842,7 +12862,7 @@ $("#impGo").onclick = () => {
   if (!Array.isArray(d)){ impSay("impMsg", "لازم يكون النص قائمة مباريات"); return; }
   const r = impMerge(d);
   if (r.add || r.upd){ aSave(); $("#impTa").value = ""; }
-  impSay("impMsg", "أُضيفت " + r.add + " · تحدّثت " + r.upd + (r.bad ? " · تخطيت " + r.bad + " بدون فريقين أو موعد صحيح" : ""));
+  impSay("impMsg", "أُضيفت " + r.add + " · تحدّثت " + r.upd + (r.bad ? " · تخطيت " + r.bad + " بدون فريقين أو موعد صحيح" : "") + (r.fil ? " · اتضافت سيرفرات المكتبة لـ " + r.fil + " مباراة" : "") + (r.miss.length ? " · مفيش روابط في المكتبة للقناة: " + r.miss.join(" / ") : ""));
 };
 $("#impEx").onclick = () => {
   $("#impTa").value = JSON.stringify([{
