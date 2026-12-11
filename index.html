@@ -16824,7 +16824,7 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
 })();
 </script>
 <script>
-/* ---- Showtime Kora: goal push notifications (FCM web push) ---- */
+/* ---- Showtime Kora: real web push (FCM) behind the existing goal-alerts dialog ---- */
 (function () {
   'use strict';
   var VAPID_KEY = 'BIRhYu9P106h5LTTwJmRNfHvCPpQHFhCwx2ldeSqgPE24tPB9YTzrh-iQ0CB8Aw1H_kfdRLsMx0Sb_F8OuVTafg';
@@ -16838,50 +16838,54 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
   var BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
   var SW = "/firebase-messaging-sw.js";
   var COLL = "push_tokens";
-  var app = null, reg = null, readyP = null;
+  var app = null, reg = null, readyP = null, lastTok = null, savedOk = false, busy = false;
 
   function load(src) {
-    return new Promise(function (res, rej) {
-      var have = document.querySelector('script[src="' + src + '"]');
-      if (have) { if (have.dataset.skdone) return res(); have.addEventListener('load', function(){res();}); have.addEventListener('error', function(){rej(new Error(src));}); return; }
+    return new Promise(function (res) {
+      if (document.querySelector('script[src="' + src + '"]')) return res();
       var s = document.createElement('script');
-      s.src = src;
-      s.onload = function () { s.dataset.skdone = '1'; res(); };
-      s.onerror = function () { rej(new Error('load ' + src)); };
+      s.src = src; s.onload = res; s.onerror = res;
       document.head.appendChild(s);
     });
   }
-
+  function waitFor(test, ms) {
+    return new Promise(function (res, rej) {
+      var t0 = Date.now();
+      (function loop() {
+        if (test()) return res();
+        if (Date.now() - t0 > ms) return rej(new Error('timeout'));
+        setTimeout(loop, 80);
+      })();
+    });
+  }
   function init() {
     if (readyP) return readyP;
     readyP = (function () {
       if (!('serviceWorker' in navigator) || !('Notification' in window)) return Promise.reject(new Error('unsupported'));
       return load(BASE + 'firebase-app-compat.js')
+        .then(function () { return waitFor(function () { return !!window.firebase; }, 12000); })
         .then(function () {
-          if (!window.firebase) throw new Error('no firebase');
           app = firebase.apps.filter(function (a) { return a.name === 'pushapp'; })[0] || firebase.initializeApp(CFG, 'pushapp');
           return load(BASE + 'firebase-messaging-compat.js');
         })
+        .then(function () { return waitFor(function () { return !!(app && app.messaging); }, 12000); })
         .then(function () { return load(BASE + 'firebase-firestore-compat.js'); })
+        .then(function () { return waitFor(function () { return !!(app && app.firestore); }, 12000); })
         .then(function () { return navigator.serviceWorker.register(SW, { scope: '/' }); })
         .then(function (r) { reg = r; return true; });
     })();
     return readyP;
   }
-
   function msg() {
     try { return app.messaging ? app.messaging() : firebase.messaging(app); } catch (e) { return null; }
   }
-
   function getToken() {
     return init().then(function () {
       if (Notification.permission !== 'granted') return null;
-      var m = msg();
-      if (!m) return null;
+      var m = msg(); if (!m) return null;
       return m.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }).catch(function (e) { console.warn('[push] getToken', e); return null; });
     });
   }
-
   function save(tok, on) {
     if (!tok) return Promise.resolve(false);
     return app.firestore().collection(COLL).doc(tok).set({
@@ -16889,46 +16893,66 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
     }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
   }
 
-  var btn = null;
-  function paint(on) { if (btn) btn.style.display = on ? 'none' : 'flex'; }
-
-  var API = {
-    enable: function () {
-      if (/FBAN|FBAV|Instagram/i.test(navigator.userAgent)) { alert('افتح الموقع من كروم عشان الإشعارات تشتغل'); return Promise.resolve(false); }
-      return init().then(function () {
-        return Notification.permission === 'granted' ? 'granted' : Notification.requestPermission();
-      }).then(function (p) {
-        if (p !== 'granted') return false;
-        return getToken().then(function (t) { return save(t, true); }).then(function (ok) { if (ok) paint(true); return ok; });
-      }).catch(function (e) { console.warn('[push]', e); return false; });
-    },
-    disable: function () { return getToken().then(function (t) { return save(t, false); }); },
-    token: getToken,
-    permission: function () { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
-  };
-  window.SKPush = API;
-
-  function mount() {
-    if (document.getElementById('sk-push-btn')) { btn = document.getElementById('sk-push-btn'); return; }
-    btn = document.createElement('button');
-    btn.id = 'sk-push-btn';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'تفعيل إشعارات الأهداف');
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#2ec4b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-    btn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:99999;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(18,20,24,.92);border:1.5px solid #2ec4b6;box-shadow:0 4px 18px rgba(46,196,182,.35);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent';
-    btn.onclick = function () { API.enable(); };
-    document.body.appendChild(btn);
+  /* طلب الكود — بيتعرض بس لما التخزين يفشل، وبيتنسخ لوحده */
+  function showToken(t) {
+    if (!t) return;
+    var old = document.getElementById('sk-push-tok'); if (old) old.remove();
+    var box = document.createElement('div');
+    box.id = 'sk-push-tok';
+    box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:16px;z-index:100005;background:#14161a;border:1px solid #2ec4b6;border-radius:14px;padding:12px;direction:rtl;box-shadow:0 10px 30px rgba(0,0,0,.6)';
+    box.innerHTML = '<div style="font:600 13px system-ui;color:#2ec4b6;margin-bottom:8px">اتفعّل ✓ — الكود اتنسخ، ابعتهولي في تليجرام</div>' +
+      '<textarea readonly id="sk-push-tok-v" style="width:100%;height:90px;background:#0b0b0d;color:#eaeaea;border:1px solid #2a2d33;border-radius:10px;font:12px monospace;padding:8px;box-sizing:border-box;direction:ltr"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button id="sk-push-copy" style="flex:1;background:#2ec4b6;color:#08110f;border:0;border-radius:10px;padding:9px;font:700 13px system-ui">نسخ</button>' +
+      '<button id="sk-push-x" style="background:#2a2d33;color:#cfd2d8;border:0;border-radius:10px;padding:9px 14px;font:600 13px system-ui">إغلاق</button></div>';
+    document.body.appendChild(box);
+    var v = box.querySelector('#sk-push-tok-v'); v.value = t;
+    var cp = function () {
+      try { v.select(); document.execCommand('copy'); } catch (e) {}
+      if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function () {});
+      box.querySelector('#sk-push-copy').textContent = 'اتنسخ ✓';
+    };
+    box.querySelector('#sk-push-copy').onclick = cp;
+    box.querySelector('#sk-push-x').onclick = function () { box.remove(); };
+    cp();
   }
+
+  function sync(show) {
+    if (busy) return Promise.resolve(false);
+    busy = true;
+    return getToken().then(function (t) {
+      lastTok = t;
+      if (!t) { busy = false; return false; }
+      return save(t, true).then(function (ok) {
+        savedOk = ok; busy = false;
+        if (!ok && show) showToken(t);
+        return ok;
+      });
+    }).catch(function () { busy = false; return false; });
+  }
+
+  window.SKPush = {
+    sync: sync,
+    token: getToken,
+    showCode: function () { return getToken().then(function (t) { showToken(t); return t; }); },
+    permission: function () { return ('Notification' in window) ? Notification.permission : 'unsupported'; },
+    state: function () { return { tok: !!lastTok, saved: savedOk }; }
+  };
+
+  /* بعد أي تفاعل مع تنبيهات الأهداف، سجّل التوكن */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#favBtn') || t.closest('#favOn') || t.closest('#favTest')) {
+      setTimeout(function () { sync(true); }, 1500);
+    }
+  }, true);
 
   function boot() {
     try {
       if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
-      mount();
-      if (Notification.permission === 'granted') { paint(true); getToken().then(function (t) { return save(t, true); }).catch(function () {}); }
-      else paint(false);
+      if (Notification.permission === 'granted') sync(false);
     } catch (e) {}
   }
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
