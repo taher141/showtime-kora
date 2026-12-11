@@ -16824,91 +16824,70 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
 })();
 </script>
 <script>
-/* ---- Showtime Kora: real web push (FCM) behind the existing goal-alerts dialog ---- */
+/* ---- Showtime Kora: real web push behind the existing goal-alerts dialog ---- */
 (function () {
   'use strict';
-  var VAPID_KEY = 'BIRhYu9P106h5LTTwJmRNfHvCPpQHFhCwx2ldeSqgPE24tPB9YTzrh-iQ0CB8Aw1H_kfdRLsMx0Sb_F8OuVTafg';
-  var CFG = {
-    apiKey: "AIzaSyBaCSKjngxUrCPjzMSJmpEtqPxkG-n1jK4",
-    authDomain: "showtime-kora.firebaseapp.com",
-    projectId: "showtime-kora",
-    messagingSenderId: "174459325225",
-    appId: "1:174459325225:web:2a3ea7888c9134e5fa4538"
-  };
-  var BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
-  var SW = "/firebase-messaging-sw.js";
-  var COLL = "push_tokens";
-  var app = null, reg = null, readyP = null, lastTok = null, savedOk = false, busy = false;
+  var VAPID_PUBLIC = 'BPbXG33h8etdHqkO0QPEypiOgTFXsFuXbGLERr3Ape1mmMg_2HWgujxByw5vXr29aO98tVFi6ETmQzqVjSsj-NQ';
+  var SW = '/firebase-messaging-sw.js';
+  var COLL = 'push_subs';
+  var reg = null, readyP = null, lastSub = null, savedOk = false, busy = false;
 
-  function load(src) {
-    return new Promise(function (res) {
-      if (document.querySelector('script[src="' + src + '"]')) return res();
-      var s = document.createElement('script');
-      s.src = src; s.onload = res; s.onerror = res;
-      document.head.appendChild(s);
-    });
+  function b64ToU8(s) {
+    var pad = '='.repeat((4 - s.length % 4) % 4);
+    var b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
   }
-  function waitFor(test, ms) {
-    return new Promise(function (res, rej) {
-      var t0 = Date.now();
-      (function loop() {
-        if (test()) return res();
-        if (Date.now() - t0 > ms) return rej(new Error('timeout'));
-        setTimeout(loop, 80);
-      })();
-    });
-  }
+
   function init() {
     if (readyP) return readyP;
     readyP = (function () {
-      if (!('serviceWorker' in navigator) || !('Notification' in window)) return Promise.reject(new Error('unsupported'));
-      return load(BASE + 'firebase-app-compat.js')
-        .then(function () { return waitFor(function () { return !!window.firebase; }, 12000); })
-        .then(function () {
-          app = firebase.apps.filter(function (a) { return a.name === 'pushapp'; })[0] || firebase.initializeApp(CFG, 'pushapp');
-          return load(BASE + 'firebase-messaging-compat.js');
-        })
-        .then(function () { return waitFor(function () { return !!(app && app.messaging); }, 12000); })
-        .then(function () { return load(BASE + 'firebase-firestore-compat.js'); })
-        .then(function () { return waitFor(function () { return !!(app && app.firestore); }, 12000); })
-        .then(function () { return navigator.serviceWorker.register(SW, { scope: '/' }); })
-        .then(function (r) { reg = r; return true; });
+      if (!('serviceWorker' in navigator)) return Promise.reject(new Error('no sw'));
+      if (!('PushManager' in window)) return Promise.reject(new Error('no push'));
+      return navigator.serviceWorker.register(SW, { scope: '/' }).then(function (r) { reg = r; return true; });
     })();
     return readyP;
   }
-  function msg() {
-    try { return app.messaging ? app.messaging() : firebase.messaging(app); } catch (e) { return null; }
-  }
-  function getToken() {
+
+  function subscribe() {
     return init().then(function () {
-      if (Notification.permission !== 'granted') return null;
-      var m = msg(); if (!m) return null;
-      return m.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }).catch(function (e) { console.warn('[push] getToken', e); return null; });
-    });
-  }
-  function save(tok, on) {
-    if (!tok) return Promise.resolve(false);
-    return app.firestore().collection(COLL).doc(tok).set({
-      token: tok, on: !!on, ua: (navigator.userAgent || '').slice(0, 140), ts: Date.now()
-    }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
+      return reg.pushManager.getSubscription().then(function (s) {
+        if (s) return s;
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC) });
+      });
+    }).then(function (s) { lastSub = s.toJSON(); return lastSub; });
   }
 
-  /* طلب الكود — بيتعرض بس لما التخزين يفشل، وبيتنسخ لوحده */
-  function showToken(t) {
-    if (!t) return;
+  function save(sub) {
+    if (!sub || !sub.endpoint) return Promise.resolve(false);
+    var id = String(sub.endpoint).split('/').pop().slice(0, 60);
+    try {
+      return firebase.firestore().collection(COLL).doc(id).set({
+        endpoint: sub.endpoint,
+        p256dh: sub.keys && sub.keys.p256dh,
+        auth: sub.keys && sub.keys.auth,
+        ua: (navigator.userAgent || '').slice(0, 140),
+        ts: Date.now(), on: true
+      }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  function showCode(txt, note) {
+    if (!txt) return;
     var old = document.getElementById('sk-push-tok'); if (old) old.remove();
     var box = document.createElement('div');
     box.id = 'sk-push-tok';
     box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:16px;z-index:100005;background:#14161a;border:1px solid #2ec4b6;border-radius:14px;padding:12px;direction:rtl;box-shadow:0 10px 30px rgba(0,0,0,.6)';
-    box.innerHTML = '<div style="font:600 13px system-ui;color:#2ec4b6;margin-bottom:8px">اتفعّل ✓ — الكود اتنسخ، ابعتهولي في تليجرام</div>' +
-      '<textarea readonly id="sk-push-tok-v" style="width:100%;height:90px;background:#0b0b0d;color:#eaeaea;border:1px solid #2a2d33;border-radius:10px;font:12px monospace;padding:8px;box-sizing:border-box;direction:ltr"></textarea>' +
+    box.innerHTML = '<div style="font:600 13px system-ui;color:#2ec4b6;margin-bottom:8px">' + (note || 'اتفعّل ✓ — الكود اتنسخ، ابعتهولي في تليجرام') + '</div>' +
+      '<textarea readonly id="sk-push-tok-v" style="width:100%;height:110px;background:#0b0b0d;color:#eaeaea;border:1px solid #2a2d33;border-radius:10px;font:11px monospace;padding:8px;box-sizing:border-box;direction:ltr"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><button id="sk-push-copy" style="flex:1;background:#2ec4b6;color:#08110f;border:0;border-radius:10px;padding:9px;font:700 13px system-ui">نسخ</button>' +
       '<button id="sk-push-x" style="background:#2a2d33;color:#cfd2d8;border:0;border-radius:10px;padding:9px 14px;font:600 13px system-ui">إغلاق</button></div>';
     document.body.appendChild(box);
-    var v = box.querySelector('#sk-push-tok-v'); v.value = t;
+    var v = box.querySelector('#sk-push-tok-v'); v.value = txt;
     var cp = function () {
       try { v.select(); document.execCommand('copy'); } catch (e) {}
-      if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function () {});
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
       box.querySelector('#sk-push-copy').textContent = 'اتنسخ ✓';
     };
     box.querySelector('#sk-push-copy').onclick = cp;
@@ -16918,27 +16897,25 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
 
   function sync(show) {
     if (busy) return Promise.resolve(false);
+    if (Notification.permission !== 'granted') return Promise.resolve(false);
     busy = true;
-    return getToken().then(function (t) {
-      lastTok = t;
-      if (!t) { busy = false; return false; }
-      return save(t, true).then(function (ok) {
+    return subscribe().then(function (sub) {
+      return save(sub).then(function (ok) {
         savedOk = ok; busy = false;
-        if (!ok && show) showToken(t);
+        if (!ok && show) showCode(JSON.stringify(sub));
         return ok;
       });
-    }).catch(function () { busy = false; return false; });
+    }).catch(function (e) { busy = false; console.warn('[push]', e); return false; });
   }
 
   window.SKPush = {
     sync: sync,
-    token: getToken,
-    showCode: function () { return getToken().then(function (t) { showToken(t); return t; }); },
+    sub: subscribe,
+    showCode: function () { return subscribe().then(function (s) { showCode(JSON.stringify(s)); return s; }); },
     permission: function () { return ('Notification' in window) ? Notification.permission : 'unsupported'; },
-    state: function () { return { tok: !!lastTok, saved: savedOk }; }
+    state: function () { return { sub: !!lastSub, saved: savedOk }; }
   };
 
-  /* بعد أي تفاعل مع تنبيهات الأهداف، سجّل التوكن */
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
