@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>مفتاح الإشعارات</title>
+<style>
+  body{margin:0;background:#0b0b0d;color:#e9e9ee;font:15px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px}
+  h1{font-size:19px;margin:6px 0 14px}
+  p{color:#9a9aa4;font-size:13.5px;margin:0 0 14px}
+  button{background:#2ec4b6;color:#08110f;border:0;border-radius:12px;padding:13px 16px;font:700 15px system-ui;width:100%;margin-bottom:10px}
+  button.alt{background:#23262c;color:#dfe2e8}
+  label{display:block;font-size:12.5px;color:#2ec4b6;font-weight:700;margin:14px 0 6px}
+  textarea{width:100%;box-sizing:border-box;height:78px;background:#14161a;color:#eaeaea;border:1px solid #2a2d33;border-radius:10px;padding:10px;font:12px monospace;direction:ltr;resize:vertical}
+  .hide{display:none}
+  .ok{color:#8ee6a0;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>مفتاح إشعارات الموقع</h1>
+<p>دوس الزر، وبعدها انسخ المفتاح الخاص وحطه في GitHub، وابعتلي المفتاح العام.</p>
+
+<button id="gen">أنشئ المفتاح</button>
+<div id="out" class="hide">
+  <label>المفتاح الخاص — تحطه في GitHub secret باسم VAPID_PRIVATE (متشاركوش مع حد)</label>
+  <textarea id="priv" readonly></textarea>
+  <button class="alt" id="cp1">نسخ الخاص</button>
+  <div class="ok hide" id="ok1">اتنسخ ✓</div>
+
+  <label>المفتاح العام — ابعتهولي في تليجرام (ده مش سري)</label>
+  <textarea id="pub" readonly></textarea>
+  <button class="alt" id="cp2">نسخ العام</button>
+  <div class="ok hide" id="ok2">اتنسخ ✓</div>
+</div>
+
+<script>
+function b64url(buf){
+  var b=new Uint8Array(buf), s='';
+  for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function copy(el, okEl){
+  var v=el.value;
+  try{ el.select(); document.execCommand('copy'); }catch(e){}
+  if(navigator.clipboard) navigator.clipboard.writeText(v).catch(function(){});
+  if(okEl){ okEl.classList.remove('hide'); setTimeout(function(){okEl.classList.add('hide');},2500); }
+}
+document.getElementById('gen').onclick = async function(){
+  var btn=this; btn.disabled=true; btn.textContent='بينشئ...';
+  try{
+    var kp = await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'}, true, ['sign','verify']);
+    var raw = await crypto.subtle.exportKey('raw', kp.publicKey);
+    var jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    document.getElementById('pub').value = b64url(raw);
+    document.getElementById('priv').value = jwk.d;
+    document.getElementById('out').classList.remove('hide');
+    btn.textContent='اتعمل ✓';
+  }catch(e){
+    btn.disabled=false; btn.textContent='حصل خطأ — جرب تاني';
+    console.error(e);
+  }
+};
+document.getElementById('cp1').onclick=function(){copy(document.getElementById('priv'),document.getElementById('ok1'));};
+document.getElementById('cp2').onclick=function(){copy(document.getElementById('pub'),document.getElementById('ok2'));};
+</script>
+</body>
+</html>
