@@ -16875,6 +16875,14 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
     }).then(function (s) { lastSub = s.toJSON(); return lastSub; });
   }
 
+  function teamsNow() {
+    try {
+      var a = JSON.parse(localStorage.getItem('sk_fav') || '[]');
+      if (!Array.isArray(a)) return [];
+      return a.filter(function (x) { return typeof x === 'string' && x; }).slice(0, 60);
+    } catch (e) { return []; }
+  }
+
   function save(sub) {
     if (!sub || !sub.endpoint) return Promise.resolve(false);
     var id = String(sub.endpoint).split('/').pop().slice(0, 60);
@@ -16883,6 +16891,7 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
         endpoint: sub.endpoint,
         p256dh: sub.keys && sub.keys.p256dh,
         auth: sub.keys && sub.keys.auth,
+        teams: teamsNow(),
         ua: (navigator.userAgent || '').slice(0, 140),
         ts: Date.now(), on: true
       }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
@@ -16947,6 +16956,9 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
       setTimeout(function () { sync(true); }, 1500);
     }
     if (t.closest('#favOn')) setTimeout(offerInstall, 2600);
+    if (t.closest('#favDone') || t.closest('#favClr') || t.closest('#favCancel') || t.closest('#favX')) {
+      setTimeout(function () { sync(false); }, 800);
+    }
   }, true);
 
   function boot() {
