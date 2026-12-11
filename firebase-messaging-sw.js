@@ -18,8 +18,8 @@ messaging.onBackgroundMessage(function (payload) {
   var body  = d.body  || n.body  || '';
   return self.registration.showNotification(title, {
     body: body,
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/icon-192.png.jpg',
+    badge: '/icon-192.png.jpg',
     tag: d.tag || ('goal-' + Date.now()),
     renotify: true,
     dir: 'rtl',
