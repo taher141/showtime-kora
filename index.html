@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23040c18'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website"><meta property="og:site_name" content="شوتايم كورة"><meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="شوتايم كورة | مباريات اليوم وبث مباشر"><meta property="og:description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل."><meta property="og:url" content="https://www.showtimekora.top/">
-<meta property="og:image" content="https://www.showtimekora.top/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://www.showtimekora.top/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="شوتايم كورة"><meta name="twitter:description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل.">
+<meta property="og:image" content="https://www.showtimekora.top/og-image.png.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://www.showtimekora.top/og-image.png.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="شوتايم كورة"><meta name="twitter:description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل.">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.showtimekora.top/#website","name":"شوتايم كورة","url":"https://www.showtimekora.top/","inLanguage":"ar"},{"@type":"ItemList","name":"الدوريات والبطولات في شوتايم كورة","numberOfItems":11,"itemListElement":[{"@type":"ListItem","position":1,"name":"دوري أبطال أوروبا"},{"@type":"ListItem","position":2,"name":"الدوري الإنجليزي"},{"@type":"ListItem","position":3,"name":"الدوري الإسباني"},{"@type":"ListItem","position":4,"name":"الدوري الإيطالي"},{"@type":"ListItem","position":5,"name":"الدوري الألماني"},{"@type":"ListItem","position":6,"name":"الدوري الفرنسي"},{"@type":"ListItem","position":7,"name":"الدوري التركي"},{"@type":"ListItem","position":8,"name":"الدوري المصري"},{"@type":"ListItem","position":9,"name":"الدوري السعودي"},{"@type":"ListItem","position":10,"name":"الدوري الأوروبي"},{"@type":"ListItem","position":11,"name":"دوري المؤتمرات الأوروبي"}]}]}</script>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.7/hls.min.js"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -16822,6 +16822,117 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
   document.addEventListener('mousemove',function(e){ lx=e.clientX; ly=e.clientY; kick(); },{passive:true,capture:true});
   document.addEventListener('mouseleave',function(){ if(cur){try{cur.classList.remove('hk-hov')}catch(e){}} cur=null; lx=-1; ly=-1; },true);
 })();
+</script>
+<script>
+/* ---- Showtime Kora: goal push notifications (FCM web push) ---- */
+(function () {
+  'use strict';
+  var VAPID_KEY = 'BIRhYu9P106h5LTTwJmRNfHvCPpQHFhCwx2ldeSqgPE24tPB9YTzrh-iQ0CB8Aw1H_kfdRLsMx0Sb_F8OuVTafg';
+  var CFG = {
+    apiKey: "AIzaSyBaCSKjngxUrCPjzMSJmpEtqPxkG-n1jK4",
+    authDomain: "showtime-kora.firebaseapp.com",
+    projectId: "showtime-kora",
+    messagingSenderId: "174459325225",
+    appId: "1:174459325225:web:2a3ea7888c9134e5fa4538"
+  };
+  var BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var SW = "/firebase-messaging-sw.js";
+  var COLL = "push_tokens";
+  var app = null, reg = null, readyP = null;
+
+  function load(src) {
+    return new Promise(function (res, rej) {
+      var have = document.querySelector('script[src="' + src + '"]');
+      if (have) { if (have.dataset.skdone) return res(); have.addEventListener('load', function(){res();}); have.addEventListener('error', function(){rej(new Error(src));}); return; }
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { s.dataset.skdone = '1'; res(); };
+      s.onerror = function () { rej(new Error('load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function init() {
+    if (readyP) return readyP;
+    readyP = (function () {
+      if (!('serviceWorker' in navigator) || !('Notification' in window)) return Promise.reject(new Error('unsupported'));
+      return load(BASE + 'firebase-app-compat.js')
+        .then(function () {
+          if (!window.firebase) throw new Error('no firebase');
+          app = firebase.apps.filter(function (a) { return a.name === 'pushapp'; })[0] || firebase.initializeApp(CFG, 'pushapp');
+          return load(BASE + 'firebase-messaging-compat.js');
+        })
+        .then(function () { return load(BASE + 'firebase-firestore-compat.js'); })
+        .then(function () { return navigator.serviceWorker.register(SW, { scope: '/' }); })
+        .then(function (r) { reg = r; return true; });
+    })();
+    return readyP;
+  }
+
+  function msg() {
+    try { return app.messaging ? app.messaging() : firebase.messaging(app); } catch (e) { return null; }
+  }
+
+  function getToken() {
+    return init().then(function () {
+      if (Notification.permission !== 'granted') return null;
+      var m = msg();
+      if (!m) return null;
+      return m.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }).catch(function (e) { console.warn('[push] getToken', e); return null; });
+    });
+  }
+
+  function save(tok, on) {
+    if (!tok) return Promise.resolve(false);
+    return app.firestore().collection(COLL).doc(tok).set({
+      token: tok, on: !!on, ua: (navigator.userAgent || '').slice(0, 140), ts: Date.now()
+    }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
+  }
+
+  var btn = null;
+  function paint(on) { if (btn) btn.style.display = on ? 'none' : 'flex'; }
+
+  var API = {
+    enable: function () {
+      if (/FBAN|FBAV|Instagram/i.test(navigator.userAgent)) { alert('افتح الموقع من كروم عشان الإشعارات تشتغل'); return Promise.resolve(false); }
+      return init().then(function () {
+        return Notification.permission === 'granted' ? 'granted' : Notification.requestPermission();
+      }).then(function (p) {
+        if (p !== 'granted') return false;
+        return getToken().then(function (t) { return save(t, true); }).then(function (ok) { if (ok) paint(true); return ok; });
+      }).catch(function (e) { console.warn('[push]', e); return false; });
+    },
+    disable: function () { return getToken().then(function (t) { return save(t, false); }); },
+    token: getToken,
+    permission: function () { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
+  };
+  window.SKPush = API;
+
+  function mount() {
+    if (document.getElementById('sk-push-btn')) { btn = document.getElementById('sk-push-btn'); return; }
+    btn = document.createElement('button');
+    btn.id = 'sk-push-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'تفعيل إشعارات الأهداف');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#2ec4b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+    btn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:99999;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(18,20,24,.92);border:1.5px solid #2ec4b6;box-shadow:0 4px 18px rgba(46,196,182,.35);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent';
+    btn.onclick = function () { API.enable(); };
+    document.body.appendChild(btn);
+  }
+
+  function boot() {
+    try {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+      mount();
+      if (Notification.permission === 'granted') { paint(true); getToken().then(function (t) { return save(t, true); }).catch(function () {}); }
+      else paint(false);
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
 </script>
 </body>
 </html>
