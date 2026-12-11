@@ -1,0 +1,42 @@
+name: إشعارات الأهداف
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: goal-push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: تثبيت web-push
+        run: npm i web-push@4 --silent --no-audit --no-fund
+
+      - name: فحص الأهداف وبعت الإشعارات
+        run: node push-goals.mjs
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+
+      - name: حفظ الحالة
+        run: |
+          git config user.name "showtime-kora-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/push-state.json
+          if git diff --cached --quiet; then echo "مفيش تغيير"; exit 0; fi
+          git commit -m "chore(push): تحديث حالة الأهداف"
+          git push || (git pull --rebase && git push)
