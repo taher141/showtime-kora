@@ -15,7 +15,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-<title>شوتايم كورة | مباريات اليوم، بث مباشر وترتيب الدوريات</title>
+<title>شوتايم كورة | مباريات اليوم، بث مباشر وترتيب الدوريات</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0b0b0d"><link rel="apple-touch-icon" href="/icon-192.png.jpg">
 <meta name="description" content="شوتايم كورة: مواعيد مباريات اليوم وغداً، بث مباشر، ترتيب الدوريات وآخر الأخبار في مكان واحد وعلى الموبايل.">
 <meta name="theme-color" content="#040c18">
 <link rel="canonical" href="https://www.showtimekora.top/">
@@ -16932,12 +16932,21 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
     state: function () { return { sub: !!lastSub, saved: savedOk }; }
   };
 
+  /* طلب تثبيت الموقع — بيظهر لوحده أول ما يفعّل التنبيهات، عشان الإشعار ييجي بأيقونة الموقع */
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+  function offerInstall() {
+    if (!installEvt) return;
+    try { installEvt.prompt(); installEvt = null; } catch (x) {}
+  }
+
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest('#favBtn') || t.closest('#favOn') || t.closest('#favTest')) {
       setTimeout(function () { sync(true); }, 1500);
     }
+    if (t.closest('#favOn')) setTimeout(offerInstall, 2600);
   }, true);
 
   function boot() {
