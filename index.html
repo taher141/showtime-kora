@@ -7634,8 +7634,9 @@ const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstima
 const SP_FRAME_HOLD = 5000;
 let SP_WAIT_TICK = false;   /* v68: الرابط اللي بيتفتح عليه علامة ⏳ */
 const REF_PROXY = "https://stream-vercel.vercel.app/api/proxy";
+const REF_PROXY_KEY = "sk7m2q9x4v8w1z6";
 function fixHttp(u, k, ref){
-  if (ref && /^(hls|video|mpegts|dash)$/.test(k)) return REF_PROXY + "?url=" + encodeURIComponent(u) + "&ref=" + encodeURIComponent(ref);
+  if (ref && /^(hls|video|mpegts|dash)$/.test(k)) return REF_PROXY + "?url=" + encodeURIComponent(u) + "&ref=" + encodeURIComponent(ref) + "&key=" + encodeURIComponent(REF_PROXY_KEY);
   if (location.protocol !== "https:" || !/^http:\/\//i.test(u)) return u;
   if (STREAM_PROXY && /^(hls|video|mpegts|dash)$/.test(k)) return STREAM_PROXY.replace(/\/+$/, "") + "/?u=" + encodeURIComponent(u);
   return "https://" + u.slice(7);
