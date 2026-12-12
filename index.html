@@ -7,7 +7,41 @@
   try{
     if (window.top !== window.self){
       try{ window.stop(); }catch(e){}
-      document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff"></body>';
+      document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff">
+<style id="classicGold">
+/* ===== الذهبي + خط أتخن وأعرض للعد التنازلي و«البث بعد قليل» — كلاسيك بس ===== */
+html[data-style="classic"] .hk-chip.live,
+html[data-style="classic"] .hk-mid .hk-chip.live{
+  background:#FBBF24!important;
+  border:1.5px solid #FBBF24!important;
+  color:#0b1220!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,#FBBF24 26%,transparent),
+             0 6px 20px color-mix(in srgb,#FBBF24 50%,transparent)!important}
+html[data-style="classic"] .hk-chip.live .hk-min,
+html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{color:#0b1220!important}
+
+/* العد التنازلي: ذهبي + وزن 900 + سماكة حرف + عرض أكبر */
+html[data-style="classic"] .hk-mid .hk-chip.soon .hk-cd{
+  color:#FBBF24!important;
+  font-weight:900!important;
+  -webkit-text-stroke:.45px currentColor;
+  paint-order:stroke fill;
+  letter-spacing:.45px!important;
+  display:inline-block!important;
+  flex-basis:auto!important;
+  transform:scaleX(1.07);
+  transform-origin:center center}
+/* «البث بعد قليل»: نفس المعالجة بدون letter-spacing عشان الحروف تفضل موصولة */
+html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
+  color:color-mix(in srgb,#FBBF24 84%,#000)!important;
+  font-weight:900!important;
+  -webkit-text-stroke:.32px currentColor;
+  paint-order:stroke fill;
+  letter-spacing:0!important;
+  transform:scaleX(1.07);
+  transform-origin:center center}
+</style>
+</body>';
       document.documentElement.style.background = '#fff';
     }
   }catch(e){}
@@ -17226,6 +17260,81 @@ html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .
 /* الوضوح فوق الموجة */
 html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc) .mc-big,html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc) .mc-big{color:#fff!important}
 html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc) .mc-pill.live,html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc) .mc-pill.live{box-shadow:0 6px 18px rgba(0,0,0,.38)}
+</style>
+<style id="classicTweaks2">
+/* ===== classic فقط: العد التنازلي + مربع «جارية الآن» + كلمة قريبًا ===== */
+/* 1) لما العد التنازلي يبدأ: ميعاد المباراة يختفي */
+html[data-style="classic"] .hk-stack:has(.hk-cd) .hk-time{display:none!important}
+/* 6) شيل الخلفية السودا من ورا العد التنازلي — يقعد على خلفية الكارت */
+html[data-style="classic"] .hk-chip.soon,html[data-style="classic"] .hk-mid .hk-chip.soon{
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+  padding-left:0!important;padding-right:0!important;padding-top:6px!important;padding-bottom:6px!important}
+/* 2) «البث بعد قليل» تحت العد التنازلي بنفس لونه وأغمق شوية */
+html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
+  content:"البث بعد قليل";
+  flex-basis:100%;text-align:center;margin-top:3px;
+  font-size:15px;font-weight:700;line-height:1.2;
+  color:color-mix(in srgb, color-mix(in srgb,var(--sk-copper) 72%,var(--text)) 78%, #000)}
+/* 3) العد التنازلي أكبر شوية */
+html[data-style="classic"] .hk-mid .hk-chip.soon .hk-cd{font-size:21px}
+/* 4) مربع «جارية الآن» أصغر */
+html[data-style="classic"] .hk-chip.live,html[data-style="classic"] .hk-mid .hk-chip.live{
+  font-size:14.5px!important;width:5.7em!important;min-width:5.7em!important;
+  padding:2px 5px 3px!important;line-height:1.18!important}
+/* 5) دقيقة المباراة جوه المربع أكبر */
+html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{
+  font-size:19px!important;height:auto!important;line-height:1.15!important;margin-top:1px!important}
+/* 7) «قريبًا» أكبر وممدودة بكشيدة — كلمة واحدة سليمة، مفيش تقطيع ولا لفّ ولا قص */
+html[data-style="classic"] .hk-cta.is-soon{font-size:0!important}
+html[data-style="classic"] .hk-cta.is-soon::after{
+  content:"قـريبًا";
+  display:inline-block;font-size:18px;font-weight:800;line-height:1.15;
+  white-space:nowrap;word-break:keep-all;overflow-wrap:normal;word-spacing:0;letter-spacing:0;
+  max-width:none;overflow:visible;text-align:center}
+/* 8) «شاهد الآن» / Watch now أكبر شوية — عربي وإنجليزي */
+html[data-style="classic"] .hk-cta.is-live{font-size:17.5px!important;white-space:nowrap}
+@media(max-width:640px){
+  html[data-style="classic"] .hk-mid .hk-chip.soon .hk-cd{font-size:19px}
+  html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{font-size:14px}
+  html[data-style="classic"] .hk-chip.live,html[data-style="classic"] .hk-mid .hk-chip.live{font-size:13.5px!important;width:5.9em!important;min-width:5.9em!important}
+  html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{font-size:17.5px!important}
+  html[data-style="classic"] .hk-cta.is-soon::after{font-size:16.5px}
+  html[data-style="classic"] .hk-cta.is-live{font-size:15.5px!important}
+}
+</style>
+
+<style id="classicGold">
+/* ===== الذهبي + خط أتخن وأعرض للعد التنازلي و«البث بعد قليل» — كلاسيك بس ===== */
+html[data-style="classic"] .hk-chip.live,
+html[data-style="classic"] .hk-mid .hk-chip.live{
+  background:#FBBF24!important;
+  border:1.5px solid #FBBF24!important;
+  color:#0b1220!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,#FBBF24 26%,transparent),
+             0 6px 20px color-mix(in srgb,#FBBF24 50%,transparent)!important}
+html[data-style="classic"] .hk-chip.live .hk-min,
+html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{color:#0b1220!important}
+
+/* العد التنازلي: ذهبي + وزن 900 + سماكة حرف + عرض أكبر */
+html[data-style="classic"] .hk-mid .hk-chip.soon .hk-cd{
+  color:#FBBF24!important;
+  font-weight:900!important;
+  -webkit-text-stroke:.45px currentColor;
+  paint-order:stroke fill;
+  letter-spacing:.45px!important;
+  display:inline-block!important;
+  flex-basis:auto!important;
+  transform:scaleX(1.07);
+  transform-origin:center center}
+/* «البث بعد قليل»: نفس المعالجة بدون letter-spacing عشان الحروف تفضل موصولة */
+html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
+  color:color-mix(in srgb,#FBBF24 84%,#000)!important;
+  font-weight:900!important;
+  -webkit-text-stroke:.32px currentColor;
+  paint-order:stroke fill;
+  letter-spacing:0!important;
+  transform:scaleX(1.07);
+  transform-origin:center center}
 </style>
 </body>
 </html>
