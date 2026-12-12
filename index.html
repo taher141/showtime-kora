@@ -17072,5 +17072,17 @@ html[data-style="base"] .mc-mid.cd{gap:6px}
 @media(max-width:640px){html[data-style="base"] .mc-soonlbl{font-size:14.5px}}
 html:not([data-style="base"]) .mc-soonlbl{display:none}
 </style>
+<style>
+/* الأساسي على الموبايل: خط أكبر للمباشر، تنزيل النتيجة والمربع، وكارت أوسع سنة */
+@media(max-width:640px){
+  html[data-style="base"] .mc-mid .mc-pill.live{font-size:13px}
+  html[data-style="base"] .mc-mid .mc-pill.live.two{width:6.6em;padding:4px 6px 5px}
+  html[data-style="base"] .mc-mid .mc-pill.live .mc-min{font-size:15px}
+  html[data-style="base"] .mc-mid:has(.mc-pill.live){height:auto;min-height:78px;justify-content:flex-start;padding-top:4px;gap:6px}
+  html[data-style="base"] .mc-mid:has(.mc-pill.live) .mc-big{margin-top:4px}
+  html[data-style="base"] .mc-mid .mc-pill.live{margin-top:2px}
+  html[data-style="base"] .mcard:not(.fxc):not(.nc) .mc-top{padding-bottom:8px}
+}
+</style>
 </body>
 </html>
