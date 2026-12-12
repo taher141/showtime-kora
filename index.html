@@ -6547,12 +6547,14 @@ function mcMid(m, st, note){
     pill.classList.add("end"); pill.textContent = "انتهت المباراة";
   } else if (isLive(m) || m._live){
     big.textContent = score || "0 - 0"; big.classList.add("rs");
-    pill.classList.add("live"); pill.textContent = "جارية الآن" + (liveMin(m) ? " · " + liveMin(m) : "");
+    pill.classList.add("live"); pill.textContent = "جارية الآن";
+    const mn = liveMin(m);
+    if (mn){ const sm = document.createElement("small"); sm.className = "mc-min"; sm.textContent = mn; pill.appendChild(sm); pill.classList.add("two"); w.classList.add("lv2"); }
   } else if (isCountdown(m)){
     const t = new Date(m.time).getTime();
     pill.classList.add("cdn"); pill.dataset.t = t; pill.textContent = cdText(t - Date.now());
     w.classList.add("cd");
-    soon = null;   /* العد التنازلي لوحده: «البث بعد قليل» بتتلغي أول ما يبدأ العد */
+    soon = document.createElement("span"); soon.className = "mc-soonlbl"; soon.textContent = "البث بعد قليل";
   } else {
     big.textContent = mcTime(m); big.classList.add("tm");
     const sdbOnly = (typeof LV_SDB !== "undefined") && (LV_SDB[m.league] || !LV_SLUG[m.league]);
@@ -17060,5 +17062,15 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
   else start();
 })();
 </script>
+<style>
+/* الأساسي: «جارية الآن» وتحتها الدقيقة أو الاستراحة بنفس حجم المربع، و«البث بعد قليل» تحت العداد */
+html[data-style="base"] .mc-pill.live.two{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:7.2em;padding:3px 6px 4px;border-radius:12px;line-height:1.3;white-space:nowrap}
+html[data-style="base"] .mc-pill .mc-min{font-size:1em;font-weight:800;line-height:1.3}
+html[data-style="base"] .mc-mid.lv2{height:auto;min-height:62px;gap:6px}
+html[data-style="base"] .mc-soonlbl{font-size:17px;font-weight:700;line-height:1.3;color:var(--mc-t,#111);white-space:nowrap}
+html[data-style="base"] .mc-mid.cd{gap:6px}
+@media(max-width:640px){html[data-style="base"] .mc-soonlbl{font-size:14.5px}}
+html:not([data-style="base"]) .mc-soonlbl{display:none}
+</style>
 </body>
 </html>
