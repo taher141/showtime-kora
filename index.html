@@ -17084,5 +17084,30 @@ html:not([data-style="base"]) .mc-soonlbl{display:none}
   html[data-style="base"] .mcard:not(.fxc):not(.nc) .mc-top{padding-bottom:8px}
 }
 </style>
+<style>
+/* الأساسي: أحجام ومكان النتيجة والتوقيت ولون «البث بعد قليل» */
+html[data-style="base"] .mc-mid:has(.mc-big.tm),html[data-style="base"] .mc-mid:has(.mc-pill.end){position:relative;top:5px}
+html[data-style="base"] .mc-soonlbl{color:#f97316}
+@media(max-width:640px){
+  html[data-style="base"] .mc-mid:has(.mc-pill.live) .mc-big{font-size:24px}
+  html[data-style="base"] .mc-mid .mc-big.tm{font-size:19px}
+  html[data-style="base"] .mc-mid:has(.mc-pill.end) .mc-big{font-size:23px}
+  html[data-style="base"] .mc-mid:has(.mc-big.tm) .mc-pill,html[data-style="base"] .mc-mid .mc-pill.end{font-size:13.5px}
+  html[data-style="base"] .mcard:not(.fxc):not(.nc) .mc-top{padding-bottom:14px}
+}
+@media(min-width:641px){
+  html[data-style="base"] .mc-mid:has(.mc-pill.live) .mc-big{font-size:35px}
+  html[data-style="base"] .mc-mid .mc-big.tm{font-size:27px}
+  html[data-style="base"] .mc-mid:has(.mc-pill.end) .mc-big{font-size:34px}
+  html[data-style="base"] .mc-mid:has(.mc-big.tm) .mc-pill,html[data-style="base"] .mc-mid .mc-pill.end{font-size:17px}
+  html[data-style="base"] .mcard:not(.fxc):not(.nc) .mc-top{padding-bottom:6px}
+}
+@media(min-width:1024px){
+  html[data-style="base"] .mc-mid:has(.mc-pill.live) .mc-big{font-size:39px}
+  html[data-style="base"] .mc-mid .mc-big.tm{font-size:30px}
+  html[data-style="base"] .mc-mid:has(.mc-pill.end) .mc-big{font-size:38px}
+  html[data-style="base"] .mc-mid:has(.mc-big.tm) .mc-pill,html[data-style="base"] .mc-mid .mc-pill.end{font-size:17px}
+}
+</style>
 </body>
 </html>
