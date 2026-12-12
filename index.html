@@ -11314,11 +11314,15 @@ function skHealLive(m){
   return m;
 }
 function publishFb(){
-  if (!(fbOn && fbDb && fbUser)) return;
+  if (!(fbOn && fbDb && fbUser)){
+    /* التنبيه للأدمن بس (واللوحة مفتوحة)، مش للزوار */
+    if (!DEMO && !$("#admin").classList.contains("hide")) setTimeout(() => toast("التغيير ما اتنشرش للزوار: سجّل دخول الأدمن تاني", 7000), 50);
+    return;
+  }
   const pubList = JSON.parse(JSON.stringify(MATCHES)); pubList.forEach(skCleanPub);
   fbDb.doc("site/matches").set({list: pubList})
     .then(() => toast("تم النشر للجميع ✓"))
-    .catch(() => toast("فشل النشر: تأكد من الدخول بإيميل الأدمن ومن قواعد الأمان"));
+    .catch(() => toast("فشل النشر: التغيير ما وصلش للزوار. تأكد من الدخول بإيميل الأدمن ومن قواعد الأمان", 8000));
 }
 
 /* علامة "ده جهاز الأدمن": بتتحفظ في متصفحك أنت فقط (مش في السيرفر) وبتظهر «لوحة الأدمن» في القايمة */
@@ -11568,6 +11572,14 @@ $("#bcSave").onclick = () => {
 
 let ajDirty = true;
 function ajSync(){ if (!ajDirty) return; ajDirty = false; try { $("#ajson").value = JSON.stringify(MATCHES, null, 2); } catch (e) {} }
+/* تحديد المباراة ببياناتها (الفريقين + الميعاد) مش برقمها في القايمة */
+let editRef = null;
+function matchIndex(ref){
+  if (!ref) return -1;
+  const j = MATCHES.indexOf(ref);
+  if (j >= 0) return j;
+  return MATCHES.findIndex(x => x && x.home === ref.home && x.away === ref.away && x.time === ref.time);
+}
 function aSave(){
   if (!DEMO){ try { localStorage.setItem("sk_matches", JSON.stringify(MATCHES)); } catch (e) {} }
   ajDirty = true; if ($("#ajson").offsetParent) ajSync();
@@ -11673,7 +11685,11 @@ $("#asave").onclick = () => {
     m.sources.push(sv);
   });
   const inf = infoFromForm(); if (inf) m.info = inf;
-  if (editing >= 0){ const o = MATCHES[editing] || {}; ["fid","hid","aid","eid","eslug"].forEach(k => { if (o[k] != null) m[k] = o[k]; }); MATCHES[editing] = m; } else MATCHES.push(m);
+  if (editing >= 0){
+    const j = matchIndex(editRef);
+    if (j < 0){ toast("المباراة دي اتغيرت أو اتحذفت. ما اتحفظش حاجة، ألغي التعديل وافتحها تاني", 7000); return; }
+    const o = MATCHES[j]; ["fid","hid","aid","eid","eslug"].forEach(k => { if (o[k] != null) m[k] = o[k]; }); MATCHES[j] = m;
+  } else MATCHES.push(m);
   aSave(); aReset();
   Promise.all([checkLogo(m.homeLogo), checkLogo(m.awayLogo)]).then(r => { if (!r[0] || !r[1]) toast("تم الحفظ، لكن رابط الشعار لا يفتح كصورة. استخدم رابط صورة مباشر ينتهي بـ png أو jpg أو svg", 6000); });
 };
@@ -12503,7 +12519,7 @@ function aListRaw(){
     };
     tb.onclick = runTest; d._test = runTest;
     ed.onclick = () => {
-      editing = i;
+      editing = i; editRef = m;
       $("#ahome").value = m.home; $("#aaway").value = m.away;
       $("#ahl").value = m.homeLogo || ""; $("#aal").value = m.awayLogo || "";
       $("#aleague").value = m.league || ""; $("#achan").value = m.channel || ""; $("#acomm").value = m.commentator || ""; $("#atime").value = toLocalInput(m.time);
@@ -12517,7 +12533,11 @@ function aListRaw(){
     let armed = false;
     rm.onclick = () => {
       if (!armed){ armed = true; rm.textContent = "تأكيد الحذف؟"; setTimeout(() => { armed = false; rm.textContent = "حذف"; }, 3000); return; }
-      MATCHES.splice(i, 1); aSave(); aReset();
+      const j = matchIndex(m);
+      if (j < 0){ toast("المباراة اتغيرت، حدّث الصفحة وجرّب تاني. ما اتحذفش حاجة", 6000); aList(); return; }
+      const keep = editing >= 0 && matchIndex(editRef) !== j;   /* لو فاتح تعديل مباراة تانية، ما نقفلوش */
+      MATCHES.splice(j, 1); aSave();
+      if (keep) editing = matchIndex(editRef); else aReset();
     };
     bd.appendChild(d);
   });
@@ -17087,7 +17107,7 @@ html:not([data-style="base"]) .mc-soonlbl{display:none}
 <style>
 /* الأساسي: أحجام ومكان النتيجة والتوقيت ولون «البث بعد قليل» */
 html[data-style="base"] .mc-mid:has(.mc-big.tm),html[data-style="base"] .mc-mid:has(.mc-pill.end){position:relative;top:5px}
-html[data-style="base"] .mc-soonlbl{color:#f97316}
+html[data-style="base"] .mc-soonlbl{color:var(--amb)}
 @media(max-width:640px){
   html[data-style="base"] .mc-mid:has(.mc-pill.live) .mc-big{font-size:24px}
   html[data-style="base"] .mc-mid .mc-big.tm{font-size:19px}
