@@ -2002,6 +2002,10 @@ img.bei{height:14px!important;max-height:14px!important;width:auto!important;max
 #admin #alist .fxc .fxa small .skn:empty{display:none}
 #admin #alist .fxc .fxa small .skn i{font-style:normal;margin-inline-end:10px;white-space:nowrap}
 #admin #alist .fxc .fxa small .skn i.pl{color:#0b6fd0}
+
+#admin .refpair{display:flex;flex-direction:column;gap:4px}
+#admin .refpair input.refsrc{font-size:11px;padding:6px 8px;opacity:.85;border-style:dashed;border-color:var(--team)}
+#admin .refpair input.refsrc::placeholder{color:var(--team)}
 </style>
 <script>try{var t=localStorage.getItem("sk_theme");if(t&&t!=="dark"){var d=document.documentElement;if(/^(obsidian|carbon|midnight|emerald|ivory)$/.test(t))d.setAttribute("data-pal",t);else if(t==="black")d.setAttribute("data-color","black");else{d.setAttribute("data-theme","light");if(t!=="light")d.setAttribute("data-color",t)}}}catch(e){}</script>
 <style>
@@ -16989,6 +16993,71 @@ html[data-style="classic"] .hk-chip.live .hk-min,html[data-style="classic"] .hk-
   else boot();
 })();
 
+</script>
+
+<script>
+/* ربط تلقائي لرابط المصدر (Referer) مع أي رابط بث في لوحة الأدمن: يضيف خانة صغيرة تحت كل رابط بث، ولما تتملى بيتحط تلقائيًا كـ #ref= في آخر الرابط وقت الحفظ */
+(function(){
+  function splitOut(raw){
+    var m = /#ref=([^\s#]+)\s*$/i.exec(raw || "");
+    if (!m) return { base: raw || "", ref: "" };
+    var ref = "";
+    try { ref = decodeURIComponent(m[1]); } catch(e){ ref = m[1]; }
+    return { base: (raw || "").slice(0, m.index), ref: ref };
+  }
+  var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  function wire(urlInput){
+    if (!urlInput || urlInput.__refWired) return;
+    urlInput.__refWired = true;
+    var wrap = document.createElement("div");
+    wrap.className = "refpair";
+    var parent = urlInput.parentNode;
+    if (!parent) return;
+    parent.insertBefore(wrap, urlInput);
+    wrap.appendChild(urlInput);
+    var refInput = document.createElement("input");
+    refInput.className = "refsrc l";
+    refInput.type = "text";
+    refInput.placeholder = "رابط الصفحة المصدر (اختياري) — لحل مشاكل تشغيل بعض الروابط";
+    wrap.appendChild(refInput);
+
+    var initial = splitOut(desc.get.call(urlInput));
+    if (initial.ref) { desc.set.call(urlInput, initial.base); refInput.value = initial.ref; }
+
+    Object.defineProperty(urlInput, "value", {
+      configurable: true,
+      get: function(){
+        var base = desc.get.call(this);
+        var ref = refInput.value.trim();
+        if (!ref) return base;
+        if (/#ref=/i.test(base)) return base;
+        var enc; try { enc = encodeURIComponent(ref); } catch(e){ enc = ref; }
+        return base + "#ref=" + enc;
+      },
+      set: function(v){
+        var parts = splitOut(v);
+        desc.set.call(this, parts.base);
+        refInput.value = parts.ref || "";
+      }
+    });
+  }
+  function scan(root){
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("input.u.l, input.su.l").forEach(wire);
+  }
+  var mo = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      (m.addedNodes || []).forEach(function(n){
+        if (n.nodeType !== 1) return;
+        if (n.matches && n.matches("input.u.l, input.su.l")) wire(n);
+        scan(n);
+      });
+    });
+  });
+  function start(){ mo.observe(document.body, { childList: true, subtree: true }); scan(document); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
 </script>
 </body>
 </html>
