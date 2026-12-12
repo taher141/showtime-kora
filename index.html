@@ -5451,7 +5451,7 @@ function bcQSrv(q){ try { return (q && Array.isArray(q.qs) ? q.qs : []).filter(x
 var BCR = {
   cur: "", start: 0, pos: 0, goalKey: "", goalUntil: 0, srv: {}, dead: {}, cool: {},
   idx: 0, mountKey: "", kill: null, tryT: null, tryT2: null, bt: null, stuck: 0, lastT: 0, detour: null,
-  ROT: 150000, HOLD: 30000, SRV_WAIT: 12000, EMB_WAIT: 9000, DEAD: 300000, WARM_LEAD: 15000, WARM_ON: false, warm: null, liveEl: null
+  ROT: 150000, HOLD: 90000, SRV_WAIT: 12000, EMB_WAIT: 9000, DEAD: 300000, WARM_LEAD: 15000, WARM_ON: false, warm: null, liveEl: null
 };
 function bcrMode(){ try { const v = String((SETTINGS && SETTINGS.bcMode) || "fx"); if (v === "bc") return "fx"; return (v === "sl" || v === "fx" || v === "slg" || v === "auto") ? v : "fx"; } catch (e) { return "fx"; } }
 function bcrLoadSrv(){ /* الزائر يبدأ دايمًا من مشغل 1: مابنسترجعش آخر سيرفر محفوظ (التحويل التلقائي وقت السقوط شغال زي ما هو) */ BCR.srv = {}; try { localStorage.removeItem("sk_bcsrv"); } catch (e) {} }
@@ -11180,6 +11180,7 @@ async function initFirebase(){
   fbDb.doc("site/matches").onSnapshot(snap => {
     const d = snap.exists ? snap.data() : null;
     MATCHES = d && Array.isArray(d.list) ? d.list.map(skHealLive) : [];
+    try { PUB_SNAP = JSON.parse(JSON.stringify(MATCHES)); } catch (e) { PUB_SNAP = null; }
     /* ماتش بدأ ونتيجته فاضية (المصدر ماوصلش أو اتخزن غلط) = نعلّمه يتسأل عن نتيجته لفترة أطول */
     try { const nw0 = Date.now(); MATCHES.forEach(m => { if (m && !m._needFinal && !m.ended && dfEmpty(m.scoreHome) && dfEmpty(m.scoreAway)){ const tt0 = new Date(m.time).getTime(); if (!isNaN(tt0) && nw0 >= tt0) m._needFinal = 1; } }); } catch (e) {}
     try { dfApply(); lvReapply(); } catch (e) {}
@@ -11369,6 +11370,13 @@ function skHealLive(m){
   ["_lv","_lvb","_lvk","_live","_min","_minAt","_pollAt","_htAt","_shown"].forEach(k => { delete m[k]; });
   return m;
 }
+/* نسخة من القايمة زي ما نزلت من السيرفر: بيها بنعرف إيه اللي اتضاف من جهاز تاني بعد ما فتحنا الصفحة */
+let PUB_SNAP = null;
+function pubKey(m){
+  if (!m || typeof m !== "object") return "";
+  if (m.eid) return "e:" + String(m.eid);
+  return "t:" + String(m.time || "").trim() + "|" + String(m.home || "").trim() + "|" + String(m.away || "").trim();
+}
 function publishFb(){
   if (!(fbOn && fbDb && fbUser)){
     /* التنبيه للأدمن بس (واللوحة مفتوحة)، مش للزوار */
@@ -11376,9 +11384,24 @@ function publishFb(){
     return;
   }
   const pubList = JSON.parse(JSON.stringify(MATCHES)); pubList.forEach(skCleanPub);
-  fbDb.doc("site/matches").set({list: pubList})
-    .then(() => toast("تم النشر للجميع ✓"))
-    .catch(() => toast("فشل النشر: التغيير ما وصلش للزوار. تأكد من الدخول بإيميل الأدمن ومن قواعد الأمان", 8000));
+  const ref = fbDb.doc("site/matches");
+  const done = list => { try { PUB_SNAP = JSON.parse(JSON.stringify(list)); } catch (e) { PUB_SNAP = null; } toast("تم النشر للجميع ✓"); };
+  const bad = () => toast("فشل النشر: التغيير ما وصلش للزوار. تأكد من الدخول بإيميل الأدمن ومن قواعد الأمان", 8000);
+  const write = list => ref.set({list: list}).then(() => done(list), bad);
+  /* بنقرا نسخة السيرفر الأول وبنضيف عليها مباريات الأجهزة التانية اللي اتضافت بعد ما فتحنا.
+     اللي كان موجود وقت الفتح واتشال عندنا = هو اللي حذفه، فبيفضل محذوف. */
+  ref.get().then(snap => {
+    const srv = (snap && snap.exists && snap.data() && Array.isArray(snap.data().list)) ? snap.data().list : null;
+    let out = pubList;
+    /* مفيش نسخة محمّلة = مانعرفش نفرق بين محذوف ومضاف، فبنكتب القايمة زي ما هيّ */
+    if (srv && PUB_SNAP){
+      const have = new Set(pubList.map(pubKey));
+      const known = new Set(PUB_SNAP.map(pubKey));
+      const extra = srv.filter(x => { const k = pubKey(x); return !!k && !have.has(k) && !known.has(k); });
+      if (extra.length) out = pubList.concat(extra);
+    }
+    return write(out);
+  }, () => write(pubList));
 }
 
 /* علامة "ده جهاز الأدمن": بتتحفظ في متصفحك أنت فقط (مش في السيرفر) وبتظهر «لوحة الأدمن» في القايمة */
