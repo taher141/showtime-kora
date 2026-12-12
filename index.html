@@ -4470,8 +4470,7 @@ function fxAll(){
       if (lat(r) < lat(kept[ki]) || (lat(r) === lat(kept[ki]) && r[5] && !kept[ki][5])) kept[ki] = r;
       return;
     }
-    try { if (MATCHES.some(m => savedRow(r, m))) return; } catch (e) {}
-    kept.push(r);
+    kept.push(r);   /* الاقتراح بيفضل ظاهر بعد ما يتضاف، وعليه علامة مضافة */
   });
   return kept;
 }
@@ -7634,7 +7633,9 @@ const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstima
 /* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 5 ثواني */
 const SP_FRAME_HOLD = 5000;
 let SP_WAIT_TICK = false;   /* v68: الرابط اللي بيتفتح عليه علامة ⏳ */
-function fixHttp(u, k){
+const REF_PROXY = "https://stream-vercel.vercel.app/api/proxy";
+function fixHttp(u, k, ref){
+  if (ref && /^(hls|video|mpegts|dash)$/.test(k)) return REF_PROXY + "?url=" + encodeURIComponent(u) + "&ref=" + encodeURIComponent(ref);
   if (location.protocol !== "https:" || !/^http:\/\//i.test(u)) return u;
   if (STREAM_PROXY && /^(hls|video|mpegts|dash)$/.test(k)) return STREAM_PROXY.replace(/\/+$/, "") + "/?u=" + encodeURIComponent(u);
   return "https://" + u.slice(7);
@@ -7642,8 +7643,12 @@ function fixHttp(u, k){
 function streamKind(u){
   const hold = /#wait\s*$/i.test(u || "");
   if (hold) u = u.replace(/#wait\s*$/i, "");
+  let ref = "";
+  const rm = (u || "").match(/#ref=([^\s#]+)\s*$/i);
+  if (rm){ try { ref = decodeURIComponent(rm[1]); } catch (e) { ref = rm[1]; } u = u.replace(/#ref=([^\s#]+)\s*$/i, ""); }
   const r = streamKindRaw(u);
-  if (r && r.u) r.u = fixHttp(r.u, r.k);
+  if (r && r.u) r.u = fixHttp(r.u, r.k, ref);
+  if (r && ref) r.ref = ref;
   if (r && hold && r.k === "iframe" && r.u) r.u += "#wait";
   return r;
 }
@@ -13740,7 +13745,15 @@ function tlOk(name, lg){
   const c = TL_LG_C[String(lg || "").trim()]; if (!c) return !lg || !TL_DICT[name] ? true : true;
   const d = TL_DICT[name]; return !d || !d[1] || d[1] === c;
 }
-function tlLogo(name, lg){ return tlOk(name, lg) ? (TLOGOS[name] || "") : ""; }
+function tlLogo(name, lg){
+  if (!tlOk(name, lg)) return "";
+  var u = TLOGOS[name];
+  /* نفس النادي مكتوب بطريقة تانية: نستعمل اللوجو اللي معروف لأي كتابة قريبة منه */
+  if (!u && typeof sameClub0 === "function"){
+    for (var k in TLOGOS){ var v = TLOGOS[k]; if (v && sameClub0(k, name)){ u = v; break; } }
+  }
+  return u || "";
+}
 const tlSleep = ms => new Promise(r => setTimeout(r, ms));
 const tlNrm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 async function tlJson(url){
@@ -13753,7 +13766,7 @@ async function tlJson(url){
 async function tlSdb(name){
   const d = TL_DICT[name]; if (!d) return "";
   const qs = d[0].split("|"), country = d[1];
-  const bad = /\b(women|ladies|u\d\d|youth|reserves?|ii|iii|academy)\b/i;
+  const bad = /\b(women|ladies|feminine|feminines|femenina|femenino|frauen|damen|u\d\d|youth|reserves?|ii|iii|academy)\b/i;
   for (const q of qs){
     let j = null, err = null;
     for (const key of ["123", "3"]){
@@ -13778,7 +13791,11 @@ async function tlWiki(name){
   const d = TL_DICT[name]; if (!d) return "";
   const q = d[0].split("|")[0];
   const s1 = await tlJson("https://www.wikidata.org/w/api.php?action=wbsearchentities&search=" + encodeURIComponent(q) + "&language=en&type=item&limit=8&format=json&origin=*");
-  const hit = ((s1 && s1.search) || []).find(x => /(football|soccer)\s+(club|team)/i.test(x.description || "") && !/women/i.test(x.description || ""));
+  const qn = String(q).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const lv = x => String(x.label || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const hit = ((s1 && s1.search) || [])
+    .filter(x => /(football|soccer)\s+(club|team)/i.test(x.description || "") && !/women|feminine|femenina|frauen/i.test(x.description || ""))
+    .sort((a, b) => ((lv(b) === qn) - (lv(a) === qn)) || (lv(a).length - lv(b).length))[0];
   if (!hit) return "";
   const s2 = await tlJson("https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=" + hit.id + "&property=P154&format=json&origin=*");
   const cl = s2 && s2.claims && s2.claims.P154;
@@ -13892,7 +13909,7 @@ function fxAdd(list){
   const r = impMerge(list.map(fxM));
   if (r.add || r.upd){ aSave(); }
   fxBuild();
-  toast("أُضيفت " + r.add + " وتحدّثت " + r.upd + " ✓ في قسم المباريات");
+  toast(r.add || r.upd ? "أُضيفت " + r.add + " وتحدّثت " + r.upd + " ✓ في قسم المباريات" : "المباراة موجودة بالفعل في قسم المباريات ✓");
   return r;
 }
 function fxGo(r){
