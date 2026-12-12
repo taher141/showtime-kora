@@ -7797,17 +7797,38 @@ function mountStream(raw, p, o){
     kill = stopVideo;
   } else if (s.k === "hls"){
     const native = v.canPlayType("application/vnd.apple.mpegurl");
+    let msDrm = null, msProxied = /\/api\/proxy\?/.test(s.u || "");
+    (function(){
+      try {
+        fetch(s.u, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
+          if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) msDrm = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
+        }).catch(() => {});
+      } catch (e) {}
+    })();
     loadLib("hls").then(() => {
       if (dead) return;
       if (Hls.isSupported()){
+        let net = 0, med = 0, retried = false;
         const h = new Hls(HLS_CFG);
-        let net = 0, med = 0;
         h.loadSource(s.u); h.attachMedia(v);
         h.on(Hls.Events.ERROR, (e, d) => {
           if (!d.fatal) return;
-          if (d.type === Hls.ErrorTypes.NETWORK_ERROR && net++ < 2) h.startLoad();
-          else if (d.type === Hls.ErrorTypes.MEDIA_ERROR && med++ < 2) h.recoverMediaError();
-          else fail();
+          if (msDrm){ fail(msDrm); return; }
+          if (d.type === Hls.ErrorTypes.NETWORK_ERROR){
+            if (net++ < 2){ h.startLoad(); return; }
+            if (!retried && !msProxied && typeof REF_PROXY !== "undefined" && REF_PROXY){
+              retried = true;
+              try {
+                const ref = location.origin + "/";
+                const pu = REF_PROXY + "?url=" + encodeURIComponent(s.u) + "&ref=" + encodeURIComponent(ref) + "&key=" + encodeURIComponent(REF_PROXY_KEY);
+                h.loadSource(pu);
+                return;
+              } catch (e2) {}
+            }
+            fail(); return;
+          }
+          if (d.type === Hls.ErrorTypes.MEDIA_ERROR && med++ < 2) h.recoverMediaError();
+          else fail(msDrm || undefined);
         });
         kill = () => { try { h.destroy(); } catch (e) {} stopVideo(); };
       } else if (native){
@@ -8536,7 +8557,7 @@ function SmartPlayer(root, o){
     }
     cntStop();
     if (o.onFail){ try { o.onFail(); } catch (e) {} }
-    msgEl.textContent = admin ? (t || MSG_FAIL) : MSG_FAIL;
+    msgEl.textContent = admin ? (t || MSG_FAIL) : ((t && /drm/i.test(t)) ? t : MSG_FAIL);
     msgEl.style.display = "flex";
     say(t || MSG_FAIL, "err");
     /* ولو الفيديو اشتغل بعد كده، الرسالة تتشال (معاينة الأدمن بس) */
@@ -8664,21 +8685,56 @@ function SmartPlayer(root, o){
     let ok = true;
     try { await loadLib("hls"); } catch (e) { ok = false; }
     if (dead) return;
+    /* سلسلة محاولات تلقائية قبل الاستسلام: مباشر → بروكسي بـReferer الموقع → بروكسي بـReferer أصل الرابط نفسه.
+       محاولة أخيرة فقط، مش ضمان تشغيل أي رابط (روابط DRM حقيقية أو منتهية فعليًا تفضل مش شغالة مهما حاولنا). */
+    let hlsStage = 0, drmMsg = null;
+    const hlsAlreadyProxied = /\/api\/proxy\?/.test(o.url || "");
+    (function peekDrm(){
+      try {
+        fetch(o.url, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
+          if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) drmMsg = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
+        }).catch(() => {});
+      } catch (e) {}
+    })();
+    const hlsStageUrl = () => {
+      if (hlsStage === 0 || !REF_PROXY || hlsAlreadyProxied) return o.url;
+      let refGuess;
+      try { refGuess = hlsStage === 1 ? (location.origin + "/") : (new URL(o.url).origin + "/"); } catch (e) { refGuess = location.origin + "/"; }
+      try { return REF_PROXY + "?url=" + encodeURIComponent(o.url) + "&ref=" + encodeURIComponent(refGuess) + "&key=" + encodeURIComponent(REF_PROXY_KEY); } catch (e) { return o.url; }
+    };
+    function hlsLoadAt(){
+      if (ok && window.Hls && Hls.isSupported()){
+        let net = 0, med = 0;
+        hls = new Hls(HLS_CFG);
+        hls.on(Hls.Events.ERROR, (e, d) => {
+          if (!d.fatal) return;
+          if (drmMsg){ fail(drmMsg); return; }
+          if (d.type === Hls.ErrorTypes.NETWORK_ERROR){
+            if (net++ < 2){ hls.startLoad(); return; }
+            if (hlsStage < 2 && REF_PROXY && !hlsAlreadyProxied){
+              hlsStage++;
+              try { hls.destroy(); } catch (e2) {}
+              hlsLoadAt();
+              return;
+            }
+            fail("تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
+            return;
+          }
+          if (d.type === Hls.ErrorTypes.MEDIA_ERROR && med++ < 2){ hls.recoverMediaError(); return; }
+          fail(drmMsg || "تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          qLevels = (hls && hls.levels && hls.levels.length > 1) ? hls.levels.slice() : null;
+          qRender();
+        });
+        hls.loadSource(hlsStageUrl());
+        hls.attachMedia(v);
+      } else if (native){
+        v.src = o.url;
+      } else { fail(); }
+    }
     if (ok && window.Hls && Hls.isSupported()){
-      let net = 0, med = 0;
-      hls = new Hls(HLS_CFG);
-      hls.on(Hls.Events.ERROR, (e, d) => {
-        if (!d.fatal) return;
-        if (d.type === Hls.ErrorTypes.NETWORK_ERROR && net++ < 2){ hls.startLoad(); return; }
-        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && med++ < 2){ hls.recoverMediaError(); return; }
-        fail("تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
-      });
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        qLevels = (hls && hls.levels && hls.levels.length > 1) ? hls.levels.slice() : null;
-        qRender();
-      });
-      hls.loadSource(o.url);
-      hls.attachMedia(v);
+      hlsLoadAt();
     } else if (native){
       v.src = o.url;
     } else { fail(); return; }
