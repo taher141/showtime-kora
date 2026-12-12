@@ -5,43 +5,11 @@
 /* منع تضمين الموقع داخل موقع تاني: لو الصفحة مفتوحة جوه iframe تطلع شاشة بيضا */
 (function(){
   try{
-    if (window.top !== window.self){
+    var h = location.hostname.toLowerCase();
+    var ok = h === 'showtimekora.top' || h.endsWith('.showtimekora.top');
+    if (window.top !== window.self || !ok){
       try{ window.stop(); }catch(e){}
-      document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff">
-<style id="classicGold">
-/* ===== الذهبي + خط أتخن وأعرض للعد التنازلي و«البث بعد قليل» — كلاسيك بس ===== */
-html[data-style="classic"] .hk-chip.live,
-html[data-style="classic"] .hk-mid .hk-chip.live{
-  background:#FBBF24!important;
-  border:1.5px solid #FBBF24!important;
-  color:#0b1220!important;
-  box-shadow:0 0 0 3px color-mix(in srgb,#FBBF24 26%,transparent),
-             0 6px 20px color-mix(in srgb,#FBBF24 50%,transparent)!important}
-html[data-style="classic"] .hk-chip.live .hk-min,
-html[data-style="classic"] .hk-mid .hk-chip.live .hk-min{color:#0b1220!important}
-
-/* العد التنازلي: ذهبي + وزن 900 + سماكة حرف + عرض أكبر */
-html[data-style="classic"] .hk-mid .hk-chip.soon .hk-cd{
-  color:#FBBF24!important;
-  font-weight:900!important;
-  -webkit-text-stroke:.45px currentColor;
-  paint-order:stroke fill;
-  letter-spacing:.45px!important;
-  display:inline-block!important;
-  flex-basis:auto!important;
-  transform:scaleX(1.07);
-  transform-origin:center center}
-/* «البث بعد قليل»: نفس المعالجة بدون letter-spacing عشان الحروف تفضل موصولة */
-html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
-  color:color-mix(in srgb,#FBBF24 84%,#000)!important;
-  font-weight:900!important;
-  -webkit-text-stroke:.32px currentColor;
-  paint-order:stroke fill;
-  letter-spacing:0!important;
-  transform:scaleX(1.07);
-  transform-origin:center center}
-</style>
-</body>';
+      document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff"></body>';
       document.documentElement.style.background = '#fff';
     }
   }catch(e){}
@@ -6690,7 +6658,7 @@ function mcCard(m, i){
     pl.className = "mc-play";
     pl.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></i>';
     el.appendChild(pl);
-  } else if (hasInfo(m)){
+  } else if (st === "ended" || hasInfo(m)){
     el.style.cursor = "pointer";
     el.onclick = () => openMatch(i);
   }
@@ -7075,8 +7043,8 @@ function slSlide(m, i){
     btn.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>');
     btn.appendChild(lbl);
     btn.onclick = () => openMatch(i);
-  } else if (hasInfo(m)){
-    lbl.textContent = "تفاصيل المباراة"; btn.appendChild(lbl); btn.classList.add("off");
+  } else if (done || hasInfo(m)){
+    lbl.textContent = done ? "إحصائيات المباراة" : "تفاصيل المباراة"; btn.appendChild(lbl); btn.classList.add("off");
     btn.style.cursor = "pointer"; btn.onclick = () => openMatch(i);
   } else if (done){
     lbl.textContent = "انتهت المباراة"; btn.appendChild(lbl); btn.classList.add("off"); btn.disabled = true;
@@ -7522,8 +7490,15 @@ function openMatch(i){
   $("#watch").classList.remove("hide");
   teamsRow($("#wt"), m, xNode());
   renderInfo(m);
+  const statsOnly = stateOf(m) === "ended";
+  $("#watch").classList.toggle("statsOnly", statsOnly);
   const srv = $("#srv");
   srv.innerHTML = "";
+  if (statsOnly){
+    preStop(); stop(); window.scrollTo(0, 0);
+    try { eiOpen(m); } catch (e) {}
+    return;
+  }
   mq.m = null; mq.sel = -1; { const q0 = $("#mq"); if (q0){ q0.innerHTML = ""; q0.classList.add("hide"); } }
   preStop();
   const go = () => {
@@ -13002,6 +12977,7 @@ function renderInfo(m){
   if (!panels.length && !noSt) return;
   /* التشكيلة والأحداث (والإحصائيات لو موجودة) تحت بعض في صفحة واحدة: عنوان كل قسم بنفس شكل زرار التبويب النشط */
   const PORD = {"الأحداث": 0, "Events": 0, "التشكيلة": 1, "Lineup": 1, "البدلاء": 2, "Substitutes": 2, "الإحصائيات": 3, "Stats": 3};
+  if (stateOf(m) === "ended"){ PORD["الإحصائيات"] = -1; PORD["Stats"] = -1; }
   panels.sort((x, y) => (PORD[x[0]] === undefined ? 9 : PORD[x[0]]) - (PORD[y[0]] === undefined ? 9 : PORD[y[0]]));
   panels.forEach(([lab, p]) => {
     const t = dEl("div", "dtabs"), b = dEl("button", "on", lab); b.style.pointerEvents = "none"; t.appendChild(b);
@@ -16733,7 +16709,8 @@ d2Apply();
     var card = orig(m, i);
     try{
       var live = (typeof isLive==="function" && isLive(m)) || m._live;
-      var ended = !!m.ended;
+      var ended = !!m.ended || stateOf(m) === "ended";
+      if (ended) live = false;
       var ok = function(v){ return v!==null && v!==undefined && v!==""; };
       var scored = ok(m.scoreHome) && ok(m.scoreAway);
       /* ماتش شغال ومفيش نتيجة من المصدر لسه: بنكتب ٠ - ٠ بدل VS، وبتتحدث لوحدها أول ما الجول يوصل */
@@ -16749,7 +16726,7 @@ d2Apply();
       if (live){ liveChip=el("span","hk-chip live"); liveChip.appendChild(el("i")); liveChip.appendChild(document.createTextNode("جارية الآن")); }
       else if (!ended) {
         var chip = ((typeof isCountdown==="function" && isCountdown(m)) ? (function(){ var c=el("span","hk-chip soon",""), b=el("b","hk-cd cdn"), tt=new Date(m.time).getTime(); b.dataset.t=tt; try{ b.textContent=cdText(tt-Date.now()); }catch(e){} c.appendChild(b); return c; })() : el("span","hk-chip","لم تبدأ بعد"));
-        stack=el("div","hk-stack"); stack.appendChild(chip); stack.appendChild(tm);
+        stack=el("div","hk-stack"); if (chip.querySelector(".hk-cd")){ stack.appendChild(chip); stack.appendChild(tm); } else { stack.appendChild(tm); stack.appendChild(chip); }
       }
       top.appendChild(meta);
       var ch=chNode(m); if (ch) top.appendChild(ch);
@@ -16759,8 +16736,13 @@ d2Apply();
       var ta=el("div","hk-team"); ta.appendChild(crest(m.away, m.awayLogo)); ta.appendChild(el("span","hk-name", dispTeam(m.away)));
       var mid;
       if (scored){ mid=el("div","hk-vs score"); mid.appendChild(el("b",null,String(scH))); mid.appendChild(el("i",null,"-")); mid.appendChild(el("b",null,String(scA))); }
-      else mid=el("div","hk-vs","VS");
-      if (live){
+      else mid=el("div","hk-vs");
+      if (!scored) mid.style.display="none";
+      if (ended){
+        var wrapE=el("div","hk-mid");
+        if (scored) wrapE.appendChild(mid);
+        wrapE.appendChild(el("span","hk-done","المباراة انتهت")); mid=wrapE;
+      } else if (live){
         var mn=(typeof liveMin==="function")?liveMin(m):"";
         var wrap=el("div","hk-mid");
         if (liveChip && mn){ liveChip.appendChild(el("b","hk-min",mn)); }
@@ -16773,19 +16755,11 @@ d2Apply();
       }
       fx.appendChild(th); fx.appendChild(mid); fx.appendChild(ta);
 
-      var cta=el("div","hk-cta");
-      if (!ended) cta.appendChild(svg("hk-ic fill",'<path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"></path>'));
-      var enLab = (typeof NS !== "undefined" && NS.on && NS.en);
-      cta.appendChild(document.createTextNode(enLab ? (live ? "Watch now" : (ended ? "Ended" : "Soon")) : (live ? "شاهد الآن" : (ended ? "انتهت المباراة" : "قريبًا"))));
-      if (live) cta.classList.add("is-live");
-      if (ended) cta.classList.add("is-ended");
-      if (!live && !ended) cta.classList.add("is-soon");
-
       var bg=el("div","hk-bg");
       bg.appendChild(el("i","b1")); bg.appendChild(el("i","b2")); bg.appendChild(el("i","b3"));
       card.insertBefore(bg, card.firstChild);
       card.insertBefore(el("i","hk-pitch"), card.firstChild);
-      card.appendChild(top); card.appendChild(fx); card.appendChild(cta);
+      card.appendChild(top); card.appendChild(fx);
       card.classList.add("hk-on");
       try{ setTimeout(function(){ if(window.skFitNames) window.skFitNames(); },60); }catch(e){}
     }catch(e){}
@@ -17335,6 +17309,14 @@ html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
   letter-spacing:0!important;
   transform:scaleX(1.07);
   transform-origin:center center}
+</style>
+<style id="endedStatsCss">
+#watch.statsOnly #p1wrap,#watch.statsOnly #player,#watch.statsOnly #srv,#watch.statsOnly #mq,#watch.statsOnly #spBar,#watch.statsOnly #dual2{display:none!important}
+html[data-style="classic"] .mframe .mcard.hk-on,html[data-style="classic"] .mcard.hk-on{min-height:0!important;padding-top:10px!important;padding-bottom:12px!important;gap:8px!important}
+html[data-style="classic"] .mcard.hk-on .hk-crest{width:54px!important;height:54px!important}
+html[data-style="classic"] .mcard.hk-on .hk-vs.score{background:none!important;border:0!important;box-shadow:none!important;height:auto!important;padding:0!important;font-size:24px!important}
+html[data-style="classic"] .mcard.hk-on .hk-vs.score::before,html[data-style="classic"] .mcard.hk-on .hk-vs.score::after{display:none!important}
+html[data-style="classic"] .hk-done{font-weight:800;font-size:13px;white-space:nowrap;color:#fff;opacity:.9}
 </style>
 </body>
 </html>
