@@ -16729,11 +16729,10 @@ d2Apply();
       if (live){
         var mn=(typeof liveMin==="function")?liveMin(m):"";
         var wrap=el("div","hk-mid");
-        if (liveChip){
-          if (mn){ liveChip.appendChild(el("b","hk-min",mn)); }
-          wrap.appendChild(liveChip);
-        }
-        wrap.appendChild(mid); mid=wrap;
+        if (liveChip && mn){ liveChip.appendChild(el("b","hk-min",mn)); }
+        wrap.appendChild(mid);
+        if (liveChip) wrap.appendChild(liveChip);
+        mid=wrap;
       } else if (stack){
         var wrapS=el("div","hk-mid");
         wrapS.appendChild(stack); wrapS.appendChild(mid); mid=wrapS;
@@ -17207,6 +17206,26 @@ html[data-style="base"] .mc-soonlbl{color:var(--amb)}
   html[data-style="base"] .mc-mid:has(.mc-pill.end) .mc-big{font-size:38px}
   html[data-style="base"] .mc-mid:has(.mc-big.tm) .mc-pill,html[data-style="base"] .mc-mid .mc-pill.end{font-size:17px}
 }
+</style>
+<style id="classicWaveCss">
+/* ===== classic فقط: كارت المباراة = نفس خلفية السلايدر بالحرف، من غير أي طبقة زيادة فوقها ===== */
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc){
+  background:
+    radial-gradient(75% 90% at 20% 68%, rgba(46,196,182,.30), transparent 70%),
+    radial-gradient(55% 55% at 92% 6%, rgba(255,122,89,.14), transparent 70%),
+    linear-gradient(180deg,#141417,#050506)!important}
+html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc){
+  background:
+    radial-gradient(75% 90% at 20% 68%, rgba(46,196,182,.30), transparent 70%),
+    radial-gradient(55% 55% at 92% 6%, rgba(255,122,89,.14), transparent 70%),
+    linear-gradient(180deg,#141417,#050506)!important}
+/* نشيل طبقات الزينة من على الكارت في classic (البوكيه والفيل وخطوط الملعب) */
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc) .hk-bg,html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc) .hk-bg{display:none!important}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc) .hk-pitch,html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc) .hk-pitch{display:none!important}
+/* ترتيب مكان النتيجة: النتيجة فوق و«جارية الآن» تحتها */
+/* الوضوح فوق الموجة */
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc) .mc-big,html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc) .mc-big{color:#fff!important}
+html[data-style="classic"]:not([data-theme]):not([data-color]):not([data-pal]) .mframe .mcard:not(.fxc):not(.nc) .mc-pill.live,html[data-style="classic"] .mframe .mcard:not(.fxc):not(.nc) .mc-pill.live{box-shadow:0 6px 18px rgba(0,0,0,.38)}
 </style>
 </body>
 </html>
