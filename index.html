@@ -16741,7 +16741,7 @@ d2Apply();
       if (ended){
         var wrapE=el("div","hk-mid");
         if (scored) wrapE.appendChild(mid);
-        wrapE.appendChild(el("span","hk-done","المباراة انتهت")); mid=wrapE;
+        wrapE.appendChild(el("span","hk-done","انتهت المباراة")); mid=wrapE;
       } else if (live){
         var mn=(typeof liveMin==="function")?liveMin(m):"";
         var wrap=el("div","hk-mid");
@@ -17312,11 +17312,17 @@ html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
 </style>
 <style id="endedStatsCss">
 #watch.statsOnly #p1wrap,#watch.statsOnly #player,#watch.statsOnly #srv,#watch.statsOnly #mq,#watch.statsOnly #spBar,#watch.statsOnly #dual2{display:none!important}
-html[data-style="classic"] .mframe .mcard.hk-on,html[data-style="classic"] .mcard.hk-on{min-height:0!important;padding-top:10px!important;padding-bottom:12px!important;gap:8px!important}
-html[data-style="classic"] .mcard.hk-on .hk-crest{width:54px!important;height:54px!important}
-html[data-style="classic"] .mcard.hk-on .hk-vs.score{background:none!important;border:0!important;box-shadow:none!important;height:auto!important;padding:0!important;font-size:24px!important}
+html[data-style="classic"] .mframe .mcard.hk-on,html[data-style="classic"] .mcard.hk-on{min-height:0!important;padding-top:14px!important;padding-bottom:18px!important;gap:11px!important}
+html[data-style="classic"] .mcard.hk-on .hk-crest{width:62px!important;height:62px!important}
+html[data-style="classic"] .mcard.hk-on .hk-vs.score{background:none!important;border:0!important;box-shadow:none!important;height:auto!important;padding:0!important;font-size:28px!important}
 html[data-style="classic"] .mcard.hk-on .hk-vs.score::before,html[data-style="classic"] .mcard.hk-on .hk-vs.score::after{display:none!important}
-html[data-style="classic"] .hk-done{font-weight:800;font-size:13px;white-space:nowrap;color:#fff;opacity:.9}
+html[data-style="classic"] .hk-done{font-weight:800;font-size:15.5px;white-space:nowrap;color:#fff;opacity:.9}
+html[data-style="classic"] .mcard.hk-on .hk-name{font-size:16px!important}
+html[data-style="classic"] .mcard.hk-on .hk-lg{font-size:13.5px!important}
+html[data-style="classic"] .mcard.hk-on .hk-mid .hk-time{font-size:21px!important}
+html[data-style="classic"] .mcard.hk-on .hk-mid .hk-chip{font-size:15px!important}
+html[data-style="classic"] .mcard.hk-on .hk-mid .hk-chip .hk-min{font-size:13.5px!important}
+html[data-style="classic"] .mcard.hk-on .hk-mid .hk-chip .hk-cd{font-size:18px!important}
 </style>
 </body>
 </html>
