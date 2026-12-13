@@ -8587,7 +8587,7 @@ function SmartPlayer(root, o){
     qRender();
   }
 
-  const vid = () => { const e = fx.firstElementChild; return e && e.tagName === "VIDEO" ? e : null; };
+  const vid = () => fx.querySelector(":scope > video");
 
   function say(t, cls){
     if (!tools) return;
@@ -10087,42 +10087,68 @@ function spExitFs(host){
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
   const p = host.closest(".sp-pfs"); if (p){ p.classList.remove("sp-pfs"); document.body.classList.remove("sp-lock"); }
 }
-function spMiniInPage(host){
-  const old = host.querySelector(":scope > .spmini-x");
-  if (old){ old.click(); return; }
-  spExitFs(host);
-  const box = host.parentElement, prevMin = box ? box.style.minHeight : "";
-  if (box) box.style.minHeight = box.offsetHeight + "px";
-  host.classList.add("spmini");
-  const x = document.createElement("button");
-  x.type = "button"; x.className = "spmini-x"; x.textContent = "✕"; x.setAttribute("aria-label", "رجوع البث لمكانه");
-  x.onclick = e => { e.stopPropagation(); host.classList.remove("spmini"); if (box) box.style.minHeight = prevMin; x.remove(); };
-  host.appendChild(x);
+let SP_PIPWIN = null;
+function spMiniCloseAll(){
+  document.querySelectorAll(".spmini").forEach(h => { if (h.spClose) h.spClose(); });
+  try { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); } catch (e) {}
+  try { if (SP_PIPWIN) SP_PIPWIN.close(); } catch (e) {}
 }
-function spMini(host, el){
-  if (el && el.tagName === "VIDEO"){
+/* فتح ماتش تاني أو الرجوع = البث يرجع لحجمه العادي */
+document.addEventListener("click", e => { if (e.target.closest && !e.target.closest(".spmini") && e.target.closest("#back, .mcard")) spMiniCloseAll(); }, true);
+window.addEventListener("popstate", spMiniCloseAll);
+window.addEventListener("hashchange", spMiniCloseAll);
+/* نافذة برّه المتصفح: فيديو مباشر = صورة داخل صورة، صفحة مدمجة على اللاب = نافذة عائمة */
+function spPopOut(host){
+  const v = host.querySelector("video"), f0 = host.querySelector("iframe");
+  const no = () => toast("المتصفح ده مش بيسمح بالنافذة العائمة للبث ده", 3200);
+  if (v){
     try {
-      el.removeAttribute("disablepictureinpicture");
-      if (document.pictureInPictureElement === el){ document.exitPictureInPicture(); return; }
-      if (document.pictureInPictureEnabled && el.requestPictureInPicture){ el.requestPictureInPicture().catch(() => spMiniInPage(host)); return; }
-      if (el.webkitSupportsPresentationMode && el.webkitSupportsPresentationMode("picture-in-picture")){
-        el.webkitSetPresentationMode(el.webkitPresentationMode === "picture-in-picture" ? "inline" : "picture-in-picture"); return;
-      }
-    } catch (e) {}
-  } else if (el && el.tagName === "IFRAME" && window.documentPictureInPicture && !host.querySelector(":scope > .spmini-x")){
-    spExitFs(host);
+      v.removeAttribute("disablepictureinpicture");
+      if (v.requestPictureInPicture && document.pictureInPictureEnabled) v.requestPictureInPicture().then(() => { if (host.spClose) host.spClose(); }).catch(no);
+      else if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode("picture-in-picture")){ v.webkitSetPresentationMode("picture-in-picture"); if (host.spClose) host.spClose(); }
+      else no();
+    } catch (e) { no(); }
+  } else if (f0 && window.documentPictureInPicture){
     documentPictureInPicture.requestWindow({width: 400, height: 225}).then(w => {
-      const src = el.src, f = w.document.createElement("iframe");
-      ["sandbox", "allow", "referrerpolicy"].forEach(a => { if (el.hasAttribute(a)) f.setAttribute(a, el.getAttribute(a)); });
+      SP_PIPWIN = w;
+      const src = f0.src, f = w.document.createElement("iframe");
+      ["sandbox", "allow", "referrerpolicy"].forEach(a => { if (f0.hasAttribute(a)) f.setAttribute(a, f0.getAttribute(a)); });
       w.document.body.style.cssText = "margin:0;background:#000;overflow:hidden";
       f.style.cssText = "border:0;width:100vw;height:100vh";
       f.src = src; w.document.body.appendChild(f);
-      el.src = "about:blank";   /* عشان الصوت ما يشتغلش مرتين */
-      w.addEventListener("pagehide", () => { if (el.isConnected && el.src === "about:blank") el.src = src; });
-    }).catch(() => spMiniInPage(host));
-    return;
-  }
-  spMiniInPage(host);
+      if (host.spClose) host.spClose();
+      f0.src = "about:blank";   /* عشان الصوت ما يشتغلش مرتين */
+      w.addEventListener("pagehide", () => { SP_PIPWIN = null; if (f0.isConnected && f0.src === "about:blank") f0.src = src; });
+    }).catch(no);
+  } else no();
+}
+function spMini(host){
+  if (host.classList.contains("spmini")){ if (host.spClose) host.spClose(); return; }
+  spExitFs(host);
+  const box = host.parentElement, prevMin = box ? box.style.minHeight : "";
+  if (box) box.style.minHeight = box.offsetHeight + "px";
+  const mk = (cls, txt, label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt; b.title = label; b.setAttribute("aria-label", label); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+  const big = mk("spmini-x", "⤢", "تكبير البث", () => host.spClose());
+  const canPop = (host.querySelector("video") && (document.pictureInPictureEnabled || HTMLVideoElement.prototype.webkitSetPresentationMode)) || (host.querySelector("iframe") && window.documentPictureInPicture);
+  const pop = canPop ? mk("spmini-pop", "⧉", "نافذة برّه المتصفح", () => spPopOut(host)) : null;
+  const onClick = e => {
+    if (e.target.closest(".spful, .spc-fs")){ host.spClose(); return; }   /* فول سكرين: نرجّع الحجم الطبيعي الأول */
+    if (!e.target.closest("button, .spctl, .spqrow, a")){ e.stopPropagation(); host.spClose(); }
+  };
+  let timer = 0;
+  host.spClose = () => {
+    clearInterval(timer);
+    host.removeEventListener("click", onClick, true);
+    host.classList.remove("spmini"); if (box) box.style.minHeight = prevMin;
+    big.remove(); if (pop) pop.remove(); host.spClose = null;
+  };
+  host.classList.add("spmini");
+  host.appendChild(big); if (pop) host.appendChild(pop);
+  host.addEventListener("click", onClick, true);
+  timer = setInterval(() => {
+    if (!host.isConnected || !host.getClientRects().length){ host.spClose(); return; }
+    if (!big.isConnected){ host.appendChild(big); if (pop) host.appendChild(pop); }
+  }, 300);
 }
 function spCtl(host, o){
   o = o || {};
@@ -10349,7 +10375,7 @@ function spCtl(host, o){
   if (rlB) rlB.onclick = e => { e.stopPropagation(); if (o.reload) o.reload(); show(); };
   if (fsB) fsB.onclick = e => { e.stopPropagation(); if (o.fs) o.fs(); hide(); };
   const miniB = q(".spc-mini");
-  if (miniB) miniB.onclick = e => { e.stopPropagation(); spMini(host, media()); hide(); };
+  if (miniB) miniB.onclick = e => { e.stopPropagation(); spMini(host); };
   if (extB) extB.onclick = e => { e.stopPropagation(); if (o.openTab) o.openTab(); };
 
   const bind = v => {
@@ -17423,7 +17449,14 @@ html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
 </style>
 <style id="spMiniCss">
 .spmini{position:fixed!important;left:10px!important;right:auto!important;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:min(68vw,340px)!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;margin:0!important;padding:0!important;z-index:2000!important;box-shadow:0 8px 30px rgba(0,0,0,.6)}
-.spmini-x{position:absolute;top:4px;left:4px;z-index:30;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:14px;cursor:pointer}
+.spmini-x,.spmini-pop{position:absolute;top:4px;left:4px;z-index:45;width:24px;height:24px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.7);color:#fff;font-size:14px;line-height:24px;cursor:pointer}
+.spmini-pop{left:32px}
+html body .spmini.spmini .spctl{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;padding:2px 4px!important}
+html body .spmini.spmini .spc-p,html body .spmini.spmini .sptkr,html body .spmini.spmini .spmenu,html body .spmini.spmini .spc-r>:not(.spq2):not(.spc-vol):not(.spc-fs):not(.spful){display:none!important}
+html body .spmini.spmini .spc-r{display:flex!important;justify-content:center!important;gap:5px!important;margin:0!important;padding:0!important}
+html body .spmini.spmini .spc-r>:is(.spq2,.spc-vol,.spc-fs,.spful):not(.hide){position:static!important;height:22px!important;min-height:0!important;min-width:24px!important;width:auto!important;padding:0 6px!important;gap:3px!important;font-size:9px!important;border-radius:7px!important;margin:0!important}
+html body .spmini.spmini .spc-r svg{width:12px!important;height:12px!important}
+html body .spmini.spmini .spqrow{bottom:30px!important;max-height:calc(100% - 36px)!important}
 </style>
 <style id="endedStatsCss">
 #watch.statsOnly #p1wrap,#watch.statsOnly #player,#watch.statsOnly #srv,#watch.statsOnly #mq,#watch.statsOnly #spBar,#watch.statsOnly #dual2{display:none!important}
