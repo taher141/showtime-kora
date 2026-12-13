@@ -7814,15 +7814,7 @@ function mountStream(raw, p, o){
     kill = stopVideo;
   } else if (s.k === "hls"){
     const native = v.canPlayType("application/vnd.apple.mpegurl");
-    let msDrm = null, msDrmPeeked = false, msProxied = /\/api\/proxy\?/.test(s.u || "");
-    const msPeekDrmOnce = () => {
-      if (msDrmPeeked) return; msDrmPeeked = true;
-      try {
-        fetch(s.u, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
-          if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) msDrm = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
-        }).catch(() => {});
-      } catch (e) {}
-    };
+    let msProxied = /\/api\/proxy\?/.test(s.u || "");
     loadLib("hls").then(() => {
       if (dead) return;
       if (Hls.isSupported()){
@@ -7831,7 +7823,6 @@ function mountStream(raw, p, o){
         h.loadSource(s.u); h.attachMedia(v);
         h.on(Hls.Events.ERROR, (e, d) => {
           if (!d.fatal) return;
-          msPeekDrmOnce();
           if (d.type === Hls.ErrorTypes.NETWORK_ERROR){
             if (net++ < 2){ h.startLoad(); return; }
             if (!retried && !msProxied && typeof REF_PROXY !== "undefined" && REF_PROXY){
@@ -7843,10 +7834,10 @@ function mountStream(raw, p, o){
                 return;
               } catch (e2) {}
             }
-            fail(msDrm || undefined); return;
+            fail(); return;
           }
           if (d.type === Hls.ErrorTypes.MEDIA_ERROR && med++ < 2) h.recoverMediaError();
-          else fail(msDrm || undefined);
+          else fail();
         });
         kill = () => { try { h.destroy(); } catch (e) {} stopVideo(); };
       } else if (native){
@@ -8575,7 +8566,7 @@ function SmartPlayer(root, o){
     }
     cntStop();
     if (o.onFail){ try { o.onFail(); } catch (e) {} }
-    msgEl.textContent = admin ? (t || MSG_FAIL) : ((t && /drm/i.test(t)) ? t : MSG_FAIL);
+    msgEl.textContent = admin ? (t || MSG_FAIL) : MSG_FAIL;
     msgEl.style.display = "flex";
     say(t || MSG_FAIL, "err");
     /* ولو الفيديو اشتغل بعد كده، الرسالة تتشال (معاينة الأدمن بس) */
@@ -8705,17 +8696,8 @@ function SmartPlayer(root, o){
     if (dead) return;
     /* سلسلة محاولات تلقائية قبل الاستسلام: مباشر → بروكسي بـReferer الموقع → بروكسي بـReferer أصل الرابط نفسه.
        محاولة أخيرة فقط، مش ضمان تشغيل أي رابط (روابط DRM حقيقية أو منتهية فعليًا تفضل مش شغالة مهما حاولنا). */
-    let hlsStage = 0, drmMsg = null, drmPeeked = false;
+    let hlsStage = 0;
     const hlsAlreadyProxied = /\/api\/proxy\?/.test(o.url || "");
-    /* فحص DRM: بيتأجل لحد أول فشل فعلي، عشان ما يبطّأش الروابط الشغالة من أول مرة */
-    const peekDrmOnce = () => {
-      if (drmPeeked) return; drmPeeked = true;
-      try {
-        fetch(o.url, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
-          if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) drmMsg = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
-        }).catch(() => {});
-      } catch (e) {}
-    };
     const hlsStageUrl = () => {
       if (hlsStage === 0 || !REF_PROXY || hlsAlreadyProxied) return o.url;
       let refGuess;
@@ -8728,7 +8710,6 @@ function SmartPlayer(root, o){
         hls = new Hls(HLS_CFG);
         hls.on(Hls.Events.ERROR, (e, d) => {
           if (!d.fatal) return;
-          peekDrmOnce();
           if (d.type === Hls.ErrorTypes.NETWORK_ERROR){
             if (net++ < 2){ hls.startLoad(); return; }
             if (hlsStage < 2 && REF_PROXY && !hlsAlreadyProxied){
@@ -8737,11 +8718,11 @@ function SmartPlayer(root, o){
               hlsLoadAt();
               return;
             }
-            fail(drmMsg || "تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
+            fail("تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
             return;
           }
           if (d.type === Hls.ErrorTypes.MEDIA_ERROR && med++ < 2){ hls.recoverMediaError(); return; }
-          fail(drmMsg || "تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
+          fail("تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
         });
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           qLevels = (hls && hls.levels && hls.levels.length > 1) ? hls.levels.slice() : null;
