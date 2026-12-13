@@ -7,10 +7,18 @@
   try{
     var h = location.hostname.toLowerCase();
     var ok = h === 'showtimekora.top' || h.endsWith('.showtimekora.top');
-    if (window.top !== window.self || !ok){
+    if (window.top !== window.self){
       try{ window.stop(); }catch(e){}
       document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff"></body>';
       document.documentElement.style.background = '#fff';
+    } else if (!ok){
+      try{ window.stop(); }catch(e){}
+      document.documentElement.innerHTML = '<head><title>شوتايم كورة</title></head>' +
+        '<body style="margin:0;background:#0b0b0d;color:#fff;font-family:system-ui,sans-serif;display:flex;' +
+        'align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box">' +
+        '<div><p style="font-size:17px;margin:0 0 14px">افتح الموقع من الرابط الرسمي</p>' +
+        '<a href="https://showtimekora.top/" style="color:#2ec4b6;font-size:16px;text-decoration:underline">showtimekora.top</a></div></body>';
+      document.documentElement.style.background = '#0b0b0d';
     }
   }catch(e){}
 })();
@@ -7806,14 +7814,15 @@ function mountStream(raw, p, o){
     kill = stopVideo;
   } else if (s.k === "hls"){
     const native = v.canPlayType("application/vnd.apple.mpegurl");
-    let msDrm = null, msProxied = /\/api\/proxy\?/.test(s.u || "");
-    (function(){
+    let msDrm = null, msDrmPeeked = false, msProxied = /\/api\/proxy\?/.test(s.u || "");
+    const msPeekDrmOnce = () => {
+      if (msDrmPeeked) return; msDrmPeeked = true;
       try {
         fetch(s.u, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
           if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) msDrm = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
         }).catch(() => {});
       } catch (e) {}
-    })();
+    };
     loadLib("hls").then(() => {
       if (dead) return;
       if (Hls.isSupported()){
@@ -7822,6 +7831,7 @@ function mountStream(raw, p, o){
         h.loadSource(s.u); h.attachMedia(v);
         h.on(Hls.Events.ERROR, (e, d) => {
           if (!d.fatal) return;
+          msPeekDrmOnce();
           if (msDrm){ fail(msDrm); return; }
           if (d.type === Hls.ErrorTypes.NETWORK_ERROR){
             if (net++ < 2){ h.startLoad(); return; }
@@ -8696,15 +8706,17 @@ function SmartPlayer(root, o){
     if (dead) return;
     /* سلسلة محاولات تلقائية قبل الاستسلام: مباشر → بروكسي بـReferer الموقع → بروكسي بـReferer أصل الرابط نفسه.
        محاولة أخيرة فقط، مش ضمان تشغيل أي رابط (روابط DRM حقيقية أو منتهية فعليًا تفضل مش شغالة مهما حاولنا). */
-    let hlsStage = 0, drmMsg = null;
+    let hlsStage = 0, drmMsg = null, drmPeeked = false;
     const hlsAlreadyProxied = /\/api\/proxy\?/.test(o.url || "");
-    (function peekDrm(){
+    /* فحص DRM: بيتأجل لحد أول فشل فعلي، عشان ما يبطّأش الروابط الشغالة من أول مرة */
+    const peekDrmOnce = () => {
+      if (drmPeeked) return; drmPeeked = true;
       try {
         fetch(o.url, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
           if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) drmMsg = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
         }).catch(() => {});
       } catch (e) {}
-    })();
+    };
     const hlsStageUrl = () => {
       if (hlsStage === 0 || !REF_PROXY || hlsAlreadyProxied) return o.url;
       let refGuess;
@@ -8717,6 +8729,7 @@ function SmartPlayer(root, o){
         hls = new Hls(HLS_CFG);
         hls.on(Hls.Events.ERROR, (e, d) => {
           if (!d.fatal) return;
+          peekDrmOnce();
           if (drmMsg){ fail(drmMsg); return; }
           if (d.type === Hls.ErrorTypes.NETWORK_ERROR){
             if (net++ < 2){ hls.startLoad(); return; }
@@ -8773,6 +8786,22 @@ function SmartPlayer(root, o){
     }
     fx.appendChild(f);
     apply();
+    /* ما نقدرش نتأكد تقنيًا إن موقع تاني منع عرضه جوّه بتاعنا (X-Frame-Options)، فبنسيب طوق نجاة دايمًا متاح
+       بعد شوية وقت: رابط صغير يفتح نفس الرابط في تبويب جديد، من غير ما يأثر على الصفحات الشغالة عادي */
+    if (!hold){
+      try {
+        fx.style.position = fx.style.position || "relative";
+        setTimeout(() => {
+          if (dead || !fx.contains(f) || fx.querySelector(".spOpenTab")) return;
+          const tip = document.createElement("a");
+          tip.className = "spOpenTab";
+          tip.href = o.url; tip.target = "_blank"; tip.rel = "noopener";
+          tip.textContent = "الصفحة مش شغالة؟ افتحها في تبويب جديد";
+          tip.style.cssText = "position:absolute;bottom:10px;left:10px;z-index:5;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:6px 12px;border-radius:10px;text-decoration:none;white-space:nowrap";
+          fx.appendChild(tip);
+        }, 6000);
+      } catch (e) {}
+    }
   }
 
   /* ---------- ملء الشاشة ---------- */
