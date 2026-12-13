@@ -10128,9 +10128,9 @@ function spMini(host){
   const box = host.parentElement, prevMin = box ? box.style.minHeight : "";
   if (box) box.style.minHeight = box.offsetHeight + "px";
   const mk = (cls, html, label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.innerHTML = html; b.title = label; b.setAttribute("aria-label", label); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
-  const big = mk("spc-b spmini-x", "⤢", "تكبير البث", () => host.spClose());
+  const big = mk("spc-b spmini-x", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>', "تكبير البث", () => host.spClose());
   const canPop = (host.querySelector("video") && (document.pictureInPictureEnabled || HTMLVideoElement.prototype.webkitSetPresentationMode)) || (host.querySelector("iframe") && window.documentPictureInPicture);
-  const pop = canPop ? mk("spc-b spmini-pop", "⧉", "نافذة برّه المتصفح", () => spPopOut(host)) : null;
+  const pop = canPop ? mk("spc-b spmini-pop", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M20 9v10a2 2 0 0 1-2 2H9"/></svg>', "نافذة برّه المتصفح", () => spPopOut(host)) : null;
   /* المشغل والجودة: الأصليين لو موجودين، وإلا زرار بديل بيقول إن فيه اختيار واحد */
   const moved = [], made = [];
   const fill = () => {
@@ -17471,14 +17471,20 @@ html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
   transform-origin:center center}
 </style>
 <style id="spMiniCss">
-.spmini{position:fixed!important;left:10px!important;right:auto!important;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:min(68vw,340px)!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;margin:0!important;padding:0!important;z-index:2000!important;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.spmini{position:fixed!important;left:10px!important;right:auto!important;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:min(76vw,340px)!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;margin:0!important;padding:0!important;z-index:2000!important;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 html body .spmini.spmini .spctl{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;padding:2px 4px!important}
 html body .spmini.spmini .spc-p,html body .spmini.spmini .sptkr,html body .spmini.spmini .spmenu,html body .spmini.spmini .spc-r>:not(.spq2):not(.spc-vol):not(.spc-fs):not(.spful):not(.spmini-x):not(.spmini-pop){display:none!important}
 html body .spmini.spmini .spc-r{display:flex!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:0!important}
 html body .spmini.spmini .spc-r>:is(.spq2,.spc-vol,.spc-fs,.spful,.spmini-x,.spmini-pop):not(.hide){display:inline-flex!important;align-items:center!important;justify-content:center!important;position:static!important;height:22px!important;min-height:0!important;min-width:22px!important;width:auto!important;padding:0 4px!important;gap:3px!important;font-size:9px!important;border-radius:7px!important;margin:0!important}
 html body .spmini.spmini .spc-r svg{width:12px!important;height:12px!important}
-html body .spmini.spmini .spqrow{bottom:30px!important;max-height:calc(100% - 36px)!important}
+html body .spmini.spmini .spqrow{left:auto!important;right:6px!important;bottom:36px!important;max-height:calc(100% - 42px)!important}
 html body .spmini.spmini{touch-action:manipulation}
+html body .spmini.spmini .spc-r{direction:rtl!important;width:100%!important;flex:1 1 100%!important}
+html body .spmini.spmini .spc-r>.spq2:not(.spsv){margin-left:auto!important}
+html body .spmini.spmini .spc-r>:is(.spc-vol,.spmini-x,.spmini-pop,.spc-fs,.spful):not(.hide){height:28px!important;width:28px!important;min-width:28px!important;padding:0!important}
+html body .spmini.spmini .spc-r>:is(.spc-vol,.spmini-x,.spmini-pop,.spc-fs,.spful) svg{width:17px!important;height:17px!important}
+html body .spmini.spmini .spc-r>.spc-vol svg{width:19px!important;height:19px!important}
+html body .spmini.spmini .spc-r>.spq2.spq2:not(.hide){height:28px!important;font-size:10px!important}
 html body .spmini.spmini .spc-r{flex-wrap:nowrap!important}
 html body .spmini.spmini .spc-r>.spsv{order:1}html body .spmini.spmini .spc-r>.spq2:not(.spsv){order:2}html body .spmini.spmini .spc-r>.spc-vol{order:3}html body .spmini.spmini .spc-r>.spmini-x{order:4}html body .spmini.spmini .spc-r>.spmini-pop{order:5}html body .spmini.spmini .spc-r>:is(.spc-fs,.spful){order:6}
 </style>
