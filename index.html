@@ -2004,6 +2004,7 @@ img.bei{height:14px!important;max-height:14px!important;width:auto!important;max
 #admin #alist .fxc .fxa small .skn:empty{display:none}
 #admin #alist .fxc .fxa small .skn i{font-style:normal;margin-inline-end:10px;white-space:nowrap}
 #admin #alist .fxc .fxa small .skn i.pl{color:#0b6fd0}
+#admin #alist .fxc .fxa small .skn i.on{color:#16a34a}
 
 #admin .refpair{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;grid-area:u}
 .mrow:has(.cpy) .refpair{grid-column:1/3}
@@ -7519,6 +7520,7 @@ if (pendingWatch) setTimeout(() => { pendingWatch = null; }, 12000);
 var WT = {m: null};
 function openMatch(i){
   const m = MATCHES[i]; stopTv(); WT.m = m;
+  try { skPresenceMatch(m); } catch (e) {}
   try { skcView(m); } catch (e) {}
   try { sessionStorage.setItem(WKEY, mKey(m)); } catch (e) {}
   setHash("#watch");
@@ -7585,6 +7587,7 @@ document.addEventListener("click", function(e){
 function showHome(){
   try { sessionStorage.removeItem(WKEY); } catch (e) {}
   pendingWatch = null; setHash(""); try { eiStop(); } catch (e) {} WT.m = null;
+  try { skPresenceMatch(null); } catch (e) {}
   preStop(); stop();
   stopMulti(); $("#multi").classList.add("hide"); $("#nba").classList.add("hide"); stopTv();
   $("#admin").classList.add("hide");
@@ -11260,10 +11263,17 @@ async function countVisit(){
 }
 
 /* المتصلون الآن: كل زائر يكتب نبضة كل 60 ثانية، ويُحسب من نبض خلال آخر 150 ثانية. العدّ بقراءة واحدة (Aggregation) بدل قراءة كل الزوار */
+/* الماتش اللي الزائر واقف عليه دلوقتي: فاضي يعني مش جوه ماتش. الرقم بيتبعت مع نفس نبضة الحضور، فمفيش كتابة زيادة */
+var SKPM = {m: ""};
+function skPresenceMatch(m){
+  try { SKPM.m = m ? skcHash(mKey(m)) : ""; if (window.__skBeat) window.__skBeat(); } catch (e) {}
+}
 function startPresence(){
   const sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  const ref = fbDb.collection("presence").doc(sid);
-  const beat = () => { if (!document.hidden) ref.set({t: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); };
+  /* الماتش بيدخل في اسم المستند نفسه (sid~hash) مش كحقل جديد، عشان قواعد Firestore الحالية تفضل زي ما هي */
+  const ref = () => fbDb.collection("presence").doc(sid + (SKPM.m ? "~" + SKPM.m : ""));
+  const beat = () => { if (!document.hidden) ref().set({t: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); };
+  window.__skBeat = beat;
   const url = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_CONFIG.projectId + "/databases/(default)/documents:runAggregationQuery?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey);
   const count = () => {
     const body = {structuredAggregationQuery:{aggregations:[{alias:"c", count:{}}], structuredQuery:{from:[{collectionId:"presence"}], where:{fieldFilter:{field:{fieldPath:"t"}, op:"GREATER_THAN", value:{timestampValue:new Date(Date.now() - 100000).toISOString()}}}}}};
@@ -11276,14 +11286,14 @@ function startPresence(){
   setInterval(() => { beat(); count(); }, 40000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
   window.addEventListener("pageshow", beat);
-  window.addEventListener("pagehide", () => { ref.delete().catch(() => {}); });
+  window.addEventListener("pagehide", () => { ref().delete().catch(() => {}); });
 }
 
 /* ===== عدّادات الزوار والمشاهدات =====
    الكتابة: كل جهاز يُحسب مرة واحدة في اليوم (زوار اليوم)، ومباراة مرة واحدة لكل جهاز في الجلسة (مشاهدات)، وتشغيل البث مرة لكل فتح.
    كل عدّاد مقسّم على 4 مستندات عشان مايحصلش ضغط على مستند واحد وقت الزحمة. اليوم بتوقيت القاهرة.
    القراءة: للأدمن المسجّل بس (قواعد Firestore). الزائر مابيقراش ولا بيشوف أي رقم. */
-const SKC = {shards: 4, m: {}, d: {}, t: {}, day: ""};
+const SKC = {shards: 4, m: {}, d: {}, t: {}, onl: {}, day: ""};
 function skcDay(){
   try { return new Intl.DateTimeFormat("en-CA", {timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date()); }
   catch (e) { return new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10); }
@@ -11328,11 +11338,23 @@ function skcPlay(m){
 const skcFmt = n => Number(n || 0).toLocaleString("en-US");
 function skcMatchNums(m){ const o = SKC.m[skcHash(mKey(m))] || {v: 0, p: 0}; return o; }
 function skcFillNums(el, m){
-  const o = skcMatchNums(m);
+  const o = skcMatchNums(m), h = skcHash(mKey(m)), on = (SKC.onl || {})[h] || 0;
   el.innerHTML = "";
-  const a = document.createElement("i"); a.textContent = "👁 " + skcFmt(o.v) + " مشاهدة";
-  const b = document.createElement("i"); b.className = "pl"; b.textContent = "▶ " + skcFmt(o.p) + " شغّلوا البث";
+  const a = document.createElement("i"); a.className = "on"; a.textContent = "🟢 " + skcFmt(on) + " متصل الآن";
+  const b = document.createElement("i"); b.textContent = "👁 " + skcFmt(o.v) + " مشاهدة";
   el.append(a, b);
+}
+/* المتصلون لكل ماتش: قراءة واحدة لسجلات الحضور الحيّة وتجميعها بالماتش — مش قراءة لكل كارت */
+function skcOnlPaint(){
+  if (!fbDb) return;
+  try {
+    const cut = firebase.firestore.Timestamp.fromMillis(Date.now() - 150000);
+    fbDb.collection("presence").where("t", ">", cut).limit(600).get().then(sn => {
+      const g = {};
+      sn.forEach(doc => { const p = String(doc.id || "").split("~"); const k = p.length > 1 ? p[p.length - 1] : ""; if (k) g[k] = (g[k] || 0) + 1; });
+      SKC.onl = g; skcPaint();
+    }).catch(() => {});
+  } catch (e) {}
 }
 function skcPaint(){
   const q = id => document.getElementById(id); if (!q("skVis")) return;
@@ -11341,11 +11363,11 @@ function skcPaint(){
   Object.keys(SKC.t).forEach(k => { tot += SKC.t[k] || 0; });
   q("skVis").textContent = skcFmt(vis); q("skViews").textContent = skcFmt(vw); q("skTot").textContent = skcFmt(tot);
   document.querySelectorAll("#alist .skn[data-h]").forEach(el => {
-    const o = SKC.m[el.dataset.h] || {v: 0, p: 0};
-    const i = el.querySelectorAll("i"); if (i.length === 2){ i[0].textContent = "👁 " + skcFmt(o.v) + " مشاهدة"; i[1].textContent = "▶ " + skcFmt(o.p) + " شغّلوا البث"; }
+    const o = SKC.m[el.dataset.h] || {v: 0, p: 0}, on = (SKC.onl || {})[el.dataset.h] || 0;
+    const i = el.querySelectorAll("i"); if (i.length === 2){ i[0].textContent = "🟢 " + skcFmt(on) + " متصل الآن"; i[1].textContent = "👁 " + skcFmt(o.v) + " مشاهدة"; }
   });
 }
-let skcOnTimer = 0, skcSubs = null;
+let skcOnTimer = 0, skcOnlTimer = 0, skcSubs = null;
 function skcOnline(){
   const url = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_CONFIG.projectId + "/databases/(default)/documents:runAggregationQuery?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey);
   const body = {structuredAggregationQuery:{aggregations:[{alias:"c", count:{}}], structuredQuery:{from:[{collectionId:"presence"}], where:{fieldFilter:{field:{fieldPath:"t"}, op:"GREATER_THAN", value:{timestampValue:new Date(Date.now() - 100000).toISOString()}}}}}};
@@ -11370,7 +11392,9 @@ function skcAdminStart(){
       fbDb.collection("cntT").onSnapshot(sn => { const t = {}; sn.forEach(doc => { t[doc.id] = Number((doc.data() || {}).views) || 0; }); SKC.t = t; skcPaint(); }, sk)
     ];
   }
-  skcOnline(); if (!skcOnTimer) skcOnTimer = setInterval(() => { if (!document.hidden && !$("#admin").classList.contains("hide")) skcOnline(); }, 30000);
+  skcOnline(); skcOnlPaint();
+  if (!skcOnTimer) skcOnTimer = setInterval(() => { if (!document.hidden && !$("#admin").classList.contains("hide")) skcOnline(); }, 30000);
+  if (!skcOnlTimer) skcOnlTimer = setInterval(() => { if (!document.hidden && !$("#admin").classList.contains("hide")) skcOnlPaint(); }, 60000);
 }
 function skcInit(){ skcVisit(); }
 function editingBusy(){ return editing >= 0; }
@@ -15960,7 +15984,8 @@ d2Apply();
               : (pre ? '<span class="tldone">لسه ما بدأتش</span>' : '<span class="tldone">انتهت</span>');
     var hs = (h.hs == null ? (m.scoreHome == null ? 0 : m.scoreHome) : h.hs);
     var as = (h.as == null ? (m.scoreAway == null ? 0 : m.scoreAway) : h.as);
-    var score = pre ? "VS" : (String(hs) + " - " + String(as));
+    /* .tnum بيتكتب direction:ltr، والبيت على اليمين — فالرقم الشمال لازم يبقى للضيف زي الكارت بالظبط (نفس منطق scRtl) */
+    var score = pre ? "VS" : (String(as) + " - " + String(hs));
     var rowH = function(r){
       return '<div class="tlrow' + (r.t === "goal" ? " g" : "") + '">'
         + '<span class="tlm">' + esc(r.min) + "'" + '</span>'
@@ -17359,6 +17384,31 @@ html[data-style="classic"] .mcard.hk-on .hk-mid .hk-time{font-size:21px!importan
 html[data-style="classic"] .mcard.hk-on .hk-mid .hk-chip{font-size:15px!important}
 html[data-style="classic"] .mcard.hk-on .hk-mid .hk-chip .hk-min{font-size:13.5px!important}
 html[data-style="classic"] .mcard.hk-on .hk-mid .hk-chip .hk-cd{font-size:18px!important}
+</style>
+<style id="classicCardSize">
+/* ===== classic فقط: لاب/ديسكتوب — الكارت أكبر شوية (الكارت نفسه، الشبكة والأعمدة زي ما هي) ===== */
+@media (min-width:1024px){
+  html[data-style="classic"] .mframe .mcard.hk-on{padding-top:18px!important;padding-bottom:24px!important;gap:13px!important;min-height:186px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-crest{width:70px!important;height:70px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-name{font-size:17px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-lg{font-size:14px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-vs.score{font-size:31px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-mid .hk-time{font-size:23px!important}
+}
+/* ===== classic فقط: موبايل — خط الكارت أصغر ===== */
+@media (max-width:640px){
+  html[data-style="classic"] .mframe .mcard.hk-on{padding-top:12px!important;padding-bottom:14px!important;gap:9px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-crest{width:52px!important;height:52px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-name{font-size:13.5px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-lg{font-size:11.5px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-vs.score{font-size:23px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-mid .hk-time{font-size:17px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-mid .hk-chip{font-size:13px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-mid .hk-chip .hk-min{font-size:12px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-mid .hk-chip .hk-cd{font-size:16px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-done{font-size:13.5px!important}
+  html[data-style="classic"] .mframe .mcard.hk-on .hk-ch{font-size:11.5px!important}
+}
 </style>
 </body>
 </html>
