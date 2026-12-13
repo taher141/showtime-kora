@@ -3696,6 +3696,13 @@ const LV_SDBR = {"English Premier League":"الدوري الإنجليزي","Spa
 const LV_SDBG = {"4328":1,"4335":1,"4332":1,"4331":1,"4334":1,"4339":1};
 /* أسماء الأندية المصرية بالإنجليزي زي ما TheSportsDB بيكتبها (نفس قاموس ملف fetch-data) */
 const LV_EGN = {"Abou Qir Fertilizers": "أبو قير للأسمدة", "Al Ittihad Alexandria": "الاتحاد السكندري", "Al-Mokawloon al-Arab": "المقاولون العرب", "Asyut Petroleum": "بترول أسيوط", "Ceramica Cleopatra": "سيراميكا كيلوباترا", "ENPPI": "إنبي", "El Gouna": "الجونة", "Ghazl El Mahalla": "غزل المحلة", "Modern Sport": "مودرن سبورت", "National Bank of Egypt": "البنك الأهلي", "Petrojet": "بتروجيت", "Pyramids": "بيراميدز", "Smouha": "سموحة", "Tala'ea El Gaish": "طلائع الجيش", "Wadi Degla": "وادي دجلة"};
+
+/* ===== LiveScore: خرائط البطولات (الدولة|المسابقة) — قايمة بيضاء، أي مسابقة مش فيها بتتساب لـ ESPN ===== */
+const LV_LSLG = {"England|Premier League":"الدوري الإنجليزي","Spain|LaLiga":"الدوري الإسباني","Italy|Serie A":"الدوري الإيطالي","Germany|Bundesliga":"الدوري الألماني","France|Ligue 1":"الدوري الفرنسي","Egypt|Premier League":"الدوري المصري","Egypt|League Cup":"كأس عاصمة مصر"};
+/* تركيا والسعودية: اسم المسابقة في LiveScore لسه مش متأكد، فبنقبل الشكل المتوقع بس — ولو مختلف ESPN بيكمل زي ما هو */
+const LV_LSLG2 = {"turkey":"الدوري التركي","saudi arabia":"الدوري السعودي"};
+/* أسماء LiveScore المكتوبة بشكل مختلف → الاسم الإنجليزي اللي الموقع عارفه */
+const LV_LSN = {"deportivoacoruna":"Deportivo La Coruna","deportivolacoruna":"Deportivo La Coruna","mainz05":"Mainz","mainz":"Mainz","freiburg":"Freiburg","inter":"Inter Milan","internazionale":"Inter Milan","brighton":"Brighton","brightonhovealbion":"Brighton"};
 const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","دوري أبطال أوروبا":"uefa.champions","الدوري السعودي":"ksa.1","الدوري التركي":"tur.1","الدوري الأوروبي":"uefa.europa","دوري المؤتمرات الأوروبي":"uefa.europa.conf","كأس ألمانيا":"ger.dfb_pokal","كأس فرنسا":"fra.coupe_de_france","كأس إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","دوري أبطال آسيا النخبة":"afc.champions","دوري أبطال أفريقيا":"caf.champions","الكونفدرالية الأفريقية":"caf.confed","كأس العالم تحت ١٧":"fifa.world.u17"};
 /* v74: النتيجة المحفوظة لوحدها مش دليل إن الماتش "يدوي" — الأدمن بينشر النتيجة اللايف على Firebase،
    وكان ده بيوقف البولّينج لكل الزوار عند آخر نتيجة منشورة (مثال: الهلال 2-0 فضل واقف والنتيجة الحقيقية 3-0).
@@ -3713,6 +3720,8 @@ function lvCands(){
 }
 function lvSet(m, u){
   if (lvManual(m)) return false;
+  /* LiveScore هو المصدر الأساسي: لو حدّث الماتش خلال آخر 25 ثانية، ESPN وTheSportsDB مايرجعوش النتيجة لورا */
+  if (u && u.src && u.src !== "ls" && m._lvSrc === "ls" && Date.now() - (m._lvSrcAt || 0) < 25000) return false;
   let ch = false;
   const tkPh = m.scoreHome, tkPa = m.scoreAway, tkWas = !!m.ended, wasBound = !!m._lv, wasLive = !!m._live;
   if (!m._lv){ m._lv = 1; m._lvb = {ended: m.ended}; }
@@ -3735,6 +3744,7 @@ function lvSet(m, u){
     if (wasBound && !sameSc && /^\d+$/.test(String(tkPh)) && /^\d+$/.test(String(tkPa))) goalFlash(m, +tkPh, +tkPa);
     if (u.state === "post" && !tkWas){ tkPush(m, "ft"); if (wasLive) alFt(m); }
   } catch (e) {}
+  if (u && u.src){ m._lvSrc = u.src; m._lvSrcAt = u.at || Date.now(); }
   return ch;
 }
 /* مطابقة حدث المصدر بكارت: الأسماء الأول، وبعدها احتياطي (نفس البطولة + نفس ميعاد البداية تقريباً + فريق واحد مرشح)
@@ -3751,6 +3761,36 @@ function lvLg(s){ return lvN(String(s || "").replace(/^(كأس|كاس|دوري|�
 /* فرق ESPN/الأسماء اللي مش في قاموس الفرق: بنضيفها هنا بالإنجليزي → العربي، عشان الاسم العربي يفضل عربي في كل حتة */
 const LV_ALIAS = {"herthaberlin":"هرتا برلين","herthabsc":"هرتا برلين","svdarmstadt98":"دارمشتات 98","darmstadt98":"دارمشتات 98","holsteinkiel":"هولشتاين كيل","bayernmunich":"بايرن ميونخ","bayernmunchen":"بايرن ميونخ","ipswichtown":"إيبسويتش تاون","coventrycity":"كوفنتري سيتي","internazionale":"إنتر ميلان","intermilan":"إنتر ميلان","genoa":"جنوى","modernsport":"مودرن سبورت","pyramidsfc":"بيراميدز","pyramids":"بيراميدز","elgouna":"الجونة","ceramicacleopatra":"سيراميكا كيلوباترا","enppi":"إنبي","smouha":"سموحة","talaeaelgaish":"طلائع الجيش","wadidegla":"وادي دجلة","alittihad":"الاتحاد السكندري","alittihadalexandria":"الاتحاد السكندري","petrojet":"بتروجيت","almasry":"المصري","alahly":"الأهلي","zamalek":"الزمالك","ismaily":"الإسماعيلي","haraselhodoud":"حرس الحدود","baladeyetelmahalla":"بلدية المحلة","ghazlelmahalla":"غزل المحلة","nationalbankofegypt":"البنك الأهلي","zed":"زد","elgeish":"طلائع الجيش","ghazlalmehalla":"غزل المحلة","elgounah":"الجونة","aboqirsemad":"أبو قير للأسمدة","elsekka":"السكة الحديد","konyaspor":"قونيا سبور","karabukspor":"كارابوك سبور"};
 function lvAl(en){ try { const k = lvN2(en); return LV_ALIAS[k] || LV_ALIAS[lvN(en)] || ""; } catch (e) { return ""; } }
+/* اسم فريق من LiveScore → الاسم العربي اللي على الكارت: قاموس الموقع، وبعده أسماء LiveScore البديلة، وبعده EN_TEAM اللي الموقع جمعه من ESPN */
+function lvLsAr(en){
+  const s = String(en || "").trim();
+  if (!s) return "";
+  try { if (LV_EGN[s]) return LV_EGN[s]; } catch (e) {}
+  const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN;
+  let a = (rev && rev.get(nmf(s))) || lvAl(s);
+  if (a) return a;
+  const alt = LV_LSN[normN(s)];
+  if (alt){ a = (rev && rev.get(nmf(alt))) || lvAl(alt); if (a) return a; }
+  try {
+    const k = lvN2(s), et = window.EN_TEAM || {};
+    for (const key in et){ if (lvN2(et[key]) === k) return key; }
+  } catch (e) {}
+  return s;
+}
+/* اسم المسابقة من LiveScore → الاسم العربي، والقايمة البيضاء هي اللي بتحمي من Championship وLaLiga 2 وSerie B والنساء */
+function lvLsLeague(cnm, snm){
+  const c = String(cnm || "").trim(), s = String(snm || "").trim();
+  if (!s) return "";
+  if (/women|feminine|u\d{2}|youth|reserve|academy|\bii\b/i.test(s + " " + c)) return "";
+  const hit = LV_LSLG[c + "|" + s];
+  if (hit) return hit;
+  const c2 = c.toLowerCase();
+  if (LV_LSLG2[c2]){
+    if (c2 === "turkey" && /^super lig$/i.test(s)) return LV_LSLG2[c2];
+    if (c2 === "saudi arabia" && /^(saudi )?pro league$/i.test(s)) return LV_LSLG2[c2];
+  }
+  return "";
+}
 function lvDist(a, b){
   const n = a.length, m = b.length; if (!n || !m) return 99; if (Math.abs(n - m) > 3) return 99;
   let prev = new Array(m + 1); for (let j = 0; j <= m; j++) prev[j] = j;
@@ -3868,19 +3908,15 @@ async function lvTick(){
     const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN;
     const ar = en => { const a = (rev && rev.get(nmf(en))) || lvAl(en); return a || String(en); };
     let changed = false;
-    /* ===== LiveScore: المصدر الأساسي للدوري المصري وكأس العاصمة — لايف خفيف كل لفة (15ث). لو فشل، TheSportsDB بيكمل تحته في نفس اللفة. ===== */
+    /* ===== LiveScore: المصدر الأساسي للنتيجة الحية في كل البطولات — طلب واحد بس كل لفة ===== */
     let lsOk = false;
-    if (cs.some(m => LV_SDB[m.league])){
-      try {
-        const jL = await lvLsGet();
-        if (!jL) throw new Error("empty");
+    try {
+      const jL = await lvLsGet();
+      if (jL && jL.Stages){
         lsOk = true;
-        const aeL = n => LV_EGN[n] || ar(n);
-        for (const stg of (jL && jL.Stages) || []){
+        for (const stg of jL.Stages){
           try {
-            if (String(stg.Cnm || "") !== "Egypt") continue;
-            const snm = String(stg.Snm || "");
-            const lgArL = /^Premier League/i.test(snm) ? "الدوري المصري" : (/^League Cup/i.test(snm) ? "كأس عاصمة مصر" : "");
+            const lgArL = lvLsLeague(stg.Cnm, stg.Snm);
             if (!lgArL) continue;
             for (const e of (stg.Events || [])){
               try {
@@ -3890,17 +3926,17 @@ async function lvTick(){
                 if (!isPost && !isIn) continue;
                 const shL = parseInt(e.Tr1, 10), saL = parseInt(e.Tr2, 10);
                 if (isNaN(shL) || isNaN(saL)) continue;
-                const hnL = aeL((e.T1 && e.T1[0] && e.T1[0].Nm) || ""), anL = aeL((e.T2 && e.T2[0] && e.T2[0].Nm) || "");
+                const hnL = lvLsAr((e.T1 && e.T1[0] && e.T1[0].Nm) || ""), anL = lvLsAr((e.T2 && e.T2[0] && e.T2[0].Nm) || "");
                 let tL = Date.now();
                 try { const esd = String(e.Esd || ""); if (/^\d{14}$/.test(esd)){ tL = Date.UTC(+esd.slice(0, 4), +esd.slice(4, 6) - 1, +esd.slice(6, 8), +esd.slice(8, 10), +esd.slice(10, 12), +esd.slice(12, 14)); } } catch (x) {}
-                const uL = {h: normN(hnL), a: normN(anL), t: tL, sh: shL, sa: saL, state: isPost ? "post" : "in", min: isPost ? "" : (/^HT$/i.test(eps) ? "استراحة" : (/^\d/.test(eps) ? (eps.charAt(eps.length - 1) === "'" ? eps : eps + "'") : "")), at: Date.now(), lg: lgArL, eid: String(e.Eid || "")};
+                const uL = {h: normN(hnL), a: normN(anL), t: tL, sh: shL, sa: saL, state: isPost ? "post" : "in", min: isPost ? "" : (/^HT$/i.test(eps) ? "استراحة" : (/^\d/.test(eps) ? (eps.charAt(eps.length - 1) === "'" ? eps : eps + "'") : "")), at: Date.now(), lg: lgArL, eid: String(e.Eid || ""), src: "ls"};
                 if (lvIngest(uL)) changed = true;
               } catch (x) {}
             }
           } catch (x) {}
         }
-      } catch (e) {}
-    }
+      }
+    } catch (e) {}
     /* ===== LiveScore نتائج اليوم: ماتشات مصرية متعلّمة _needFinal — النتيجة النهائية بتتجاب من صفحة اليوم حتى لو الماتش خرج من اللايف ===== */
     try {
       const needD = {};
@@ -3925,7 +3961,7 @@ async function lvTick(){
                 const hnD = aeD((e.T1 && e.T1[0] && e.T1[0].Nm) || ""), anD = aeD((e.T2 && e.T2[0] && e.T2[0].Nm) || "");
                 let tD = Date.now();
                 try { const esd = String(e.Esd || ""); if (/^\d{14}$/.test(esd)){ tD = Date.UTC(+esd.slice(0, 4), +esd.slice(4, 6) - 1, +esd.slice(6, 8), +esd.slice(8, 10), +esd.slice(10, 12), +esd.slice(12, 14)); } } catch (x) {}
-                if (lvIngest({h: normN(hnD), a: normN(anD), t: tD, sh: shD, sa: saD, state: "post", min: "", at: Date.now(), lg: lgD, eid: String(e.Eid || "")})) changed = true;
+                if (lvIngest({h: normN(hnD), a: normN(anD), t: tD, sh: shD, sa: saD, state: "post", min: "", at: Date.now(), lg: lgD, eid: String(e.Eid || ""), src: "ls"})) changed = true;
               } catch (x) {}
             }
           } catch (x) {}
@@ -3958,7 +3994,7 @@ async function lvTick(){
           if (!lgAr && (String(hn) === String(e.strHomeTeam) || String(an) === String(e.strAwayTeam))) continue;
           let t = Date.now();
           try { const d0 = String(e.dateEvent || ""), tm = String(e.strEventTime || ""); if (/^\d{4}-\d{2}-\d{2}$/.test(d0) && /^\d{2}:\d{2}/.test(tm)){ const p0 = Date.parse(d0 + "T" + tm.slice(0, 8) + "Z"); if (!isNaN(p0)) t = p0; } } catch (x) {}
-          const u = {h: normN(hn), a: normN(an), t: t, sh, sa, state, min, at: Date.now(), lg: lgAr, eid: ""};
+          const u = {h: normN(hn), a: normN(an), t: t, sh, sa, state, min, at: Date.now(), lg: lgAr, eid: "", src: "sdb"};
           if (lvIngest(u)) changed = true;
         } catch (x) {}
       }
@@ -3990,7 +4026,7 @@ async function lvTick(){
               const d0 = String(e.dateEvent || "");
               const hn2 = ae2(e.strHomeTeam), an2 = ae2(e.strAwayTeam);
               if (!lgAr2 && (String(hn2) === String(e.strHomeTeam) || String(an2) === String(e.strAwayTeam))) continue;
-              const u2 = {h: normN(hn2), a: normN(an2), t: Date.now(), d: /^\d{4}-\d{2}-\d{2}$/.test(d0) ? d0 : "", sh: sh2, sa: sa2, state: state2, min: min2, at: Date.now(), lg: lgAr2, eid: ""};
+              const u2 = {h: normN(hn2), a: normN(an2), t: Date.now(), d: /^\d{4}-\d{2}-\d{2}$/.test(d0) ? d0 : "", sh: sh2, sa: sa2, state: state2, min: min2, at: Date.now(), lg: lgAr2, eid: "", src: "sdb"};
               if (lvIngest(u2)) changed = true;
             } catch (x) {}
           }
@@ -4026,7 +4062,7 @@ async function lvTick(){
         if (!h || !a || !h.team || !a.team) continue;
         const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10); if (isNaN(sh) || isNaN(sa)) continue;
         try { window.EN_TEAM[normN(ar(h.team.displayName || h.team.name))] = h.team.displayName || h.team.name; window.EN_TEAM[normN(ar(a.team.displayName || a.team.name))] = a.team.displayName || a.team.name; } catch (e) {}
-        const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: Date.parse(ev.date || c.date), sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now(), lg: lgAr, eid: String(ev.id || "")};
+        const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: Date.parse(ev.date || c.date), sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now(), lg: lgAr, eid: String(ev.id || ""), src: "espn"};
         if (isNaN(u.t)) continue;
         if (lvIngest(u)) changed = true;
       }
@@ -4049,7 +4085,7 @@ async function lvTick(){
             if (!h || !a || !h.team || !a.team) continue;
             const sh = parseInt(h.score, 10), sa = parseInt(a.score, 10); if (isNaN(sh) || isNaN(sa)) continue;
             const t0 = Date.parse(ev.date || c.date); if (isNaN(t0)) continue;
-            const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: t0, sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now(), lg: "", eid: String(ev.id || "")};
+            const u = {h: normN(ar(h.team.displayName || h.team.name)), a: normN(ar(a.team.displayName || a.team.name)), t: t0, sh, sa, state, min: state === "in" ? lvMin(st) : "", at: Date.now(), lg: "", eid: String(ev.id || ""), src: "espn"};
             if (lvIngest(u)) changed = true;
           } catch (e) {}
         }
