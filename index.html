@@ -8005,11 +8005,11 @@ function spOvClean(c){
 }
 /* ===== الشريط المتحرك على البث: واحد لكل المباريات والروابط (SETTINGS.tkr) ===== */
 function spTkrClean(c){
-  const r = {on:true, items:[], sp:60, s:12, c:"#ffffff"};
+  const r = {on:true, items:[], sp:60, s:10, h:22, c:"#ffffff"};
   if (!c || typeof c !== "object") return r;
   if (typeof c.on === "boolean") r.on = c.on;
   if (Array.isArray(c.items)) r.items = c.items.map(x => String(x).replace(/\s+/g, " ").trim().slice(0, 160)).filter(Boolean).slice(0, 20);
-  [["sp",20,200],["s",9,22]].forEach(a => { const n = Number(c[a[0]]); if (c[a[0]] !== undefined && c[a[0]] !== "" && isFinite(n)) r[a[0]] = Math.min(a[2], Math.max(a[1], n)); });
+  [["sp",20,200],["s",6,22],["h",14,60]].forEach(a => { const n = Number(c[a[0]]); if (c[a[0]] !== undefined && c[a[0]] !== "" && isFinite(n)) r[a[0]] = Math.min(a[2], Math.max(a[1], n)); });
   if (typeof c.c === "string" && /^#[0-9a-fA-F]{6}$/.test(c.c)) r.c = c.c;
   return r;
 }
@@ -9337,6 +9337,8 @@ function SmartPlayer(root, o){
     const W = root.clientWidth;
     if (!TKR.on || !TKR.items.length || !W){ tkrEl.style.display = "none"; tkrSig = ""; return; }
     const px = Math.round(TKR.s * Math.min(1.25, Math.max(.95, W / 800)) * 10) / 10;
+    const hk = Math.min(1.25, Math.max(.95, W / 800));
+    tkrEl.style.height = Math.max(TKR.h * hk, px * 1.35) + "px";
     const sig = JSON.stringify([TKR.items, TKR.sp, TKR.c, px, Math.round(W / 40)]);
     tkrEl.style.display = "flex"; tkrEl.style.fontSize = px + "px"; tkrEl.style.color = TKR.c;
     if (!tkrTm) tkrTm = setInterval(tkrPos, 350);
@@ -9363,6 +9365,7 @@ function SmartPlayer(root, o){
     const on = q("on"); if (on) on.checked = !!TKR.on;
     const sp = q("sp"); if (sp) sp.value = TKR.sp;
     const s2 = q("s"); if (s2) s2.value = TKR.s;
+    const h = q("h"); if (h) h.value = TKR.h;
     const c = q("c"); if (c) c.value = TKR.c;
   }
   function setTkr(k, v){
@@ -9628,7 +9631,8 @@ function SmartPlayer(root, o){
       '<div class="spf"><textarea data-tk="items" rows="4" maxlength="1500" spellcheck="false" placeholder="مثال: تابعونا على قناة التليجرام&#10;مشاهدة ممتعة لكم" style="width:100%;direction:rtl;font-family:inherit;font-size:14px;min-height:90px"></textarea></div>' +
       '<div class="spf"><label class="spc"><input type="checkbox" data-tk="on"> إظهار الشريط للزوار</label><label class="spc">اللون <input type="color" data-tk="c"></label></div>' +
       '<div class="spf"><label class="spc" style="flex:1">السرعة <input type="range" data-tk="sp" min="20" max="200" step="5" style="flex:1"></label></div>' +
-      '<div class="spf"><label class="spc" style="flex:1">حجم الكتابة <input type="range" data-tk="s" min="9" max="22" step="1" style="flex:1"></label></div>' +
+      '<div class="spf"><label class="spc" style="flex:1">حجم الكتابة <input type="range" data-tk="s" min="6" max="22" step="1" style="flex:1"></label></div>' +
+      '<div class="spf"><label class="spc" style="flex:1">حجم الشريط <input type="range" data-tk="h" min="14" max="60" step="1" style="flex:1"></label></div>' +
       '<div class="spr" style="margin-top:8px"><button type="button" class="p" data-a="tkrsave">💾 حفظ الشريط للزوار</button><button type="button" class="d" data-a="tkrdel">🗑 حذف الشريط</button></div>' +
       '</details>';
     h += '<details open><summary>🖼 اللوجوهات على شاشة البث (الأساسي بيتحفظ لكل رابط لوحده)</summary>' +
@@ -10077,6 +10081,49 @@ function spFs(el){
   try { const r = nat.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 }
 /* host: الحاوية · o: {kind:"video"|"page"|"audio", media:()=>el, fs:fn, reload:fn, openTab:fn} */
+const SP_MINI_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="7" height="5" fill="currentColor"/></svg>';
+/* نافذة صغيرة: فيديو مباشر = صورة داخل صورة، صفحة مدمجة على اللاب = نافذة عائمة، غير كده = مربع صغير جوه الموقع */
+function spExitFs(host){
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  const p = host.closest(".sp-pfs"); if (p){ p.classList.remove("sp-pfs"); document.body.classList.remove("sp-lock"); }
+}
+function spMiniInPage(host){
+  const old = host.querySelector(":scope > .spmini-x");
+  if (old){ old.click(); return; }
+  spExitFs(host);
+  const box = host.parentElement, prevMin = box ? box.style.minHeight : "";
+  if (box) box.style.minHeight = box.offsetHeight + "px";
+  host.classList.add("spmini");
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "spmini-x"; x.textContent = "✕"; x.setAttribute("aria-label", "رجوع البث لمكانه");
+  x.onclick = e => { e.stopPropagation(); host.classList.remove("spmini"); if (box) box.style.minHeight = prevMin; x.remove(); };
+  host.appendChild(x);
+}
+function spMini(host, el){
+  if (el && el.tagName === "VIDEO"){
+    try {
+      el.removeAttribute("disablepictureinpicture");
+      if (document.pictureInPictureElement === el){ document.exitPictureInPicture(); return; }
+      if (document.pictureInPictureEnabled && el.requestPictureInPicture){ el.requestPictureInPicture().catch(() => spMiniInPage(host)); return; }
+      if (el.webkitSupportsPresentationMode && el.webkitSupportsPresentationMode("picture-in-picture")){
+        el.webkitSetPresentationMode(el.webkitPresentationMode === "picture-in-picture" ? "inline" : "picture-in-picture"); return;
+      }
+    } catch (e) {}
+  } else if (el && el.tagName === "IFRAME" && window.documentPictureInPicture && !host.querySelector(":scope > .spmini-x")){
+    spExitFs(host);
+    documentPictureInPicture.requestWindow({width: 400, height: 225}).then(w => {
+      const src = el.src, f = w.document.createElement("iframe");
+      ["sandbox", "allow", "referrerpolicy"].forEach(a => { if (el.hasAttribute(a)) f.setAttribute(a, el.getAttribute(a)); });
+      w.document.body.style.cssText = "margin:0;background:#000;overflow:hidden";
+      f.style.cssText = "border:0;width:100vw;height:100vh";
+      f.src = src; w.document.body.appendChild(f);
+      el.src = "about:blank";   /* عشان الصوت ما يشتغلش مرتين */
+      w.addEventListener("pagehide", () => { if (el.isConnected && el.src === "about:blank") el.src = src; });
+    }).catch(() => spMiniInPage(host));
+    return;
+  }
+  spMiniInPage(host);
+}
 function spCtl(host, o){
   o = o || {};
   if (!host) return null;
@@ -10095,6 +10142,7 @@ function spCtl(host, o){
       '<button type="button" class="spc-b spc-vol" aria-label="الصوت">' + SPC_I.vol + '</button>' +
       '<button type="button" class="spc-b spc-rl" aria-label="إعادة تشغيل البث">' + SPC_I.rl + '</button>' +
       ((isPage && o.openTab) ? '<button type="button" class="spc-b spc-ext" aria-label="فتح في تبويب">' + SPC_I.ext + '</button>' : "") +
+      (isAudio ? "" : '<button type="button" class="spc-b spc-mini" title="نافذة صغيرة" aria-label="نافذة صغيرة">' + SP_MINI_ICON + '</button>') +
       (o.fs ? '<button type="button" class="spc-b spc-fs" aria-label="ملء الشاشة">' + (o.fsIcon || SP_FS_ICON) + '</button>' : "") +
     '</div>';
   host.appendChild(wrap);
@@ -10300,6 +10348,8 @@ function spCtl(host, o){
   };
   if (rlB) rlB.onclick = e => { e.stopPropagation(); if (o.reload) o.reload(); show(); };
   if (fsB) fsB.onclick = e => { e.stopPropagation(); if (o.fs) o.fs(); hide(); };
+  const miniB = q(".spc-mini");
+  if (miniB) miniB.onclick = e => { e.stopPropagation(); spMini(host, media()); hide(); };
   if (extB) extB.onclick = e => { e.stopPropagation(); if (o.openTab) o.openTab(); };
 
   const bind = v => {
@@ -17370,6 +17420,10 @@ html[data-style="classic"] .hk-chip.soon:has(.hk-cd)::after{
   letter-spacing:0!important;
   transform:scaleX(1.07);
   transform-origin:center center}
+</style>
+<style id="spMiniCss">
+.spmini{position:fixed!important;left:10px!important;right:auto!important;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:min(68vw,340px)!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;margin:0!important;padding:0!important;z-index:2000!important;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.spmini-x{position:absolute;top:4px;left:4px;z-index:30;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:14px;cursor:pointer}
 </style>
 <style id="endedStatsCss">
 #watch.statsOnly #p1wrap,#watch.statsOnly #player,#watch.statsOnly #srv,#watch.statsOnly #mq,#watch.statsOnly #spBar,#watch.statsOnly #dual2{display:none!important}
