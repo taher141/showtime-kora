@@ -482,8 +482,6 @@ main{max-width:960px;margin:0 auto;padding:16px}
 #wt{margin-bottom:12px}
 #player{background:#111;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#a3a3a3;text-align:center;padding:8px}
 #player video,#player iframe{width:100%;height:100%;border:0;background:#000}
-/* الناقص في إطار البث الرئيسي: الضلع اليمين بس (فوق الفيديو عشان ميتغطاش) */
-#watch #player.sp:not(:fullscreen):not(.sp-pfs)::after{content:"";position:absolute;inset:0;z-index:35;pointer-events:none;border-radius:inherit;border-right:1.5px solid color-mix(in srgb,var(--team) 80%,#fff 10%)}
 /* مشغّل قبل البث: نفس إطار #player الأسود، فيه رسالة وعد تنازلي وشريط تحكم زي مشغّل الفيديو */
 #player{position:relative}
 .pvb.vid{background:#000;justify-content:flex-start}
@@ -17648,6 +17646,14 @@ body.frm #frN p{font-size:clamp(14px,1.45vw,24px)}
 body.frm #bc>#tk{height:clamp(26px,2.2vw,36px)}
 body.frm #bc>#tk .tki{font-size:clamp(13px,1.05vw,17px)}
 body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px);padding:0 1.2vw}
+}
+</style>
+<style id="bcFrameMobile">
+/* الموبايل بس: إطار البث في الرئيسية رفيع من الأربع جهات بنفس سُمك خط شريط الأخبار */
+@media(max-width:899px){
+  body.frm #bc>#bcw{position:relative;border:0!important}
+  body.frm #bc #bcw>#bcp{border:0!important}
+  body.frm #bc>#bcw::after{content:"";position:absolute;inset:0;z-index:40;pointer-events:none;border:1px solid var(--team)}
 }
 </style>
 <script id="frmJs">
