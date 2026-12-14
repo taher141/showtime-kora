@@ -4775,7 +4775,8 @@ function scRtl(m){
 }
 function tkSc(m){ return m.scoreHome + " - " + m.scoreAway; }
 function tkOk(m){ return Number.isInteger(m.scoreHome) && Number.isInteger(m.scoreAway); }
-function tkPush(m, kind, ph, pa, min){
+function tkPush(m, kind, ph, pa, min){ return tkAr(() => tkPushRaw(m, kind, ph, pa, min)); }
+function tkPushRaw(m, kind, ph, pa, min){
   const now = Date.now();
   TK.log = TK.log.filter(x => tkDay(x.t) === tkDay(now));
   let x = "";
@@ -5371,7 +5372,10 @@ function alTick(){
   } catch (e) {}
 }
 
-function tkItems(){
+/* الشريط دايمًا عربي: بنوقف تبديل الإنجليزي وقت بناء النص بس */
+function tkAr(fn){ const en = NS.en; NS.en = false; try { return fn(); } finally { NS.en = en; } }
+function tkItems(){ return tkAr(tkItemsRaw); }
+function tkItemsRaw(){
   const now = Date.now(), lg = TK.log.filter(x => tkDay(x.t) === tkDay(now)), out = lg.map(x => x.x);
   const live = MATCHES.filter(m => m && m._live && !m.ended && tkOk(m));
   live.forEach(m => out.push("مباشر الآن: " + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
@@ -12692,9 +12696,9 @@ function aListRaw(){
   const tk = dayKey(Date.now()), tmk = dayKey(Date.now() + 864e5);
   const allKeys = [...new Set(sorted.map(r => dayKey(r.m.time)))];
   /* الأيام اللي عدّت مش بتتعرض: الشريط يبدأ من النهارده، والأقدم على اليمين والأحدث على الشمال (RTL) */
-  let keys = allKeys.filter(k => k >= tk);
-  if (!keys.length) keys = allKeys.slice(-1);
-  if (aOpenDay === null || (aOpenDay !== "" && !keys.includes(aOpenDay))) aOpenDay = keys.includes(tk) ? tk : (keys.find(k => k > tk) || keys[0]);
+  /* الأيام اللي فاتت بتظهر كمان عشان أي ماتش قديم يتمسح؛ اللوحة بتفتح على النهارده */
+  const keys = allKeys;
+  if (aOpenDay === null || (aOpenDay !== "" && !keys.includes(aOpenDay))) aOpenDay = keys.includes(tk) ? tk : (keys.find(k => k > tk) || keys[keys.length - 1]);
   const tall = document.createElement("button"); tall.type = "button"; tall.id = "aTestAll"; tall.className = "ed"; tall.textContent = "فحص سيرفرات اليوم المفتوح";
   tall.onclick = async () => {
     tall.disabled = true;
@@ -12710,7 +12714,7 @@ function aListRaw(){
     h.innerHTML = "<span></span><span></span><small></small>";
     const dd = new Date(rows[0].m.time), sp = h.children;
     sp[0].textContent = wdFmt.format(dd); sp[1].textContent = dateFmt.format(dd);
-    sp[2].textContent = (k === tk ? "اليوم · " : k === tmk ? "غدًا · " : "") + rows.length;
+    sp[2].textContent = (k === tk ? "اليوم · " : k === tmk ? "غدًا · " : k < tk ? "فات · " : "") + rows.length;
     h.onclick = () => { aOpenDay = (aOpenDay === k) ? "" : k; aList(); };
     const bd = document.createElement("div"); bd.className = "dayb" + (k === aOpenDay ? "" : " hide");
     bodies[k] = bd; row.appendChild(h); box.appendChild(bd);
@@ -15651,8 +15655,8 @@ function d2PickClose(){
   if (D2.pickT){ clearInterval(D2.pickT); D2.pickT = null; }
   const pk = document.getElementById("d2pick"); if (pk) pk.remove();
 }
-function d2PickFill(box){
-  const list = d2Others();
+function d2PickFill(box, home, first){
+  const list = home ? d2Live().filter(m => !first || mKey(m) !== mKey(first)) : d2Others();
   box.querySelectorAll(".row,.empty").forEach(x => x.remove());
   const cx = box.querySelector(".cx");
   if (!list.length){
@@ -15664,36 +15668,39 @@ function d2PickFill(box){
     const t = document.createElement("div"); t.className = "tt";
     t.innerHTML = (m.home || "") + " × " + (m.away || "") + "<br><span class='lg'>" + (m.league || "") + "</span>";
     const g = document.createElement("button"); g.className = "go"; g.type = "button"; g.textContent = "+ شغّل";
-    g.onclick = () => { d2PickClose(); d2Play(m); };
+    g.onclick = () => {
+      d2PickClose();
+      if (!home){ d2Play(m); return; }
+      if (!first){ d2OpenPick(m); return; }
+      const i = MATCHES.findIndex(x => mKey(x) === mKey(first));
+      if (i < 0){ toast("المباراة الأولى مبقتش متاحة"); return; }
+      openMatch(i); setTimeout(() => d2Play(m), 900);
+    };
     r.appendChild(t); r.appendChild(g);
     box.insertBefore(r, cx);
   });
 }
-function d2OpenPick(){
+function d2OpenPick(first){
+  first = (first && first.home !== undefined) ? first : null;
   try {
-    if (!d2WatchOpen()){
-      /* من الصفحة الرئيسية: نفتح أول ماتش لايف كأساسية وبعدها القايمة */
-      const live = d2Live();
-      if (live.length >= 2){
-        const i = MATCHES.indexOf(live[0]); if (i >= 0){ openMatch(i); setTimeout(d2OpenPick, 1300); return; }
-      }
-      toast("مفيش مباراتين لايف دلوقتي"); return;
-    }
+    /* من غير ماتش مفتوح: مفيش فتح تلقائي — المستخدم يختار المباراتين فوق خلفية الموقع */
+    const home = !d2WatchOpen();
+    if (home && d2Live().length < 2){ toast("مفيش مباراتين لايف دلوقتي"); return; }
     d2PickClose();
     const sh = document.createElement("div"); sh.id = "d2pick";
     const box = document.createElement("div"); box.className = "sh";
-    box.innerHTML = "<h4>اختار المباراة الأخرى:</h4><p class='hint'>كل المباريات اللايف دلوقتي — اللي تخلص بتختفي من القايمة لوحدها. الصوت من شاشة واحدة وبيتنقل بزرار الصوت</p>";
+    box.innerHTML = "<h4>" + (!home ? "اختار المباراة الأخرى:" : first ? "اختار المباراة التانية:" : "اختار المباراة الأولى:") + "</h4><p class='hint'>كل المباريات اللايف دلوقتي — اللي تخلص بتختفي من القايمة لوحدها. الصوت من شاشة واحدة وبيتنقل بزرار الصوت</p>";
     const cx = document.createElement("button"); cx.className = "cx"; cx.type = "button"; cx.textContent = "إلغاء";
     cx.onclick = () => d2PickClose();
     box.appendChild(cx);
     sh.appendChild(box);
     sh.addEventListener("click", e => { if (e.target === sh) d2PickClose(); });
     document.body.appendChild(sh);
-    d2PickFill(box);
+    d2PickFill(box, home, first);
     /* القايمة بتتحدث كل 15 ثانية: ماتش يخلص يختفي، وماتش يبدأ يظهر */
     D2.pickT = setInterval(() => {
       const cur = document.getElementById("d2pick"); if (!cur){ d2PickClose(); return; }
-      try { d2PickFill(box); } catch (e) {}
+      try { d2PickFill(box, home, first); } catch (e) {}
     }, 15000);
   } catch (e) {}
 }
