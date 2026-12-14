@@ -17527,5 +17527,98 @@ html[data-style="classic"] .mcard.hk-on .hk-mid .hk-chip .hk-cd{font-size:18px!i
   html[data-style="classic"] .mframe .mcard.hk-on .hk-ch{font-size:11.5px!important}
 }
 </style>
+<!-- إطار البث: بيشتغل بس والبث ظاهر، ويرجع كل حاجة مكانها لما يتقفل -->
+<style id="frmCss">
+html body.frm #sl,html body.frm .heroK-wrap,html body.frm #sdN,html body.frm #sdS{display:none!important}
+html body.frm #stage{display:block}
+html body.frm #stC{width:100%;max-width:1100px;margin:0 auto}
+body.frm #bc:not(.hide){container-type:inline-size;direction:ltr;display:grid;grid-template-columns:34% minmax(0,1fr) auto;grid-template-areas:"hd hd hd" "q q q" "sd v v" "sd b b" "sd t t" "sd nw nw" "br tk ck";width:100%;max-width:1100px;margin:0 auto;padding:0;gap:0;background:var(--card);border-block:2px solid var(--team)}
+body.frm #bc>*{direction:rtl;min-width:0;margin:0}
+body.frm #bc>.bch{grid-area:hd;padding:2px 8px}
+body.frm #bc>#bcQ{grid-area:q}
+body.frm #bc>#bcw{grid-area:v;border-radius:0}
+body.frm #bc>#spBarBc{grid-area:b}
+body.frm #bc>#spToolsBc{grid-area:t}
+#frS{grid-area:sd;contain:size;overflow:hidden;display:flex;flex-direction:column;border-right:2px solid var(--team);color:var(--text)}
+#frS .fh{flex:none;height:11cqw;display:grid;place-items:center;position:relative;font:800 2.8cqw Cairo,sans-serif;text-align:center}
+#frS .fh img{width:9cqw;height:9cqw;object-fit:contain;background:#fff;border-radius:2cqw;padding:.6cqw}
+#frS .fh small{position:absolute;right:1cqw;bottom:0;font-size:2.1cqw;color:var(--muted)}
+#frS .fr{display:flex;align-items:center;height:4.8cqw;flex:none;padding:0 1cqw;font:600 2.7cqw Cairo,sans-serif;border-top:1px solid var(--bd2);white-space:nowrap}
+.fr b{width:4cqw;flex:none;color:var(--team)}.fr span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.fr i,.fr em{width:4.8cqw;flex:none;text-align:center;font-style:normal}.fr i{color:var(--muted)}
+#frS .fv{flex:1;min-height:0;overflow:hidden}#frS .fl{transition:transform .6s}
+#frN{grid-area:nw;display:flex;align-items:center;gap:1.5cqw;height:8.6cqw;padding:0 1.2cqw;border-top:1px solid var(--team);color:var(--text)}
+#frN .ic{flex:none;width:7cqw;height:7cqw;border-radius:1.4cqw;background:#fff;display:grid;place-items:center;font-size:4.5cqw}
+#frN div:last-child{flex:1;min-width:0;white-space:nowrap}
+#frN small{display:block;color:var(--team);font:600 2.1cqw/1.2 Cairo,sans-serif}
+#frN p{margin:0;overflow:hidden;text-overflow:ellipsis;font:800 2.9cqw/1.5 Cairo,sans-serif}
+#frB,#frC{display:grid;place-items:center;min-height:32px;font:800 2.8cqw Cairo,sans-serif;white-space:nowrap;border-top:2px solid var(--team)}
+#frB{grid-area:br;direction:ltr!important;color:var(--text);border-right:2px solid var(--team)}
+#frC{grid-area:ck;background:var(--team);color:var(--onteam);padding:0 2cqw;direction:ltr!important}
+body.frm #bc>#tk{grid-area:tk;border-top:2px solid var(--team)}
+body:not(.frm) #frS,body:not(.frm) #frN,body:not(.frm) #frB,body:not(.frm) #frC{display:none}
+@media(min-width:700px){
+body.frm #bc:not(.hide){grid-template-columns:27% minmax(0,1fr) auto}
+#frS .fh{height:8cqw;font-size:1.8cqw}#frS .fh img{width:6.5cqw;height:6.5cqw}#frS .fh small{font-size:1.4cqw}
+#frS .fr{height:3cqw;font-size:1.6cqw}
+#frN{height:5.8cqw}#frN .ic{width:4.6cqw;height:4.6cqw;font-size:3cqw}#frN small{font-size:1.4cqw}#frN p{font-size:2.1cqw}
+#frB,#frC{font-size:1.7cqw}
+}
+</style>
+<script id="frmJs">
+(function(){
+  var bc=document.getElementById("bc"),tk=document.getElementById("tk");
+  if(!bc)return;
+  var mk=function(id,h){var e=document.createElement("div");e.id=id;e.innerHTML=h||"";bc.appendChild(e);return e};
+  var S=mk("frS",'<div class="fh"></div><div class="fr"><b>#</b><span></span><i></i><em></em></div><div class="fv"><div class="fl"></div></div>');
+  var N=mk("frN",'<div class="ic">⚽</div><div><small>الأخبار</small><p></p></div>');
+  mk("frB","showtime kora");var C=mk("frC");
+  var home=tk?document.createComment("tk"):null;if(tk)tk.parentNode.insertBefore(home,tk);
+  var fh=S.querySelector(".fh"),head=S.querySelector(".fr"),view=S.querySelector(".fv"),list=S.querySelector(".fl");
+  var li=0,sc=false,pos=0,wait=0,nk=0,on=false,scorers={};
+  fetch("data/scorers.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){scorers=j||{}}).catch(function(){});
+  function el(t,x){var e=document.createElement(t);if(x!==undefined)e.textContent=x;return e}
+  function leagues(){try{return stRaw().map(stUnpack)}catch(e){return[]}}
+  function draw(){
+    var L=leagues(),lg=L[li%(L.length||1)];list.textContent="";list.style.transform="none";pos=0;wait=2;fh.textContent="";
+    if(!lg){fh.textContent="الترتيب";wait=5;return}
+    var chip=Array.prototype.find.call(document.querySelectorAll("#leagueStrip .league-chip"),function(c){return c.dataset.league===lg.n});
+    var img=chip&&chip.querySelector("img");
+    if(img&&img.getAttribute("src")){var i=el("img");i.src=img.src;i.alt=lg.n;fh.appendChild(i)}else fh.textContent=lg.n;
+    fh.appendChild(el("small",sc?"الهدافين":"الترتيب"));
+    head.children[1].textContent=sc?"اللاعب":"الفريق";head.children[2].textContent=sc?"":"لعب";head.children[3].textContent=sc?"هدف":"نقط";
+    (sc?scorers[lg.n]:lg.r).forEach(function(x,n){
+      var r=el("div");r.className="fr";
+      var name=x[0];if(!sc){try{name=arName(x[0])||x[0]}catch(e){}}
+      r.append(el("b",n+1),el("span",name),el("i",sc?"":x[1]),el("em",sc?x[1]:x[6]));list.appendChild(r);
+    });
+  }
+  function step(){
+    if(!on||document.hidden)return;
+    if(wait>0){wait--;return}
+    var row=list.firstElementChild,max=list.offsetHeight-view.offsetHeight;
+    if(row&&pos<max){pos=Math.min(max,pos+row.offsetHeight);list.style.transform="translateY("+(-pos)+"px)";if(pos>=max)wait=3;return}
+    var L=leagues(),lg=L[li%(L.length||1)];
+    if(!sc&&lg&&Array.isArray(scorers[lg.n])&&scorers[lg.n].length)sc=true;else{sc=false;li++}
+    draw();
+  }
+  function news(){
+    if(!on)return;var a=[];
+    try{(DF.newsAll||[]).slice(0,12).forEach(function(x){a.push(x.t)})}catch(e){}
+    try{((SETTINGS.lnews||{}).l||[]).forEach(function(l){(l.a||[]).forEach(function(x){var t=typeof x==="string"?x:x&&x.t;if(t)a.push(t)})})}catch(e){}
+    try{String(SETTINGS.news||"").split(/\n+/).forEach(function(t){if(t.trim())a.push(t.trim())})}catch(e){}
+    N.querySelector("p").textContent=a.length?a[nk++%a.length]:"لا توجد أخبار حالياً";
+  }
+  function clock(){C.textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+  function sync(){
+    var v=!bc.classList.contains("hide");if(v===on)return;on=v;
+    document.body.classList.toggle("frm",v);
+    if(tk){if(v)bc.appendChild(tk);else home.parentNode.insertBefore(tk,home.nextSibling)}
+    if(v){draw();news();clock()}
+  }
+  new MutationObserver(sync).observe(bc,{attributes:true,attributeFilter:["class"]});
+  setInterval(step,900);setInterval(news,10000);setInterval(clock,5000);sync();
+})();
+</script>
 </body>
 </html>
