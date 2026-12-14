@@ -17649,11 +17649,10 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
 }
 </style>
 <style id="bcFrameMobile">
-/* الموبايل بس: إطار البث في الرئيسية رفيع من الأربع جهات بنفس سُمك خط شريط الأخبار */
+/* الموبايل بس: إطار رفيع حوالين البث الرئيسي، وبعيد 6px عن حافة الشاشة اليمين عشان خط الإطار اليمين يبان، والبث كله محصور جواه */
 @media(max-width:899px){
-  body.frm #bc>#bcw{position:relative;border:0!important}
-  body.frm #bc #bcw>#bcp{border:0!important}
-  body.frm #bc>#bcw::after{content:"";position:absolute;inset:0;z-index:40;pointer-events:none;border:1px solid var(--team)}
+  html body.frm #bc>#bcw{position:relative;box-sizing:border-box;max-width:calc(100% - 6px);margin:0 6px 0 0!important;border:1px solid var(--team)!important;overflow:hidden;background:#000}
+  body.frm #bc #bcw>#bcp{border:0!important;width:100%;max-width:100%}
 }
 </style>
 <script id="frmJs">
