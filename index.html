@@ -17591,6 +17591,17 @@ body.frm #bc>.bch h2{font-size:2.2cqw}body.frm #bc>.bch span{font-size:1.5cqw}
 #frN{height:4.6cqw}#frN small{font-size:1.2cqw}#frN p{font-size:1.8cqw}
 #frC{font-size:1.6cqw}
 }
+/* بدون اسم القناة، وبث أطول على الموبايل، ويمين الصفحة على اللاب */
+body.frm #bc>.bch{display:none}
+body.frm #bc>#frS,body.frm #bc>#frN,body.frm #bc>#tk{align-self:stretch}
+@media(max-width:699px){
+body.frm #bc:not(.hide){grid-template-columns:31% minmax(0,1fr) auto}
+body.frm #bc #bcp{aspect-ratio:4/3;max-height:none}
+}
+@media(min-width:700px){
+html body.frm #stC{max-width:none;margin:0}
+body.frm #bc:not(.hide){width:min(100%,calc((100vh - 140px)*2.1));max-width:1200px;margin:0 0 0 auto}
+}
 </style>
 <script id="frmJs">
 (function(){
