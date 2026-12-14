@@ -17610,16 +17610,19 @@ body.frm #bc:not(.hide){grid-template-areas:"sd hd hd" "sd q q" "sd v v" "sd b b
 body.frm #bcp .sptkr{display:none!important}
 /* أعمدة (ف / ت / خ / فرق) بتظهر على اللاب بس */
 #frS .kfr>.x{display:none}
+#frBn{display:none}
 @media(max-width:699px){
-/* الموبايل: البث وجدول الترتيب قصاد بعض بنفس الطول بالظبط وأطول شوية، وأزرار الجودة فوقهم */
-body.frm #bc:not(.hide){grid-template-areas:"hd hd hd" "q q q" "sd v v" "b b b" "t t t" "nw nw nw" "tk tk ck"}
+/* الموبايل: البث وجدول الترتيب قصاد بعض بنفس الطول بالظبط، والبث بيبدأ من مستوى صف "الفريق"، وفوقه سطر "بث المباريات بدون إعلانات مزعجة" */
+body.frm #bc:not(.hide){grid-template-areas:"hd hd hd" "q q q" "sd bn bn" "sd v v" "b b b" "t t t" "nw nw nw" "tk tk ck"}
 body.frm #bc #bcp{aspect-ratio:1/1;max-height:none}
+body.frm #frBn{grid-area:bn;display:flex;align-items:center;justify-content:center;gap:1.4cqw;height:8cqw;padding:0 1.5cqw;overflow:hidden;white-space:nowrap;font:800 4.1cqw/1 Cairo,Tahoma,sans-serif;color:var(--text)}
+body.frm #frBn b{color:var(--team);font-weight:800}
 }
 @media(min-width:900px){
 /* اللاب: الجدول لازق في الشمال والبث أكبر وبينتهوا من تحت على خط واحد */
 html body.frm #stage,html body.frm #stage.sdon{max-width:none;width:100%;margin:0;padding:0}
 html body.frm #stC{max-width:none;width:100%;margin:0}
-body.frm #bc:not(.hide){width:100%;max-width:none;margin:0;grid-template-columns:clamp(260px,calc(100% - (100vh - 190px) * 1.7778),480px) minmax(0,1fr) auto}
+body.frm #bc:not(.hide){width:100%;max-width:none;margin:0;grid-template-columns:clamp(260px,calc(100% - var(--vw,calc((100vh - 200px) * 1.7778))),560px) minmax(0,1fr) auto}
 body.frm #bc #bcp{max-height:none}
 #frS{container-type:inline-size}
 #frS .kfh{height:11cqw;font-size:max(12px,4.2cqw);gap:2.5cqw}
@@ -17646,6 +17649,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
   var S=mk("frS",'<div class="kfh"></div><div class="kfr"><b>#</b><span></span><i></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><em></em></div><div class="kfv"><div class="kfl"></div></div>');
   var N=mk("frN",'<div><small>الأخبار</small><p></p></div>');
   var C=mk("frC");
+  var B=mk("frBn",'<span>بث المباريات</span><b>بدون إعلانات مزعجة</b>');
   var home=tk?document.createComment("tk"):null;if(tk)tk.parentNode.insertBefore(home,tk);
   var fh=S.querySelector(".kfh"),head=S.querySelector(".kfr"),view=S.querySelector(".kfv"),list=S.querySelector(".kfl");
   var li=0,sc=false,pos=0,wait=0,nk=0,on=false,scorers={};
@@ -17685,11 +17689,26 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     N.querySelector("p").textContent=a.length?a[nk++%a.length]:"لا توجد أخبار حالياً";
   }
   function clock(){C.textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+  /* اللاب: بنقيس ارتفاع الشاشة ونظبط عرض البث بحيث الهيدر + البث + الأخبار + النتايج يبانوا كلهم من غير نزول */
+  function fit(){
+    if(!on)return;
+    if(window.innerWidth<900){bc.style.removeProperty("--vw");return}
+    var p=document.getElementById("bcp");if(!p)return;
+    var top=bc.getBoundingClientRect().top+window.pageYOffset;
+    var h=window.innerHeight-top-(bc.offsetHeight-p.offsetHeight)-2;
+    if(h<200)h=200;
+    var w=Math.round(h*16/9)+2+"px";
+    if(bc.style.getPropertyValue("--vw")!==w)bc.style.setProperty("--vw",w);
+  }
+  var fitQ=function(){requestAnimationFrame(fit)};
+  window.addEventListener("resize",fitQ);window.addEventListener("load",fitQ);
+  try{new ResizeObserver(fitQ).observe(bc);var hd=document.querySelector("header");if(hd)new ResizeObserver(fitQ).observe(hd)}catch(e){}
   function sync(){
     var v=!bc.classList.contains("hide");if(v===on)return;on=v;
+    if(!v)bc.style.removeProperty("--vw");
     document.body.classList.toggle("frm",v);
     if(tk){if(v)bc.appendChild(tk);else home.parentNode.insertBefore(tk,home.nextSibling)}
-    if(v){draw();news();clock()}
+    if(v){draw();news();clock();fitQ();setTimeout(fit,400);setTimeout(fit,1500)}
   }
   new MutationObserver(sync).observe(bc,{attributes:true,attributeFilter:["class"]});
   setInterval(step,900);setInterval(news,10000);setInterval(clock,5000);sync();
