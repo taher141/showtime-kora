@@ -17603,12 +17603,41 @@ html body.frm #stC{max-width:none;margin:0}
 body.frm #bc:not(.hide){width:min(100%,calc((100vh - 140px)*2.1));max-width:1200px;margin:0 0 0 auto}
 }
 </style>
+<style id="frmCss2">
+/* شريط النتائج اتشال من إطار البث الرئيسي (لاب + موبايل) والساعة اتنقلت لصف الأخبار */
+body.frm #tk,body.frm #bc>#tk{display:none!important}
+body.frm #bc:not(.hide){grid-template-areas:"sd hd hd" "sd q q" "sd v v" "sd b b" "sd t t" "sd nw nw"}
+body.frm #frC{grid-area:nw;justify-self:right;align-self:stretch;display:grid;place-items:center;width:12cqw;min-height:0;padding:0;border-top:1px solid var(--team);z-index:1}
+body.frm #frN{padding-right:13.5cqw}
+/* أعمدة (ف / ت / خ / فرق) بتظهر على اللاب بس */
+#frS .kfr>.x{display:none}
+@media(min-width:900px){
+/* اللاب: الجدول لازق في الشمال والبث أكبر */
+html body.frm #stage,html body.frm #stage.sdon{max-width:none;width:100%;margin:0;padding:0}
+html body.frm #stC{max-width:none;width:100%;margin:0}
+body.frm #bc:not(.hide){width:100%;max-width:none;margin:0;grid-template-columns:clamp(260px,calc(100% - (100vh - 170px) * 1.7778),480px) minmax(0,1fr);grid-template-areas:"sd hd" "sd q" "sd v" "sd b" "sd t" "sd nw"}
+body.frm #bc #bcp{max-height:none}
+#frS{container-type:inline-size}
+#frS .kfh{height:11cqw;font-size:max(12px,4.2cqw);gap:2.5cqw}
+#frS .kfh img{width:8cqw;height:8cqw;border-radius:1.4cqw;padding:.4cqw}
+#frS .kfh small{font-size:max(11px,3.2cqw)}
+#frS .kfr{height:6.6cqw;font-size:max(11px,3cqw);padding:0 2cqw;grid-template-columns:5cqw minmax(0,1fr) 6.5cqw 5.5cqw 5.5cqw 5.5cqw 7cqw 6.5cqw}
+#frS .kfr.sc{grid-template-columns:5cqw minmax(0,1fr) 6cqw 8cqw}
+#frS .kfr>b{width:auto}
+#frS .kfr>.x{display:block;direction:ltr;unicode-bidi:isolate}
+#frS .kfr.sc>.x{display:none}
+body.frm #frN{height:clamp(40px,3.9vw,66px);padding-left:12px;padding-right:calc(clamp(60px,6vw,100px) + 12px);gap:12px}
+body.frm #frN small{font-size:clamp(11px,.95vw,16px)}
+body.frm #frN p{font-size:clamp(14px,1.5vw,25px)}
+body.frm #frC{width:clamp(60px,6vw,100px);font-size:clamp(14px,1.35vw,22px)}
+}
+</style>
 <script id="frmJs">
 (function(){
   var bc=document.getElementById("bc"),tk=document.getElementById("tk");
   if(!bc)return;
   var mk=function(id,h){var e=document.createElement("div");e.id=id;e.innerHTML=h||"";bc.appendChild(e);return e};
-  var S=mk("frS",'<div class="kfh"></div><div class="kfr"><b>#</b><span></span><i></i><em></em></div><div class="kfv"><div class="kfl"></div></div>');
+  var S=mk("frS",'<div class="kfh"></div><div class="kfr"><b>#</b><span></span><i></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><em></em></div><div class="kfv"><div class="kfl"></div></div>');
   var N=mk("frN",'<div><small>الأخبار</small><p></p></div>');
   var C=mk("frC");
   var home=tk?document.createComment("tk"):null;if(tk)tk.parentNode.insertBefore(home,tk);
@@ -17624,11 +17653,13 @@ body.frm #bc:not(.hide){width:min(100%,calc((100vh - 140px)*2.1));max-width:1200
     var img=chip&&chip.querySelector("img");
     if(img&&img.getAttribute("src")){var i=el("img");i.src=img.src;i.alt=lg.n;fh.appendChild(i)}else fh.textContent=lg.n;
     fh.appendChild(el("small",sc?"الهدافين":"الترتيب"));
-    head.children[1].textContent=sc?"اللاعب":"الفريق";head.children[2].textContent=sc?"":"لعب";head.children[3].textContent=sc?"هدف":"نقط";
+    head.classList.toggle("sc",sc);head.children[1].textContent=sc?"اللاعب":"الفريق";head.children[2].textContent=sc?"":"لعب";["ف","ت","خ","+/-"].forEach(function(t,k){head.children[3+k].textContent=sc?"":t});head.children[7].textContent=sc?"هدف":"نقط";
     (sc?scorers[lg.n]:lg.r).forEach(function(x,n){
-      var r=el("div");r.className="kfr";
+      var r=el("div");r.className="kfr"+(sc?" sc":"");
       var name=x[0];if(!sc){try{name=arName(x[0])||x[0]}catch(e){}}
-      r.append(el("b",n+1),el("span",name),el("i",sc?"":x[1]),el("em",sc?x[1]:x[6]));list.appendChild(r);
+      r.append(el("b",n+1),el("span",name),el("i",sc?"":x[1]));
+      if(!sc){var gd=x[5];[x[2],x[3],x[4],gd===null||gd===undefined?"-":(gd>0?"+"+gd:String(gd))].forEach(function(v){var e=el("i",v);e.className="x";r.appendChild(e)})}
+      r.appendChild(el("em",sc?x[1]:x[6]));list.appendChild(r);
     });
   }
   function step(){
