@@ -17604,18 +17604,17 @@ body.frm #bc:not(.hide){width:min(100%,calc((100vh - 140px)*2.1));max-width:1200
 }
 </style>
 <style id="frmCss2">
-/* شريط النتائج اتشال من إطار البث الرئيسي (لاب + موبايل) والساعة اتنقلت لصف الأخبار */
-body.frm #tk,body.frm #bc>#tk{display:none!important}
-body.frm #bc:not(.hide){grid-template-areas:"sd hd hd" "sd q q" "sd v v" "sd b b" "sd t t" "sd nw nw"}
-body.frm #frC{grid-area:nw;justify-self:right;align-self:stretch;display:grid;place-items:center;width:12cqw;min-height:0;padding:0;border-top:1px solid var(--team);z-index:1}
-body.frm #frN{padding-right:13.5cqw}
+/* ترتيب إطار البث الرئيسي (لاب + موبايل): [جدول الترتيب | البث] فوق، تحتهم شريط الأخبار بعرض الإطار كله، وتحته شريط النتائج والساعة في أوله */
+body.frm #bc:not(.hide){grid-template-areas:"sd hd hd" "sd q q" "sd v v" "sd b b" "sd t t" "nw nw nw" "tk tk ck"}
+/* شريط اسم الموقع اللي جوه البث الرئيسي بس اتشال */
+body.frm #bcp .sptkr{display:none!important}
 /* أعمدة (ف / ت / خ / فرق) بتظهر على اللاب بس */
 #frS .kfr>.x{display:none}
 @media(min-width:900px){
-/* اللاب: الجدول لازق في الشمال والبث أكبر */
+/* اللاب: الجدول لازق في الشمال والبث أكبر وبينتهوا من تحت على خط واحد */
 html body.frm #stage,html body.frm #stage.sdon{max-width:none;width:100%;margin:0;padding:0}
 html body.frm #stC{max-width:none;width:100%;margin:0}
-body.frm #bc:not(.hide){width:100%;max-width:none;margin:0;grid-template-columns:clamp(260px,calc(100% - (100vh - 170px) * 1.7778),480px) minmax(0,1fr);grid-template-areas:"sd hd" "sd q" "sd v" "sd b" "sd t" "sd nw"}
+body.frm #bc:not(.hide){width:100%;max-width:none;margin:0;grid-template-columns:clamp(260px,calc(100% - (100vh - 190px) * 1.7778),480px) minmax(0,1fr) auto}
 body.frm #bc #bcp{max-height:none}
 #frS{container-type:inline-size}
 #frS .kfh{height:11cqw;font-size:max(12px,4.2cqw);gap:2.5cqw}
@@ -17626,10 +17625,12 @@ body.frm #bc #bcp{max-height:none}
 #frS .kfr>b{width:auto}
 #frS .kfr>.x{display:block;direction:ltr;unicode-bidi:isolate}
 #frS .kfr.sc>.x{display:none}
-body.frm #frN{height:clamp(40px,3.9vw,66px);padding-left:12px;padding-right:calc(clamp(60px,6vw,100px) + 12px);gap:12px}
+body.frm #frN{height:clamp(40px,3.6vw,62px);padding:0 14px;gap:12px}
 body.frm #frN small{font-size:clamp(11px,.95vw,16px)}
-body.frm #frN p{font-size:clamp(14px,1.5vw,25px)}
-body.frm #frC{width:clamp(60px,6vw,100px);font-size:clamp(14px,1.35vw,22px)}
+body.frm #frN p{font-size:clamp(14px,1.45vw,24px)}
+body.frm #bc>#tk{height:clamp(26px,2.2vw,36px)}
+body.frm #bc>#tk .tki{font-size:clamp(13px,1.05vw,17px)}
+body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px);padding:0 1.2vw}
 }
 </style>
 <script id="frmJs">
