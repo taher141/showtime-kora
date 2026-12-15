@@ -17672,7 +17672,7 @@ body.frm #bc>.bch h2{font-size:2.2cqw}body.frm #bc>.bch span{font-size:1.5cqw}
 body.frm #bc>.bch{display:none}
 body.frm #bc>#frS,body.frm #bc>#frN,body.frm #bc>#tk{align-self:stretch}
 @media(max-width:699px){
-body.frm #bc:not(.hide){grid-template-columns:31% minmax(0,1fr) auto}
+body.frm #bc:not(.hide){grid-template-columns:36% minmax(0,1fr) auto}
 body.frm #bc #bcp{aspect-ratio:4/3;max-height:none}
 }
 @media(min-width:700px){
@@ -17736,24 +17736,25 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
   var B=mk("frBn",'<span>بث المباريات</span><b>بدون إعلانات مزعجة</b>');
   var home=tk?document.createComment("tk"):null;if(tk)tk.parentNode.insertBefore(home,tk);
   var fh=S.querySelector(".kfh"),head=S.querySelector(".kfr"),view=S.querySelector(".kfv"),list=S.querySelector(".kfl");
-  var li=0,sc=false,rd=false,pos=0,wait=0,nk=0,on=false,scorers={};
+  var li=0,sc=false,rd=false,pos=0,wait=0,nk=0,on=false,scorers={},liveSig=null,roundHtml="";
   fetch("data/scorers.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){scorers=j||{}}).catch(function(){});
   function el(t,x){var e=document.createElement(t);if(x!==undefined)e.textContent=x;return e}
   function leagues(){try{return stRaw().map(stUnpack)}catch(e){return[]}}
   function drawRound(lg){
-    list.textContent="";list.style.transform="none";pos=0;wait=2;fh.textContent="";
+    list.textContent="";list.style.transform="none";pos=0;wait=11;fh.textContent="";roundHtml="";
     var chip=Array.prototype.find.call(document.querySelectorAll("#leagueStrip .league-chip"),function(c){return c.dataset.league===lg.n});
     var img=chip&&chip.querySelector("img");
     if(img&&img.getAttribute("src")){var i=el("img");i.src=img.src;i.alt=lg.n;fh.appendChild(i)}else fh.textContent=lg.n;
     fh.appendChild(el("small","مباريات الجولة"));
     head.style.display="none";
-    list.innerHTML = window.__ltCardsFor ? window.__ltCardsFor(lg.n) : "";
+    roundHtml = window.__ltCardsFor ? window.__ltCardsFor(lg.n) : "";list.innerHTML=roundHtml;
   }
-  function draw(){
+  function draw(keep){
     var L=leagues(),lg=L[li%(L.length||1)];
     if(rd&&lg){drawRound(lg);return}
+    var savedPos=keep?pos:0,savedWait=keep?wait:2;
     head.style.display="";
-    list.textContent="";list.style.transform="none";pos=0;wait=2;fh.textContent="";
+    list.textContent="";list.style.transform="none";pos=0;wait=savedWait;fh.textContent="";
     if(!lg){fh.textContent="الترتيب";wait=5;return}
     var chip=Array.prototype.find.call(document.querySelectorAll("#leagueStrip .league-chip"),function(c){return c.dataset.league===lg.n});
     var img=chip&&chip.querySelector("img");
@@ -17785,15 +17786,34 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
       }
       r.appendChild(el("em",sc?x[1]:(isLiveRow?x.pts:x[6])));list.appendChild(r);
     });
+    if(savedPos){pos=Math.min(savedPos,Math.max(0,list.offsetHeight-view.offsetHeight));list.style.transform="translateY("+(-pos)+"px)"}
   }
   function step(){
     if(!on||document.hidden)return;
+    /* تحديث حي من غير ما نعيد الدورة: لو نتيجة ماتش شغال اتغيرت، الجدول/الكروت يتحدثوا في مكانهم */
+    try{
+      var L0=leagues(),lg0=L0[li%(L0.length||1)];
+      if(lg0&&rd&&window.__ltCardsFor){
+        var html0=window.__ltCardsFor(lg0.n);
+        if(html0&&html0!==roundHtml){roundHtml=html0;list.innerHTML=html0;
+          pos=Math.min(pos,Math.max(0,list.offsetHeight-view.offsetHeight));
+          list.style.transform="translateY("+(-pos)+"px)";}
+      }else if(lg0&&!sc&&window.__ltLiveMatches){
+        var sig0=window.__ltLiveMatches(lg0.n).map(function(m){return m.home+"|"+m.away+"|"+m.scoreHome+"-"+m.scoreAway}).join(";");
+        if(sig0!==liveSig){var redraw=liveSig!==null||!!sig0;liveSig=sig0;if(redraw)draw(true)}
+      }
+    }catch(e){}
     if(wait>0){wait--;return}
     var row=list.firstElementChild,max=list.offsetHeight-view.offsetHeight;
-    if(row&&pos<max){pos=Math.min(max,pos+row.offsetHeight);list.style.transform="translateY("+(-pos)+"px)";if(pos>=max)wait=3;return}
+    if(row&&pos<max){
+      /* كروت الجولة حاوية واحدة طويلة، فالنزول يكون على دفعات بحجم الشاشة مش قفزة لآخر كارت */
+      var inc=rd?Math.max(60,Math.round(view.offsetHeight*0.75)):row.offsetHeight;
+      pos=Math.min(max,pos+inc);list.style.transform="translateY("+(-pos)+"px)";
+      if(pos>=max)wait=rd?11:3;else if(rd)wait=1;
+      return}
     var L=leagues(),lg=L[li%(L.length||1)];
     if(!sc&&!rd)rd=true;else if(rd){rd=false;if(lg&&Array.isArray(scorers[lg.n])&&scorers[lg.n].length)sc=true;else{sc=false;li++}}else{sc=false;li++}
-    draw();
+    liveSig=null;draw();
   }
   function news(){
     if(!on)return;var a=[];
@@ -18157,7 +18177,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
 .lt-card .lt-srv{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:var(--team)}
 .lt-foot{grid-column:1/-1;margin:4px -12px -14px;padding:8px 12px;background:var(--mc-info,rgba(0,0,0,.18));color:var(--mc-it,var(--muted));font-size:12.5px;font-weight:800;text-align:center;border-top:1px solid color-mix(in srgb,var(--mc-bd,var(--team)) 45%,transparent)}.lt-empty{text-align:center;color:var(--muted);padding:22px 10px;font-weight:700}
 @media(max-width:640px){.lt-view{height:min(520px,70vh)}.lt-card .lt-tn{font-size:13.5px}.lt-card .lt-mid{min-width:74px}}
-#sdSi .sds-pg{display:none}.sds-round{display:none;overflow-y:auto;scrollbar-width:none;padding:6px;max-height:346px}.sds-round::-webkit-scrollbar{display:none}.sds-p.show-round .sds-tb{display:none}.sds-p.show-round .sds-round{display:block}.sds-flip{display:flex;gap:6px;padding:0 8px 6px}.sds-flip button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 6px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.sds-flip button.on{background:var(--team);border-color:var(--team);color:#fff}.sds-r.lt-playing{background:rgba(220,38,38,.12)}.sds-round .lt-cards{gap:8px}.sds-round .lt-card{padding:10px 6px;gap:4px;border-radius:13px}.sds-round .lt-logo,.sds-round .lt-logo-ph{width:30px;height:30px;font-size:13px}.sds-round .lt-tn{font-size:11.5px}.sds-round .lt-mid{min-width:56px}.sds-round .lt-sc{font-size:15px}.sds-round .lt-st{font-size:10px;padding:2px 7px}.sds-round .lt-srv{font-size:10px}#frS .lt-cards{gap:6px;padding:6px}#frS .lt-card{padding:8px 4px;gap:2px;border-radius:12px}#frS .lt-logo,#frS .lt-logo-ph{width:28px;height:28px;font-size:12px}#frS .lt-tn{font-size:10.5px}#frS .lt-mid{min-width:50px}#frS .lt-sc{font-size:14px}#frS .lt-st{font-size:9.5px;padding:2px 6px}#frS .lt-srv{font-size:9.5px}#frS .lt-foot{margin:2px -4px -8px;padding:5px 4px;font-size:10px}#frS .kfr.lt-playing{background:rgba(220,38,38,.14)}@media(max-width:699px){.sds-round{max-height:none;flex:1 1 auto;min-height:0}}@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
+#sdSi .sds-pg{display:none}.sds-round{display:none;overflow-y:auto;scrollbar-width:none;padding:6px;max-height:346px}.sds-round::-webkit-scrollbar{display:none}.sds-p.show-round .sds-tb{display:none}.sds-p.show-round .sds-round{display:block}.sds-flip{display:flex;gap:6px;padding:0 8px 6px}.sds-flip button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 6px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.sds-flip button.on{background:var(--team);border-color:var(--team);color:#fff}.sds-r.lt-playing{background:rgba(220,38,38,.12)}.sds-round .lt-cards{gap:8px}.sds-round .lt-card{padding:10px 6px;gap:4px;border-radius:13px}.sds-round .lt-logo,.sds-round .lt-logo-ph{width:30px;height:30px;font-size:13px}.sds-round .lt-tn{font-size:11.5px}.sds-round .lt-mid{min-width:56px}.sds-round .lt-sc{font-size:15px}.sds-round .lt-st{font-size:10px;padding:2px 7px}.sds-round .lt-srv{font-size:10px}#frS .lt-cards{gap:6px;padding:6px}#frS .lt-card{padding:8px 4px;gap:2px;border-radius:12px}#frS .lt-logo,#frS .lt-logo-ph{width:28px;height:28px;font-size:12px}#frS .lt-tn{font-size:10.5px}#frS .lt-mid{min-width:50px}#frS .lt-sc{font-size:14px}#frS .lt-st{font-size:9.5px;padding:2px 6px}#frS .lt-srv{font-size:9.5px}#frS .lt-foot{margin:2px -4px -8px;padding:5px 4px;font-size:10px}#frS .kfr.lt-playing{background:rgba(220,38,38,.14)}@media(max-width:699px){#frS .lt-cards{gap:5px;padding:5px}#frS .lt-card{padding:7px 3px;gap:2px;border-radius:11px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#frS .lt-logo,#frS .lt-logo-ph{width:24px;height:24px;font-size:11px}#frS .lt-tn{font-size:9.5px;line-height:1.25;overflow-wrap:anywhere}#frS .lt-mid{min-width:44px}#frS .lt-sc{font-size:13px}#frS .lt-st{font-size:9px;padding:2px 5px}#frS .lt-srv{font-size:9px}#frS .lt-foot{font-size:9px;padding:4px 3px;margin:2px -3px -7px}}@media(max-width:699px){.sds-round{max-height:none;flex:1 1 auto;min-height:0}}@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
 </style>
 <script id="liveTableJs">
 (function(){
@@ -18426,7 +18446,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
   function setPane(rot, p){
     rot.dataset.pane = String(p);
     delete rot.dataset.bottomAt;
-    rot.dataset.holdUntil = String(Date.now()+3500);
+    rot.dataset.holdUntil = String(Date.now()+(p===1?10000:3500));
     rot.querySelectorAll(".lt-pane").forEach(function(pn){ pn.classList.toggle("on", +pn.dataset.p === p); });
     rot.querySelectorAll(".lt-tabs button").forEach(function(b){ b.classList.toggle("on", +b.dataset.p === p); });
     var pane = rot.querySelector('.lt-pane[data-p="'+p+'"]');
@@ -18519,7 +18539,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
   }
   function setSidePane(pan, p){
     pan.dataset.pane = String(p);
-    pan.dataset.holdUntil = String(Date.now()+6000);
+    pan.dataset.holdUntil = String(Date.now()+(p===1?10000:6000));
     delete pan.dataset.bottomAt;
     pan.classList.toggle("show-round", p===1);
     pan.querySelectorAll(".sds-flip button").forEach(function(b){ b.classList.toggle("on", +b.dataset.p===p); });
@@ -18563,7 +18583,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
       if(now < +(pan.dataset.holdUntil||0)) return;
       el.scrollTop += dt * 0.03;
       if(el.scrollTop >= max - 2){
-        if(!pan.dataset.bottomAt) pan.dataset.bottomAt = String(now+2500);
+        if(!pan.dataset.bottomAt) pan.dataset.bottomAt = String(now+(pan.dataset.pane==="1"?10000:2500));
         else if(now >= +pan.dataset.bottomAt) advance();
       }
     });
@@ -18580,7 +18600,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
       if(now < +(rot.dataset.holdUntil||0)) return;
       pane.scrollTop += dt * 0.035;
       if(pane.scrollTop >= max - 2){
-        if(!rot.dataset.bottomAt) rot.dataset.bottomAt = String(now+3000);
+        if(!rot.dataset.bottomAt) rot.dataset.bottomAt = String(now+(rot.dataset.pane==="1"?10000:3000));
         else if(now >= +rot.dataset.bottomAt){ delete rot.dataset.bottomAt; setPane(rot, rot.dataset.pane === "0" ? 1 : 0); }
       }
     });
