@@ -17910,7 +17910,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     var list=rows();
     goalCheck(list);
     if(!list.length){ box.classList.add("hide"); lastSig=""; return; }
-    var sig=list.map(function(r){return r.i+":"+r.c+":"+scoreTxt(r.m)+":"+minTxt(r);}).join("|")+"#"+(open?1:0)+(mute?1:0);
+    var sig=list.map(function(r){return r.i+":"+r.c+":"+scoreTxt(r.m)+":"+minTxt(r);}).join("|")+"#"+(open?1:0)+(mute?1:0)+"#gf"+list.map(function(r){var g=window.__gfCard?window.__gfCard(r.m):null;return g?((g.h?"h":"")+(g.a?"a":"")):"";}).join(",");
     box.classList.remove("hide");
     if(sig===lastSig) return;
     lastSig=sig;
@@ -17939,7 +17939,9 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
       if(lg) info.appendChild(el("div","rd-lg",lg));
       row.appendChild(info);
       var sc=scoreTxt(r.m);
-      if(sc) row.appendChild(el("span","rd-score",sc));
+      if(sc){ var scEl=el("span","rd-score"); var gfSt=window.__gfCard?window.__gfCard(r.m):null;
+        scEl.innerHTML='<span data-gf="h"'+(gfSt&&gfSt.h?' class="gf-on"':"")+'>'+r.m.scoreHome+'</span> - <span data-gf="a"'+(gfSt&&gfSt.a?' class="gf-on"':"")+'>'+r.m.scoreAway+'</span>';
+        row.appendChild(scEl); }
       row.appendChild(el("span","rd-min"+(r.c===1?" soon":r.c===2?" end":""),minTxt(r)));
       var canWatch=(typeof hasSrc==="function"&&hasSrc(r.m))||r.c===2;
       if(canWatch){
@@ -17957,6 +17959,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     });
     box.appendChild(body);
   }
+  window.__radarRefresh=function(){ lastSig=""; render(); };
   function init(){
     box=document.getElementById("radar"); toastEl=document.getElementById("radarToast");
     if(!box) return;
@@ -17965,6 +17968,104 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     document.addEventListener("visibilitychange",function(){ if(!document.hidden) render(); });
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+
+<style id="goalFxCss">
+/* ===== وميض الهدف على كارت المباراة: رقم الفريق اللي جاب الهدف ينوّر أحمر ١٠ ثواني
+   وكلمة «جارية الآن» تبقى «جول» حمرا، وبعدين كل حاجة ترجع لطبيعتها ===== */
+[data-gf]{display:inline-block;transition:color .25s ease}
+[data-gf].gf-on{color:#ef4444!important;animation:gfPulse .8s ease-in-out infinite;text-shadow:0 0 10px rgba(239,68,68,.75),0 0 22px rgba(239,68,68,.45)}
+@keyframes gfPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.72}}
+.mc-pill.live.gf-goal,html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-mid .hk-chip.live.gf-goal{
+  background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;
+  box-shadow:0 0 0 3px rgba(220,38,38,.28),0 6px 20px rgba(220,38,38,.55)!important;
+  animation:gfPillPulse .8s ease-in-out infinite}
+html[data-style="classic"] .hk-chip.live.gf-goal .hk-min,html[data-style="classic"] .hk-mid .hk-chip.live.gf-goal .hk-min{color:#fff!important}
+@keyframes gfPillPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){[data-gf].gf-on,.mc-pill.live.gf-goal,.hk-chip.live.gf-goal{animation:none!important}}
+</style>
+<script id="goalFxJs">
+(function(){
+  "use strict";
+  var DUR=10000, state={}, prev={};
+  function keyOf(m){ try{ return mKey(m); }catch(e){ return [m.home,m.away,m.time].join("|"); } }
+  window.__gfCard=function(m){ var st=state[keyOf(m)]; return (st&&Date.now()<st.until)?st:null; };
+  function paint(card){
+    try{
+      if(card.closest&&card.closest("#admin")) return;
+      var st=state[card.dataset.gfKey], on=!!(st&&Date.now()<st.until);
+      card.querySelectorAll("[data-gf]").forEach(function(n){
+        n.classList.toggle("gf-on", on&&!!st[n.dataset.gf]);
+      });
+      card.querySelectorAll(".mc-pill.live,.hk-chip.live").forEach(function(pill){
+        pill.classList.toggle("gf-goal", on);
+        for(var i=0;i<pill.childNodes.length;i++){
+          var nd=pill.childNodes[i];
+          if(nd.nodeType===3&&/جارية الآن|جول/.test(nd.textContent)){ nd.textContent=on?"جول":"جارية الآن"; break; }
+        }
+      });
+    }catch(e){}
+  }
+  function applyDom(){ document.querySelectorAll("[data-gf-key]").forEach(paint); }
+  function expire(){ applyDom(); if(window.__radarRefresh) try{window.__radarRefresh();}catch(e){} }
+  function record(m,ph,pa){
+    var h=Number(m.scoreHome), a=Number(m.scoreAway);
+    if(!isFinite(h)||!isFinite(a)||!(h>ph||a>pa)) return;
+    var k=keyOf(m), sc=h+"-"+a, ex=state[k];
+    if(ex&&ex.score===sc&&Date.now()<ex.until) return; /* نفس الهدف من مصدرين: منصفّرش العداد */
+    if(ex&&ex.timer) clearTimeout(ex.timer);
+    state[k]={h:h>ph,a:a>pa,until:Date.now()+DUR,score:sc,timer:setTimeout(expire,DUR+80)};
+    applyDom();
+    if(window.__radarRefresh) try{window.__radarRefresh();}catch(e){}
+  }
+  /* مصدر ١: نفس اكتشاف الهدف اللي بيطلع بانر «جووووول» (قبل فلاتر المفضلة/التنبيهات) */
+  if(typeof goalFlash==="function"){
+    var origGoalFlash=goalFlash;
+    goalFlash=function(m,ph,pa,test){
+      if(!test) try{record(m,ph,pa);}catch(e){}
+      return origGoalFlash.apply(this,arguments);
+    };
+  }
+  /* مصدر ٢: مراقبة النتايج نفسها، عشان التعديل اليدوي من الأدمن أو أي مصدر تاني يولّع الوميض برضه.
+     أول لقطة أساس بس، فالأهداف القديمة عند فتح الصفحة ما بتولّعش، ونقصان النتيجة (إلغاء هدف) ما بيولّعش. */
+  function scan(first){
+    try{
+      if(typeof MATCHES==="undefined"||!Array.isArray(MATCHES)) return;
+      MATCHES.forEach(function(m){
+        if(!m) return;
+        var h=m.scoreHome, a=m.scoreAway;
+        if(!/^\d+$/.test(String(h))||!/^\d+$/.test(String(a))) return;
+        h=+h; a=+a;
+        var k=keyOf(m), p=prev[k];
+        if(!first&&p&&(h>p[0]||a>p[1])) record(m,p[0],p[1]);
+        prev[k]=[h,a];
+      });
+    }catch(e){}
+  }
+  /* تعليم الكروت: فصل رقمي النتيجة عشان كل رقم يتلوّن لوحده (أساسي + كلاسيك) */
+  if(typeof mcCard==="function"){
+    var origMcCard=mcCard;
+    mcCard=function(m,i){
+      var card=origMcCard(m,i);
+      try{
+        card.dataset.gfKey=keyOf(m);
+        var big=card.querySelector(".mc-big.rs");
+        if(big&&!big.querySelector("[data-gf]")){
+          var mm=/^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(big.textContent||"");
+          if(mm) big.innerHTML='<span data-gf="h">'+mm[1]+'</span> - <span data-gf="a">'+mm[2]+'</span>';
+        }
+        var bs=card.querySelectorAll(".hk-vs.score > b");
+        if(bs.length>=2){ bs[0].dataset.gf="h"; bs[1].dataset.gf="a"; }
+        paint(card);
+      }catch(e){}
+      return card;
+    };
+  }
+  scan(true);
+  setInterval(function(){ scan(false); },1500);
+  /* إعادة بناء القايمة مرة واحدة عشان الكروت المعروضة أصلاً تتعلّم */
+  try{ if(typeof render==="function"){ listSig=""; render(); } }catch(e){}
 })();
 </script>
 </body>
