@@ -15536,15 +15536,22 @@ function d2TagMain(){
 function placeSrv(){
   try {
     const srv = document.getElementById("srv"), w = document.getElementById("watch"),
-          d2 = document.getElementById("dual2"), tlx = document.getElementById("tlx");
+          d2 = document.getElementById("dual2"), tlx = document.getElementById("tlx"),
+          radar = document.getElementById("radar");
     if (!srv || !w || !d2 || !tlx) return;
     if (w.classList.contains("dual")){
       /* (تعديل) في وضع الشاشتين: أزرار سيرفرات الشاشة الأساسية فوق بثها، مش تحت الشاشة التانية */
       const pl2 = document.getElementById("player");
       if (pl2 && pl2.parentElement && srv.nextElementSibling !== pl2) pl2.before(srv);
       else if (!pl2 && srv.previousElementSibling !== d2) d2.after(srv);
+      /* الرادار تحت الشاشتين بعرض كامل */
+      if (radar && radar.previousElementSibling !== d2) d2.after(radar);
     }
-    else { if (srv.nextElementSibling !== tlx) tlx.before(srv); }
+    else {
+      /* الترتيب: البث، السيرفرات، الرادار، أحداث المباراة */
+      if (srv.nextElementSibling !== tlx && (!radar || srv.nextElementSibling !== radar)) tlx.before(srv);
+      if (radar && radar.nextElementSibling !== tlx) tlx.before(radar);
+    }
   } catch (e) {}
 }
 function updSndNote(){
@@ -18075,5 +18082,20 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
   try{ if(typeof render==="function"){ listSig=""; render(); } }catch(e){}
 })();
 </script>
+
+<style id="adminFormFixCss">
+/* ===== تنسيق خانات الأدمن: عمودان متساويان دايماً، من غير ما خانة تزق التانية ===== */
+#admin .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+#admin .g2>*{min-width:0}
+#admin input,#admin select,#admin textarea{box-sizing:border-box;max-width:100%}
+#admin .g2 label{min-height:1.45em;line-height:1.45}
+#admin input[type="file"]{font-size:13px;padding:8px 10px;overflow:hidden}
+#admin input[type="datetime-local"]{direction:rtl;text-align:right;unicode-bidi:isolate;font:inherit}
+@media(max-width:480px){
+  #admin .g2{gap:8px}
+  #admin input,#admin select,#admin textarea{font-size:14px;padding:9px 8px}
+  #admin label{font-size:12.5px}
+}
+</style>
 </body>
 </html>
