@@ -18215,7 +18215,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
 #frS .lt-srv{grid-area:srv;justify-self:center;margin-top:0;white-space:normal;text-align:center;line-height:1.35}
 #frS .lt-foot{display:none}
 /* مراجعة قبل الرفع: الساعة صندوق صغير في أول شريط النتائج، الجدول لعب ونقاط بس على الفون واللاب، أهداف الهدافين ما تختفيش، ومحتوى الكارت جوه حدوده */
-body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(34% - 104px) 104px;grid-template-areas:"hd sd sd" "q sd sd" "v sd sd" "b sd sd" "t sd sd" "nw nw nw" "tk tk ck"}
+body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(34% - 104px) 104px;grid-template-areas:"tk tk ck" "hd sd sd" "q sd sd" "v sd sd" "b sd sd" "t sd sd" "nw nw sd"}
 #frS .kfr:not(.sc)>.x{display:none!important}
 #frS .kfr{grid-template-columns:4.5cqw minmax(0,1fr) 6cqw 6cqw}
 #frS .kfv{container-type:size}
@@ -18234,7 +18234,7 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(34% - 104px) 10
 #frS .kfr.sc{grid-template-columns:8cqw minmax(0,1fr) 0 13cqw}
 }
 @media(max-width:699px){
-body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 108px;grid-template-areas:"hd hd hd" "q q q" "v sd sd" "v sd sd" "b b b" "t t t" "nw nw nw" "tk tk ck"}
+body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 108px;grid-template-areas:"tk tk ck" "hd hd hd" "q q q" "v sd sd" "v sd sd" "b b sd" "t t sd" "nw nw sd"}
 #frS .kfh{height:44px;font-size:18px}
 #frS .kfh img{width:34px;height:34px}
 #frS .kfh small{font-size:16px}
@@ -18706,5 +18706,5 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
   if(!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
 })();
 </script>
-</body>
+<style id="frameFinal">body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) auto calc(34% - 104px) 104px!important;grid-template-areas:"tk tk tk ck" "hd hd sd sd" "q q sd sd" "v v sd sd" "b b sd sd" "t t sd sd" "nw nw sd sd"!important}#frS .lt-card{height:calc(33.333cqh - 14px)!important}@media(max-width:699px){body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) auto calc(320px - 108px) 108px!important;grid-template-areas:"tk tk tk ck" "hd hd hd hd" "q q q q" "v v sd sd" "v v sd sd" "b b sd sd" "t t sd sd" "nw nw sd sd"!important}}</style></body>
 </html>
