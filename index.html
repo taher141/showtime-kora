@@ -17736,7 +17736,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
   var B=mk("frBn",'<span>بث المباريات</span><b>بدون إعلانات مزعجة</b>');
   var home=tk?document.createComment("tk"):null;if(tk)tk.parentNode.insertBefore(home,tk);
   var fh=S.querySelector(".kfh"),head=S.querySelector(".kfr"),view=S.querySelector(".kfv"),list=S.querySelector(".kfl");
-  var li=0,sc=false,rd=false,pos=0,wait=0,nk=0,on=false,scorers={},liveSig=null,roundHtml="";
+  var li=0,sc=false,rd=false,pos=0,wait=0,nk=0,on=false,scorers={},liveSig=null,roundHtml="",hold=false,resumeT=null;
   fetch("data/scorers.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){scorers=j||{}}).catch(function(){});
   function el(t,x){var e=document.createElement(t);if(x!==undefined)e.textContent=x;return e}
   function leagues(){try{return stRaw().map(stUnpack)}catch(e){return[]}}
@@ -17754,7 +17754,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     if(rd&&lg){drawRound(lg);return}
     var savedPos=keep?pos:0,savedWait=keep?wait:2;
     head.style.display="";
-    list.textContent="";list.style.transform="none";pos=0;wait=savedWait;fh.textContent="";
+    list.textContent="";list.style.transform="none";pos=0;wait=Math.max(savedWait||0,6);fh.textContent="";
     if(!lg){fh.textContent="الترتيب";wait=5;return}
     var chip=Array.prototype.find.call(document.querySelectorAll("#leagueStrip .league-chip"),function(c){return c.dataset.league===lg.n});
     var img=chip&&chip.querySelector("img");
@@ -17789,7 +17789,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     if(savedPos){pos=Math.min(savedPos,Math.max(0,list.offsetHeight-view.offsetHeight));list.style.transform="translateY("+(-pos)+"px)"}
   }
   function step(){
-    if(!on||document.hidden)return;
+    if(!on||document.hidden||hold)return;
     /* تحديث حي من غير ما نعيد الدورة: لو نتيجة ماتش شغال اتغيرت، الجدول/الكروت يتحدثوا في مكانهم */
     try{
       var L0=leagues(),lg0=L0[li%(L0.length||1)];
@@ -17809,7 +17809,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
       /* كروت الجولة حاوية واحدة طويلة، فالنزول يكون على دفعات بحجم الشاشة مش قفزة لآخر كارت */
       var inc=rd?Math.max(60,Math.round(view.offsetHeight*0.75)):row.offsetHeight;
       pos=Math.min(max,pos+inc);list.style.transform="translateY("+(-pos)+"px)";
-      if(pos>=max)wait=rd?11:3;else if(rd)wait=1;
+      if(pos>=max)wait=rd?11:4;else if(rd)wait=1;
       return}
     var L=leagues(),lg=L[li%(L.length||1)];
     if(!sc&&!rd)rd=true;else if(rd){rd=false;if(lg&&Array.isArray(scorers[lg.n])&&scorers[lg.n].length)sc=true;else{sc=false;li++}}else{sc=false;li++}
@@ -17845,6 +17845,28 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     if(v){draw();news();clock();fitQ();setTimeout(fit,400);setTimeout(fit,1500)}
   }
   new MutationObserver(sync).observe(bc,{attributes:true,attributeFilter:["class"]});
+  S.addEventListener("pointerdown",function(){
+    hold=true;clearTimeout(resumeT);
+    view.classList.add("touch");list.style.transform="none";view.scrollTop=pos;
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    S.addEventListener(ev,function(){
+      if(!hold)return;
+      clearTimeout(resumeT);
+      resumeT=setTimeout(function(){
+        pos=view.scrollTop;view.classList.remove("touch");
+        list.style.transform="translateY("+(-pos)+"px)";hold=false;wait=Math.max(wait,3);
+      },3000);
+    });
+  });
+  S.addEventListener("wheel",function(){
+    hold=true;clearTimeout(resumeT);
+    view.classList.add("touch");list.style.transform="none";view.scrollTop=pos;
+    resumeT=setTimeout(function(){
+      pos=view.scrollTop;view.classList.remove("touch");
+      list.style.transform="translateY("+(-pos)+"px)";hold=false;wait=Math.max(wait,3);
+    },3000);
+  },{passive:true});
   setInterval(step,900);setInterval(news,10000);setInterval(clock,5000);sync();
 })();
 </script>
@@ -18177,7 +18199,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
 .lt-card .lt-srv{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:var(--team)}
 .lt-foot{grid-column:1/-1;margin:4px -12px -14px;padding:8px 12px;background:var(--mc-info,rgba(0,0,0,.18));color:var(--mc-it,var(--muted));font-size:12.5px;font-weight:800;text-align:center;border-top:1px solid color-mix(in srgb,var(--mc-bd,var(--team)) 45%,transparent)}.lt-empty{text-align:center;color:var(--muted);padding:22px 10px;font-weight:700}
 @media(max-width:640px){.lt-view{height:min(520px,70vh)}.lt-card .lt-tn{font-size:13.5px}.lt-card .lt-mid{min-width:74px}}
-#sdSi .sds-pg{display:none}.sds-round{display:none;overflow-y:auto;scrollbar-width:none;padding:6px;max-height:346px}.sds-round::-webkit-scrollbar{display:none}.sds-p.show-round .sds-tb{display:none}.sds-p.show-round .sds-round{display:block}.sds-flip{display:flex;gap:6px;padding:0 8px 6px}.sds-flip button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 6px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.sds-flip button.on{background:var(--team);border-color:var(--team);color:#fff}.sds-r.lt-playing{background:rgba(220,38,38,.12)}.sds-round .lt-cards{gap:8px}.sds-round .lt-card{padding:10px 6px;gap:4px;border-radius:13px}.sds-round .lt-logo,.sds-round .lt-logo-ph{width:30px;height:30px;font-size:13px}.sds-round .lt-tn{font-size:11.5px}.sds-round .lt-mid{min-width:56px}.sds-round .lt-sc{font-size:15px}.sds-round .lt-st{font-size:10px;padding:2px 7px}.sds-round .lt-srv{font-size:10px}#frS .lt-cards{gap:6px;padding:6px}#frS .lt-card{padding:8px 4px;gap:2px;border-radius:12px}#frS .lt-logo,#frS .lt-logo-ph{width:28px;height:28px;font-size:12px}#frS .lt-tn{font-size:10.5px}#frS .lt-mid{min-width:50px}#frS .lt-sc{font-size:14px}#frS .lt-st{font-size:9.5px;padding:2px 6px}#frS .lt-srv{font-size:9.5px}#frS .lt-foot{margin:2px -4px -8px;padding:5px 4px;font-size:10px}#frS .kfr.lt-playing{background:rgba(220,38,38,.14)}@media(max-width:699px){#frS .lt-cards{gap:5px;padding:5px}#frS .lt-card{padding:7px 3px;gap:2px;border-radius:11px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#frS .lt-logo,#frS .lt-logo-ph{width:24px;height:24px;font-size:11px}#frS .lt-tn{font-size:9.5px;line-height:1.25;overflow-wrap:anywhere}#frS .lt-mid{min-width:44px}#frS .lt-sc{font-size:13px}#frS .lt-st{font-size:9px;padding:2px 5px}#frS .lt-srv{font-size:9px}#frS .lt-foot{font-size:9px;padding:4px 3px;margin:2px -3px -7px}}@media(max-width:699px){.sds-round{max-height:none;flex:1 1 auto;min-height:0}}@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
+#sdSi .sds-pg{display:none}.sds-round{display:none;overflow-y:auto;scrollbar-width:none;padding:6px;max-height:346px}.sds-round::-webkit-scrollbar{display:none}.sds-p.show-round .sds-tb{display:none}.sds-p.show-round .sds-round{display:block}.sds-flip{display:flex;gap:6px;padding:0 8px 6px}.sds-flip button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 6px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.sds-flip button.on{background:var(--team);border-color:var(--team);color:#fff}.sds-r.lt-playing{background:rgba(220,38,38,.12)}.sds-round .lt-cards{gap:8px}.sds-round .lt-card{padding:10px 6px;gap:4px;border-radius:13px}.sds-round .lt-logo,.sds-round .lt-logo-ph{width:30px;height:30px;font-size:13px}.sds-round .lt-tn{font-size:11.5px}.sds-round .lt-mid{min-width:56px}.sds-round .lt-sc{font-size:15px}.sds-round .lt-st{font-size:10px;padding:2px 7px}.sds-round .lt-srv{font-size:10px}#frS .lt-cards{gap:6px;padding:6px}#frS .lt-card{padding:8px 4px;gap:2px;border-radius:12px}#frS .lt-logo,#frS .lt-logo-ph{width:28px;height:28px;font-size:12px}#frS .lt-tn{font-size:10.5px}#frS .lt-mid{min-width:50px}#frS .lt-sc{font-size:14px}#frS .lt-st{font-size:9.5px;padding:2px 6px}#frS .lt-srv{font-size:9.5px}#frS .lt-foot{margin:2px -4px -8px;padding:5px 4px;font-size:10px}#frS .kfr.lt-playing{background:rgba(220,38,38,.14)}@media(max-width:699px){#frS .lt-cards{gap:5px;padding:5px}#frS .lt-card{padding:7px 3px;gap:2px;border-radius:11px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#frS .lt-logo,#frS .lt-logo-ph{width:24px;height:24px;font-size:11px}#frS .lt-tn{font-size:9.5px;line-height:1.25;overflow-wrap:anywhere}#frS .lt-mid{min-width:44px}#frS .lt-sc{font-size:13px}#frS .lt-st{font-size:9px;padding:2px 5px}#frS .lt-srv{font-size:9px}#frS .lt-foot{font-size:10px;padding:4px 3px;margin:2px -3px -7px}body.frm #bc:not(.hide){grid-template-columns:34% minmax(0,1fr) auto}body.frm #bc #bcp{aspect-ratio:16/10}#frS .kfh{font-size:12px}#frS .kfr{height:26px;font-size:12px;grid-template-columns:30px minmax(0,1fr) 28px 32px;padding:0 4px}#frS .kfr>*{text-align:center;font-variant-numeric:tabular-nums}#frS .kfr>span{text-align:right;overflow:hidden;text-overflow:ellipsis}#frS .lt-logo,#frS .lt-logo-ph{width:30px;height:30px;font-size:13px}#frS .lt-tn{font-size:11px}#frS .lt-sc{font-size:15px}#frS .lt-st{font-size:10px}#frS .lt-srv{font-size:10px}}#frS .kfv.touch{overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#frS .kfv.touch::-webkit-scrollbar{display:none}@media(max-width:699px){.sds-round{max-height:none;flex:1 1 auto;min-height:0}}@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
 </style>
 <script id="liveTableJs">
 (function(){
