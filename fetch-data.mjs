@@ -540,10 +540,20 @@ const COMPETITIONS = [
   { ar: "كأس فرنسا", espn: "fra.coupe_de_france", noTable: true },
   { ar: "كأس إسبانيا", espn: "esp.copa_del_rey", noTable: true },
   { ar: "كأس إيطاليا", espn: "ita.coppa_italia", noTable: true },
+  /* كؤوس وسوبرات كانت ناقصة — نفس الأسماء اللي في الصفحة بالحرف عشان الدمج يشتغل */
+  { ar: "كأس إنجلترا", espn: "eng.fa", sdb: "4482", noTable: true },
+  { ar: "كأس الرابطة الإنجليزية", espn: "eng.league_cup", sdb: "4570", noTable: true },
+  { ar: "كأس دوري البطولة الإنجليزية", espn: "eng.trophy", sdb: "4847", groups: true },
+  { ar: "كأس الملك", espn: "ksa.kings.cup", sdb: "5649", noTable: true },
+  { ar: "السوبر الإسباني", espn: "esp.super_cup", sdb: "4511", noTable: true },
+  { ar: "السوبر الإيطالي", espn: "ita.super_cup", noTable: true },
+  { ar: "الدرع الألماني", espn: "ger.super_cup", noTable: true },
+  { ar: "الدرع الفرنسي", espn: "fra.super_cup", noTable: true },
+  { ar: "كأس السوبر الأوروبي", espn: "uefa.super_cup", noTable: true },
+  { ar: "السوبر السعودي", sdb: "5650", noTable: true },
   { ar: "دوري أبطال آسيا النخبة", espn: "afc.champions", groups: true },
   { ar: "دوري أبطال أفريقيا", espn: "caf.champions", groups: true },
   { ar: "الكونفدرالية الأفريقية", espn: "caf.confed", groups: true },
-  { ar: "كأس العالم تحت ١٧", espn: "fifa.world.u17", groups: true }
 ];
 
 /* ------------------------------------------------------------------ */
