@@ -3307,6 +3307,8 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
       <div id="d2srv"></div>
     </div>
     <div id="srv"></div>
+    <div id="radar" class="hide"></div>
+    <div id="radarToast" class="hide" role="status"></div>
     <div id="spTools" class="sptools hide"></div>
     <div id="dtl"></div>
   </section>
@@ -3454,6 +3456,7 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:16px 0 8px"><input type="checkbox" id="pvOn" style="width:22px;height:22px;padding:0"> فيديو قبل المباراة في المشغل (بدل الموسيقى)</label>
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:6px 0"><input type="checkbox" id="dualBarSet" style="width:22px;height:22px;padding:0"> شاشة تانية: زرار «+ مباراة أخرى» جوه شريط المشغّل</label>
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:6px 0 8px"><input type="checkbox" id="dualHdrSet" style="width:22px;height:22px;padding:0"> شاشة تانية: أيقونة جنب جرس الإشعارات فوق</label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text);margin:6px 0 8px"><input type="checkbox" id="radarSet" style="width:22px;height:22px;padding:0"> رادار المباريات المتزامنة تحت السيرفرات في صفحة البث (نتائج لايف + تنبيه هدف)</label>
       <p class="note" style="margin-top:0">لما تكون العلامة مفعّلة، الفيديو ده بيشتغل في المشغل قبل أي بث بستين دقيقة (من T-60 لـ T-10) وفوقه النص والعد التنازلي، والموسيقى بتقف. أول ما البث يبدأ الفيديو بيتشال لوحده.</p>
       <label>رابط الفيديو (mp4 مباشر أو يوتيوب). سيبه فاضي والموسيقى هتفضل زي ما هي</label>
       <div class="pvrow"><input id="pvUrl" class="l" placeholder="https://...mp4" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="tst" id="pvTestBtn">تجربة</button></div>
@@ -3635,7 +3638,7 @@ let MATCHES = [
 ];
 
 /* إعدادات الموقع (تُعدَّل من الأدمن): day = النص بجانب "جدول المباريات"، wa = واتساب، fb = فيسبوك */
-let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2, dualBar:true, dualHdr:true};
+let SETTINGS = {day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2, dualBar:true, dualHdr:true, radar:true};
 
 /* ===== ملفات البيانات التلقائية (data/schedule.json و data/standings.json): بتتقرا لما الصفحة تفتح، وأي ملف ناقص أو بايظ بيتجاهل بصمت.
    المباريات بتتدمج في الذاكرة بس (مش بتتحفظ على Firebase) وما بتلمسش أي مباراة اتعدّلت من الأدمن، والترتيب بيتدمج فوق اللي في Firebase. لما الأدمن يفتح كل ده بيتشال. ===== */
@@ -6168,7 +6171,7 @@ try {
   const bcMo = new MutationObserver(() => { try { bcSync(); } catch (e) {} try { slSync(); } catch (e) {} });
   ["#home", "#admin"].forEach(q => { const e = $(q); if (e) bcMo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
 } catch (e) {}
-function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2, dualBar:true, dualHdr:true}, d || {}); try { dfStand(); } catch (e) {} applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
+function mergeSettings(d){ SETTINGS = Object.assign({day:"", wa:"", fb:"", mail:"", multi:[], nba:[], channels:[], radio:[], nbaIcon:"", news:"", pvOn:false, pvUrl:"", pvTxt:"", pvColor:"#ffffff", pvPos:"tc", pvSize:2, dualBar:true, dualHdr:true, radar:true}, d || {}); try { dfStand(); } catch (e) {} applySettings(); SP_SET_LIST.slice().forEach(f => { try { f(); } catch (e) {} }); if (routeFix && routeH && location.hash === routeH){ routeFix = false; routeOpen(); } }
 
 /* ===== بطاقات المباريات ===== */
 function logoUrl(t){
@@ -11695,7 +11698,7 @@ function persistSettings(){
 $("#ssave").onclick = () => {
   SETTINGS.day = $("#sday").value.trim(); SETTINGS.wa = $("#swa").value.trim(); SETTINGS.fb = $("#sfb").value.trim(); SETTINGS.mail = $("#smail").value.trim();
   SETTINGS.pvOn = !!$("#pvOn").checked; SETTINGS.pvUrl = $("#pvUrl").value.trim(); SETTINGS.pvTxt = $("#pvTxt").value.trim();
-  SETTINGS.dualBar = !!$("#dualBarSet").checked; SETTINGS.dualHdr = !!$("#dualHdrSet").checked;
+  SETTINGS.dualBar = !!$("#dualBarSet").checked; SETTINGS.dualHdr = !!$("#dualHdrSet").checked; SETTINGS.radar = !!$("#radarSet").checked;
   SETTINGS.pvColor = $("#pvCol").value || "#ffffff"; SETTINGS.pvSize = pvClampSize($("#pvSize").value);
   const onp = $("#pvPos .on"); SETTINGS.pvPos = onp ? onp.dataset.p : "tc";
   persistSettings();
@@ -11746,7 +11749,7 @@ function pvFormFill(){
   try {
     const a = $("#pvOn"), b = $("#pvUrl"), c = $("#pvTxt"); if (!a) return;
     a.checked = !!SETTINGS.pvOn; b.value = SETTINGS.pvUrl || ""; c.value = SETTINGS.pvTxt || "";
-    const dba = $("#dualBarSet"), dbh = $("#dualHdrSet"); if (dba) dba.checked = SETTINGS.dualBar !== false; if (dbh) dbh.checked = SETTINGS.dualHdr !== false;
+    const dba = $("#dualBarSet"), dbh = $("#dualHdrSet"); if (dba) dba.checked = SETTINGS.dualBar !== false; if (dbh) dbh.checked = SETTINGS.dualHdr !== false; const rda = $("#radarSet"); if (rda) rda.checked = SETTINGS.radar !== false;
     $("#pvCol").value = SETTINGS.pvColor || "#ffffff";
     $("#pvSize").value = String(pvClampSize(SETTINGS.pvSize));
     var pvsv = $("#pvSizeV"); if (pvsv) pvsv.textContent = pvClampSize(SETTINGS.pvSize) + "%";
@@ -17786,6 +17789,182 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
   }
   new MutationObserver(sync).observe(bc,{attributes:true,attributeFilter:["class"]});
   setInterval(step,900);setInterval(news,10000);setInterval(clock,5000);sync();
+})();
+</script>
+<style id="radarCss">
+/* ===== رادار المباريات المتزامنة: تحت السيرفرات في صفحة البث ===== */
+#radar{margin:14px 0 4px;background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;color:var(--text)}
+#watch.dual #radar{flex:0 0 100%}
+#watch.statsOnly #radar{display:none!important}
+.rd-hd{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 16px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.rd-dot{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;flex:none;animation:rdPulse 1.4s ease-in-out infinite}
+@keyframes rdPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.rd-ttl{font-weight:800;font-size:17px}
+.rd-cnt{color:var(--muted);font-size:13px;font-weight:600}
+.rd-sp{flex:1}
+.rd-mute{background:none;border:1px solid var(--bd);color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.rd-mute.on{color:#ffb3b3;border-color:rgba(239,68,68,.55)}
+.rd-chev{color:var(--muted);font-size:14px;transition:transform .25s}
+#radar.open .rd-chev{transform:rotate(180deg)}
+.rd-body{display:none;padding:0 12px 12px;flex-direction:column;gap:9px}
+#radar.open .rd-body{display:flex}
+.rd-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.045);border:1px solid var(--bd2);border-radius:14px;padding:10px 14px}
+.rd-row.hot{border-color:rgba(52,211,153,.65);background:rgba(52,211,153,.08)}
+.rd-info{flex:1;min-width:0}
+.rd-match{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-lg{color:var(--team);font-size:12.5px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-score{font-weight:900;font-size:20px;direction:ltr;font-variant-numeric:tabular-nums;flex:none}
+.rd-min{flex:none;color:#ffb3b3;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800;direction:ltr}
+.rd-min.soon{color:var(--muted);background:none;border-color:var(--bd)}
+.rd-min.end{color:var(--muted);background:none;border-color:var(--bd);direction:rtl}
+.rd-btn{flex:none;border:0;border-radius:11px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;background:var(--team);color:var(--onteam)}
+.rd-btn.alt{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--bd)}
+#radarToast{position:fixed;bottom:18px;inset-inline-end:18px;z-index:95;max-width:min(92vw,460px);background:rgba(5,18,36,.97);color:#eaf1fb;border:1.5px solid rgba(52,211,153,.75);border-radius:16px;padding:12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.55);cursor:pointer;animation:rdIn .35s ease}
+@keyframes rdIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#radarToast .rt-top{display:flex;align-items:center;gap:10px}
+#radarToast .rt-goal{background:#ef4444;color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;font-size:13px;flex:none}
+#radarToast .rt-match{font-weight:800;font-size:15.5px;flex:1;min-width:0}
+#radarToast .rt-x{background:none;border:0;color:#8fa6c4;font-size:18px;cursor:pointer;padding:0 2px;flex:none}
+#radarToast .rt-sub{color:#8fa6c4;font-size:12.5px;margin-top:4px}
+@media(max-width:640px){
+  .rd-row{flex-wrap:wrap;padding:10px 12px}
+  .rd-info{flex:1 1 55%}
+  .rd-match{font-size:14.5px}
+  .rd-score{font-size:18px}
+  .rd-btn{flex:1;padding:9px 8px}
+  #radarToast{inset-inline:12px;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.rd-dot{animation:none}#radarToast{animation:none}}
+</style>
+<script id="radarJs">
+/* ===== رادار المباريات المتزامنة =====
+   تحت السيرفرات في صفحة البث: نتائج باقي الماتشات اللايف + تنبيه هدف مؤقت (6 ثواني) + تبديل/شاشة تانية.
+   البيانات من MATCHES الأوتوماتيك، والتحديث مع دورة الموقع من غير أي طلبات زيادة. */
+(function(){
+  var box=null, toastEl=null, prev={}, primed=false, toastT=null, lastSig="";
+  var open=null, mute=false;
+  try{ var o=localStorage.getItem("sk_radar_open"); open=(o===null?window.innerWidth>=1024:o==="1"); mute=localStorage.getItem("sk_radar_mute")==="1"; }catch(e){ open=window.innerWidth>=1024; }
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
+  function watchOpen(){ var w=document.getElementById("watch"); return !!w&&!w.classList.contains("hide")&&typeof WT!=="undefined"&&!!WT.m&&!w.classList.contains("statsOnly"); }
+  function enabled(){ return typeof SETTINGS==="undefined"||SETTINGS.radar!==false; }
+  /* المقارنة بالمفتاح مش بالمرجع: قائمة المباريات بتتبدّل بكائنات جديدة مع كل تحديث، والماتش المفتوح بيبقى مرجع قديم */
+  function sameMatch(a,b){ if(!a||!b) return false; if(a===b) return true; try{ return mKey(a)===mKey(b); }catch(e){ return false; } }
+  function cat(m){
+    var now=Date.now(), t=new Date(m.time).getTime();
+    if(m.ended) return (t&&now-t<4*3600000&&typeof tkOk==="function"&&tkOk(m))?2:-1;
+    if(typeof isLive==="function"&&isLive(m)) return 0;
+    if(m._live) return 0;
+    if(t&&t>now&&t-now<=30*60000) return 1;
+    return -1;
+  }
+  function rows(){
+    var cur=(typeof WT!=="undefined"&&WT.m)||null, seen={}, out=[];
+    (typeof MATCHES!=="undefined"?MATCHES:[]).forEach(function(m,i){
+      if(!m||sameMatch(m,cur)) return;
+      var c=cat(m); if(c<0) return;
+      var k=""; try{k=mKey(m);}catch(e){k=m.home+"|"+m.away+"|"+m.time;}
+      if(seen[k]) return; seen[k]=1;
+      out.push({m:m,i:i,c:c});
+    });
+    out.sort(function(a,b){ if(a.c!==b.c)return a.c-b.c; var ta=new Date(a.m.time).getTime()||0,tb=new Date(b.m.time).getTime()||0; return a.c===2?tb-ta:ta-tb; });
+    return out.slice(0,8);
+  }
+  function scoreTxt(m){ return (typeof tkOk==="function"&&tkOk(m))?(m.scoreHome+" - "+m.scoreAway):""; }
+  function minTxt(r){
+    if(r.c===2) return "انتهت";
+    if(r.c===1){ var t=new Date(r.m.time); return "يبدأ "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0"); }
+    var mn=""; try{mn=liveMin(r.m);}catch(e){}
+    return mn||"مباشر";
+  }
+  function showToast(r){
+    if(!toastEl) return;
+    toastEl.innerHTML="";
+    var top=el("div","rt-top");
+    top.appendChild(el("span","rt-goal","هدف"));
+    top.appendChild(el("span","rt-match",dispTeam(r.m.home)+" "+scoreTxt(r.m)+" "+dispTeam(r.m.away)));
+    var x=el("button","rt-x","×"); x.type="button"; x.setAttribute("aria-label","إغلاق التنبيه");
+    x.onclick=function(e){ e.stopPropagation(); hideToast(); };
+    top.appendChild(x); toastEl.appendChild(top);
+    var mn=""; try{mn=liveMin(r.m);}catch(e){}
+    toastEl.appendChild(el("div","rt-sub",(mn?("الدقيقة "+mn+" - "):"")+"اضغط للتبديل لهذا الماتش"));
+    toastEl.classList.remove("hide");
+    toastEl.onclick=function(){ hideToast(); try{openMatch(r.i);window.scrollTo(0,0);}catch(e){} };
+    clearTimeout(toastT); toastT=setTimeout(hideToast,6000);
+  }
+  function hideToast(){ if(toastEl)toastEl.classList.add("hide"); clearTimeout(toastT); }
+  function goalCheck(list){
+    var goals=[];
+    list.forEach(function(r){
+      if(r.c!==0||!(typeof tkOk==="function"&&tkOk(r.m))) return;
+      var k=""; try{k=mKey(r.m);}catch(e){k=r.m.home+"|"+r.m.away;}
+      var p=prev[k];
+      if(primed&&p&&(r.m.scoreHome>p[0]||r.m.scoreAway>p[1])) goals.push(r);
+      prev[k]=[r.m.scoreHome,r.m.scoreAway];
+    });
+    primed=true;
+    if(goals.length&&watchOpen()&&!mute&&enabled()) showToast(goals[0]);
+  }
+  function render(){
+    if(!box) return;
+    if(!watchOpen()||!enabled()){ box.classList.add("hide"); hideToast(); lastSig=""; return; }
+    var list=rows();
+    goalCheck(list);
+    if(!list.length){ box.classList.add("hide"); lastSig=""; return; }
+    var sig=list.map(function(r){return r.i+":"+r.c+":"+scoreTxt(r.m)+":"+minTxt(r);}).join("|")+"#"+(open?1:0)+(mute?1:0);
+    box.classList.remove("hide");
+    if(sig===lastSig) return;
+    lastSig=sig;
+    box.className=open?"open":"";
+    box.innerHTML="";
+    var hd=el("button","rd-hd"); hd.type="button";
+    hd.setAttribute("aria-expanded",open?"true":"false");
+    hd.appendChild(el("span","rd-dot"));
+    hd.appendChild(el("span","rd-ttl","رادار لايف"));
+    var liveN=list.filter(function(r){return r.c===0;}).length;
+    hd.appendChild(el("span","rd-cnt",liveN?liveN+" مباريات متزامنة":list.length+" مباريات قريبة"));
+    hd.appendChild(el("span","rd-sp"));
+    var mb=el("span","rd-mute"+(mute?" on":""),mute?"التنبيه مكتوم":"كتم التنبيه");
+    mb.setAttribute("role","button");
+    mb.onclick=function(e){ e.stopPropagation(); mute=!mute; try{localStorage.setItem("sk_radar_mute",mute?"1":"0");}catch(err){} if(mute)hideToast(); lastSig=""; render(); };
+    hd.appendChild(mb);
+    hd.appendChild(el("span","rd-chev","▾"));
+    hd.onclick=function(){ open=!open; try{localStorage.setItem("sk_radar_open",open?"1":"0");}catch(e){} lastSig=""; render(); };
+    box.appendChild(hd);
+    var body=el("div","rd-body");
+    list.forEach(function(r){
+      var row=el("div","rd-row");
+      var info=el("div","rd-info");
+      info.appendChild(el("div","rd-match",dispTeam(r.m.home)+" - "+dispTeam(r.m.away)));
+      var lg=""; try{lg=arLeague(r.m.league);}catch(e){lg=r.m.league||"";}
+      if(lg) info.appendChild(el("div","rd-lg",lg));
+      row.appendChild(info);
+      var sc=scoreTxt(r.m);
+      if(sc) row.appendChild(el("span","rd-score",sc));
+      row.appendChild(el("span","rd-min"+(r.c===1?" soon":r.c===2?" end":""),minTxt(r)));
+      var canWatch=(typeof hasSrc==="function"&&hasSrc(r.m))||r.c===2;
+      if(canWatch){
+        var b1=el("button","rd-btn",r.c===2?"افتح":"بدّل"); b1.type="button";
+        b1.onclick=function(){ try{openMatch(r.i);window.scrollTo(0,0);}catch(e){} };
+        row.appendChild(b1);
+      }
+      var canDual=r.c===0&&typeof d2Play==="function"&&typeof hasSrc==="function"&&hasSrc(r.m)&&!(typeof D2!=="undefined"&&D2.on&&sameMatch(D2.m,r.m));
+      if(canDual){
+        var b2=el("button","rd-btn alt","شاشة تانية"); b2.type="button";
+        b2.onclick=function(){ try{d2Play(r.m);}catch(e){} };
+        row.appendChild(b2);
+      }
+      body.appendChild(row);
+    });
+    box.appendChild(body);
+  }
+  function init(){
+    box=document.getElementById("radar"); toastEl=document.getElementById("radarToast");
+    if(!box) return;
+    render();
+    setInterval(function(){ if(!document.hidden) render(); },5000);
+    document.addEventListener("visibilitychange",function(){ if(!document.hidden) render(); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 })();
 </script>
 </body>
