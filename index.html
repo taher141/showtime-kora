@@ -3142,7 +3142,28 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
 </style>
 
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&amp;display=swap"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&amp;display=swap">
+<style id="baseListGrid3">
+/* الاستايل الأساسي على اللاب بس (1024px+): المباريات 3 كروت جنب بعض زي الوضع الكلاسيك، والموبايل زي ما هو */
+@media(min-width:1024px){
+  html[data-style="base"] #list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+  /* الكارت نفسه بمحتواه وشكله زي ما هو، بس بمقاساته العادية بدل مقاسات اللاب المكبرة اللي كانت معمولة لكارت واخد عرض الشاشة كله */
+  html[data-style="base"] #list .mcard{padding:16px 9px 0;border-radius:16px}
+  html[data-style="base"] #list .mc-top{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html[data-style="base"] #list .mc-lg{width:104px;height:104px}
+  html[data-style="base"] #list .mc-lg img{width:82px;height:82px}
+  html[data-style="base"] #list .mc-n{font-size:18px;padding-bottom:9px}
+  html[data-style="base"] #list .mc-mid:not(.lv2):not(.cd){height:104px}
+  html[data-style="base"] #list .mc-big{font-size:32px}
+  html[data-style="base"] #list .mc-big.tm{font-size:25px}
+  html[data-style="base"] #list .mc-mid:has(.mc-pill.live) .mc-big{font-size:35px}
+  html[data-style="base"] #list .mc-mid:has(.mc-big.tm) .mc-big.tm{font-size:27px}
+  html[data-style="base"] #list .mc-mid:has(.mc-pill.end) .mc-big{font-size:34px}
+  html[data-style="base"] #list .mc-info{margin-inline:-9px}
+  html[data-style="base"] #list .mc-info>div{font-size:15px;min-height:40px}
+}
+</style>
+</head>
 <body>
 <noscript><p style="padding:24px;text-align:center;color:#fff;background:#040c18">الموقع محتاج تفعيل جافاسكريبت عشان يعرض المباريات.</p></noscript>
 <header>
