@@ -15277,7 +15277,7 @@ if (fbOn){
   function rotList(){return chips().filter(function(c){return findTable(c.dataset.league)}).map(function(c){return c.dataset.league})}
   function sdStopT(){ if(sdT){clearTimeout(sdT); sdT=null} }
   function sdSchedule(){
-    sdStopT(); if(window.matchMedia&&window.matchMedia("(max-width:699px)").matches) return; var L=rotList(); if(L.length<2||sdHover) return;
+    sdStopT(); if(window.__ltSideCycle) return; if(window.matchMedia&&window.matchMedia("(max-width:699px)").matches) return; var L=rotList(); if(L.length<2||sdHover) return;
     sdT=setTimeout(function(){ sdT=null; var L2=rotList(); if(L2.length<2) return; var i=L2.indexOf(sdSel); sdSel=L2[(i+1)%L2.length]; buildSt() },5000);
   }
   function chips(){return Array.prototype.slice.call(document.querySelectorAll("#leagueStrip .league-chip"))}
@@ -17736,24 +17736,54 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
   var B=mk("frBn",'<span>بث المباريات</span><b>بدون إعلانات مزعجة</b>');
   var home=tk?document.createComment("tk"):null;if(tk)tk.parentNode.insertBefore(home,tk);
   var fh=S.querySelector(".kfh"),head=S.querySelector(".kfr"),view=S.querySelector(".kfv"),list=S.querySelector(".kfl");
-  var li=0,sc=false,pos=0,wait=0,nk=0,on=false,scorers={};
+  var li=0,sc=false,rd=false,pos=0,wait=0,nk=0,on=false,scorers={};
   fetch("data/scorers.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){scorers=j||{}}).catch(function(){});
   function el(t,x){var e=document.createElement(t);if(x!==undefined)e.textContent=x;return e}
   function leagues(){try{return stRaw().map(stUnpack)}catch(e){return[]}}
+  function drawRound(lg){
+    list.textContent="";list.style.transform="none";pos=0;wait=2;fh.textContent="";
+    var chip=Array.prototype.find.call(document.querySelectorAll("#leagueStrip .league-chip"),function(c){return c.dataset.league===lg.n});
+    var img=chip&&chip.querySelector("img");
+    if(img&&img.getAttribute("src")){var i=el("img");i.src=img.src;i.alt=lg.n;fh.appendChild(i)}else fh.textContent=lg.n;
+    fh.appendChild(el("small","مباريات الجولة"));
+    head.style.display="none";
+    list.innerHTML = window.__ltCardsFor ? window.__ltCardsFor(lg.n) : "";
+  }
   function draw(){
-    var L=leagues(),lg=L[li%(L.length||1)];list.textContent="";list.style.transform="none";pos=0;wait=2;fh.textContent="";
+    var L=leagues(),lg=L[li%(L.length||1)];
+    if(rd&&lg){drawRound(lg);return}
+    head.style.display="";
+    list.textContent="";list.style.transform="none";pos=0;wait=2;fh.textContent="";
     if(!lg){fh.textContent="الترتيب";wait=5;return}
     var chip=Array.prototype.find.call(document.querySelectorAll("#leagueStrip .league-chip"),function(c){return c.dataset.league===lg.n});
     var img=chip&&chip.querySelector("img");
     if(img&&img.getAttribute("src")){var i=el("img");i.src=img.src;i.alt=lg.n;fh.appendChild(i)}else fh.textContent=lg.n;
     fh.appendChild(el("small",sc?"الهدافين":"الترتيب"));
     head.classList.toggle("sc",sc);head.children[1].textContent=sc?"اللاعب":"الفريق";head.children[2].textContent=sc?"":"لعب";["ف","ت","خ","+/-"].forEach(function(t,k){head.children[3+k].textContent=sc?"":t});head.children[7].textContent=sc?"هدف":"نقط";
-    (sc?scorers[lg.n]:lg.r).forEach(function(x,n){
-      var r=el("div");r.className="kfr"+(sc?" sc":"");
-      var name=x[0];if(!sc){try{name=arName(x[0])||x[0]}catch(e){}}
-      r.append(el("b",n+1),el("span",name),el("i",sc?"":x[1]));
-      if(!sc){var gd=x[5];[x[2],x[3],x[4],gd===null||gd===undefined?"-":(gd>0?"+"+gd:String(gd))].forEach(function(v){var e=el("i",v);e.className="x";r.appendChild(e)})}
-      r.appendChild(el("em",sc?x[1]:x[6]));list.appendChild(r);
+    var liveRows=null;
+    if(!sc&&window.__ltCalc&&window.__ltLiveMatches){
+      try{
+        var lv=window.__ltLiveMatches(lg.n);
+        if(lv.length){
+          var base=lg.r.map(function(x){return{name:x[0],played:x[1],w:x[2],d:x[3],l:x[4],gd:x[5],pts:x[6]}});
+          liveRows=window.__ltCalc(base,lv);
+          fh.appendChild(el("small","● حي"));
+        }
+      }catch(e){liveRows=null}
+    }
+    (sc?scorers[lg.n]:(liveRows||lg.r)).forEach(function(x,n){
+      var r=el("div");r.className="kfr"+(sc?" sc":"")+((x&&x.playing)?" lt-playing":"");
+      var isLiveRow=!!liveRows&&!sc;
+      var name=isLiveRow?x.name:x[0];if(!sc){try{name=arName(name)||name}catch(e){}}
+      var b=el("b");b.textContent=n+1;
+      if(isLiveRow&&x.move){var ar=el("span",x.move>0?"▲":"▼");ar.className="lt-arrow "+(x.move>0?"up":"down");b.appendChild(ar)}
+      r.append(b,el("span",name),el("i",sc?"":(isLiveRow?x.played:x[1])));
+      if(!sc){
+        var vals=isLiveRow?[x.w,x.d,x.l,(x.gd===null||x.gd===undefined?"-":(x.gd>0?"+"+x.gd:String(x.gd)))]
+                          :[x[2],x[3],x[4],(x[5]===null||x[5]===undefined?"-":(x[5]>0?"+"+x[5]:String(x[5])))];
+        vals.forEach(function(v){var e=el("i",v);e.className="x";r.appendChild(e)});
+      }
+      r.appendChild(el("em",sc?x[1]:(isLiveRow?x.pts:x[6])));list.appendChild(r);
     });
   }
   function step(){
@@ -17762,7 +17792,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     var row=list.firstElementChild,max=list.offsetHeight-view.offsetHeight;
     if(row&&pos<max){pos=Math.min(max,pos+row.offsetHeight);list.style.transform="translateY("+(-pos)+"px)";if(pos>=max)wait=3;return}
     var L=leagues(),lg=L[li%(L.length||1)];
-    if(!sc&&lg&&Array.isArray(scorers[lg.n])&&scorers[lg.n].length)sc=true;else{sc=false;li++}
+    if(!sc&&!rd)rd=true;else if(rd){rd=false;if(lg&&Array.isArray(scorers[lg.n])&&scorers[lg.n].length)sc=true;else{sc=false;li++}}else{sc=false;li++}
     draw();
   }
   function news(){
@@ -18127,7 +18157,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
 .lt-card .lt-srv{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:var(--team)}
 .lt-foot{grid-column:1/-1;margin:4px -12px -14px;padding:8px 12px;background:var(--mc-info,rgba(0,0,0,.18));color:var(--mc-it,var(--muted));font-size:12.5px;font-weight:800;text-align:center;border-top:1px solid color-mix(in srgb,var(--mc-bd,var(--team)) 45%,transparent)}.lt-empty{text-align:center;color:var(--muted);padding:22px 10px;font-weight:700}
 @media(max-width:640px){.lt-view{height:min(520px,70vh)}.lt-card .lt-tn{font-size:13.5px}.lt-card .lt-mid{min-width:74px}}
-.sds-round{display:none;overflow-y:auto;scrollbar-width:none;padding:6px;max-height:346px}.sds-round::-webkit-scrollbar{display:none}.sds-p.show-round .sds-tb{display:none}.sds-p.show-round .sds-round{display:block}.sds-flip{display:flex;gap:6px;padding:0 8px 6px}.sds-flip button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 6px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.sds-flip button.on{background:var(--team);border-color:var(--team);color:#fff}.sds-r.lt-playing{background:rgba(220,38,38,.12)}.sds-round .lt-cards{gap:8px}.sds-round .lt-card{padding:10px 6px;gap:4px;border-radius:13px}.sds-round .lt-logo,.sds-round .lt-logo-ph{width:30px;height:30px;font-size:13px}.sds-round .lt-tn{font-size:11.5px}.sds-round .lt-mid{min-width:56px}.sds-round .lt-sc{font-size:15px}.sds-round .lt-st{font-size:10px;padding:2px 7px}.sds-round .lt-srv{font-size:10px}@media(max-width:699px){.sds-round{max-height:none;flex:1 1 auto;min-height:0}}@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
+#sdSi .sds-pg{display:none}.sds-round{display:none;overflow-y:auto;scrollbar-width:none;padding:6px;max-height:346px}.sds-round::-webkit-scrollbar{display:none}.sds-p.show-round .sds-tb{display:none}.sds-p.show-round .sds-round{display:block}.sds-flip{display:flex;gap:6px;padding:0 8px 6px}.sds-flip button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 6px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.sds-flip button.on{background:var(--team);border-color:var(--team);color:#fff}.sds-r.lt-playing{background:rgba(220,38,38,.12)}.sds-round .lt-cards{gap:8px}.sds-round .lt-card{padding:10px 6px;gap:4px;border-radius:13px}.sds-round .lt-logo,.sds-round .lt-logo-ph{width:30px;height:30px;font-size:13px}.sds-round .lt-tn{font-size:11.5px}.sds-round .lt-mid{min-width:56px}.sds-round .lt-sc{font-size:15px}.sds-round .lt-st{font-size:10px;padding:2px 7px}.sds-round .lt-srv{font-size:10px}#frS .lt-cards{gap:6px;padding:6px}#frS .lt-card{padding:8px 4px;gap:2px;border-radius:12px}#frS .lt-logo,#frS .lt-logo-ph{width:28px;height:28px;font-size:12px}#frS .lt-tn{font-size:10.5px}#frS .lt-mid{min-width:50px}#frS .lt-sc{font-size:14px}#frS .lt-st{font-size:9.5px;padding:2px 6px}#frS .lt-srv{font-size:9.5px}#frS .lt-foot{margin:2px -4px -8px;padding:5px 4px;font-size:10px}#frS .kfr.lt-playing{background:rgba(220,38,38,.14)}@media(max-width:699px){.sds-round{max-height:none;flex:1 1 auto;min-height:0}}@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
 </style>
 <script id="liveTableJs">
 (function(){
@@ -18259,7 +18289,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
     try{ when = new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}).format(t); }catch(e){ when = String(m.time||""); }
     return {cls:"", txt:when, score:"VS"};
   }
-  window.__ltLiveMatches = liveMatches; window.__ltStatusOf = statusOf;
+  window.__ltLiveMatches = liveMatches; window.__ltStatusOf = statusOf; window.__ltCardsFor = cardsHtml;
   function logoFor(name, direct){
     if(direct) return direct;
     var key = norm(name), found = "";
@@ -18395,6 +18425,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
   }
   function setPane(rot, p){
     rot.dataset.pane = String(p);
+    delete rot.dataset.bottomAt;
     rot.dataset.holdUntil = String(Date.now()+3500);
     rot.querySelectorAll(".lt-pane").forEach(function(pn){ pn.classList.toggle("on", +pn.dataset.p === p); });
     rot.querySelectorAll(".lt-tabs button").forEach(function(b){ b.classList.toggle("on", +b.dataset.p === p); });
@@ -18432,11 +18463,12 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
         name: (row.querySelector(".tn b")||{}).textContent || "",
         played: parseInt(sp[2].textContent,10)||0,
         gd: parseInt(String(sp[3].textContent).replace("+",""),10)||0,
-        pts: parseInt(sp[4].textContent,10)||0, idx: i
+        pts: parseInt(sp[4].textContent,10)||0, idx: i,
+        zone: row.style.borderInlineStartColor || ""
       });
     });
     var base = rows.map(function(r){ var b=JSON.parse(r.dataset.ltBase);
-      return {name:b.name, played:b.played, w:0, d:0, l:0, gd:b.gd, pts:b.pts}; });
+      return {name:b.name, played:b.played, w:0, d:0, l:0, gd:b.gd, pts:b.pts, zone:b.zone||""}; });
     var out = calc(base, live);
     var rowByName = {};
     rows.forEach(function(r){ rowByName[norm(JSON.parse(r.dataset.ltBase).name)] = r; });
@@ -18449,6 +18481,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
       sp[3].textContent = r.gd==null ? "—" : r.gd;
       sp[4].textContent = r.pts;
       row.classList.toggle("lt-playing", !!r.playing);
+      row.style.borderInlineStartColor = (base[r.pos] && base[r.pos].zone) || "";
       tb.appendChild(row);
     });
     var badge = title.querySelector(".lt-livebadge");
@@ -18472,6 +18505,14 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
         pan.addEventListener(ev, function(){ window.__ltSidePauseUntil = Date.now()+20000; }, {passive:true});
       });
       pan.dataset.pane = "0"; pan.dataset.holdUntil = String(Date.now()+6000);
+    }
+    var rail = document.querySelector("#sdSi .sds-rail");
+    if(rail && !rail.dataset.ltPause){
+      rail.dataset.ltPause = "1";
+      rail.addEventListener("click", function(e){
+        if(window.__ltAdvancing) return;
+        if(e.target.closest && e.target.closest(".sds-ic")) window.__ltSidePauseUntil = Date.now()+45000;
+      });
     }
     var html = cardsHtml(label);
     if(round.dataset.html !== html){ round.dataset.html = html; round.innerHTML = html; }
@@ -18499,21 +18540,22 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
       if(now < +(pan.dataset.pauseUntil||0)) return;
       if(now < (window.__ltSidePauseUntil||0)) return;
       var el = pan.dataset.pane==="1" ? pan.querySelector(".sds-round") : pan.querySelector(".sds-tb");
-      if(!el) return;
-      var max = el.scrollHeight - el.clientHeight;
       var advance = function(){
-        if(pan.dataset.pane==="1"){
-          /* خلصت كروت الجولة: اقلب على الدوري اللي بعده بنفس الطريقة */
+        if(pan.dataset.pane==="1" || !el){
+          /* خلصت كروت الجولة (أو الدوري مالوش جدول): اقلب على الدوري اللي بعده بنفس الطريقة */
           var rail = document.querySelector("#sdSi .sds-rail");
           var btns = rail ? Array.prototype.slice.call(rail.querySelectorAll(".sds-ic:not(.nt)")) : [];
           if(btns.length > 1){
             var cur = btns.findIndex(function(b){ return b.classList.contains("on"); });
-            btns[(cur+1)%btns.length].click();
+            window.__ltAdvancing = true;
+            try{ btns[(cur+1)%btns.length].click(); } finally { window.__ltAdvancing = false; }
             return;
           }
           setSidePane(pan, 0);
         } else setSidePane(pan, 1);
       };
+      if(!el){ if(now >= +(pan.dataset.holdUntil||0)) advance(); return; }
+      var max = el.scrollHeight - el.clientHeight;
       if(max <= 4){
         if(now >= +(pan.dataset.holdUntil||0)) advance();
         return;
@@ -18565,6 +18607,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
     }
   });
   applyAll();
+  window.__ltSideCycle = true;
   setInterval(function(){ if(!document.hidden) applyAll(); }, 4000);
   if(!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
 })();
