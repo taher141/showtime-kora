@@ -18717,9 +18717,9 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
 @media(max-width:699px){
 /* البث الرئيسي: #bcw يغطي كل مساحة العمود لحد آخر الكروت، والفيديو بنفس مقاسه في آخره، والفراغ فوقه */
 body.frm #bc:not(.hide):has(#spBarBc.hide):has(#spToolsBc.hide)>#bcw{grid-row:4 / 9!important;grid-column:1 / 3!important;align-self:stretch!important}
-html body.frm #bc>#bcw{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;background:var(--card,#07142a)!important}
-html body.frm #bc>#bcw::before{content:"مشاهدة بدون إعلانات";flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;font:900 22px/1.2 Cairo,Tahoma,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.65);overflow:hidden}
-html body.frm #bc>#bcw>#bcp{flex:none!important}
+html body.frm #bc>#bcw{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;background:transparent!important;border:0!important}
+html body.frm #bc>#bcw::before{content:"مشاهدة بدون إعلانات";flex:none;box-sizing:border-box;height:var(--vtop,56px);display:flex;align-items:center;justify-content:center;border:1px solid var(--team,#1f7ae0);border-bottom-width:0;background:var(--card,#07142a);font:900 20px/1 Cairo,Tahoma,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+html body.frm #bc>#bcw>#bcp{flex:1 1 auto!important;min-height:0!important;border:1px solid var(--team,#1f7ae0)!important}
 body.frm #frN{pointer-events:none}
 /* كروت الجولة: الحالة/الميعاد فوق النتيجة مباشرة في نص الكارت (بين الفريقين)، والنتيجة تحتها */
 body.frm #frS .lt-card{display:grid!important;grid-template-columns:1fr minmax(0,max-content) 1fr!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;row-gap:3px!important}
@@ -18730,5 +18730,22 @@ body.frm #frS .lt-card>.lt-tm:nth-child(3){grid-area:1 / 3 / 3 / 4!important;ali
 body.frm #frS .lt-card .lt-st,body.frm #frS .lt-card .lt-st.end{grid-area:1 / 2 / 2 / 3!important;justify-self:center!important;align-self:end!important;margin:0!important;max-width:112px!important;font-size:12px!important;padding:2px 8px!important;white-space:normal!important;text-align:center!important;line-height:1.3!important}
 body.frm #frS .lt-card .lt-sc{grid-area:2 / 2 / 3 / 3!important;justify-self:center!important;align-self:start!important;margin-top:8px!important}
 }
-</style><style id="fix1216">#frS .kfv{overflow-y:auto!important;touch-action:pan-y;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#frS .kfv::-webkit-scrollbar{display:none}#frS .kfl{transition:none!important;transform:none!important}#frS .lt-card:hover{transform:none!important}#frS .lt-sc{margin-top:8px!important}#frS .lt-st{position:relative;top:-8px}body.frm #frN{visibility:hidden!important}@media(max-width:699px){body.frm #frN{height:82px!important;min-height:0!important;overflow:hidden!important}}</style></body>
+</style><style id="fix1216">#frS .kfv{overflow-y:auto!important;touch-action:pan-y;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#frS .kfv::-webkit-scrollbar{display:none}#frS .kfl{transition:none!important;transform:none!important}#frS .lt-card:hover{transform:none!important}#frS .lt-sc{margin-top:8px!important}#frS .lt-st{position:relative;top:-8px}body.frm #frN{visibility:hidden!important}@media(max-width:699px){body.frm #frN{height:82px!important;min-height:0!important;overflow:hidden!important}}</style><script id="mobVtop">
+(function(){
+  var bc=document.getElementById("bc"); if(!bc) return;
+  function upd(){
+    try{
+      if(!(window.matchMedia&&window.matchMedia("(max-width:699px)").matches)){bc.style.removeProperty("--vtop");return}
+      var h=document.querySelector("#frS .kfh"), w=document.getElementById("bcw"); if(!h||!w) return;
+      var k=bc.offsetWidth?bc.getBoundingClientRect().width/bc.offsetWidth:1; if(!k||!isFinite(k)) k=1;
+      var d=(h.getBoundingClientRect().bottom-w.getBoundingClientRect().top)/k+6;
+      if(d>20&&d<220){var v=d.toFixed(1)+"px"; if(bc.style.getPropertyValue("--vtop")!==v) bc.style.setProperty("--vtop",v)}
+    }catch(e){}
+  }
+  window.addEventListener("resize",upd); window.addEventListener("load",upd);
+  try{new ResizeObserver(upd).observe(bc)}catch(e){}
+  setTimeout(upd,500); setTimeout(upd,1500); setInterval(upd,1500);
+})();
+</script>
+</body>
 </html>
