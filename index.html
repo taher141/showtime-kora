@@ -14463,10 +14463,21 @@ async function dfFresh(){
     {ar:"كأس فرنسا", esp:"fra.coupe_de_france", sdb:"4484", api:66},
     {ar:"كأس إسبانيا", esp:"esp.copa_del_rey", sdb:"4483", api:143},
     {ar:"كأس إيطاليا", esp:"ita.coppa_italia", sdb:"4506", api:137},
+    /* كؤوس محلية كانت ناقصة — كل واحدة متأكد إنها بترجع مباريات حقيقية */
+    {ar:"كأس إنجلترا", esp:"eng.fa", sdb:"4482", api:45},
+    {ar:"كأس الرابطة الإنجليزية", esp:"eng.league_cup", sdb:"4570", api:48},
+    {ar:"كأس دوري البطولة الإنجليزية", esp:"eng.trophy", sdb:"4847", api:46},
+    {ar:"كأس الملك", esp:"ksa.kings.cup", sdb:"5649", api:504},
+    {ar:"السوبر السعودي", sdb:"5650", api:826},
+    /* سوبرات: ESPN عندها البطولة دي، فمفيش sdb متأكد ليها */
+    {ar:"السوبر الإسباني", esp:"esp.super_cup", sdb:"4511", api:556},
+    {ar:"السوبر الإيطالي", esp:"ita.super_cup"},
+    {ar:"الدرع الألماني", esp:"ger.super_cup"},
+    {ar:"الدرع الفرنسي", esp:"fra.super_cup"},
+    {ar:"كأس السوبر الأوروبي", esp:"uefa.super_cup"},
     {ar:"دوري أبطال آسيا النخبة", esp:"afc.champions", sdb:"4719", api:17},
     {ar:"دوري أبطال أفريقيا", esp:"caf.champions", sdb:"4720", api:12},
-    {ar:"الكونفدرالية الأفريقية", esp:"caf.confed", sdb:"5057", api:20},
-    {ar:"كأس العالم تحت ١٧", esp:"fifa.world.u17", sdb:"5416", api:587}
+    {ar:"الكونفدرالية الأفريقية", esp:"caf.confed", sdb:"5057", api:20}
   ];
   const DAYS = 7, EVERY = 3 * 36e5, KEY = "sk_fxauto_ts", SKIP_API = /^(FT|AET|PEN|PST|CANC|ABD|AWD|WO|SUSP|INT)$/;
   const SKIP_SDB = /finished|^ft$|^aet$|^pen$|postponed|cancel|abandon/i;
@@ -14560,7 +14571,7 @@ async function dfFresh(){
   }
   async function apiRows(rev, miss){
     const out = [], ids = {}, failed = new Set(); let err = "";
-    LG.forEach(l => { ids[l.api] = l.ar; });
+    LG.forEach(l => { if (l.api) ids[l.api] = l.ar; });
     for (let i = 0; i < DAYS; i++){
       msg("جاري جلب المباريات (API-Football): يوم " + (i + 1) + " من " + DAYS);
       const d = fxCairo(Date.now() + i * 864e5).slice(0, 10);
