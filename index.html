@@ -18114,20 +18114,20 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
 .lt-arrow{font-size:10px;font-weight:900;margin-inline-start:3px}
 .lt-arrow.up{color:#22c55e}.lt-arrow.down{color:#ef4444}
 .lt-cards{display:flex;flex-direction:column;gap:10px}
-.lt-card{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;cursor:pointer;transition:.15s}
+.lt-card{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--mc-bg,var(--card2));border:1.5px solid var(--mc-bd,var(--team));border-radius:16px;padding:14px 12px;cursor:pointer;transition:.15s;box-shadow:0 0 0 1px color-mix(in srgb,var(--mc-bd,var(--team)) 35%,transparent),0 4px 18px rgba(0,0,0,.25)}
 .lt-card:hover{border-color:var(--team);transform:translateY(-1px)}
 .lt-card.lt-noclick{cursor:default}.lt-card.lt-noclick:hover{border-color:var(--bd);transform:none}
-.lt-card .lt-tn{font-weight:800;font-size:14.5px;line-height:1.35}
+.lt-card .lt-tm{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.lt-card .lt-logo{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}.lt-card .lt-logo-ph{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.18);font-weight:900;font-size:18px}.lt-card .lt-tn{font-weight:800;font-size:14.5px;line-height:1.35}
 .lt-card .lt-tn.away{text-align:left}
 .lt-card .lt-mid{text-align:center;min-width:86px}
-.lt-card .lt-sc{font-size:19px;font-weight:900;direction:ltr;unicode-bidi:isolate}
+.lt-card .lt-sc{font-size:27px;font-weight:900;direction:ltr;unicode-bidi:isolate}
 .lt-card .lt-st{display:inline-block;margin-top:4px;font-size:11px;font-weight:900;border-radius:999px;padding:2px 10px;background:rgba(100,116,139,.25);color:var(--muted)}
-.lt-card .lt-st.live{background:#dc2626;color:#fff;animation:ltPulse 1.2s ease-in-out infinite}
+.lt-card .lt-st.live{background:#22c55e;color:#fff;font-size:12.5px;padding:4px 14px;animation:ltPulse 1.2s ease-in-out infinite}
 .lt-card .lt-st.end{background:rgba(34,197,94,.18);color:#22c55e}
 .lt-card .lt-srv{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:var(--team)}
-.lt-empty{text-align:center;color:var(--muted);padding:22px 10px;font-weight:700}
+.lt-foot{grid-column:1/-1;margin:4px -12px -14px;padding:8px 12px;background:var(--mc-info,rgba(0,0,0,.18));color:var(--mc-it,var(--muted));font-size:12.5px;font-weight:800;text-align:center;border-top:1px solid color-mix(in srgb,var(--mc-bd,var(--team)) 45%,transparent)}.lt-empty{text-align:center;color:var(--muted);padding:22px 10px;font-weight:700}
 @media(max-width:640px){.lt-view{height:min(520px,70vh)}.lt-card .lt-tn{font-size:13.5px}.lt-card .lt-mid{min-width:74px}}
-@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
+.sds-round{display:none;overflow-y:auto;scrollbar-width:none;padding:6px;max-height:346px}.sds-round::-webkit-scrollbar{display:none}.sds-p.show-round .sds-tb{display:none}.sds-p.show-round .sds-round{display:block}.sds-flip{display:flex;gap:6px;padding:0 8px 6px}.sds-flip button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 6px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.sds-flip button.on{background:var(--team);border-color:var(--team);color:#fff}.sds-r.lt-playing{background:rgba(220,38,38,.12)}.sds-round .lt-cards{gap:8px}.sds-round .lt-card{padding:10px 6px;gap:4px;border-radius:13px}.sds-round .lt-logo,.sds-round .lt-logo-ph{width:30px;height:30px;font-size:13px}.sds-round .lt-tn{font-size:11.5px}.sds-round .lt-mid{min-width:56px}.sds-round .lt-sc{font-size:15px}.sds-round .lt-st{font-size:10px;padding:2px 7px}.sds-round .lt-srv{font-size:10px}@media(max-width:699px){.sds-round{max-height:none;flex:1 1 auto;min-height:0}}@media (prefers-reduced-motion:reduce){.lt-pane{transition:none}.lt-livebadge,.lt-card .lt-st.live{animation:none}}
 </style>
 <script id="liveTableJs">
 (function(){
@@ -18162,25 +18162,53 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
   window.__ltCalc = calc;
 
   function leagueLabel(){ try{ return activeLeagueLabel || ""; }catch(e){ return ""; } }
-  function aliasRe(){
-    var label = leagueLabel();
+  function aliasRe(label){
+    label = label || leagueLabel();
     try{ if(typeof leagueAlias==="function" && label) return leagueAlias(label); }catch(e){}
     return /$^/;
   }
-  function liveMatches(){
-    var re = aliasRe();
-    try{
-      return (MATCHES||[]).filter(function(m){
-        return m && re.test(String(m.league||"")) && !m.ended &&
-          ((typeof isLive==="function" && isLive(m)) || m._live) &&
-          /^\d+$/.test(String(m.scoreHome)) && /^\d+$/.test(String(m.scoreAway));
-      });
-    }catch(e){ return []; }
+  function kickedOffLive(m){
+    /* ماتش بدأ ولسه ما خلصش يتحسب مباشر حتى لو مالوش سيرفر بث عندنا
+       (isLive الأصلية بتشترط وجود سيرفر، فكانت بتفوّت الماتشات دي) */
+    if(!m || m.ended) return false;
+    if(m._live) return true;
+    var age = Date.now() - new Date(m.time).getTime();
+    if(!(age >= 0 && age < 180*60000)) return false;
+    try{ if(typeof noteOf==="function" && noteOf(m)) return false; }catch(e){}
+    return true;
   }
-  function roundMatches(){
+  function liveMatches(label){
+    var re = aliasRe(label), out = [], seen = {};
+    try{
+      (MATCHES||[]).forEach(function(m){
+        if(!m || !re.test(String(m.league||"")) || !kickedOffLive(m)) return;
+        if(!/^\d+$/.test(String(m.scoreHome)) || !/^\d+$/.test(String(m.scoreAway))) return;
+        out.push(m);
+        seen[norm(m.home)+"|"+norm(m.away)] = true;
+      });
+    }catch(e){}
+    try{
+      /* ماتشات الجولة اللي مش مضافة في الرئيسية تدخل حساب الجدول الحي برضه،
+         بنتيجتها من ملف البيانات التلقائي، من غير تكرار اللي مضاف أصلاً */
+      var sch = (typeof DF!=="undefined" && Array.isArray(DF.sch)) ? DF.sch : [];
+      sch.forEach(function(x){
+        if(!x || x.ended || !re.test(String(x.league||""))) return;
+        if(!/^\d+$/.test(String(x.scoreHome)) || !/^\d+$/.test(String(x.scoreAway))) return;
+        var age = Date.now() - new Date(x.time).getTime();
+        if(!(age >= 0 && age < 150*60000)) return;
+        var home = x.home, away = x.away;
+        try{ if(window.arTeam){ home = window.arTeam(home); away = window.arTeam(away); } }catch(e){}
+        if(seen[norm(home)+"|"+norm(away)] || seen[norm(x.home)+"|"+norm(x.away)]) return;
+        seen[norm(home)+"|"+norm(away)] = true;
+        out.push({home:home, away:away, scoreHome:x.scoreHome, scoreAway:x.scoreAway});
+      });
+    }catch(e){}
+    return out;
+  }
+  function roundMatches(label){
     /* مباريات الجولة كاملة من ملف البيانات التلقائي (data/schedule.json) حتى لو مش مضافة
        في الصفحة الرئيسية، ومباريات الصفحة الرئيسية بتتدمج فوقها عشان السيرفر والضغط يشتغلوا */
-    var re = aliasRe(), now = new Date();
+    var re = aliasRe(label), now = new Date();
     var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay()+6)%7));
     var sunday = new Date(monday.getTime() + 7*864e5);
     function inWin(t, a, b){ return t >= a && t < b; }
@@ -18208,7 +18236,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
           seen[key] = true;
           out.push({m:{home:home, away:away, league:x.league, time:x.time,
             scoreHome:x.scoreHome, scoreAway:x.scoreAway, ended:!!x.ended,
-            channel:x.channel||"", _schedOnly:true}, i:-1});
+            channel:x.channel||"", homeLogo:x.homeLogo||"", awayLogo:x.awayLogo||"", _schedOnly:true}, i:-1});
         });
       }catch(e){}
       return out.sort(function(p,q){ return new Date(p.m.time) - new Date(q.m.time); });
@@ -18220,23 +18248,47 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
   function statusOf(m){
     var ended = false, live = false;
     try{ ended = !!m.ended || (typeof stateOf==="function" && stateOf(m)==="ended"); }catch(e){}
-    try{ live = !ended && ((typeof isLive==="function" && isLive(m)) || m._live); }catch(e){}
-    if(!live && !ended && m._schedOnly){
-      var age = Date.now() - new Date(m.time).getTime();
-      if(age > 0 && age < 150*60000) live = true;
-    }
+    live = !ended && kickedOffLive(m);
     var hasScore = /^\d+$/.test(String(m.scoreHome)) && /^\d+$/.test(String(m.scoreAway));
     if(ended) return {cls:"end", txt:"انتهت", score:hasScore ? (m.scoreHome+" - "+m.scoreAway) : "—"};
     if(live){
       var mn = ""; try{ mn = (typeof liveMin==="function") ? liveMin(m) : ""; }catch(e){}
-      return {cls:"live", txt:"مباشر"+(mn?" · "+mn:""), score:hasScore ? (m.scoreHome+" - "+m.scoreAway) : "0 - 0"};
+      return {cls:"live", txt:"جارية الآن"+(mn?" · "+mn:""), score:hasScore ? (m.scoreHome+" - "+m.scoreAway) : "0 - 0"};
     }
     var t = new Date(m.time), when = "";
     try{ when = new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}).format(t); }catch(e){ when = String(m.time||""); }
     return {cls:"", txt:when, score:"VS"};
   }
-  function cardsHtml(){
-    var rows = roundMatches();
+  window.__ltLiveMatches = liveMatches; window.__ltStatusOf = statusOf;
+  function logoFor(name, direct){
+    if(direct) return direct;
+    var key = norm(name), found = "";
+    try{
+      (MATCHES||[]).forEach(function(m){
+        if(found) return;
+        if(norm(m.home)===key && m.homeLogo) found = m.homeLogo;
+        else if(norm(m.away)===key && m.awayLogo) found = m.awayLogo;
+      });
+      if(!found && typeof DF!=="undefined" && Array.isArray(DF.sch)){
+        DF.sch.forEach(function(x){
+          if(found) return;
+          var h=x.home, a=x.away;
+          try{ if(window.arTeam){ h=window.arTeam(h); a=window.arTeam(a); } }catch(e){}
+          if((norm(h)===key||norm(x.home)===key) && x.homeLogo) found = x.homeLogo;
+          else if((norm(a)===key||norm(x.away)===key) && x.awayLogo) found = x.awayLogo;
+        });
+      }
+    }catch(e){}
+    return found;
+  }
+  function teamHtml(name, logo){
+    var u = logoFor(name, logo);
+    var img = u ? '<img class="lt-logo" src="'+esc(u)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;lt-logo-ph&quot;>'+esc(String(name||"?").trim().charAt(0))+'</span>\'">'
+                : '<span class="lt-logo-ph">'+esc(String(name||"?").trim().charAt(0))+'</span>';
+    return '<div class="lt-tm">'+img+'<div class="lt-tn">'+esc(name)+'</div></div>';
+  }
+  function cardsHtml(label){
+    var rows = roundMatches(label);
     if(!rows.length) return '<div class="lt-empty">لا توجد مباريات مسجلة لجولة هذا الدوري هذا الأسبوع.</div>';
     return '<div class="lt-cards">' + rows.map(function(x){
       var m = x.m, st = statusOf(m), srv = false;
@@ -18244,12 +18296,13 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
       var home = m.home, away = m.away;
       try{ if(typeof dispTeam==="function"){ home = dispTeam(m.home); away = dispTeam(m.away); } }catch(e){}
       return '<div class="lt-card'+(x.i<0?' lt-noclick':'')+'" data-i="'+x.i+'"'+(x.i>=0?' role="button" tabindex="0"':'')+'>'
-        + '<div class="lt-tn">'+esc(home)+'</div>'
+        + teamHtml(home, m.homeLogo)
         + '<div class="lt-mid"><div class="lt-sc">'+esc(st.score)+'</div>'
         + '<span class="lt-st '+st.cls+'">'+esc(st.txt)+'</span>'
         + (srv ? '<br><span class="lt-srv">▶ يوجد بث — اضغط للمشاهدة</span>' : '')
         + '</div>'
-        + '<div class="lt-tn away">'+esc(away)+'</div></div>';
+        + teamHtml(away, m.awayLogo)
+        + '<div class="lt-foot">🏆 '+esc(label||m.league||'')+(m.channel?' · '+esc(m.channel):'')+'</div></div>';
     }).join("") + '</div>';
   }
 
@@ -18265,6 +18318,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
       var nums = Array.prototype.map.call(tds, function(td){ return td.textContent.trim(); });
       var hasGd = !!tr.querySelector("td.g");
       rows.push({
+        zone:(tds[0] && tds[0].style && tds[0].style.getPropertyValue("--z")) || "",
         name:name, played:+nums[2]||0, w:+nums[3]||0, d:+nums[4]||0, l:+nums[5]||0,
         gd: hasGd ? (parseInt(String(nums[6]).replace("+",""),10) || 0) : null,
         pts: +(hasGd ? nums[7] : nums[6]) || 0
@@ -18290,6 +18344,8 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
       var tds = tr.querySelectorAll("td");
       var arrow = live.length && r.move ? '<span class="lt-arrow '+(r.move>0?"up":"down")+'">'+(r.move>0?"▲":"▼")+Math.abs(r.move)+'</span>' : "";
       tds[0].innerHTML = (r.pos+1) + arrow;
+      var zone = (base[r.pos] && base[r.pos].zone) || "";
+      if(zone) tds[0].style.setProperty("--z", zone); else tds[0].style.removeProperty("--z");
       tds[2].textContent = r.played; tds[3].textContent = r.w;
       tds[4].textContent = r.d; tds[5].textContent = r.l;
       var g = tr.querySelector("td.g"), pt = tr.querySelector("td.pt");
@@ -18358,7 +18414,79 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
     if(table) updateTable(table);
     refreshCards(container);
   }
+
+  /* ===== جدول الترتيب الجانبي جنب البث الرئيسي: حي بالأسهم + قلب على كروت الجولة ===== */
+  function applySide(){
+    var pan = document.querySelector("#sdSi .sds-p");
+    if(!pan) return;
+    var tb = pan.querySelector(".sds-tb"), title = pan.querySelector(".sds-t");
+    if(!tb || !title) return;
+    var label = (title.querySelector("span")||{}).textContent || "";
+    if(!label) return;
+    var live = liveMatches(label);
+    var rows = Array.prototype.slice.call(tb.querySelectorAll(".sds-r:not(.h)"));
+    rows.forEach(function(row, i){
+      if(row.dataset.ltBase) return;
+      var sp = row.querySelectorAll("span");
+      row.dataset.ltBase = JSON.stringify({
+        name: (row.querySelector(".tn b")||{}).textContent || "",
+        played: parseInt(sp[2].textContent,10)||0,
+        gd: parseInt(String(sp[3].textContent).replace("+",""),10)||0,
+        pts: parseInt(sp[4].textContent,10)||0, idx: i
+      });
+    });
+    var base = rows.map(function(r){ var b=JSON.parse(r.dataset.ltBase);
+      return {name:b.name, played:b.played, w:0, d:0, l:0, gd:b.gd, pts:b.pts}; });
+    var out = calc(base, live);
+    var rowByName = {};
+    rows.forEach(function(r){ rowByName[norm(JSON.parse(r.dataset.ltBase).name)] = r; });
+    out.forEach(function(r){
+      var row = rowByName[norm(r.name)]; if(!row) return;
+      var sp = row.querySelectorAll("span");
+      var arrow = live.length && r.move ? '<span class="lt-arrow '+(r.move>0?"up":"down")+'">'+(r.move>0?"▲":"▼")+Math.abs(r.move)+'</span>' : "";
+      sp[0].innerHTML = (r.pos+1) + arrow;
+      sp[2].textContent = r.played;
+      sp[3].textContent = r.gd==null ? "—" : r.gd;
+      sp[4].textContent = r.pts;
+      row.classList.toggle("lt-playing", !!r.playing);
+      tb.appendChild(row);
+    });
+    var badge = title.querySelector(".lt-livebadge");
+    if(live.length && !badge){
+      badge = document.createElement("span");
+      badge.className = "lt-livebadge"; badge.textContent = "● حي";
+      title.appendChild(badge);
+    } else if(!live.length && badge) badge.remove();
+    /* كروت الجولة + أزرار القلب */
+    var round = pan.querySelector(".sds-round");
+    if(!round){
+      round = document.createElement("div"); round.className = "sds-round";
+      tb.parentNode.insertBefore(round, tb.nextSibling);
+      var flip = document.createElement("div"); flip.className = "sds-flip";
+      flip.innerHTML = '<button type="button" class="on" data-p="0">الترتيب</button><button type="button" data-p="1">مباريات الجولة</button>';
+      title.parentNode.insertBefore(flip, title.nextSibling);
+      flip.querySelectorAll("button").forEach(function(b){
+        b.onclick = function(){ setSidePane(pan, +b.dataset.p); window.__ltSidePauseUntil = Date.now()+45000; };
+      });
+      ["wheel","touchstart","pointerdown"].forEach(function(ev){
+        pan.addEventListener(ev, function(){ window.__ltSidePauseUntil = Date.now()+20000; }, {passive:true});
+      });
+      pan.dataset.pane = "0"; pan.dataset.holdUntil = String(Date.now()+6000);
+    }
+    var html = cardsHtml(label);
+    if(round.dataset.html !== html){ round.dataset.html = html; round.innerHTML = html; }
+  }
+  function setSidePane(pan, p){
+    pan.dataset.pane = String(p);
+    pan.dataset.holdUntil = String(Date.now()+6000);
+    delete pan.dataset.bottomAt;
+    pan.classList.toggle("show-round", p===1);
+    pan.querySelectorAll(".sds-flip button").forEach(function(b){ b.classList.toggle("on", +b.dataset.p===p); });
+    var el = p===1 ? pan.querySelector(".sds-round") : pan.querySelector(".sds-tb");
+    if(el) el.scrollTop = 0;
+  }
   function applyAll(){
+    applySide();
     apply(document.getElementById("stList"));
     apply(document.getElementById("standBody"));
   }
@@ -18366,6 +18494,37 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
   var lastT = Date.now();
   function tick(){
     var now = Date.now(), dt = Math.min(100, now-lastT); lastT = now;
+    document.querySelectorAll("#sdSi .sds-p").forEach(function(pan){
+      if(!pan.offsetParent || document.hidden) return;
+      if(now < +(pan.dataset.pauseUntil||0)) return;
+      if(now < (window.__ltSidePauseUntil||0)) return;
+      var el = pan.dataset.pane==="1" ? pan.querySelector(".sds-round") : pan.querySelector(".sds-tb");
+      if(!el) return;
+      var max = el.scrollHeight - el.clientHeight;
+      var advance = function(){
+        if(pan.dataset.pane==="1"){
+          /* خلصت كروت الجولة: اقلب على الدوري اللي بعده بنفس الطريقة */
+          var rail = document.querySelector("#sdSi .sds-rail");
+          var btns = rail ? Array.prototype.slice.call(rail.querySelectorAll(".sds-ic:not(.nt)")) : [];
+          if(btns.length > 1){
+            var cur = btns.findIndex(function(b){ return b.classList.contains("on"); });
+            btns[(cur+1)%btns.length].click();
+            return;
+          }
+          setSidePane(pan, 0);
+        } else setSidePane(pan, 1);
+      };
+      if(max <= 4){
+        if(now >= +(pan.dataset.holdUntil||0)) advance();
+        return;
+      }
+      if(now < +(pan.dataset.holdUntil||0)) return;
+      el.scrollTop += dt * 0.03;
+      if(el.scrollTop >= max - 2){
+        if(!pan.dataset.bottomAt) pan.dataset.bottomAt = String(now+2500);
+        else if(now >= +pan.dataset.bottomAt) advance();
+      }
+    });
     document.querySelectorAll(".lt-rot").forEach(function(rot){
       if(!rot.offsetParent || document.hidden) return;
       if(now < +(rot.dataset.pauseUntil||0)) return;
@@ -18398,10 +18557,10 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
     if(!(i>=0)) return;
     try{ if(typeof openMatch==="function"){ openMatch(i); window.scrollTo(0,0); } }catch(err){}
   });
-  ["stList","standBody"].forEach(function(id){
+  ["stList","standBody","sdSi"].forEach(function(id){
     var el = document.getElementById(id);
     if(el && window.MutationObserver){
-      var mo = new MutationObserver(function(){ apply(el); });
+      var mo = new MutationObserver(function(){ if(id==="sdSi") applySide(); else apply(el); });
       mo.observe(el, {childList:true});
     }
   });
