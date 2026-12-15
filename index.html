@@ -17972,7 +17972,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
 </script>
 
 <style id="goalFxCss">
-/* ===== وميض الهدف على كارت المباراة: رقم الفريق اللي جاب الهدف ينوّر أحمر ١٠ ثواني
+/* ===== وميض الهدف على كارت المباراة: رقم الفريق اللي جاب الهدف ينوّر أحمر ١٥ ثانية
    وكلمة «جارية الآن» تبقى «جول» حمرا، وبعدين كل حاجة ترجع لطبيعتها ===== */
 [data-gf]{display:inline-block;transition:color .25s ease}
 [data-gf].gf-on{color:#ef4444!important;animation:gfPulse .8s ease-in-out infinite;text-shadow:0 0 10px rgba(239,68,68,.75),0 0 22px rgba(239,68,68,.45)}
@@ -17982,18 +17982,21 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
   box-shadow:0 0 0 3px rgba(220,38,38,.28),0 6px 20px rgba(220,38,38,.55)!important;
   animation:gfPillPulse .8s ease-in-out infinite}
 html[data-style="classic"] .hk-chip.live.gf-goal .hk-min,html[data-style="classic"] .hk-mid .hk-chip.live.gf-goal .hk-min{color:#fff!important}
+/* كلمة «جووووول» أكبر من «جارية الآن» عشان تلفت العين */
+.mc-pill.live.gf-goal{font-size:21px!important;font-weight:800!important;padding:4px 22px!important;letter-spacing:.5px}
+html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-mid .hk-chip.live.gf-goal{
+  font-size:20px!important;font-weight:800!important;width:auto!important;min-width:6.6em!important;padding:4px 18px 5px!important}
 @keyframes gfPillPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 @media (prefers-reduced-motion:reduce){[data-gf].gf-on,.mc-pill.live.gf-goal,.hk-chip.live.gf-goal{animation:none!important}}
 </style>
 <script id="goalFxJs">
 (function(){
   "use strict";
-  var DUR=10000, state={}, prev={};
+  var DUR=15000, state={}, prev={}, knownNoScore={};
   function keyOf(m){ try{ return mKey(m); }catch(e){ return [m.home,m.away,m.time].join("|"); } }
   window.__gfCard=function(m){ var st=state[keyOf(m)]; return (st&&Date.now()<st.until)?st:null; };
   function paint(card){
     try{
-      if(card.closest&&card.closest("#admin")) return;
       var st=state[card.dataset.gfKey], on=!!(st&&Date.now()<st.until);
       card.querySelectorAll("[data-gf]").forEach(function(n){
         n.classList.toggle("gf-on", on&&!!st[n.dataset.gf]);
@@ -18002,7 +18005,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal .hk-min,html[data-style="classi
         pill.classList.toggle("gf-goal", on);
         for(var i=0;i<pill.childNodes.length;i++){
           var nd=pill.childNodes[i];
-          if(nd.nodeType===3&&/جارية الآن|جول/.test(nd.textContent)){ nd.textContent=on?"جول":"جارية الآن"; break; }
+          if(nd.nodeType===3&&/جارية الآن|جو+ل/.test(nd.textContent)){ nd.textContent=on?"جووووول":"جارية الآن"; break; }
         }
       });
     }catch(e){}
@@ -18034,11 +18037,15 @@ html[data-style="classic"] .hk-chip.live.gf-goal .hk-min,html[data-style="classi
       if(typeof MATCHES==="undefined"||!Array.isArray(MATCHES)) return;
       MATCHES.forEach(function(m){
         if(!m) return;
-        var h=m.scoreHome, a=m.scoreAway;
-        if(!/^\d+$/.test(String(h))||!/^\d+$/.test(String(a))) return;
+        var h=m.scoreHome, a=m.scoreAway, k=keyOf(m);
+        if(!/^\d+$/.test(String(h))||!/^\d+$/.test(String(a))){ knownNoScore[k]=1; return; }
         h=+h; a=+a;
-        var k=keyOf(m), p=prev[k];
+        var p=prev[k];
         if(!first&&p&&(h>p[0]||a>p[1])) record(m,p[0],p[1]);
+        /* ماتش معروف من غير نتيجة وبعدين اتكتبت له نتيجة لأول مرة (تعديل يدوي من الأدمن غالباً):
+           ده هدف جديد مش نتيجة قديمة، فيولّع الوميض. أما ماتش يظهر لأول مرة بنتيجته جاهزة فلا. */
+        else if(!first&&!p&&knownNoScore[k]&&(h>0||a>0)) record(m,0,0);
+        delete knownNoScore[k];
         prev[k]=[h,a];
       });
     }catch(e){}
