@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T20:32:54.265Z",
+  "updated": "2026-12-16T21:33:52.898Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Liverpool","away":"Arsenal","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/364.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/359.png","league":"الدوري الإنجليزي","time":"2026-11-01T18:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":1,"sources":[],"eid":"401879246","eslug":"eng.1","ended":true},
@@ -974,7 +974,7 @@
     ],
     "كأس الرابطة الإنجليزية": [
       {"home":"Manchester City","away":"Bradford City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/382.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/387.png","league":"كأس الرابطة الإنجليزية","time":"2026-12-15T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":5,"scoreAway":0,"sources":[],"eid":"401932185","eslug":"eng.league_cup","ended":true},
-      {"home":"كريستال بالاس","away":"سندرلاند","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/384.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/366.png","league":"كأس الرابطة الإنجليزية","time":"2026-12-16T21:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932163","eslug":"eng.league_cup"},
+      {"home":"كريستال بالاس","away":"سندرلاند","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/384.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/366.png","league":"كأس الرابطة الإنجليزية","time":"2026-12-16T21:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":0,"sources":[],"eid":"401932163","eslug":"eng.league_cup","ended":true},
       {"home":"Liverpool","away":"بورنموث","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/364.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/349.png","league":"كأس الرابطة الإنجليزية","time":"2026-12-16T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932187","eslug":"eng.league_cup"},
       {"home":"Fleetwood Town","away":"Everton","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/3891.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","league":"كأس الرابطة الإنجليزية","time":"2026-12-17T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932186","eslug":"eng.league_cup"}
     ],
