@@ -18430,10 +18430,17 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
       if(st.cls===''){ when = st.txt; var tm=''; try{ tm = new Date(m.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }catch(e){} st = {cls:'', txt:'لم تبدأ بعد', score:tm||'VS'}; }
       var home = m.home, away = m.away;
       try{ if(typeof dispTeam==="function"){ var _en=(typeof NS!=="undefined")?NS.en:false; if(typeof NS!=="undefined")NS.en=false; home = dispTeam(m.home); away = dispTeam(m.away); if(typeof NS!=="undefined")NS.en=_en; } }catch(e){}
-      return '<div class="lt-card'+(x.i<0?' lt-noclick':'')+'" data-i="'+x.i+'"'+(when?' data-when="'+esc(when)+'"':'')+(x.i>=0?' role="button" tabindex="0"':'')+'>'
+      var scH = esc(st.score), txt = st.txt, gf = null;
+      try{ gf = (st.cls==='live' && window.__gfCard) ? window.__gfCard(m) : null; }catch(e){}
+      if(gf){
+        var pr = String(st.score).split(' - ');
+        if(pr.length===2) scH = '<span'+(gf.a?' class="lt-gf"':'')+'>'+esc(pr[0])+'</span> - <span'+(gf.h?' class="lt-gf"':'')+'>'+esc(pr[1])+'</span>';
+        txt = 'جووووول';
+      }
+      return '<div class="lt-card'+(st.cls==='live'?' lt-on':'')+(gf?' lt-goal':'')+(x.i<0?' lt-noclick':'')+'" data-i="'+x.i+'"'+(when?' data-when="'+esc(when)+'"':'')+(x.i>=0?' role="button" tabindex="0"':'')+'>'
         + teamHtml(home, m.homeLogo)
-        + '<div class="lt-mid"><div class="lt-sc">'+esc(st.score)+'</div>'
-        + '<span class="lt-st '+st.cls+'">'+esc(st.txt)+'</span>'
+        + '<div class="lt-mid"><div class="lt-sc">'+scH+'</div>'
+        + '<span class="lt-st '+st.cls+'">'+esc(txt)+'</span>'
         + (srv ? '<br><span class="lt-srv">▶ يوجد بث — اضغط للمشاهدة</span>' : '')
         + '</div>'
         + teamHtml(away, m.awayLogo)
@@ -18805,6 +18812,18 @@ html body.frm #bc.tv #frS .lt-card>.lt-foot{font-size:12px!important;line-height
 #bc.tv #frS .kfl .kfr.lt-playing>span{font-weight:900}
 #bc.tv #frS .kfl .kfr.lt-playing>b::after{content:"";display:block;width:6px;height:6px;margin:2px auto 0;border-radius:50%;background:#e02424;animation:tvPulse 1s infinite}
 @keyframes tvPulse{50%{opacity:.2}}
+html body.frm #bc.tv #frS .lt-card>.lt-mid{width:96px;gap:5px!important;justify-content:center}
+html body.frm #bc.tv #frS .lt-card .lt-sc{height:26px;line-height:26px!important;text-align:center;width:100%}
+html body.frm #bc.tv #frS .lt-card .lt-st{box-sizing:border-box;width:92px;height:20px!important;line-height:20px!important;padding:0!important;text-align:center;align-self:center!important}
+html body.frm #bc.tv #frS .lt-card.lt-on{border:2px solid #fbbf24!important;box-shadow:inset 0 0 12px rgba(251,191,36,.55),0 0 0 1px rgba(251,191,36,.4)!important}
+html body.frm #bc.tv #frS .lt-card .lt-sc span:not(.lt-gf){color:#fff!important}
+html body.frm #bc.tv #frS .lt-card .lt-sc .lt-gf{display:inline-block;color:#ef4444!important;animation:gfPulse .8s ease-in-out infinite;text-shadow:0 0 10px rgba(239,68,68,.75),0 0 22px rgba(239,68,68,.45)}
+html body.frm #bc.tv #frS .lt-card.lt-goal .lt-st{background:#dc2626!important;font-size:15px!important;font-weight:800!important;box-shadow:0 0 0 3px rgba(220,38,38,.28),0 4px 14px rgba(220,38,38,.55);animation:gfPillPulse .8s ease-in-out infinite}
+@media(max-width:699px){
+html body.frm #bc.tv #frS .lt-card>.lt-mid{width:104px;gap:3px!important}
+html body.frm #bc.tv #frS .lt-card .lt-st{width:100px;font-size:14px!important}
+#bc.tv #frS .kfl>:not(.lt-cards):not(:has(.lt-card)){height:12.5cqh!important;font-size:15px}
+}
 </style>
 <script id="tvJs">(function(){var bc=document.getElementById("bc");if(!bc)return;bc.classList.add("tv")})();</script>
 </body>
