@@ -18791,6 +18791,20 @@ html body.frm #bc.tv #frS .lt-card{height:calc(33.333cqh - 10px)!important}
 #bc.tv #frS .kfr:not([style*="none"]){grid-template-columns:22px minmax(0,1fr) repeat(4,24px) 30px!important}
 #bc.tv #frS .kfr>.x:nth-of-type(-n+4){display:block!important;text-align:center}
 }
+@media(max-width:699px){
+html body.frm #bc.tv #frS .lt-card{height:calc(33.333cqh - 10px)!important;padding:2px 3px 0!important;gap:0!important;grid-template-rows:minmax(0,1fr) 20px!important;border-radius:12px!important}
+html body.frm #bc.tv #frS .lt-card>.lt-tm{gap:3px!important}
+html body.frm #bc.tv #frS .lt-card :is(.lt-logo,.lt-logo-ph){width:36px!important;height:36px!important;flex:none}
+html body.frm #bc.tv #frS .lt-card .lt-tn{font-size:13px!important;line-height:1.1!important}
+html body.frm #bc.tv #frS .lt-card>.lt-mid{gap:4px!important}
+html body.frm #bc.tv #frS .lt-card .lt-sc{font-size:21px!important}
+html body.frm #bc.tv #frS .lt-card .lt-st{font-size:11px!important;line-height:16px!important;padding:0 6px!important}
+html body.frm #bc.tv #frS .lt-card>.lt-foot{font-size:12px!important;line-height:19px!important}
+}
+#bc.tv #frS .kfl .kfr.lt-playing{background:#ffe27a!important;box-shadow:inset -5px 0 0 #e02424}
+#bc.tv #frS .kfl .kfr.lt-playing>span{font-weight:900}
+#bc.tv #frS .kfl .kfr.lt-playing>b::after{content:"";display:block;width:6px;height:6px;margin:2px auto 0;border-radius:50%;background:#e02424;animation:tvPulse 1s infinite}
+@keyframes tvPulse{50%{opacity:.2}}
 </style>
 <script id="tvJs">(function(){var bc=document.getElementById("bc");if(!bc)return;bc.classList.add("tv")})();</script>
 </body>
