@@ -3555,7 +3555,7 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
       <p class="note" id="tlMsg"></p>
       <p class="note" id="fxAutoMsg"></p>
       <div class="bar"><button id="fxAutoGo" type="button">جلب المباريات الآن</button><button id="tlGo" type="button">جلب الشعارات الآن</button></div>
-      <div class="bar"><button class="p" id="fxAll">تحديث كل الأيام</button></div>
+      <div class="bar"><button class="p" id="fxAll">تحديث كل الأيام</button><button id="fxOutside" type="button">🌍 مباريات أخرى</button></div><div id="fxOutsideBox" class="hide"></div>
       <div id="fxBars"><div id="fxFilter" class="dayrow"></div><div id="fxDays" class="dayrow"></div></div>
       <div id="fxList"></div>
     </div>
@@ -4466,6 +4466,21 @@ function fxLogoFor(x, nameAr, side){
     const lg = normN((x && x.league) || "");
     const k = lg + "|" + normN(nameAr);
     if (FXLG.lg[k]) return FXLG.lg[k];
+    const nm = normN(nameAr);
+    const byName = FXLG.name && FXLG.name[nm];
+    if (byName){
+      const urls = Object.keys(byName);
+      if (urls.length) return urls[0];
+    }
+    const bare = nm.replace(/^(نادي|فريق)\s+/, "").replace(/\s+(نادي|fc|sc)$/i, "");
+    if (bare && bare !== nm){
+      const b2 = FXLG.name && FXLG.name[bare];
+      if (b2){ const u2 = Object.keys(b2); if (u2.length) return u2[0]; }
+      for (const key in (FXLG.name || {})){
+        const kb = key.replace(/^(نادي|فريق)\s+/, "").replace(/\s+(نادي|fc|sc)$/i, "");
+        if (kb === bare){ const u3 = Object.keys(FXLG.name[key]); if (u3.length) return u3[0]; }
+      }
+    }
   } catch (e) {}
   return "";
 }
@@ -18910,5 +18925,173 @@ html body.frm #bc.tv #frS .kfv.drag .kfl{transition:none!important}
 /* لوجو الدوري لو رابطه بايظ: نخفيه بدل أيقونة الصورة المكسورة */
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest("#frS .kfh"))t.style.display="none"},true);
 })();</script>
-<style id="tickerLTR">.tkt,.sptkt,.pvtkt{animation-direction:reverse!important}#frN p{animation:none}</style><style id="tableIdentity">@media(max-width:699px){html body.frm #bc.tv #frS{background:var(--card)!important}#frS .kfh{background:var(--card2)!important;color:var(--text)!important}#frS>.kfr{background:var(--card2)!important;color:var(--acc)!important}#frS .kfl .kfr{background:var(--card)!important;color:var(--text)!important}#frS .kfl .kfr:nth-child(even){background:var(--card2)!important}#frS .kfr>b{background:var(--team)!important;color:var(--onteam)!important;border-radius:50%;display:flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin:auto}#frS .kfr>em{background:var(--acc)!important;color:var(--onteam)!important;border-radius:10px;padding:2px 0;font-weight:900}html body.frm #bc.tv #frS .kfl .kfr>span,html body.frm #bc.tv #frS .kfl .kfr>i{color:var(--text)!important}html body.frm #bc.tv #frS .kfl .kfr>b,html body.frm #bc.tv #frS .kfl .kfr>em{color:var(--onteam)!important}html body.frm #bc.tv #frS .kfl .kfr.lt-playing>span,html body.frm #bc.tv #frS .kfl .kfr.lt-playing>i{color:#0c2f66!important}}</style><style id="minuteUnder">html body.frm #bc.tv #frS .lt-card .lt-mid .lt-st.live{white-space:pre-line!important;height:auto!important;min-height:34px!important;line-height:1.3!important;padding-top:2px!important;padding-bottom:3px!important}</style><style id="tableBigNums">@media(max-width:699px){#frS .kfr>i{font-size:1.45em!important;font-weight:900!important}#frS .kfr>em{font-size:1.45em!important;font-weight:900!important}}</style><style id="tableHeaderFix">@media(max-width:699px){#frS .kfr{grid-template-columns:2.2em 1fr 2.6em 2.6em!important;column-gap:6px!important}#frS>.kfr>i,#frS>.kfr>em{font-size:1em!important;background:transparent!important;color:#fff!important;padding:0!important}#frS .kfl .kfr>i,#frS .kfl .kfr>em{font-size:1.25em!important}}</style><style id="pointsCircle">@media(max-width:699px){#frS .kfl .kfr>em{width:1.9em!important;height:1.9em!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important}}</style></body>
+<style id="tickerLTR">.tkt,.sptkt,.pvtkt{animation-direction:reverse!important}#frN p{animation:none}</style><style id="tableIdentity">@media(max-width:699px){html body.frm #bc.tv #frS{background:var(--card)!important}#frS .kfh{background:var(--card2)!important;color:var(--text)!important}#frS>.kfr{background:var(--card2)!important;color:var(--acc)!important}#frS .kfl .kfr{background:var(--card)!important;color:var(--text)!important}#frS .kfl .kfr:nth-child(even){background:var(--card2)!important}#frS .kfr>b{background:var(--team)!important;color:var(--onteam)!important;border-radius:50%;display:flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin:auto}#frS .kfr>em{background:var(--acc)!important;color:var(--onteam)!important;border-radius:10px;padding:2px 0;font-weight:900}html body.frm #bc.tv #frS .kfl .kfr>span,html body.frm #bc.tv #frS .kfl .kfr>i{color:var(--text)!important}html body.frm #bc.tv #frS .kfl .kfr>b,html body.frm #bc.tv #frS .kfl .kfr>em{color:var(--onteam)!important}html body.frm #bc.tv #frS .kfl .kfr.lt-playing>span,html body.frm #bc.tv #frS .kfl .kfr.lt-playing>i{color:#0c2f66!important}}</style><style id="minuteUnder">html body.frm #bc.tv #frS .lt-card .lt-mid .lt-st.live{white-space:pre-line!important;height:auto!important;min-height:34px!important;line-height:1.3!important;padding-top:2px!important;padding-bottom:3px!important}</style><style id="tableBigNums">@media(max-width:699px){#frS .kfr>i{font-size:1.45em!important;font-weight:900!important}#frS .kfr>em{font-size:1.45em!important;font-weight:900!important}}</style><style id="tableHeaderFix">@media(max-width:699px){#frS .kfr{grid-template-columns:2.2em 1fr 2.6em 2.6em!important;column-gap:6px!important}#frS>.kfr>i,#frS>.kfr>em{font-size:1em!important;background:transparent!important;color:#fff!important;padding:0!important}#frS .kfl .kfr>i,#frS .kfl .kfr>em{font-size:1.25em!important}}</style><style id="pointsCircle">@media(max-width:699px){#frS .kfl .kfr>em{width:1.9em!important;height:1.9em!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important}}</style><style id="pointsCircleFix">@media(max-width:699px){html body.frm #bc.tv #frS .kfr:not([style*="none"]){grid-template-columns:24px minmax(0,1fr) 36px 38px!important;column-gap:5px!important;padding:0 4px!important}html body.frm #bc.tv #frS>.kfr>i,html body.frm #bc.tv #frS>.kfr>em{color:var(--text)!important}html body.frm #bc.tv #frS .kfl .kfr>em{width:1.7em!important;height:1.7em!important}}</style><script id="outsideMatches">
+(function(){
+  var btn=document.getElementById("fxOutside"), box=document.getElementById("fxOutsideBox");
+  if(!btn||!box) return;
+  var on=false, busy=false;
+  function nm(s){ try{ return normN(s); }catch(e){ return String(s||"").replace(/\s/g,"").toLowerCase(); } }
+  /* بطولات طاهر اللي بره خريطة LiveScore العربية: أسماؤها الإنجليزية عشان ما تظهرش على إنها "بره دورياته" */
+  function hisStage(cnm,snm){
+    var c=cnm.toLowerCase(), s=snm.toLowerCase();
+    if(/champions league|europa league|conference league|uefa super cup|afc champions|caf champions|confederation cup/.test(s)) return true;
+    if(c==="england"&&/premier league|fa cup|league cup|efl cup|carabao/.test(s)) return true;
+    if(c==="spain"&&/la ?liga|copa del rey|supercopa/.test(s)) return true;
+    if(c==="italy"&&/serie a|coppa italia|supercoppa/.test(s)) return true;
+    if(c==="germany"&&/bundesliga|dfb.pokal|super cup/.test(s)) return true;
+    if(c==="france"&&/ligue 1|coupe de france|super cup|trophee/.test(s)) return true;
+    if(c==="egypt"&&/premier league|league cup/.test(s)) return true;
+    if(c==="saudi arabia"&&/pro league|king cup|super cup/.test(s)) return true;
+    if(c==="turkey"&&/super lig/.test(s)) return true;
+    return false;
+  }
+  var SKIP=/women|feminine|ladies|u-?\d{2}\b|youth|reserve|academy|amateur/i;
+  function hisLeagues(){
+    var set={};
+    try{ (FX||[]).forEach(function(r){ if(r&&r[3]) set[nm(r[3])]=1; }); }catch(e){}
+    try{ (MATCHES||[]).forEach(function(m){ if(m&&m.league) set[nm(m.league)]=1; }); }catch(e){}
+    try{ document.querySelectorAll("#leagueStrip .league-chip[data-league]").forEach(function(c){ set[nm(c.getAttribute("data-league"))]=1; }); }catch(e){}
+    return set;
+  }
+  function ar(n){ try{ return lvLsAr(n)||n; }catch(e){ try{ return (window.arTeam&&window.arTeam(n))||n; }catch(x){ return n; } } }
+  function already(h,a,ms){
+    try{
+      if((MATCHES||[]).some(function(m){ return m&&sameFixture(h,a,ms,m.home,m.away,new Date(m.time).getTime()); })) return true;
+    }catch(e){}
+    try{
+      if((FX||[]).some(function(r){ return r&&sameFixture(h,a,ms,r[1],r[2],Date.parse(String(r[0])+":00Z")); })) return true;
+    }catch(e){}
+    return false;
+  }
+  function card(x){
+    /* نفس كارت تحديث المباريات بالظبط: نفس الكلاسات ونفس زرار «تحديث» اللي بيضيفها لقسم المباريات */
+    var r=[fxCairo(x.ms),x.home,x.away,x.league,0];
+    try{
+      var hl=x.homeLogo||"", al=x.awayLogo||"";
+      if(!hl){ try{ hl=tlLogo(x.home,x.league)||fxLogoFor({league:x.league},x.home,"home")||""; }catch(e){} }
+      if(!al){ try{ al=tlLogo(x.away,x.league)||fxLogoFor({league:x.league},x.away,"away")||""; }catch(e){} }
+      if(typeof DFX!=="undefined"&&DFX.ex) DFX.ex[dfxKey(r)]={hl:hl,al:al,ch:"",cm:"",fin:x.ended?[x.sh,x.sa]:null,eid:"",es:""};
+    }catch(e){}
+    var el;
+    try{ el=fxCard(r); }catch(e){ el=null; }
+    if(!el) return null;
+    if(!x.ended&&!x.live){
+      /* وقت الكارت بتوقيت القاهرة صراحة، مش بتوقيت جهاز اللي فاتح الأدمن */
+      try{
+        var big=el.querySelector(".mc-big");
+        if(big) big.textContent=new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"}).format(new Date(x.ms));
+      }catch(e){}
+    }
+    if(x.live&&x.sh!=null){
+      /* fxCard بيعرضها «لم تبدأ»؛ الجارية لازم تبان جارية بنتيجتها ودقيقتها زي كارت الموقع */
+      try{
+        var mm={home:x.home,away:x.away,league:x.league,time:new Date(x.ms).toISOString(),scoreHome:x.sh,scoreAway:x.sa,_live:1,_min:x.min||"",_minAt:Date.now(),_pollAt:Date.now(),sources:[]};
+        var mid=el.querySelector(".mc-mid");
+        if(mid&&typeof mcMid==="function") mid.replaceWith(mcMid(mm,"soon",""));
+      }catch(e){}
+    }
+    return el;
+  }
+  function render(rows,note){
+    box.innerHTML="";
+    var head=document.createElement("p");
+    head.className="note"; head.style.cssText="padding:8px 4px;font-weight:800";
+    head.textContent="مباريات اليوم خارج دورياتك - بتوقيت القاهرة ("+rows.length+")"+(note?" - "+note:"");
+    box.appendChild(head);
+    if(!rows.length){
+      var p=document.createElement("p"); p.className="note"; p.style.padding="12px";
+      p.textContent="مفيش مباريات خارج دورياتك النهارده في المصدر، أو المصدر ما ردش. جرّب تاني بعد شوية.";
+      box.appendChild(p);
+    }
+    rows.slice(0,120).forEach(function(x){ var c=card(x); if(c) box.appendChild(c); });
+    if(rows.length>120){
+      var more=document.createElement("p"); more.className="note"; more.style.padding="8px 4px";
+      more.textContent="معروض أول 120 مباراة حسب الوقت من أصل "+rows.length+".";
+      box.appendChild(more);
+    }
+    box.classList.remove("hide");
+  }
+  function fromLiveScore(){
+    if(typeof lvLsGetDate!=="function") return Promise.resolve(null);
+    var today=fxCairo(Date.now()).slice(0,10);
+    var days=[-1,0,1].map(function(d){ return fxCairo(Date.now()+d*864e5).slice(0,10).replace(/-/g,""); });
+    return Promise.all(days.map(function(d){ return lvLsGetDate(d).catch(function(){ return null; }); })).then(function(list){
+      if(!list.some(function(j){ return j&&j.Stages; })) return null;
+      var his=hisLeagues(), seen={}, rows=[];
+      list.forEach(function(j){
+        ((j&&j.Stages)||[]).forEach(function(stg){
+          var cnm=String(stg.Cnm||"").trim(), snm=String(stg.Snm||"").trim();
+          if(!snm||SKIP.test(cnm+" "+snm)) return;
+          var mapped=""; try{ mapped=lvLsLeague(cnm,snm); }catch(e){}
+          if(mapped&&his[nm(mapped)]) return;          /* دوري من دورياته */
+          if(mapped) return;                            /* بطولة الموقع بيغطيها أصلاً */
+          if(hisStage(cnm,snm)) return;                  /* بطولاته اللي اسمها الإنجليزي معروف */
+          var league=(cnm?cnm+" - ":"")+snm;
+          if(his[nm(league)]||his[nm(snm)]) return;
+          (stg.Events||[]).forEach(function(e){
+            var esd=String(e.Esd||""); if(!/^\d{14}$/.test(esd)) return;
+            var ms=Date.UTC(+esd.slice(0,4),+esd.slice(4,6)-1,+esd.slice(6,8),+esd.slice(8,10),+esd.slice(10,12),+esd.slice(12,14));
+            if(fxCairo(ms).slice(0,10)!==today) return; /* النهارده بتوقيت القاهرة بس */
+            var hn=(e.T1&&e.T1[0]&&e.T1[0].Nm)||"", an=(e.T2&&e.T2[0]&&e.T2[0].Nm)||"";
+            if(!hn||!an) return;
+            var h=ar(hn), a=ar(an);
+            var key=nm(h)+"|"+nm(a)+"|"+fxCairo(ms).slice(0,10);
+            if(seen[key]) return; seen[key]=1;
+            if(already(h,a,ms)) return;                /* موجودة عنده أصلاً ما تتكررش */
+            var eps=String(e.Eps||"");
+            var ended=/^(FT|AET|PEN)/i.test(eps), live=/^\d{1,3}/.test(eps)||/^HT$/i.test(eps);
+            var sh=parseInt(e.Tr1,10), sa=parseInt(e.Tr2,10);
+            rows.push({ms:ms,home:h,away:a,league:league,ended:ended,live:live,
+              sh:isNaN(sh)?null:sh,sa:isNaN(sa)?null:sa,
+              min:/^HT$/i.test(eps)?"استراحة":(/^\d/.test(eps)?(eps.charAt(eps.length-1)==="'"?eps:eps+"'"):"")});
+          });
+        });
+      });
+      rows.sort(function(x,y){ return x.ms-y.ms; });
+      return rows;
+    });
+  }
+  function fromSchedule(){
+    /* احتياطي لو مصدر النتائج ما ردش: ملف البيانات التلقائي طازة، ودورياته من قايمة تحديث المباريات مش من مباريات الصفحة بس */
+    var get=(typeof dfGet==="function")?dfGet("data/schedule.json"):fetch("data/schedule.json",{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; });
+    return Promise.resolve(get).then(function(j){
+      var list=[];
+      if(j&&j.competitions&&typeof j.competitions==="object") Object.keys(j.competitions).forEach(function(k){ (j.competitions[k]||[]).forEach(function(x){ list.push(Object.assign({},x,{league:x.league||k})); }); });
+      else if(Array.isArray(j)) list=j;
+      else if(typeof DF!=="undefined"&&Array.isArray(DF.sch)) list=DF.sch;
+      var his=hisLeagues(), today=fxCairo(Date.now()).slice(0,10), seen={}, rows=[];
+      list.forEach(function(x){
+        if(!x||!x.home||!x.away||!x.league||his[nm(x.league)]) return;
+        var ms=new Date(x.time).getTime(); if(isNaN(ms)||fxCairo(ms).slice(0,10)!==today) return;
+        var h=ar(x.home), a=ar(x.away), key=nm(h)+"|"+nm(a)+"|"+today;
+        if(seen[key]||already(h,a,ms)) return; seen[key]=1;
+        var sh=(x.scoreHome==null||x.scoreHome==="")?null:Number(x.scoreHome);
+        var sa=(x.scoreAway==null||x.scoreAway==="")?null:Number(x.scoreAway);
+        rows.push({ms:ms,home:h,away:a,league:String(x.league),ended:!!x.ended,live:false,
+          sh:isNaN(sh)?null:sh,sa:isNaN(sa)?null:sa,min:"",homeLogo:x.homeLogo||"",awayLogo:x.awayLogo||""});
+      });
+      rows.sort(function(x,y){ return x.ms-y.ms; });
+      return rows;
+    }).catch(function(){ return []; });
+  }
+  btn.onclick=function(){
+    if(busy) return;
+    on=!on;
+    if(!on){ box.classList.add("hide"); box.innerHTML=""; btn.textContent="🌍 مباريات أخرى"; return; }
+    btn.textContent="↩ مبارياتي";
+    busy=true;
+    box.innerHTML='<p class="note" style="padding:12px">جاري جلب مباريات اليوم خارج دورياتك بتوقيت القاهرة…</p>';
+    box.classList.remove("hide");
+    fromLiveScore().then(function(rows){
+      if(rows&&rows.length){ render(rows,""); return null; }
+      return fromSchedule().then(function(fb){
+        if(rows&&!rows.length&&!fb.length) render([],"");
+        else render(fb,rows?"":"مصدر النتائج ما ردش، دي من ملف البيانات");
+      });
+    }).catch(function(){
+      return fromSchedule().then(function(fb){ render(fb,"مصدر النتائج ما ردش، دي من ملف البيانات"); });
+    }).then(function(){ busy=false; },function(){ busy=false; });
+  };
+})();
+</script></body>
 </html>
