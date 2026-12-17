@@ -4798,7 +4798,7 @@ function scRtl(m){
   return String(m.scoreAway) + " - " + String(m.scoreHome);
 }
 function tkSc(m){ return m.scoreHome + " - " + m.scoreAway; }
-function tkOk(m){ return Number.isInteger(m.scoreHome) && Number.isInteger(m.scoreAway); }
+function tkOk(m){ return !!m && /^\d+$/.test(String(m.scoreHome)) && /^\d+$/.test(String(m.scoreAway)); }
 function tkPush(m, kind, ph, pa, min){ return tkAr(() => tkPushRaw(m, kind, ph, pa, min)); }
 function tkPushRaw(m, kind, ph, pa, min){
   const now = Date.now();
@@ -5401,7 +5401,7 @@ function tkAr(fn){ const en = NS.en; NS.en = false; try { return fn(); } finally
 function tkItems(){ return tkAr(tkItemsRaw); }
 function tkItemsRaw(){
   const now = Date.now(), lg = TK.log.filter(x => tkDay(x.t) === tkDay(now)), out = lg.map(x => x.x);
-  const live = MATCHES.filter(m => m && m._live && !m.ended && tkOk(m));
+  const live = MATCHES.filter(m => { if (!m || m.ended || !tkOk(m)) return false; if (m._live) return true; const age = now - new Date(m.time).getTime(); return age >= 0 && age < 180 * 60000; });
   live.forEach(m => out.push("مباشر الآن: " + dispTeam(m.home) + " " + tkSc(m) + " " + dispTeam(m.away)));
   const fin = MATCHES.filter(m => m && m.ended && tkOk(m) && !lg.some(x => x.f && x.m === mKey(m)) && now - new Date(m.time).getTime() < 36 * 36e5 && new Date(m.time).getTime() < now);
   if (fin.length){
@@ -5413,16 +5413,17 @@ function tkItemsRaw(){
 const TK_SPEED = 90;   /* بكسل في الثانية على اللابتوب، و70 على الموبايل (كانت 70 و49 فعلياً) */
 var tkLastW = 0;
 function tkNews(){
-  const a = [], add = t => { t = String(t || "").trim(); if (t && !a.includes(t)) a.push(t); };
-  try { (DF.newsAll || []).slice(0, 12).forEach(x => add(x.t)); } catch (e) {}
-  try { ((SETTINGS.lnews || {}).l || []).forEach(l => (l.a || []).forEach(x => add(typeof x === "string" ? x : x && x.t))); } catch (e) {}
-  try { String(SETTINGS.news || "").split(/\n+/).forEach(function(x){ if(!/تجريبي|تحت البث/.test(x)) add(x); }); } catch (e) {}
+  const a = [], add = t => { t = String(t || "").trim(); if (t && a.length < 16 && !/تجريبي|تحت البث/.test(t) && !a.includes(t)) a.push(t); };
+  let fresh = [];
+  try { fresh = (DF.newsAll || []).slice().sort((x, y) => (Date.parse(y && y.d) || 0) - (Date.parse(x && x.d) || 0)).slice(0, 12); fresh.forEach(x => add(x.t)); } catch (e) {}
+  if (!fresh.length) try { ((SETTINGS.lnews || {}).l || []).forEach(l => (l.a || []).forEach(x => add(typeof x === "string" ? x : x && x.t))); } catch (e) {}
+  try { String(SETTINGS.news || "").split(/\n+/).forEach(x => add(x)); } catch (e) {}
   if (a.length) a[0] = "الأخبار: " + a[0];
   return a;
 }
 setInterval(() => { try { if (!document.hidden) applyNews(); } catch (e) {} }, 10000);
 function applyNews(){
-  const raw = DEMO ? String(SETTINGS.news || "").split(/\n+/).map(x => x.trim()).filter(Boolean) : tkItems().concat(tkNews());
+  const raw = DEMO ? String(SETTINGS.news || "").split(/\n+/).map(x => x.trim()).filter(Boolean) : tkItems();
   const key = raw.join("\n"), tk = $("#tk");
   if (!raw.length || (DEMO ? SETTINGS.newsOn === false : SETTINGS.newsOn !== true)){ tk.classList.add("hide"); lastNews = null; return; }
   tk.classList.remove("hide");
@@ -18909,5 +18910,5 @@ html body.frm #bc.tv #frS .kfv.drag .kfl{transition:none!important}
 /* لوجو الدوري لو رابطه بايظ: نخفيه بدل أيقونة الصورة المكسورة */
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest("#frS .kfh"))t.style.display="none"},true);
 })();</script>
-<style id="tickerLTR">.tkt,.sptkt,.pvtkt{animation-direction:reverse!important}#frN p{animation:none}</style><style id="tableIdentity">@media(max-width:699px){html body.frm #bc.tv #frS{background:var(--card)!important}#frS .kfh{background:var(--card2)!important;color:var(--text)!important}#frS>.kfr{background:var(--card2)!important;color:var(--acc)!important}#frS .kfl .kfr{background:var(--card)!important;color:var(--text)!important}#frS .kfl .kfr:nth-child(even){background:var(--card2)!important}#frS .kfr>b{background:var(--team)!important;color:var(--onteam)!important;border-radius:50%;display:flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin:auto}#frS .kfr>em{background:var(--acc)!important;color:var(--onteam)!important;border-radius:10px;padding:2px 0;font-weight:900}html body.frm #bc.tv #frS .kfl .kfr>span,html body.frm #bc.tv #frS .kfl .kfr>i{color:var(--text)!important}html body.frm #bc.tv #frS .kfl .kfr>b,html body.frm #bc.tv #frS .kfl .kfr>em{color:var(--onteam)!important}html body.frm #bc.tv #frS .kfl .kfr.lt-playing>span,html body.frm #bc.tv #frS .kfl .kfr.lt-playing>i{color:#0c2f66!important}}</style><style id="minuteUnder">#frS .lt-st{white-space:pre-line!important;line-height:1.35!important}</style></body>
+<style id="tickerLTR">.tkt,.sptkt,.pvtkt{animation-direction:reverse!important}#frN p{animation:none}</style><style id="tableIdentity">@media(max-width:699px){html body.frm #bc.tv #frS{background:var(--card)!important}#frS .kfh{background:var(--card2)!important;color:var(--text)!important}#frS>.kfr{background:var(--card2)!important;color:var(--acc)!important}#frS .kfl .kfr{background:var(--card)!important;color:var(--text)!important}#frS .kfl .kfr:nth-child(even){background:var(--card2)!important}#frS .kfr>b{background:var(--team)!important;color:var(--onteam)!important;border-radius:50%;display:flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin:auto}#frS .kfr>em{background:var(--acc)!important;color:var(--onteam)!important;border-radius:10px;padding:2px 0;font-weight:900}html body.frm #bc.tv #frS .kfl .kfr>span,html body.frm #bc.tv #frS .kfl .kfr>i{color:var(--text)!important}html body.frm #bc.tv #frS .kfl .kfr>b,html body.frm #bc.tv #frS .kfl .kfr>em{color:var(--onteam)!important}html body.frm #bc.tv #frS .kfl .kfr.lt-playing>span,html body.frm #bc.tv #frS .kfl .kfr.lt-playing>i{color:#0c2f66!important}}</style><style id="minuteUnder">html body.frm #bc.tv #frS .lt-card .lt-mid .lt-st.live{white-space:pre-line!important;height:auto!important;min-height:34px!important;line-height:1.3!important;padding-top:2px!important;padding-bottom:3px!important}</style><style id="tableBigNums">@media(max-width:699px){#frS .kfr>i{font-size:1.45em!important;font-weight:900!important}#frS .kfr>em{font-size:1.45em!important;font-weight:900!important}}</style></body>
 </html>
