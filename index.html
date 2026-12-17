@@ -18412,9 +18412,20 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
       }catch(e){}
       return out.sort(function(p,q){ return new Date(p.m.time) - new Date(q.m.time); });
     }
-    var rows = collect(monday.getTime(), sunday.getTime());
-    if(rows.length < 2) rows = collect(now.getTime()-3*864e5, now.getTime()+8*864e5);
-    return rows;
+    var all = collect(now.getTime()-10*864e5, now.getTime()+14*864e5);
+    if(!all.length) return all;
+    var anchor = null, best = 1e18;
+    all.forEach(function(x){
+      var t = new Date(x.m.time).getTime();
+      var live = false; try{ live = !x.m.ended && kickedOffLive(x.m); }catch(e){}
+      var d = live ? 0 : Math.abs(t - now.getTime());
+      if(d < best){ best = d; anchor = t; }
+    });
+    var rows = all.filter(function(x){
+      var t = new Date(x.m.time).getTime();
+      return t >= anchor - 3.5*864e5 && t <= anchor + 3.5*864e5;
+    });
+    return rows.length ? rows : all.slice(0,1);
   }
   function statusOf(m){
     var ended = false, live = false;
@@ -18431,8 +18442,11 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
     return {cls:"", txt:when, score:"VS"};
   }
   window.__ltLiveMatches = liveMatches; window.__ltStatusOf = statusOf; window.__ltCardsFor = cardsHtml;
+  var _logoCache = {};
   function logoFor(name, direct){
     if(direct) return direct;
+    var _lk = norm(name);
+    if(_lk in _logoCache) return _logoCache[_lk];
     var key = norm(name), found = "";
     try{
       (MATCHES||[]).forEach(function(m){
@@ -18450,6 +18464,7 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
         });
       }
     }catch(e){}
+    _logoCache[_lk] = found;
     return found;
   }
   function teamHtml(name, logo){
@@ -18459,7 +18474,15 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
                 : '<span class="lt-logo-ph">'+esc(String(name||"?").trim().charAt(0))+'</span>';
     return '<div class="lt-tm">'+img+'<div class="lt-tn">'+esc(name)+'</div></div>';
   }
+  var _cardsCache = {};
   function cardsHtml(label){
+    var _ck = label + "|" + Math.floor(Date.now()/20000);
+    if(_cardsCache[_ck]) return _cardsCache[_ck];
+    var _out = cardsHtmlBuild(label);
+    _cardsCache = {}; _cardsCache[_ck] = _out;
+    return _out;
+  }
+  function cardsHtmlBuild(label){
     var rows = roundMatches(label);
     if(!rows.length) return '<div class="lt-empty">لا توجد مباريات مسجلة لجولة هذا الدوري هذا الأسبوع.</div>';
     return '<div class="lt-cards">' + rows.map(function(x){
@@ -18878,5 +18901,5 @@ html body.frm #bc.tv #frS .kfv.drag .kfl{transition:none!important}
 /* لوجو الدوري لو رابطه بايظ: نخفيه بدل أيقونة الصورة المكسورة */
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest("#frS .kfh"))t.style.display="none"},true);
 })();</script>
-</body>
+<style id="tickerLTR">.tkt,.sptkt,.pvtkt{animation-direction:reverse!important}#frN p{animation:none}</style></body>
 </html>
