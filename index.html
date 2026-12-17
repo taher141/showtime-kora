@@ -5416,7 +5416,7 @@ function tkNews(){
   const a = [], add = t => { t = String(t || "").trim(); if (t && !a.includes(t)) a.push(t); };
   try { (DF.newsAll || []).slice(0, 12).forEach(x => add(x.t)); } catch (e) {}
   try { ((SETTINGS.lnews || {}).l || []).forEach(l => (l.a || []).forEach(x => add(typeof x === "string" ? x : x && x.t))); } catch (e) {}
-  try { String(SETTINGS.news || "").split(/\n+/).forEach(add); } catch (e) {}
+  try { String(SETTINGS.news || "").split(/\n+/).forEach(function(x){ if(!/تجريبي|تحت البث/.test(x)) add(x); }); } catch (e) {}
   if (a.length) a[0] = "الأخبار: " + a[0];
   return a;
 }
@@ -18443,7 +18443,7 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
     if(ended) return {cls:"end", txt:"انتهت المباراة", score:hasScore ? (m.scoreAway+" - "+m.scoreHome) : "—"};
     if(live){
       var mn = ""; try{ mn = (typeof liveMin==="function") ? liveMin(m) : ""; }catch(e){}
-      return {cls:"live", txt:"جارية الآن"+(mn?" · "+mn:""), score:hasScore ? (m.scoreAway+" - "+m.scoreHome) : "0 - 0"};
+      return {cls:"live", txt:"جارية الآن"+(mn?"\n"+mn:""), score:hasScore ? (m.scoreAway+" - "+m.scoreHome) : "0 - 0"};
     }
     var t = new Date(m.time), when = "";
     try{ when = new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}).format(t); }catch(e){ when = String(m.time||""); }
@@ -18909,5 +18909,5 @@ html body.frm #bc.tv #frS .kfv.drag .kfl{transition:none!important}
 /* لوجو الدوري لو رابطه بايظ: نخفيه بدل أيقونة الصورة المكسورة */
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest("#frS .kfh"))t.style.display="none"},true);
 })();</script>
-<style id="tickerLTR">.tkt,.sptkt,.pvtkt{animation-direction:reverse!important}#frN p{animation:none}</style><style id="tableIdentity">@media(max-width:699px){html body.frm #bc.tv #frS{background:var(--card)!important}#frS .kfh{background:var(--card2)!important;color:var(--text)!important}#frS>.kfr{background:var(--card2)!important;color:var(--acc)!important}#frS .kfl .kfr{background:var(--card)!important;color:var(--text)!important}#frS .kfl .kfr:nth-child(even){background:var(--card2)!important}#frS .kfr>b{background:var(--team)!important;color:var(--onteam)!important;border-radius:50%;display:flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin:auto}#frS .kfr>em{background:var(--acc)!important;color:var(--onteam)!important;border-radius:10px;padding:2px 0;font-weight:900}html body.frm #bc.tv #frS .kfl .kfr>span,html body.frm #bc.tv #frS .kfl .kfr>i{color:var(--text)!important}html body.frm #bc.tv #frS .kfl .kfr>b,html body.frm #bc.tv #frS .kfl .kfr>em{color:var(--onteam)!important}html body.frm #bc.tv #frS .kfl .kfr.lt-playing>span,html body.frm #bc.tv #frS .kfl .kfr.lt-playing>i{color:#0c2f66!important}}</style></body>
+<style id="tickerLTR">.tkt,.sptkt,.pvtkt{animation-direction:reverse!important}#frN p{animation:none}</style><style id="tableIdentity">@media(max-width:699px){html body.frm #bc.tv #frS{background:var(--card)!important}#frS .kfh{background:var(--card2)!important;color:var(--text)!important}#frS>.kfr{background:var(--card2)!important;color:var(--acc)!important}#frS .kfl .kfr{background:var(--card)!important;color:var(--text)!important}#frS .kfl .kfr:nth-child(even){background:var(--card2)!important}#frS .kfr>b{background:var(--team)!important;color:var(--onteam)!important;border-radius:50%;display:flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin:auto}#frS .kfr>em{background:var(--acc)!important;color:var(--onteam)!important;border-radius:10px;padding:2px 0;font-weight:900}html body.frm #bc.tv #frS .kfl .kfr>span,html body.frm #bc.tv #frS .kfl .kfr>i{color:var(--text)!important}html body.frm #bc.tv #frS .kfl .kfr>b,html body.frm #bc.tv #frS .kfl .kfr>em{color:var(--onteam)!important}html body.frm #bc.tv #frS .kfl .kfr.lt-playing>span,html body.frm #bc.tv #frS .kfl .kfr.lt-playing>i{color:#0c2f66!important}}</style><style id="minuteUnder">#frS .lt-st{white-space:pre-line!important;line-height:1.35!important}</style></body>
 </html>
