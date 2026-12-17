@@ -17802,6 +17802,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     });
     if(savedPos){view.scrollTop=savedPos;pos=view.scrollTop}else view.scrollTop=0;void list.offsetHeight;list.style.transition="";
   }
+  var lastFrom=null,ended=false;
   function step(){
     if(!on||document.hidden||hold)return;
     /* تحديث حي من غير ما نعيد الدورة: لو نتيجة ماتش شغال اتغيرت، الجدول/الكروت يتحدثوا في مكانهم */
@@ -17817,14 +17818,19 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     }catch(e){}
     if(wait>0){wait--;return}
     pos=view.scrollTop;
-    var row=list.firstElementChild,max=list.offsetHeight-view.offsetHeight;
-    if(row&&pos<max-2){
+    var row=list.firstElementChild,max=view.scrollHeight-view.clientHeight;
+    /* لو المكان مااتغيرش بعد محاولة النزول يبقى وصلنا للآخر (فرق تقريب مقاسات الموبايل) */
+    var stuck=lastFrom!==null&&Math.abs(pos-lastFrom)<1;
+    if(stuck&&!ended){ended=true;wait=4;return}
+    if(row&&pos<max-2&&!stuck){
+      lastFrom=pos;
       /* كروت الجولة حاوية واحدة طويلة، فالنزول يكون على دفعات بحجم الشاشة مش قفزة لآخر كارت */
       var inc=(!rd&&!sc&&bc.classList.contains("tv"))?view.clientHeight:row.offsetHeight;
       if(rd){var cs=list.querySelectorAll(".lt-card");var first=0;while(first<cs.length&&cs[first].offsetTop<pos-2)first++;var vis=0;for(var ci=first;ci<cs.length;ci++){if(cs[ci].offsetTop-pos+cs[ci].offsetHeight<=view.offsetHeight+2)vis++;else break}inc=(vis>0&&cs[first+vis])?cs[first+vis].offsetTop-cs[first].offsetTop:view.offsetHeight;}
       pos=Math.min(max,pos+inc);view.scrollTo({top:pos,behavior:"smooth"});
       if(pos>=max-2)wait=rd?10:4;else if(rd)wait=5;
       return}
+    lastFrom=null;ended=false;
     var L=leagues(),lg=L[li%(L.length||1)];
     if(!sc&&!rd)rd=true;else if(rd){rd=false;if(lg&&Array.isArray(scorers[lg.n])&&scorers[lg.n].length)sc=true;else{sc=false;li++}}else{sc=false;li++}
     liveSig=null;draw();
@@ -17869,7 +17875,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     clearTimeout(resumeT);
     hold=over||touching||Date.now()<userUntil;
     if(hold&&!over&&!touching)resumeT=setTimeout(sync_hold,userUntil-Date.now()+20);
-    if(!hold){pos=view.scrollTop;wait=Math.max(wait,2)}
+    if(!hold){lastFrom=null;ended=false;pos=view.scrollTop;wait=Math.max(wait,2)}
   }
   function userMoved(){userUntil=Date.now()+1500;sync_hold()}
   S.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){over=true;view.scrollTo({top:view.scrollTop});sync_hold()}});
