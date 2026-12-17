@@ -19093,83 +19093,170 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     }).then(function(){ busy=false; },function(){ busy=false; });
   };
 })();
-</script><script id="logoRootFix">
+</script><script id="logoRootFix2">
 (function(){
-  var CACHE={};
-  try{CACHE=JSON.parse(localStorage.getItem("sk_logo_cache")||"{}")}catch(e){}
-  function save(){try{localStorage.setItem("sk_logo_cache",JSON.stringify(CACHE))}catch(e){}}
-  function norm(t){return String(t||"").toLowerCase().replace(/^(نادي|فريق)\s+/,"").replace(/\s+(نادي|fc|sc|cf)$/i,"").trim()}
-  function variants(name){
-    var out=[name], ar=null;
-    try{if(window.arTeam)ar=window.arTeam(name)}catch(e){}
-    if(ar&&ar!==name)out.push(ar);
-    out.push(norm(name));
-    return out.filter(function(v,i,a){return v&&a.indexOf(v)===i});
-  }
-  window.__logoSearch=function(name){
-    var key=norm(name);
-    if(CACHE[key])return Promise.resolve(CACHE[key]);
-    var vs=variants(name), i=0;
-    function next(){
-      if(i>=vs.length)return Promise.resolve("");
-      var q=encodeURIComponent(vs[i++]);
-      return fetch("https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t="+q)
-        .then(function(r){return r.json()})
-        .then(function(j){
-          var t=j&&j.teams&&j.teams[0];
-          var url=t&&(t.strBadge||t.strLogo||"");
-          if(url){CACHE[key]=url;save();return url}
-          return next();
-        }).catch(function(){return next()});
-    }
-    return next();
+  /* ===== الشعارات من الجذور =====
+     أصل المشكلة: نظام الجلب الأصلي (tlRun/tlFind) ما بيشتغلش غير على أندية موجودة في TL_DICT،
+     والفرق اللي في لقطات طاهر (أفريقيا وكأس فرنسا وأسماء إنجليزي) مش في القاموس، فما كانتش بتتجاب أصلاً.
+     التصحيح: نضيف للقاموس نفسه (مش نظام موازي)، فالجلب والحفظ والرسم يمشوا بالنظام الأصلي:
+     مفتاح 123 الشغال، فلتر دولة وسيدات/شباب، حفظ في TLOGOS، ورسم في كروت تحديث المباريات. */
+  var EXTRA={
+    "نهضة بركان":["RS Berkane|Renaissance Berkane","Morocco"],
+    "سيمبا":["Simba|Simba SC","Tanzania"],
+    "الجيش الملكي":["FAR Rabat|AS FAR|AS FAR Rabat","Morocco"],
+    "عزام يونايتد":["Azam|Azam FC","Tanzania"],
+    "عزام":["Azam|Azam FC","Tanzania"],
+    "الهلال السوداني":["Al Hilal Omdurman|Al-Hilal Omdurman|Al Hilal","Sudan"],
+    "المريخ":["Al Merrikh|Al-Merrikh","Sudan"],
+    "الدرعية":["Al-Diriyah|Al Diriyah","Saudi Arabia"],
+    "لا تامبونيز":["La Tamponnaise","Reunion"],
+    "الوداد":["Wydad Casablanca|Wydad AC","Morocco"],
+    "الرجاء":["Raja Casablanca|Raja CA","Morocco"],
+    "الترجي":["Esperance Tunis|Esperance Sportive de Tunis","Tunisia"],
+    "النجم الساحلي":["Etoile du Sahel","Tunisia"],
+    "صنداونز":["Mamelodi Sundowns","South Africa"],
+    "ماميلودي صنداونز":["Mamelodi Sundowns","South Africa"],
+    "مازيمبي":["TP Mazembe","DR Congo"],
+    "يانج أفريكانز":["Young Africans","Tanzania"],
+    "كايزر تشيفز":["Kaizer Chiefs","South Africa"],
+    "أورلاندو بايرتس":["Orlando Pirates","South Africa"],
+    "شباب بلوزداد":["CR Belouizdad","Algeria"],
+    "مولودية الجزائر":["MC Alger","Algeria"],
+    "اتحاد العاصمة":["USM Alger","Algeria"],
+    "شبيبة القبائل":["JS Kabylie","Algeria"],
+    "وفاق سطيف":["ES Setif","Algeria"],
+    "الأهلي الليبي":["Al Ahly Tripoli","Libya"],
+    "الاتحاد الليبي":["Al Ittihad Tripoli","Libya"],
+    "الهلال الليبي":["Al Hilal Benghazi","Libya"],
+    "بترو أتلتيكو":["Petro Atletico|Petro de Luanda","Angola"],
+    "Al Hilal Omdurman":["Al Hilal Omdurman|Al-Hilal Omdurman|Al Hilal","Sudan"],
+    "Al Diriyah":["Al-Diriyah|Al Diriyah","Saudi Arabia"],
+    "Al-Khaleej":["Al-Khaleej|Al Khaleej","Saudi Arabia"],
+    "Al Khaleej":["Al-Khaleej|Al Khaleej","Saudi Arabia"],
+    "Epinal":["Epinal|SAS Epinal","France"],
+    "Union Cosnoise":["Union Cosnoise|Cosne","France"],
+    "Racing Club de France":["Racing Club de France","France"],
+    "Saint-Pryvé Saint Hilaire":["Saint-Pryve Saint Hilaire|Saint Pryve","France"],
+    "Saint-Pryve Saint Hilaire":["Saint-Pryve Saint Hilaire|Saint Pryve","France"]
   };
-  var btn=document.getElementById("tlGo");
-  if(btn)btn.addEventListener("click",function(){
-    setTimeout(function(){
-      var missing={};
-      try{(MATCHES||[]).forEach(function(m){
-        if(m&&!m.homeLogo)missing[m.home]=1;
-        if(m&&!m.awayLogo)missing[m.away]=1;
-      })}catch(e){}
-      try{(DF.sch||[]).forEach(function(x){
-        if(x&&!x.homeLogo)missing[x.home]=1;
-        if(x&&!x.awayLogo)missing[x.away]=1;
-      })}catch(e){}
-      Object.keys(missing).slice(0,80).forEach(function(name){
-        window.__logoSearch(name).then(function(url){
-          if(!url)return;
-          try{(MATCHES||[]).forEach(function(m){
-            if(m.home===name&&!m.homeLogo)m.homeLogo=url;
-            if(m.away===name&&!m.awayLogo)m.awayLogo=url;
-          })}catch(e){}
-          try{if(typeof render==="function")render()}catch(e){}
-        });
+  function addDict(name){
+    name=String(name||"").trim();
+    if(!name||typeof TL_DICT==="undefined"||TL_DICT[name])return;
+    if(EXTRA[name]){TL_DICT[name]=EXTRA[name];return;}
+    if(/[A-Za-z]/.test(name)&&!/[\u0600-\u06FF]/.test(name)){
+      var bare=name.replace(/\s+(FC|SC|CF|AFC)$/i,"");
+      TL_DICT[name]=[(bare&&bare!==name)?name+"|"+bare:name,""];
+      return;
+    }
+    try{
+      var en=(window.EN_TEAM||{})[normN(name)];
+      if(en&&/[A-Za-z]/.test(en))TL_DICT[name]=[en,""];
+    }catch(e){}
+  }
+  function ensureDictAll(){
+    try{Object.keys(EXTRA).forEach(addDict);}catch(e){}
+    try{(typeof FX!=="undefined"?FX:[]).forEach(function(r){if(r){addDict(r[1]);addDict(r[2]);}});}catch(e){}
+    try{(typeof MATCHES!=="undefined"?MATCHES:[]).forEach(function(m){if(m){addDict(m.home);addDict(m.away);}});}catch(e){}
+    try{document.querySelectorAll("#fxOutsideBox .mc-tm[data-team]").forEach(function(d){addDict(d.dataset.team);});}catch(e){}
+  }
+  function paint(name){
+    try{
+      var u=(typeof TLOGOS!=="undefined")&&TLOGOS[name]; if(!u)return;
+      document.querySelectorAll("#fxList .mc-tm,#fxOutsideBox .mc-tm").forEach(function(d){
+        if(d.dataset.team!==name||d.querySelector("img"))return;
+        try{if(typeof tlOk==="function"&&!tlOk(name,d.dataset.tlg))return;}catch(e){}
+        var w=d.querySelector(".mc-lg"); if(!w)return;
+        var ph=w.querySelector(".ph"),l=document.createElement("img"); l.alt="";
+        l.onload=function(){if(ph)ph.remove();};
+        try{loadLogo(l,logoUrl(u),function(){l.remove();});}catch(e){l.src=u;}
+        w.appendChild(l);
       });
-    },300);
+    }catch(e){}
+  }
+  var fetching=false;
+  function fetchMissing(names,force){
+    names=[].concat(names||[]).filter(function(n,i,a){return n&&a.indexOf(n)===i;});
+    if(!names.length||fetching)return;
+    var busy=false; try{busy=!!tlBusy;}catch(e){}
+    if(busy){setTimeout(function(){fetchMissing(names,force);},4000);return;}
+    fetching=true;
+    var i=0;
+    function next(){
+      if(i>=names.length){fetching=false;try{tlFill();}catch(e){}return;}
+      var n=names[i++];
+      addDict(n);
+      var skip=false;
+      try{skip=!TL_DICT[n]||!!TLOGOS[n]||(!force&&TLMISS[n]&&Date.now()-TLMISS[n]<864e5);}catch(e){skip=true;}
+      if(skip){if(typeof TLOGOS!=="undefined"&&TLOGOS[n])paint(n);next();return;}
+      Promise.resolve().then(function(){return tlFind(n);}).then(function(u){
+        if(u){TLOGOS[n]=u;try{delete TLMISS[n];}catch(e){}try{tlSave();}catch(e){}paint(n);}
+        else{try{TLMISS[n]=Date.now();tlSave();}catch(e){}}
+      }).catch(function(){}).then(function(){setTimeout(next,1400);});
+    }
+    next();
+  }
+  function missingNames(){
+    var out=[];
+    try{(typeof MATCHES!=="undefined"?MATCHES:[]).forEach(function(m){
+      if(m&&!m.homeLogo)out.push(m.home);
+      if(m&&!m.awayLogo)out.push(m.away);
+    });}catch(e){}
+    try{document.querySelectorAll("#fxOutsideBox .mc-tm[data-team]").forEach(function(d){
+      if(!d.querySelector("img"))out.push(d.dataset.team);
+    });}catch(e){}
+    return out;
+  }
+  ensureDictAll();
+  setInterval(ensureDictAll,2000);
+  var tlBtn=document.getElementById("tlGo");
+  if(tlBtn)tlBtn.addEventListener("click",function(){
+    ensureDictAll();
+    setTimeout(function(){fetchMissing(missingNames(),true);},600);
   });
-  /* outside matches: known leagues only + search */
-  var KNOWN=/premier league|la liga|serie a|bundesliga|ligue 1|champions league|europa league|conference league|الدوري الإنجليزي|الدوري الإسباني|الدوري الإيطالي|الدوري الألماني|الدوري الفرنسي|دوري أبطال أوروبا|الدوري الأوروبي|الدوري السعودي|الدوري المصري|الدوري المغربي|الدوري التركي|الدوري البرتغالي|الدوري الهولندي|كأس العالم|دوري أبطال أفريقيا|الكونفدرالية/i;
+
+  /* ===== مباريات أخرى: دوريات معروفة بس + بحث =====
+     أسماء الدوريات في الكروت بتيجي إنجليزي من المصدر (Primeira Liga / Eredivisie / Botola / Super Lig)،
+     فالفلتر لازم يعرف الإنجليزي والعربي، ويستبعد الدرجة التانية صراحة. */
+  var KNOWN=/england - premier league|egypt - premier league|spain - la ?liga|italy - serie a|brazil - serie a|germany - bundesliga|austria - bundesliga|france - ligue 1|champions league|europa league|conference league|primeira liga|eredivisie|botola|turkey - super lig|süper lig|saudi arabia - pro league|coupe de france|fa cup|copa del rey|coppa italia|dfb|king cup|caf|الدوري الإنجليزي|الدوري الإسباني|الدوري الإيطالي|الدوري الألماني|الدوري الفرنسي|الدوري البرتغالي|الدوري الهولندي|الدوري المغربي|الدوري التركي|الدوري السعودي|الدوري المصري|دوري أبطال|الدوري الأوروبي|دوري المؤتمرات|الكونفدرالية|كأس فرنسا|كأس إسبانيا|كأس إيطاليا|كأس ألمانيا|كأس العالم/i;
+  var SECOND=/serie b|serie c|la ?liga 2|ligue 2|bundesliga 2|2\. bundesliga|3\. liga|regionalliga|championship|league one|league two|segunda|primera federacion|eerste divisie|liga portugal 2|tff 1|division 2|2nd division|درجة تانية|الدرجة الثانية/i;
   var box=document.getElementById("fxOutsideBox");
   if(box){
-    var obs=new MutationObserver(function(){
-      if(box.dataset.filtered)return;
-      var cards=box.querySelectorAll(":scope > div");
-      if(!cards.length)return;
-      box.dataset.filtered="1";
-      var bar=document.createElement("div");
-      bar.innerHTML='<input id="fxOutsideSearch" type="search" placeholder="ابحث عن مباراة أو فريق..." style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--team,#0b8bfb);background:var(--in,#050f20);color:var(--text,#fff);font-size:16px;margin:8px 0">';
-      box.insertBefore(bar,box.firstChild);
-      var inp=bar.querySelector("input");
-      inp.addEventListener("input",function(){
-        var q=inp.value.trim().toLowerCase();
-        cards.forEach(function(c){c.style.display=(!q||c.textContent.toLowerCase().indexOf(q)>-1)?"":"none"});
+    function cards(){return [].slice.call(box.querySelectorAll(":scope > div.mcard"));}
+    function leagueText(c){var i=c.querySelector(".mc-info");return i?i.textContent:c.textContent;}
+    function apply(){
+      var inp=document.getElementById("fxOutsideSearch");
+      var q=inp?inp.value.trim().toLowerCase():"";
+      var vis=0;
+      cards().forEach(function(c){
+        var lt=leagueText(c);
+        var known=KNOWN.test(lt)&&!SECOND.test(lt);
+        var show=known&&(!q||c.textContent.toLowerCase().indexOf(q)>-1);
+        c.style.display=show?"":"none";
+        if(show)vis++;
       });
-      cards.forEach(function(c){
-        if(!KNOWN.test(c.textContent))c.style.display="none";
+      var head=box.querySelector(":scope > p.note");
+      if(head&&cards().length)head.textContent="مباريات اليوم خارج دورياتك - الدوريات المعروفة بس - بتوقيت القاهرة ("+vis+")";
+      return vis;
+    }
+    function process(){
+      var cs=cards();
+      if(!cs.length)return;
+      if(!document.getElementById("fxOutsideSearch")){
+        var bar=document.createElement("div");
+        bar.innerHTML='<input id="fxOutsideSearch" type="search" placeholder="ابحث عن مباراة أو فريق..." style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--team,#0b8bfb);background:var(--in,#050f20);color:var(--text,#fff);font-size:16px;margin:8px 0;box-sizing:border-box">';
+        box.insertBefore(bar,box.firstChild);
+        bar.querySelector("input").addEventListener("input",apply);
+      }
+      ensureDictAll();
+      apply();
+      cs.forEach(function(c){
+        c.querySelectorAll(".mc-tm[data-team]").forEach(function(d){
+          if(!d.querySelector("img"))paint(d.dataset.team);
+        });
       });
-    });
-    obs.observe(box,{childList:true});
+      fetchMissing(missingNames(),false);
+    }
+    new MutationObserver(function(){process();}).observe(box,{childList:true});
   }
 })();
 </script></body>
