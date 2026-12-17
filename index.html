@@ -17802,38 +17802,36 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     });
     if(savedPos){view.scrollTop=savedPos;pos=view.scrollTop}else view.scrollTop=0;void list.offsetHeight;list.style.transition="";
   }
-  var lastFrom=null,ended=false;
+  /* التقليب بالصفحات: بنعدّ الصفوف ونخفي اللي اتعرض، من غير أي اعتماد على قياس السكرول */
+  var pg=0;
+  function items(){return list.querySelectorAll(rd?".lt-card":".kfr")}
+  function per(){return rd?(3):8}
+  function showFrom(first){
+    var it=items();
+    for(var k=0;k<it.length;k++){if(k<first)it[k].style.setProperty("display","none","important");else it[k].style.removeProperty("display")}
+    view.scrollTop=0;
+  }
+  function firstOf(){return Math.max(0,Math.min(pg*per(),items().length-per()))}
   function step(){
+    if(touching&&Date.now()-touchAt>15000){touching=false;sync_hold()}
     if(!on||document.hidden||hold)return;
-    /* تحديث حي من غير ما نعيد الدورة: لو نتيجة ماتش شغال اتغيرت، الجدول/الكروت يتحدثوا في مكانهم */
     try{
       var L0=leagues(),lg0=L0[li%(L0.length||1)];
       if(lg0&&rd&&window.__ltCardsFor){
         var html0=window.__ltCardsFor(lg0.n);
-        if(html0&&html0!==roundHtml){var keep=view.scrollTop;roundHtml=html0;list.innerHTML=html0;view.scrollTop=keep;}
+        if(html0&&html0!==roundHtml){roundHtml=html0;list.innerHTML=html0;showFrom(firstOf())}
       }else if(lg0&&!sc&&window.__ltLiveMatches){
         var sig0=window.__ltLiveMatches(lg0.n).map(function(m){return m.home+"|"+m.away+"|"+m.scoreHome+"-"+m.scoreAway}).join(";");
-        if(sig0!==liveSig){var redraw=liveSig!==null||!!sig0;liveSig=sig0;if(redraw)draw(true)}
+        if(sig0!==liveSig){var redraw=liveSig!==null||!!sig0;liveSig=sig0;if(redraw){var w=wait;draw(true);wait=w;showFrom(firstOf())}}
       }
     }catch(e){}
     if(wait>0){wait--;return}
-    pos=view.scrollTop;
-    var row=list.firstElementChild,max=view.scrollHeight-view.clientHeight;
-    /* لو المكان مااتغيرش بعد محاولة النزول يبقى وصلنا للآخر (فرق تقريب مقاسات الموبايل) */
-    var stuck=lastFrom!==null&&Math.abs(pos-lastFrom)<1;
-    if(stuck&&!ended){ended=true;wait=4;return}
-    if(row&&pos<max-2&&!stuck){
-      lastFrom=pos;
-      /* كروت الجولة حاوية واحدة طويلة، فالنزول يكون على دفعات بحجم الشاشة مش قفزة لآخر كارت */
-      var inc=(!rd&&!sc&&bc.classList.contains("tv"))?view.clientHeight:row.offsetHeight;
-      if(rd){var cs=list.querySelectorAll(".lt-card");var first=0;while(first<cs.length&&cs[first].offsetTop<pos-2)first++;var vis=0;for(var ci=first;ci<cs.length;ci++){if(cs[ci].offsetTop-pos+cs[ci].offsetHeight<=view.offsetHeight+2)vis++;else break}inc=(vis>0&&cs[first+vis])?cs[first+vis].offsetTop-cs[first].offsetTop:view.offsetHeight;}
-      pos=Math.min(max,pos+inc);view.scrollTo({top:pos,behavior:"smooth"});
-      if(pos>=max-2)wait=rd?10:4;else if(rd)wait=5;
-      return}
-    lastFrom=null;ended=false;
+    var n=items().length;
+    if((pg+1)*per()<n){pg++;showFrom(firstOf());wait=5;return}
+    pg=0;
     var L=leagues(),lg=L[li%(L.length||1)];
     if(!sc&&!rd)rd=true;else if(rd){rd=false;if(lg&&Array.isArray(scorers[lg.n])&&scorers[lg.n].length)sc=true;else{sc=false;li++}}else{sc=false;li++}
-    liveSig=null;draw();
+    liveSig=null;draw();wait=5;
   }
   function news(){
     if(!on)return;var a=[];
@@ -17870,17 +17868,17 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
   }
   new MutationObserver(sync).observe(bc,{attributes:true,attributeFilter:["class"]});
   /* سكرول طبيعي: الحركة التلقائية تقف مع اللمس أو الماوس وترجع من نفس المكان */
-  var over=false,touching=false,userUntil=0;
+  var over=false,touching=false,userUntil=0,touchAt=0;
   function sync_hold(){
     clearTimeout(resumeT);
     hold=over||touching||Date.now()<userUntil;
     if(hold&&!over&&!touching)resumeT=setTimeout(sync_hold,userUntil-Date.now()+20);
-    if(!hold){lastFrom=null;ended=false;pos=view.scrollTop;wait=Math.max(wait,2)}
+    if(!hold){showFrom(firstOf());wait=Math.max(wait,2)}
   }
   function userMoved(){userUntil=Date.now()+1500;sync_hold()}
-  S.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){over=true;view.scrollTo({top:view.scrollTop});sync_hold()}});
+  S.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){over=true;showFrom(0);sync_hold()}});
   S.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){over=false;userUntil=0;sync_hold()}});
-  S.addEventListener("touchstart",function(){touching=true;view.scrollTo({top:view.scrollTop});sync_hold()},{passive:true});
+  S.addEventListener("touchstart",function(){touching=true;touchAt=Date.now();showFrom(0);view.scrollTo({top:view.scrollTop});sync_hold()},{passive:true});
   ["touchend","touchcancel"].forEach(function(ev){S.addEventListener(ev,function(){touching=false;userMoved()},{passive:true})});
   S.addEventListener("wheel",userMoved,{passive:true});
   view.addEventListener("scroll",function(){if(touching||Date.now()<userUntil)userMoved()},{passive:true});
