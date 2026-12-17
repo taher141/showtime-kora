@@ -19093,5 +19093,84 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     }).then(function(){ busy=false; },function(){ busy=false; });
   };
 })();
+</script><script id="logoRootFix">
+(function(){
+  var CACHE={};
+  try{CACHE=JSON.parse(localStorage.getItem("sk_logo_cache")||"{}")}catch(e){}
+  function save(){try{localStorage.setItem("sk_logo_cache",JSON.stringify(CACHE))}catch(e){}}
+  function norm(t){return String(t||"").toLowerCase().replace(/^(نادي|فريق)\s+/,"").replace(/\s+(نادي|fc|sc|cf)$/i,"").trim()}
+  function variants(name){
+    var out=[name], ar=null;
+    try{if(window.arTeam)ar=window.arTeam(name)}catch(e){}
+    if(ar&&ar!==name)out.push(ar);
+    out.push(norm(name));
+    return out.filter(function(v,i,a){return v&&a.indexOf(v)===i});
+  }
+  window.__logoSearch=function(name){
+    var key=norm(name);
+    if(CACHE[key])return Promise.resolve(CACHE[key]);
+    var vs=variants(name), i=0;
+    function next(){
+      if(i>=vs.length)return Promise.resolve("");
+      var q=encodeURIComponent(vs[i++]);
+      return fetch("https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t="+q)
+        .then(function(r){return r.json()})
+        .then(function(j){
+          var t=j&&j.teams&&j.teams[0];
+          var url=t&&(t.strBadge||t.strLogo||"");
+          if(url){CACHE[key]=url;save();return url}
+          return next();
+        }).catch(function(){return next()});
+    }
+    return next();
+  };
+  var btn=document.getElementById("tlGo");
+  if(btn)btn.addEventListener("click",function(){
+    setTimeout(function(){
+      var missing={};
+      try{(MATCHES||[]).forEach(function(m){
+        if(m&&!m.homeLogo)missing[m.home]=1;
+        if(m&&!m.awayLogo)missing[m.away]=1;
+      })}catch(e){}
+      try{(DF.sch||[]).forEach(function(x){
+        if(x&&!x.homeLogo)missing[x.home]=1;
+        if(x&&!x.awayLogo)missing[x.away]=1;
+      })}catch(e){}
+      Object.keys(missing).slice(0,80).forEach(function(name){
+        window.__logoSearch(name).then(function(url){
+          if(!url)return;
+          try{(MATCHES||[]).forEach(function(m){
+            if(m.home===name&&!m.homeLogo)m.homeLogo=url;
+            if(m.away===name&&!m.awayLogo)m.awayLogo=url;
+          })}catch(e){}
+          try{if(typeof render==="function")render()}catch(e){}
+        });
+      });
+    },300);
+  });
+  /* outside matches: known leagues only + search */
+  var KNOWN=/premier league|la liga|serie a|bundesliga|ligue 1|champions league|europa league|conference league|الدوري الإنجليزي|الدوري الإسباني|الدوري الإيطالي|الدوري الألماني|الدوري الفرنسي|دوري أبطال أوروبا|الدوري الأوروبي|الدوري السعودي|الدوري المصري|الدوري المغربي|الدوري التركي|الدوري البرتغالي|الدوري الهولندي|كأس العالم|دوري أبطال أفريقيا|الكونفدرالية/i;
+  var box=document.getElementById("fxOutsideBox");
+  if(box){
+    var obs=new MutationObserver(function(){
+      if(box.dataset.filtered)return;
+      var cards=box.querySelectorAll(":scope > div");
+      if(!cards.length)return;
+      box.dataset.filtered="1";
+      var bar=document.createElement("div");
+      bar.innerHTML='<input id="fxOutsideSearch" type="search" placeholder="ابحث عن مباراة أو فريق..." style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--team,#0b8bfb);background:var(--in,#050f20);color:var(--text,#fff);font-size:16px;margin:8px 0">';
+      box.insertBefore(bar,box.firstChild);
+      var inp=bar.querySelector("input");
+      inp.addEventListener("input",function(){
+        var q=inp.value.trim().toLowerCase();
+        cards.forEach(function(c){c.style.display=(!q||c.textContent.toLowerCase().indexOf(q)>-1)?"":"none"});
+      });
+      cards.forEach(function(c){
+        if(!KNOWN.test(c.textContent))c.style.display="none";
+      });
+    });
+    obs.observe(box,{childList:true});
+  }
+})();
 </script></body>
 </html>
