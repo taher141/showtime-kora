@@ -17812,8 +17812,19 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     view.scrollTop=0;
   }
   function firstOf(){return Math.max(0,Math.min(pg*per(),items().length-per()))}
+  /* علامة صغيرة: رقم النسخة والصفحة الحالية، و⏸ لو واقف، وأي خطأ يظهر بدل ما يوقف في صمت */
+  var tag=document.createElement("div"),lastErr="";
+  tag.id="kfTag";tag.style.cssText="position:absolute;left:4px;top:2px;z-index:9;font:700 14px/1.2 sans-serif;direction:ltr;color:#ffd54a;pointer-events:none;max-width:95%;overflow:hidden;white-space:nowrap";
+  S.style.position="relative";S.appendChild(tag);
+  function mark(){var n=items().length,p=Math.max(1,Math.ceil(n/per()));tag.textContent="v7 "+Math.min(pg+1,p)+"/"+p+(hold?" ⏸":"")+(lastErr?" "+lastErr:"")}
   function step(){
-    if(touching&&Date.now()-touchAt>15000){touching=false;sync_hold()}
+    /* على الموبايل مفيش ماوس: اللمسة توقف 4 ثواني بالكتير */
+    if(window.innerWidth<700){over=false;if(touching&&Date.now()-touchAt>4000){touching=false;userUntil=0}if(hold&&!touching&&Date.now()>=userUntil){hold=false;showFrom(firstOf())}}
+    else if(touching&&Date.now()-touchAt>15000){touching=false;sync_hold()}
+    try{tick();lastErr=""}catch(e){lastErr=String(e&&e.message||e).slice(0,40)}
+    try{mark()}catch(e){}
+  }
+  function tick(){
     if(!on||document.hidden||hold)return;
     try{
       var L0=leagues(),lg0=L0[li%(L0.length||1)];
