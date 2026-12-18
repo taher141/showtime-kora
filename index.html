@@ -14236,14 +14236,16 @@ async function tlRun(){
   if (tlBusy) return; tlBusy = true;
   let fails = 0;
   try {
-    for (const n of tlPending()){
+    const queue = tlPending();
+    while (queue.length){
+      const n = queue.shift();
       if ($("#admin").classList.contains("hide")) break;
       tlCur = n; tlMsg();
       let u = "";
       try { u = await tlFind(n); fails = 0; }
       catch (e) {
         const m = (e && e.message) || String(e);
-        if (m === "rate"){ tlLast = "الخدمة طلبت استنى شوية، بيكمل بعد دقيقة"; tlMsg(); await tlSleep(65000); tlLast = ""; continue; }
+        if (m === "rate"){ tlLast = "الخدمة طلبت استنى شوية، بيكمل بعد دقيقة"; tlMsg(); await tlSleep(65000); tlLast = ""; queue.unshift(n); continue; }
         tlLast = "تعذّر الاتصال بخدمة الشعارات (" + m + ")"; tlMsg();
         if (++fails >= 3){ tlNext = Date.now() + 60000; break; }
         await tlSleep(3000); continue;
@@ -19249,7 +19251,7 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
       try{has=!!TLOGOS[n];missAt=TLMISS[n]||0;}catch(e){}
       if(has){paint(n);i++;next();return;}
       /* اللي لسه متجرب من دقايق في نفس الضغطة ما نعيدش عليه ونزحم المصدر */
-      if(missAt&&Date.now()-missAt<9e5){i++;next();return;}
+      if(!force&&missAt&&Date.now()-missAt<9e5){i++;next();return;}
       if(!force&&missAt&&Date.now()-missAt<864e5){i++;next();return;}
       if(typeof TL_DICT==="undefined"||!TL_DICT[n]){failed.push(n);i++;next();return;}
       var tries=0;
@@ -19288,10 +19290,6 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     try{(typeof MATCHES!=="undefined"?MATCHES:[]).forEach(function(m){
       if(m&&!m.homeLogo)out.push(m.home);
       if(m&&!m.awayLogo)out.push(m.away);
-    });}catch(e){}
-    try{((typeof DF!=="undefined"&&DF.sch)||[]).forEach(function(x){
-      if(x&&!x.homeLogo)out.push(x.home);
-      if(x&&!x.awayLogo)out.push(x.away);
     });}catch(e){}
     try{document.querySelectorAll("#fxOutsideBox .mc-tm[data-team]").forEach(function(d){
       if(!d.querySelector("img"))out.push(d.dataset.team);
@@ -19384,6 +19382,47 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     });
   }
   pin();setInterval(pin,2000);
+})();
+</script><script id="logoSeedFix">
+(function(){
+  /* شعارات متأكد منها بالاسم والدولة من المصدر لفرق لقطات طاهر اللي فضلت بحرف:
+     بتتحط في ذاكرة الشعارات وتترسم على طول، فما تستناش دورها في طابور الجلب */
+  var SEED={
+    "بترو أتلتيكو":"https://r2.thesportsdb.com/images/media/team/badge/xum0wx1731671741.png",
+    "مانيما يونيون":"https://r2.thesportsdb.com/images/media/team/badge/dhx9ek1724570684.png",
+    "الأهلي طرابلس":"https://r2.thesportsdb.com/images/media/team/badge/yzflbx1769894908.png",
+    "ريد أروس":"https://r2.thesportsdb.com/images/media/team/badge/uopu1o1721323610.png",
+    "سينجيدا بلاك ستارز":"https://r2.thesportsdb.com/images/media/team/badge/c5fx8s1776879019.png",
+    "Saint-Pierre Milizac":"https://r2.thesportsdb.com/images/media/team/badge/47gn851731378950.png",
+    "AS Cannes":"https://r2.thesportsdb.com/images/media/team/badge/ra9yw91574268646.png",
+    "نهضة بركان":"https://r2.thesportsdb.com/images/media/team/badge/f296p91743053568.png",
+    "سيمبا":"https://r2.thesportsdb.com/images/media/team/badge/52p6sd1790008641.png",
+    "الجيش الملكي":"https://r2.thesportsdb.com/images/media/team/badge/jkjp961777421509.png",
+    "عزام يونايتد":"https://r2.thesportsdb.com/images/media/team/badge/lzqhed1673938793.png"
+  };
+  function seed(){
+    try{
+      var changed=false;
+      Object.keys(SEED).forEach(function(n){
+        if(!TLOGOS[n]){TLOGOS[n]=SEED[n];changed=true;}
+        if(TLMISS[n]){delete TLMISS[n];changed=true;}
+      });
+      if(changed&&typeof tlSave==="function")tlSave();
+    }catch(e){}
+    document.querySelectorAll(".mc-tm[data-team]").forEach(function(d){
+      var u=SEED[d.dataset.team]; if(!u||d.querySelector("img"))return;
+      var w=d.querySelector(".mc-lg"); if(!w)return;
+      var ph=w.querySelector(".ph"),l=document.createElement("img"); l.alt="";
+      l.onload=function(){if(ph)ph.remove();};
+      l.src=u; w.appendChild(l);
+    });
+  }
+  seed();setInterval(seed,2000);
+})();
+</script><script id="logoPin2">
+(function(){
+  var add={"طلائع الجيش":["Talaea El Gaish|El Gaish","Egypt"],"Sporting Club Baie-Mahault":["Sporting Club Baie Mahault","France"],"Chambéry Savoie":["Chambery Savoie Football|Chambery","France"],"US Saint-Philbert-de-Grand-Lieu":["Saint Philbert de Grand Lieu","France"],"La Roche-sur-Yon":["La Roche sur Yon","France"],"Balagne":["FC Balagne","France"],"Le Puy":["Le Puy Foot 43 Auvergne|Le Puy","France"],"Diables Noirs":["Diables Noirs","Congo"]};
+  try{if(typeof TL_DICT!=="undefined")Object.assign(TL_DICT,add)}catch(e){}
 })();
 </script></body>
 </html>
