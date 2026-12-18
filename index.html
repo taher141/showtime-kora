@@ -19149,8 +19149,14 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
       return;
     }
     try{
-      var en=(window.EN_TEAM||{})[normN(name)];
-      if(en&&/[A-Za-z]/.test(en))TL_DICT[name]=[en,""];
+      var bare=name.replace(/^(نادي|فريق)\s+/,"").replace(/\s+(نادي|FC|SC|CF|AC)$/i,"").trim();
+      var cands=[name,bare];
+      for(var ci=0;ci<cands.length;ci++){
+        var en="";
+        try{ if(typeof enTeam==="function") en=enTeam(cands[ci]); }catch(e){}
+        if(!en||/[\u0600-\u06FF]/.test(en)) en=(window.EN_TEAM||{})[normN(cands[ci])]||"";
+        if(en&&/[A-Za-z]/.test(en)&&!/[\u0600-\u06FF]/.test(en)){TL_DICT[name]=[en,""];return;}
+      }
     }catch(e){}
   }
   function ensureDictAll(){
@@ -19180,18 +19186,58 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     var busy=false; try{busy=!!tlBusy;}catch(e){}
     if(busy){setTimeout(function(){fetchMissing(names,force);},4000);return;}
     fetching=true;
-    var i=0;
+    var i=0,got=0,failed=[],ratePauses=0,stopped="";
+    var btn=document.getElementById("tlGo");
+    function progress(txt){ if(force&&btn)btn.textContent=txt; }
+    function finish(){
+      fetching=false;
+      if(btn)btn.textContent="جلب الشعارات الآن";
+      try{tlFill();}catch(e){}
+      try{if(typeof render==="function")render();}catch(e){}
+      if(force){
+        var msg="الشعارات: جاب "+got+" من "+(got+failed.length);
+        if(failed.length)msg+="، اتعذر في: "+failed.slice(0,8).join("، ")+(failed.length>8?" وغيرهم":"");
+        if(stopped)msg+=" — "+stopped;
+        try{if(typeof toast==="function")toast(msg,9000);}catch(e){}
+        try{var el=document.getElementById("tlMsg"); if(el)el.textContent=msg;}catch(e){}
+      }
+    }
     function next(){
-      if(i>=names.length){fetching=false;try{tlFill();}catch(e){}return;}
-      var n=names[i++];
+      if(i>=names.length){finish();return;}
+      var n=names[i];
+      progress("جلب الشعارات "+(i+1)+"/"+names.length);
       addDict(n);
-      var skip=false;
-      try{skip=!TL_DICT[n]||!!TLOGOS[n]||(!force&&TLMISS[n]&&Date.now()-TLMISS[n]<864e5);}catch(e){skip=true;}
-      if(skip){if(typeof TLOGOS!=="undefined"&&TLOGOS[n])paint(n);next();return;}
-      Promise.resolve().then(function(){return tlFind(n);}).then(function(u){
-        if(u){TLOGOS[n]=u;try{delete TLMISS[n];}catch(e){}try{tlSave();}catch(e){}paint(n);}
-        else{try{TLMISS[n]=Date.now();tlSave();}catch(e){}}
-      }).catch(function(){}).then(function(){setTimeout(next,1400);});
+      var has=false,missAt=0;
+      try{has=!!TLOGOS[n];missAt=TLMISS[n]||0;}catch(e){}
+      if(has){paint(n);i++;next();return;}
+      /* اللي لسه متجرب من دقايق في نفس الضغطة ما نعيدش عليه ونزحم المصدر */
+      if(missAt&&Date.now()-missAt<9e5){i++;next();return;}
+      if(!force&&missAt&&Date.now()-missAt<864e5){i++;next();return;}
+      if(typeof TL_DICT==="undefined"||!TL_DICT[n]){failed.push(n);i++;next();return;}
+      var tries=0;
+      function attempt(){
+        Promise.resolve().then(function(){return tlFind(n);}).then(function(u){
+          if(u){got++;TLOGOS[n]=u;try{delete TLMISS[n];}catch(e){}try{tlSave();}catch(e){}paint(n);}
+          else{failed.push(n);try{TLMISS[n]=Date.now();tlSave();}catch(e){}}
+          i++;setTimeout(next,1400);
+        }).catch(function(e){
+          var m=(e&&e.message)||String(e||"");
+          if(m==="rate"&&ratePauses<2){
+            ratePauses++;
+            progress("المصدر طلب استنى، بيكمل بعد ٣٠ ثانية…");
+            setTimeout(attempt,30000);
+            return;
+          }
+          if(m==="rate"){
+            stopped="المصدر وقّف الجلب مؤقتاً، اضغط تاني بعد دقيقة وهيكمل من اللي ناقص";
+            finish();
+            return;
+          }
+          if(tries<1){tries++;setTimeout(attempt,3000);return;}
+          failed.push(n);i++;setTimeout(next,1400);
+        });
+      }
+      attempt();
     }
     next();
   }
@@ -19200,6 +19246,10 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     try{(typeof MATCHES!=="undefined"?MATCHES:[]).forEach(function(m){
       if(m&&!m.homeLogo)out.push(m.home);
       if(m&&!m.awayLogo)out.push(m.away);
+    });}catch(e){}
+    try{((typeof DF!=="undefined"&&DF.sch)||[]).forEach(function(x){
+      if(x&&!x.homeLogo)out.push(x.home);
+      if(x&&!x.awayLogo)out.push(x.away);
     });}catch(e){}
     try{document.querySelectorAll("#fxOutsideBox .mc-tm[data-team]").forEach(function(d){
       if(!d.querySelector("img"))out.push(d.dataset.team);
@@ -19218,7 +19268,7 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
      أسماء الدوريات في الكروت بتيجي إنجليزي من المصدر (Primeira Liga / Eredivisie / Botola / Super Lig)،
      فالفلتر لازم يعرف الإنجليزي والعربي، ويستبعد الدرجة التانية صراحة. */
   var KNOWN=/england - premier league|egypt - premier league|spain - la ?liga|italy - serie a|brazil - serie a|germany - bundesliga|austria - bundesliga|france - ligue 1|champions league|europa league|conference league|primeira liga|eredivisie|botola|turkey - super lig|süper lig|saudi arabia - pro league|coupe de france|fa cup|copa del rey|coppa italia|dfb|king cup|caf|الدوري الإنجليزي|الدوري الإسباني|الدوري الإيطالي|الدوري الألماني|الدوري الفرنسي|الدوري البرتغالي|الدوري الهولندي|الدوري المغربي|الدوري التركي|الدوري السعودي|الدوري المصري|دوري أبطال|الدوري الأوروبي|دوري المؤتمرات|الكونفدرالية|كأس فرنسا|كأس إسبانيا|كأس إيطاليا|كأس ألمانيا|كأس العالم/i;
-  var SECOND=/serie b|serie c|la ?liga 2|ligue 2|bundesliga 2|2\. bundesliga|3\. liga|regionalliga|championship|league one|league two|segunda|primera federacion|eerste divisie|liga portugal 2|tff 1|division 2|2nd division|درجة تانية|الدرجة الثانية/i;
+  var SECOND=/botola\s*(pro\s*)?2|division\s*[123]|national league|ligue\s*3|serie d|segunda federacion|tercera|3rd division|الدرجة الثالثة|درجة تالتة|serie b|serie c|la ?liga 2|ligue 2|bundesliga 2|2\. bundesliga|3\. liga|regionalliga|championship|league one|league two|segunda|primera federacion|eerste divisie|liga portugal 2|tff 1|division 2|2nd division|درجة تانية|الدرجة الثانية/i;
   var box=document.getElementById("fxOutsideBox");
   if(box){
     function cards(){return [].slice.call(box.querySelectorAll(":scope > div.mcard"));}
@@ -19259,5 +19309,6 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     new MutationObserver(function(){process();}).observe(box,{childList:true});
   }
 })();
-</script></body>
+</script><!-- logoQueue removed 2026-12-18: parallel fetch caused rate-limit failures; single queue in logoRootFix2 handles it -->
+</body>
 </html>
