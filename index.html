@@ -14122,7 +14122,9 @@ async function tlJson(url){
 /* المصدر الأول: TheSportsDB */
 async function tlSdb(name){
   const d = TL_DICT[name]; if (!d) return "";
-  const qs = d[0].split("|"), country = d[1];
+  const qs0 = d[0].split("|"), country = d[1];
+  const qs = [];
+  qs0.forEach(q => { [q, q.replace(/-/g, " "), q.replace(/['\u2019]/g, "")].forEach(v => { v = v.trim(); if (v && !qs.includes(v)) qs.push(v); }); });
   const bad = /\b(women|ladies|feminine|feminines|femenina|femenino|frauen|damen|u\d\d|youth|reserves?|ii|iii|academy)\b/i;
   for (const q of qs){
     let j = null, err = null;
@@ -14132,8 +14134,19 @@ async function tlSdb(name){
     }
     if (err) throw err;
     const list = ((j && j.teams) || []).filter(t => t.strSport === "Soccer" && (t.strBadge || t.strTeamBadge) && !(bad.test(t.strTeam || "") && !bad.test(q)));
-    let c = list.filter(t => !country || tlNrm(t.strCountry) === tlNrm(country));
-    if (!c.length) c = list.filter(t => tlNrm(t.strTeam) === tlNrm(q));
+    /* ممنوع قبول أول نتيجة من نفس الدولة وخلاص: لازم الاسم نفسه يطابق أو يحتوي المطلوب
+       أو يشاركه كلمة مميزة، وإلا «Paris SG» بترجع Torcy ويتثبت شعار غلط */
+    const plausible = t => {
+      const tn = tlNrm(t.strTeam), qn = tlNrm(q);
+      if (!tn || !qn) return false;
+      if (tn === qn || tn.includes(qn) || qn.includes(tn)) return true;
+      const stop = ["fc","sc","cf","ac","as","club","football","de","al","the","city","united"];
+      const qt = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !stop.includes(w));
+      const tt = String(t.strTeam || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/);
+      return qt.length > 0 && qt.every(w => tt.includes(w));
+    };
+    let c = list.filter(t => plausible(t) && (!country || tlNrm(t.strCountry) === tlNrm(country)));
+    if (!c.length) c = list.filter(t => plausible(t) && tlNrm(t.strTeam) === tlNrm(q));
     if (c.length){
       const nq = tlNrm(q);
       c.sort((a, b) => ((tlNrm(b.strTeam) === nq) - (tlNrm(a.strTeam) === nq)) || (String(a.strTeam).length - String(b.strTeam).length));
@@ -14159,11 +14172,27 @@ async function tlWiki(name){
   const f = cl && cl[0] && cl[0].mainsnak && cl[0].mainsnak.datavalue && cl[0].mainsnak.datavalue.value;
   return f ? ("https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f) + "?width=200") : "";
 }
+/* المصدر التالت: ويكيبيديا، وبس لو الصورة اسمها باين إنه شعار/درع، مش صورة ملعب أو فريق */
+async function tlWikiPage(name){
+  const d = TL_DICT[name]; if (!d) return "";
+  const base = d[0].split("|")[0].trim();
+  for (const title of [base, base + " FC", base + " F.C."]){
+    const j = await tlJson("https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json&piprop=original&origin=*&titles=" + encodeURIComponent(title));
+    const pages = (j && j.query && j.query.pages) || {};
+    for (const k in pages){
+      const src = pages[k] && pages[k].original && pages[k].original.source;
+      if (src && /(logo|crest|badge|shield|emblem|coat)/i.test(decodeURIComponent(src))) return src;
+    }
+  }
+  return "";
+}
 async function tlFind(name){
   let err = null, u = "";
   try { u = await tlSdb(name); } catch (e) { err = e; }
   if (u) return u;
   try { u = await tlWiki(name); } catch (e) { if (!err) err = e; }
+  if (u) return u;
+  try { u = await tlWikiPage(name); } catch (e) { if (!err) err = e; }
   if (u) return u;
   if (err) throw err;
   return "";
@@ -19137,7 +19166,16 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     "Union Cosnoise":["Union Cosnoise|Cosne","France"],
     "Racing Club de France":["Racing Club de France","France"],
     "Saint-Pryvé Saint Hilaire":["Saint-Pryve Saint Hilaire|Saint Pryve","France"],
-    "Saint-Pryve Saint Hilaire":["Saint-Pryve Saint Hilaire|Saint Pryve","France"]
+    "Saint-Pryve Saint Hilaire":["Saint-Pryve Saint Hilaire|Saint Pryve","France"],
+    "الأهلي طرابلس":["Al Ahli Tripoli","Libya"],
+    "ريد أروس":["Red Arrows","Zambia"],
+    "سينجيدا بلاك ستارز":["Singida Black Stars","Tanzania"],
+    "سينجيدا":["Singida Black Stars","Tanzania"],
+    "مانيما يونيون":["Maniema Union|AS Maniema Union","DR Congo"],
+    "Saint-Pierre Milizac":["Saint Pierre Milizac|Saint-Pierre Milizac","France"],
+    "St-Ouen L'Aumone":["Saint Ouen l Aumone|Saint-Ouen-l'Aumone","France"],
+    "St-Ouen L’Aumone":["Saint Ouen l Aumone|Saint-Ouen-l'Aumone","France"],
+    "AS Cannes":["AS Cannes","France"]
   };
   function addDict(name){
     name=String(name||"").trim();
@@ -19243,6 +19281,10 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
   }
   function missingNames(){
     var out=[];
+    try{(typeof FX!=="undefined"?FX:[]).forEach(function(r){
+      if(!r)return;
+      try{ if(!tlLogo(r[1],r[3]))out.push(r[1]); if(!tlLogo(r[2],r[3]))out.push(r[2]); }catch(e){ out.push(r[1]); out.push(r[2]); }
+    });}catch(e){}
     try{(typeof MATCHES!=="undefined"?MATCHES:[]).forEach(function(m){
       if(m&&!m.homeLogo)out.push(m.home);
       if(m&&!m.awayLogo)out.push(m.away);
@@ -19310,5 +19352,38 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
   }
 })();
 </script><!-- logoQueue removed 2026-12-18: parallel fetch caused rate-limit failures; single queue in logoRootFix2 handles it -->
-</body>
+<script id="psgPin">
+(function(){
+  /* شعار باريس الصح مثبّت: بيكتب فوق أي شعار غلط محفوظ (Torcy) في ذاكرة الشعارات نفسها،
+     عشان كروت تحديث المباريات بتقرأ منها، وبيبدّل أي صورة معروضة لباريس مهما كان مصدرها */
+  var PSG="https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg";
+  var NAMES=["باريس سان جيرمان","باريس سان-جيرمان","باريس سان جرمان","Paris Saint-Germain","Paris Saint Germain","Paris SG","PSG"];
+  function isPsg(n){return NAMES.indexOf(String(n||"").trim())>-1}
+  function pin(){
+    try{
+      var changed=false;
+      NAMES.forEach(function(n){ if(TLOGOS[n]!==PSG){TLOGOS[n]=PSG;changed=true;} if(TLMISS[n]){delete TLMISS[n];changed=true;} });
+      if(changed&&typeof tlSave==="function")tlSave();
+    }catch(e){}
+    try{(MATCHES||[]).forEach(function(m){
+      if(isPsg(m.home))m.homeLogo=PSG;
+      if(isPsg(m.away))m.awayLogo=PSG;
+    })}catch(e){}
+    try{(DF.sch||[]).forEach(function(x){
+      if(isPsg(x.home))x.homeLogo=PSG;
+      if(isPsg(x.away))x.awayLogo=PSG;
+    })}catch(e){}
+    document.querySelectorAll(".mc-tm[data-team]").forEach(function(d){
+      if(!isPsg(d.dataset.team))return;
+      var img=d.querySelector("img");
+      if(img){ if(img.src!==PSG)img.src=PSG; return; }
+      var w=d.querySelector(".mc-lg"); if(!w)return;
+      var ph=w.querySelector(".ph"),l=document.createElement("img"); l.alt="";
+      l.onload=function(){if(ph)ph.remove();};
+      l.src=PSG; w.appendChild(l);
+    });
+  }
+  pin();setInterval(pin,2000);
+})();
+</script></body>
 </html>
