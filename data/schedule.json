@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T20:41:05.011Z",
+  "updated": "2026-12-18T21:01:52.508Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -1102,7 +1102,7 @@
       {"home":"أسكو كارا","away":"الأهلي","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/10207.png","league":"الكونفدرالية الأفريقية","time":"2026-12-06T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":2,"sources":[],"eid":"401932119","eslug":"caf.confed","ended":true},
       {"home":"ريال باماكو","away":"النادي الرياضي الصفاقسي","homeLogo":"","awayLogo":"","league":"الكونفدرالية الأفريقية","time":"2026-12-06T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":4,"sources":[],"eid":"401932101","eslug":"caf.confed","ended":true},
       {"home":"شباب بلوزداد","away":"ريد أروس","homeLogo":"","awayLogo":"","league":"الكونفدرالية الأفريقية","time":"2026-12-12T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":4,"scoreAway":0,"sources":[],"eid":"401932124","eslug":"caf.confed","ended":true},
-      {"home":"شباب بلوزداد","away":"مانيما يونيون","homeLogo":"","awayLogo":"","league":"الكونفدرالية الأفريقية","time":"2026-12-18T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932111","eslug":"caf.confed"},
+      {"home":"شباب بلوزداد","away":"مانيما يونيون","homeLogo":"","awayLogo":"","league":"الكونفدرالية الأفريقية","time":"2026-12-18T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":0,"sources":[],"eid":"401932111","eslug":"caf.confed","ended":true},
       {"home":"ريد أروس","away":"سينجيدا بلاك ستارز","homeLogo":"","awayLogo":"","league":"الكونفدرالية الأفريقية","time":"2026-12-19T15:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932116","eslug":"caf.confed"},
       {"home":"بريميرو دي أغوستو","away":"أسكو كارا","homeLogo":"","awayLogo":"","league":"الكونفدرالية الأفريقية","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932100","eslug":"caf.confed"},
       {"home":"الجيش الملكي","away":"عزام يونايتد","homeLogo":"","awayLogo":"","league":"الكونفدرالية الأفريقية","time":"2026-12-19T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932098","eslug":"caf.confed"},
