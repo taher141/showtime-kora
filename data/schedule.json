@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T16:58:09.893Z",
+  "updated": "2026-12-18T17:58:42.507Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -1074,7 +1074,7 @@
       {"home":"هورويا","away":"بيراميدز","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-06T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":3,"sources":[],"eid":"401932156","eslug":"caf.champions","ended":true},
       {"home":"ويليتي","away":"بترو إتليتيكو","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-06T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":2,"sources":[],"eid":"401932158","eslug":"caf.champions","ended":true},
       {"home":"نواذيبو","away":"الترجي الرياضي التونسي","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8377.png","league":"دوري أبطال أفريقيا","time":"2026-12-06T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":3,"sources":[],"eid":"401932159","eslug":"caf.champions","ended":true},
-      {"home":"بيراميدز","away":"الهلال السوداني","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-18T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932134","eslug":"caf.champions"},
+      {"home":"بيراميدز","away":"الهلال السوداني","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-18T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":1,"sources":[],"eid":"401932134","eslug":"caf.champions","ended":true},
       {"home":"الترجي الرياضي التونسي","away":"بترو إتليتيكو","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8377.png","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-18T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932154","eslug":"caf.champions"},
       {"home":"النادي الإفريقي","away":"مولودية الجزائر","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932153","eslug":"caf.champions"},
       {"home":"الزمالك","away":"يانغ أفريكانز","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932152","eslug":"caf.champions"},
