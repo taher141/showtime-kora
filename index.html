@@ -18526,7 +18526,7 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
     try{ when = new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}).format(t); }catch(e){ when = String(m.time||""); }
     return {cls:"", txt:when, score:"VS"};
   }
-  window.__ltLiveMatches = liveMatches; window.__ltStatusOf = statusOf; window.__ltCardsFor = cardsHtml;
+  window.__ltLiveMatches = liveMatches; window.__ltStatusOf = statusOf; window.__ltCardsFor = cardsHtml; window.__ltNorm = norm;
   var _logoCache = {};
   function logoFor(name, direct){
     if(direct) return direct;
@@ -19565,6 +19565,174 @@ html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-srv{color:var(--tea
   }
   setInterval(deco, 1500);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) deco(); });
+})();
+</script>
+<style id="sdLivePosCss">
+/* فريق بيلعب دلوقتي: تظليل واحد يبان في اللايت والكلاسيك */
+.sttbl tr.sd-live>td{background:rgba(34,197,94,.16)!important}
+.sttbl tr.sd-live>td.n{box-shadow:inset 3px 0 0 #22c55e!important}
+.sttbl tr.sd-live>td.t{font-weight:900!important}
+.sds-tb .sds-r.sd-live{background:rgba(34,197,94,.16)!important;box-shadow:inset 3px 0 0 #22c55e!important}
+#bc.tv #frS .kfl .kfr.sd-live{background:rgba(34,197,94,.18)!important;box-shadow:inset 3px 0 0 #22c55e!important}
+#bc.tv #frS .kfl .kfr.lt-playing{background:rgba(34,197,94,.18)!important;box-shadow:inset 3px 0 0 #22c55e!important}
+#bc.tv #frS .kfl .kfr.lt-playing>b::after{background:#22c55e!important}
+.sd-mv{font-size:10px;font-weight:900;line-height:1;margin-inline-start:4px;display:inline-block;vertical-align:middle}
+.sd-mv.up{color:#22c55e}
+.sd-mv.down{color:#ef4444}
+@media(min-width:1024px){
+.sttbl td.g.gd-pos,.sttbl td.g.gd-pos bdi{color:#34d399!important}
+.sttbl td.g.gd-neg,.sttbl td.g.gd-neg bdi{color:#f87171!important}
+.sttbl td.g.gd-zero,.sttbl td.g.gd-zero bdi{color:var(--muted,#8aa0b8)!important}
+#bc.tv #frS .kfl>.kfr>:nth-child(7).gd-pos{color:#34d399!important;font-weight:700!important}
+#bc.tv #frS .kfl>.kfr>:nth-child(7).gd-neg{color:#f87171!important;font-weight:700!important}
+#bc.tv #frS .kfl>.kfr>:nth-child(7).gd-zero{color:var(--muted,#8aa0b8)!important;font-weight:700!important}
+}
+</style>
+<script id="sdLivePos">
+(function(){
+"use strict";
+var KEY="sk-st-snap-v1";
+function N(x){
+  try{ if(window.__ltNorm) return window.__ltNorm(x); }catch(e){}
+  return String(x==null?"":x).toLowerCase().replace(/[\u064B-\u065F]/g,"").replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0629/g,"\u0647").replace(/\u0649/g,"\u064A").replace(/^\u0627\u0644/,"").trim();
+}
+function keysOf(raw,shown){
+  var k=[];
+  if(raw) k.push(N(raw));
+  if(shown&&shown!==raw) k.push(N(shown));
+  try{ if(window.arTeam&&raw){ var a=window.arTeam(raw); if(a&&a!==raw) k.push(N(a)); } }catch(e){}
+  return k;
+}
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ return {}; } }
+function save(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+function liveSet(label){
+  var set={};
+  try{
+    var lv=(window.__ltLiveMatches&&label)?(window.__ltLiveMatches(label)||[]):[];
+    lv.forEach(function(m){
+      if(!m) return;
+      [m.home,m.away].forEach(function(n){
+        if(!n) return;
+        set[N(n)]=1;
+        try{ if(window.arTeam){ var a=window.arTeam(n); if(a) set[N(a)]=1; } }catch(e){}
+      });
+    });
+  }catch(e){}
+  return set;
+}
+function anyIn(set,keys){ for(var i=0;i<keys.length;i++){ if(keys[i]&&set[keys[i]]) return true; } return false; }
+function moveMap(label,teams){
+  var store=load(), e=store[label]||{};
+  var sig=teams.map(N).join("|"), cur={};
+  teams.forEach(function(t,i){ cur[N(t)]=i+1; });
+  if(e.curSig!==sig){ e.prev=e.cur||null; e.cur=cur; e.curSig=sig; store[label]=e; save(store); }
+  var mv={};
+  if(e.prev){ Object.keys(cur).forEach(function(k){ if(e.prev[k]!=null){ var d=e.prev[k]-cur[k]; if(d) mv[k]=d; } }); }
+  return mv;
+}
+function mvOf(mv,keys){ for(var i=0;i<keys.length;i++){ if(keys[i]&&mv[keys[i]]) return mv[keys[i]]; } return 0; }
+function putArrow(host,dir){
+  if(!host) return;
+  var old=host.querySelector(".sd-mv"); if(old) old.remove();
+  if(!dir) return;
+  var s=document.createElement("span");
+  s.className="sd-mv "+(dir>0?"up":"down");
+  s.textContent=dir>0?"\u25B2":"\u25BC";
+  host.appendChild(s);
+}
+function markGd(cell,txt){
+  if(!cell) return;
+  cell.classList.remove("gd-pos","gd-neg","gd-zero");
+  var t=String(txt||"").replace(/\s/g,"");
+  if(!t||t==="\u2014"||t==="-") return;
+  var n=parseFloat(t.replace("+",""));
+  if(!isFinite(n)) return;
+  cell.classList.add(n>0?"gd-pos":(n<0?"gd-neg":"gd-zero"));
+}
+function textOf(el){
+  if(!el) return "";
+  var c=el.cloneNode(true);
+  [].slice.call(c.querySelectorAll(".sd-b,.lt-arrow,.sd-mv")).forEach(function(n){ n.remove(); });
+  return (c.textContent||"").replace(/\s+/g," ").trim();
+}
+function bigTable(){
+  var tbl=document.querySelector("#stList table.sttbl");
+  if(!tbl) return;
+  var hd=document.querySelector("#stList .league-detail-head strong");
+  var label=hd?(hd.textContent||"").trim():"";
+  var live=liveSet(label);
+  var rows=[].slice.call(tbl.querySelectorAll("tbody>tr")).map(function(tr){
+    var td=tr.querySelector("td.t"); if(!td) return null;
+    var shown=(td.textContent||"").trim(), raw=td.getAttribute("data-team")||shown;
+    return {tr:tr,td:td,keys:keysOf(raw,shown),gd:tr.querySelector("td.g")};
+  }).filter(Boolean);
+  var sig=rows.map(function(r){return r.keys[0]}).join("|");
+  var mv=tbl.__sdMv;
+  if(tbl.__sdPosSig!==sig){ tbl.__sdPosSig=sig; mv=moveMap(label,rows.map(function(r){return r.keys[0]})); tbl.__sdMv=mv; }
+  mv=mv||{};
+  rows.forEach(function(r){
+    r.tr.classList.toggle("sd-live",anyIn(live,r.keys));
+    putArrow(r.td,mvOf(mv,r.keys));
+    if(r.gd) markGd(r.gd,r.gd.textContent);
+  });
+}
+function sideTable(){
+  var list=document.querySelector("#frS .kfl");
+  if(!list) return;
+  var kfh=document.querySelector("#frS .kfh"), label="";
+  try{ label=localStorage.getItem("sk-fr-lg")||""; }catch(e){}
+  if(!label&&kfh) label=(kfh.textContent||"").replace("\u0627\u0644\u062a\u0631\u062a\u064a\u0628","").replace("\u25cf \u062d\u064a","").trim();
+  var live=liveSet(label);
+  var rows=[].slice.call(list.children).filter(function(el){
+    return el&&el.classList&&el.classList.contains("kfr")&&!el.classList.contains("sc");
+  }).map(function(el){
+    var span=el.querySelector(":scope>span"); if(!span) return null;
+    var name=textOf(span);
+    return {el:el,span:span,keys:keysOf(name,name),gd:el.children[6]||null,own:!!span.querySelector(".lt-arrow")};
+  }).filter(Boolean);
+  var sig=rows.map(function(r){return r.keys[0]}).join("|");
+  var mv=list.__sdMv;
+  if(list.__sdPosSig!==sig){ list.__sdPosSig=sig; mv=moveMap(label,rows.map(function(r){return r.keys[0]})); list.__sdMv=mv; }
+  mv=mv||{};
+  rows.forEach(function(r){
+    r.el.classList.toggle("sd-live",anyIn(live,r.keys));
+    if(!r.own) putArrow(r.span,mvOf(mv,r.keys));
+    if(r.gd) markGd(r.gd,r.gd.textContent);
+  });
+}
+function sheetTable(){
+  var tb=document.querySelector(".sds-tb");
+  if(!tb) return;
+  var hd=document.querySelector(".sds-t")||document.querySelector("#stList .league-detail-head strong");
+  var label=hd?(hd.textContent||"").trim():"";
+  var live=liveSet(label);
+  [].slice.call(tb.querySelectorAll(".sds-r")).forEach(function(el){
+    if(el.classList.contains("h")) return;
+    var tn=el.querySelector(".tn"); if(!tn) return;
+    var b=tn.querySelector("b"), name=(b?b.textContent:tn.textContent)||"";
+    el.classList.toggle("sd-live",anyIn(live,keysOf(name.trim(),name.trim())));
+  });
+}
+function pass(){
+  try{ bigTable(); }catch(e){}
+  try{ sideTable(); }catch(e){}
+  try{ sheetTable(); }catch(e){}
+}
+var t=0;
+function soon(){ if(t) return; t=setTimeout(function(){ t=0; pass(); },150); }
+function hook(){
+  try{
+    var mo=new MutationObserver(soon);
+    var a=document.querySelector("#stList"), b=document.querySelector("#frS .kfl"), c=document.querySelector(".sds-p");
+    if(a) mo.observe(a,{childList:true,subtree:true,characterData:true});
+    if(b) mo.observe(b,{childList:true,subtree:true,characterData:true});
+    if(c) mo.observe(c,{childList:true,subtree:true});
+  }catch(e){}
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) soon(); });
+  pass();
+  setInterval(function(){ if(!document.hidden) pass(); },60000);
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",hook); else hook();
 })();
 </script>
 </body>
