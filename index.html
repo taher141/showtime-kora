@@ -20068,7 +20068,7 @@ if(fsEl()) onFs();
 </style><script id="sdLiveStrip">
 (function(){
 "use strict";
-var ID="sdStrip", mo=null;
+var ID="sdStrip", mo=null, pinnedKey="", guardT=null;
 function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function nm(v){ try{ if(window.arTeam){ var a=window.arTeam(v); if(a) return a; } }catch(e){} return String(v||""); }
 /* حالة الماتش من دالة الصفحة نفسها: بترجع كائن {cls,txt,score} أو نص في نسخ قديمة */
@@ -20194,25 +20194,59 @@ function wireDrag(sc){
   sc.addEventListener("click",function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); } },true);
   sc.addEventListener("dragstart",function(e){ e.preventDefault(); });
 }
+/* حارس التثبيت: بيمنع اللفة إنها تسحب الماتش المختار بعد ما يحل دوره (ROT) */
+function ensureGuard(){
+  if(guardT) return;
+  guardT=setInterval(function(){
+    if(!pinnedKey) return;
+    try{
+      if(typeof BCR!=="object" && typeof window.BCR!=="object") return;
+      if(BCR.goalKey) return;                       /* نافذة هدف الموقع: بنسيبها وترجع لوحدها */
+      var m=(typeof bcrFind==="function")?bcrFind(pinnedKey):null;
+      if(!m || status(m)!=="live"){ pinnedKey=""; return; }
+      if(BCR.cur!==pinnedKey){
+        var keys=(typeof bcrPlayable==="function")?bcrPlayable(bcrLive()).map(bcrKeyOf):[];
+        var p=keys.indexOf(pinnedKey);
+        if(p<0){ pinnedKey=""; return; }
+        BCR.cur=pinnedKey; BCR.pos=p; BCR.start=Date.now();
+        try{ bcSig=""; }catch(e){}
+        if(typeof bcSync==="function") bcSync();
+      } else {
+        BCR.start=Date.now();                        /* نافذة اللفة تفضل من الأول */
+      }
+    }catch(e){}
+  },1000);
+}
 /* تثبيت البث الرئيسي على الماتش المختار من نفس مسار الموقع (BCR) وبعدين bcSync */
 function pin(m){
   try{
-    if(typeof bcrKeyOf!=="function" || typeof bcrPlayable!=="function" || typeof bcrLive!=="function" || typeof window.BCR!=="object" && typeof BCR!=="object") return false;
+    if(typeof bcrKeyOf!=="function" || typeof bcrPlayable!=="function" || typeof bcrLive!=="function") return false;
+    if(typeof BCR!=="object" && typeof window.BCR!=="object") return false;
     var key=bcrKeyOf(m); if(!key) return false;
     var mode=(typeof bcrMode==="function")?bcrMode():"auto";
-    if(mode!=="auto" && mode!=="slg") return false;
+    /* بث ثابت أو سلايدر: بنحوّل الوضع للفة في الذاكرة بس — مش بنحفظ ولا بنلمس Firestore */
+    if(mode!=="auto"){
+      try{ SETTINGS.bcMode="auto"; }catch(e){}
+    }
     var keys=bcrPlayable(bcrLive()).map(bcrKeyOf);
     var p=keys.indexOf(key);
     if(p<0) return false;
     BCR.cur=key; BCR.pos=p; BCR.start=Date.now();
-    try{ if(typeof bcrSaveState==="function") bcrSaveState(); }catch(e){}
     try{ bcSig=""; }catch(e){}
     if(typeof bcSync==="function") bcSync();
+    pinnedKey=key;
+    ensureGuard();
     render();
     return true;
   }catch(e){ return false; }
 }
 function bindChips(el){
+  try{
+    el.querySelectorAll(".sd-chip").forEach(function(b){
+      var i=parseInt(b.getAttribute("data-i"),10);
+      if(!isNaN(i) && MATCHES && MATCHES[i] && pinnedKey && bcrKeyOf(MATCHES[i])===pinnedKey) b.classList.add("sd-on");
+    });
+  }catch(e){}
   el.querySelectorAll(".sd-chip").forEach(function(b){
     b.addEventListener("click",function(ev){
       var i=parseInt(b.getAttribute("data-i"),10);
@@ -20238,7 +20272,7 @@ function render(){
   var el=document.getElementById(ID);
   if(!el){ el=document.createElement("div"); el.id=ID; }
   if(el.parentNode!==st.parentNode || el.nextElementSibling!==st) st.parentNode.insertBefore(el,st);
-  var sig=list.map(function(x){return x.i+":"+x.m.scoreHome+"-"+x.m.scoreAway+":"+x.m.time;}).join("|");
+  var sig=list.map(function(x){return x.i+":"+x.m.scoreHome+"-"+x.m.scoreAway+":"+x.m.time;}).join("|")+"|p:"+pinnedKey;
   if(el.dataset.sig!==sig){
     el.dataset.sig=sig;
     el.innerHTML='<div class="sd-sh"><b></b>مباشر الآن</div><div class="sd-chips">'+list.map(chipHtml).join("")+'</div>';
