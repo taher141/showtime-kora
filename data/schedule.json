@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T18:05:59.393Z",
+  "updated": "2026-12-19T18:40:06.330Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -1060,7 +1060,7 @@
       {"home":"بيراميدز","away":"الهلال السوداني","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-18T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":1,"sources":[],"eid":"401932134","eslug":"caf.champions","ended":true},
       {"home":"الترجي الرياضي التونسي","away":"بترو إتليتيكو","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8377.png","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-18T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":4,"scoreAway":3,"sources":[],"eid":"401932154","eslug":"caf.champions","ended":true},
       {"home":"الزمالك","away":"يانغ أفريكانز","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401932152","eslug":"caf.champions","ended":true},
-      {"home":"النادي الإفريقي","away":"مولودية الجزائر","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:15:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932153","eslug":"caf.champions"},
+      {"home":"النادي الإفريقي","away":"مولودية الجزائر","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:15:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":1,"sources":[],"eid":"401932153","eslug":"caf.champions","ended":true},
       {"home":"المغرب الفاسي","away":"هورويا","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932149","eslug":"caf.champions"},
       {"home":"نهضة بركان","away":"سيمبا","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932150","eslug":"caf.champions"},
       {"home":"كولومب سبورتيف دو دجا إي لوبو","away":"أورلاندو بيراتس","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/7085.png","league":"دوري أبطال أفريقيا","time":"2026-12-20T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932151","eslug":"caf.champions"},
