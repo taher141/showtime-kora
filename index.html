@@ -8322,20 +8322,7 @@ function SmartPlayer(root, o){
     const s = spClean(c), a = [s.L, s.R, s.T, s.B].map(v => Math.abs(Number(v) || 0));
     return (a.some(v => v > SP_CUT_SIDE) || a.reduce((x, y) => x + y, 0) > SP_CUT_ALL) ? null : c;
   };
-  /* ===== قص افتراضي مقاس لكل موقع (iframe) =====
-   قياس فعلي: الصفحة بتتفتح على 1280×720 (نفس مقاس الإطار في المشغل) وبيتقاس مكان الفيديو الحقيقي جواها.
-   بيستخدم بس لو مفيش قص محفوظ للموقع ولا قص على الرابط نفسه، والأدمن مش شايفه عشان يقدر يقص براحته. */
-const SP_HOST_CROP = {
-  "23_koora_site":            {L: 3.5, T: 6.9, R: 3.5, B: 0},   /* هيدر المتصفح 50px + أشرطة جانبية 44px جوه المشغل */
-  "21_koora_site":            {L: 3.5, T: 6.9, R: 3.5, B: 0},
-  "26_yallashoot111_store":   {L: 3.5, T: 6.9, R: 3.5, B: 0},
-  "alwanlivehd_blogspot_com": {L: 3.2, T: 8.2, R: 3.2, B: 0},   /* فيديو 1198×674 عند (41,59) */
-  "livery_yallashootstream_com":  {L: 0, T: 7.5, R: 0, B: 0},   /* الهيدر متقاس؛ أشرطة الجنب ماتقاستش (الفيديو ماحمّلش) */
-  "livenew_yallashootstream_com": {L: 0, T: 7.5, R: 0, B: 0}
-};
-const spHasVals = c => !!(c && (Number(c.L) || Number(c.T) || Number(c.R) || Number(c.B)));
-const HC0 = (mode === "page" && !admin && !spHasVals(GC) && !spHasVals(o.crop)) ? (SP_HOST_CROP[HK] || null) : null;
-const baseCrop = spHasVals(GC) ? GC : (HC0 || o.crop || GC);   /* نفس القص للزائر والأدمن بالظبط (كان الزائر بيتجاهل أي قص بيقطع أكتر من 20% وده كان بيفرّق عن اللي الأدمن شايفه) */
+  const baseCrop = GC || o.crop;   /* نفس القص للزائر والأدمن بالظبط (كان الزائر بيتجاهل أي قص بيقطع أكتر من 20% وده كان بيفرّق عن اللي الأدمن شايفه) */
   let curUrl = o.url, S = mkMerge(spClean(baseCrop), o.url), savedJson = baseCrop ? spSer(S) : "", preloaded = false;
   let hls = null, dead = false, cropOn = false, selecting = false, selStart = null;
   const T = {frame: null, anim: null};
@@ -8422,40 +8409,17 @@ const baseCrop = spHasVals(GC) ? GC : (HC0 || o.crop || GC);   /* نفس الق�
   }
   let qTimer = null;
   /* الصف بيتحط جنب الزرار على نفس السطر، وبيرجع لجوه الزرار أول ما تختار أو بعد 15 ثانية */
-  /* القايمة بتتحط جنب الزرار اللي اتضغط بالظبط، من مقاسه وقت الفتح:
-     فوق الزرار لو فيه مكان، وتحته لو مفيش، ومحشورة جوه المشغّل. وبتتحسب تاني مع أي تغيير مقاس/دوران.
-     مهم: بعض الشاشات بتتحط بمقاس ثابت وبعدين تتكبّر/تتصغّر بـtransform، فبنحوّل مقاس الزرار
-     من مقاس الشاشة (getBoundingClientRect) لمقاس الصندوق نفسه قبل ما نحط left/bottom. */
   function qPlace(){
-    if (!qrow) return;
+    if (!qbtn || !qrow) return;
     const abtn = (qMode === "s" && sbtn) ? sbtn : qbtn;
-    if (!abtn || !abtn.offsetWidth) return;
-    const op = qrow.offsetParent || root;
-    const orb = op.getBoundingClientRect();
-    const scale = (orb.width && op.offsetWidth) ? (orb.width / op.offsetWidth) : 1;
-    const s = scale > 0.05 ? scale : 1;
-    const bb = abtn.getBoundingClientRect();
-    const boxW = op.offsetWidth || root.clientWidth, boxH = op.offsetHeight || root.clientHeight;
-    const pad = 8;
-    const qw = qrow.offsetWidth || 120, qh = qrow.offsetHeight || 120;
-    const btnL = (bb.left - orb.left) / s, btnR = (bb.right - orb.left) / s;
-    const btnT = (bb.top - orb.top) / s, btnB = (bb.bottom - orb.top) / s;
-    /* أفقي: طرف القايمة اليمين على طرف الزرار اليمين، ومحشورة جوه الصندوق */
-    let ql = btnR - qw;
-    ql = Math.max(pad, Math.min(ql, boxW - qw - pad));
-    qrow.style.setProperty("left", Math.round(ql) + "px", "important");
-    qrow.style.setProperty("right", "auto", "important");
-    /* رأسي: فوق الزرار لو المساحة فوقه تكفي، وإلا تحته */
-    const spaceUp = btnT - pad, spaceDown = boxH - btnB - pad;
-    if (spaceUp >= qh || (spaceUp >= 72 && spaceUp >= spaceDown)){
-      qrow.style.setProperty("top", "auto", "important");
-      qrow.style.setProperty("bottom", Math.round(Math.max(0, boxH - btnT + 4)) + "px", "important");
-      qrow.style.setProperty("max-height", Math.round(Math.max(72, spaceUp)) + "px", "important");
-    } else {
-      qrow.style.setProperty("bottom", "auto", "important");
-      qrow.style.setProperty("top", Math.round(Math.max(pad, btnB + 4)) + "px", "important");
-      qrow.style.setProperty("max-height", Math.round(Math.max(72, spaceDown)) + "px", "important");
-    }
+    const rb = root.getBoundingClientRect(), bb = abtn.getBoundingClientRect();
+    const qw = qrow.offsetWidth || 64;
+    let ql = bb.right - rb.left - qw;   /* طرف القايمة على طرف الزرار، ومقصوصة جوه حدود المشغّل */
+    ql = Math.max(8, Math.min(ql, root.clientWidth - qw - 8));
+    qrow.style.left = ql + "px";
+    /* طرف القايمة السفلي لازق في طرف الزرار العلوي بالظبط */
+    qrow.style.bottom = Math.max(0, Math.round(rb.bottom - bb.top)) + "px";
+    qrow.style.maxHeight = Math.max(88, Math.round(bb.top - rb.top) - 6) + "px";
   }
   function qClose(){
     qOpen = false; clearTimeout(qTimer); qTimer = null;
@@ -8468,9 +8432,7 @@ const baseCrop = spHasVals(GC) ? GC : (HC0 || o.crop || GC);   /* نفس الق�
     qOpen = true; qRender();
     if (qrow) qrow.classList.add("on");
     qPlace();
-    try { requestAnimationFrame(() => { if (qOpen){ qPlace(); requestAnimationFrame(() => { if (qOpen) qPlace(); }); } }); } catch (e) {}
-    setTimeout(() => { if (qOpen) qPlace(); }, 120);
-    setTimeout(() => { if (qOpen) qPlace(); }, 320);
+    setTimeout(() => { if (qOpen) qPlace(); }, 280);
     if (qMode === "s"){ if (sbtn) sbtn.classList.add("on"); if (qbtn) qbtn.classList.remove("on"); }
     else { if (qbtn) qbtn.classList.add("on"); if (sbtn) sbtn.classList.remove("on"); }
     clearTimeout(qTimer);
@@ -8812,6 +8774,7 @@ const baseCrop = spHasVals(GC) ? GC : (HC0 || o.crop || GC);   /* نفس الق�
         if (live){ m = prefMode(fs); if (m === "auto") m = (1 - fitS / covS) <= SP_AUTO ? "fill" : "fit"; }
         else if (vmF()) m = vmF();
         else if (V && V !== "auto") m = V;
+        else m = "fill";   /* إطار من غير قص: يملأ الصندوق بدل ما يقعد جواه بأشرطة */
       }
       let sx = (m === "fill" ? covS : fitS) * z, sy = sx;
       if (m === "stretch"){ sx = W / rw * z; sy = H / rh * z; }
@@ -19689,12 +19652,13 @@ html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-srv{color:var(--tea
 /* ===== فريق بيلعب دلوقتي: صف كامل أخضر واضح، في اللايت والكلاسيك ===== */
 html body.frm #stand .sttbl tr.sd-live>td,
 html body #stand .sttbl tr.sd-live>td,
-.sttbl tr.sd-live>td{background:rgba(245,158,11,.18)!important}
+.sttbl tr.sd-live>td{background:rgba(34,197,94,.30)!important}
 html body.frm #stand .sttbl tr.sd-live>td.n,
-html body #stand .sttbl tr.sd-live>td.n{box-shadow:inset 3px 0 0 var(--amb,#f59e0b)!important}
+html body #stand .sttbl tr.sd-live>td.n{box-shadow:inset 3px 0 0 #22c55e!important}
 html body.frm #stand .sttbl tr.sd-live>td.t{font-weight:900!important}
-.sds-tb .sds-r.sd-live{background:rgba(245,158,11,.18)!important;box-shadow:inset 3px 0 0 var(--amb,#f59e0b)!important}
-html body.frm #bc.tv #frS .kfl>.kfr.sd-live:not(.sc):not([style*="none"]), html body.frm #bc.tv #frS .kfl>.kfr.lt-playing:not(.sc):not([style*="none"]), html body.frm #bc.tv #frS .kfl>.kfr.lt-live:not(.sc):not([style*="none"]){background:rgba(245,158,11,.18)!important;box-shadow:inset 3px 0 0 var(--amb,#f59e0b),0 0 0 1.5px var(--amb,#f59e0b) inset!important}
+.sds-tb .sds-r.sd-live{background:rgba(34,197,94,.30)!important;box-shadow:inset 3px 0 0 #22c55e!important}
+html body.frm #bc.tv #frS .kfl>.kfr.sd-live:not(.sc):not([style*="none"]),
+html body.frm #bc.tv #frS .kfl>.kfr.lt-playing:not(.sc):not([style*="none"]){background:rgba(34,197,94,.32)!important;box-shadow:inset 3px 0 0 #22c55e!important}
 html body.frm #bc.tv #frS .kfl>.kfr.lt-playing>b::after{background:#22c55e!important}
 /* ===== سهم الحركة ===== */
 .sd-mv{font-size:10px;font-weight:900;line-height:1;margin-inline-start:4px;display:inline-block;vertical-align:middle}
@@ -20110,17 +20074,15 @@ if(fsEl()) onFs();
 #sdStrip .sd-sh{display:flex;align-items:center;gap:6px;flex:none;font:800 11.5px Cairo,sans-serif;color:#fff;background:rgba(212,28,68,.16);border:1px solid rgba(212,28,68,.55);padding:5px 9px;border-radius:999px}
 #sdStrip .sd-sh b{width:7px;height:7px;border-radius:50%;background:var(--live,#d41c44);animation:sdPulse 1.6s infinite}
 @keyframes sdPulse{50%{box-shadow:0 0 0 5px rgba(212,28,68,0)}}
-#sdStrip .sd-chips{position:relative;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;touch-action:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;scroll-behavior:auto;contain:layout style}
-#sdStrip .sd-chips::-webkit-scrollbar{display:none;width:0;height:0}
-#sdStrip .sd-track{display:flex;gap:8px;width:max-content}
+#sdStrip .sd-chips{position:relative;flex:1;min-width:0;overflow:hidden;touch-action:pan-y;overscroll-behavior-x:contain;cursor:grab}
+#sdStrip .sd-track{display:flex;gap:8px;width:max-content;will-change:transform;transform:translate3d(0,0,0)}
 #sdStrip .sd-chips.sd-drag{cursor:grabbing}
 #sdStrip .sd-chips *{user-select:none;-webkit-user-select:none}
-#sdStrip .sd-chip{touch-action:auto;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:236px;max-width:320px;height:32px;box-sizing:border-box;padding:0 9px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--text);font:600 12px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
+#sdStrip .sd-chip{touch-action:pan-y;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:236px;max-width:320px;height:32px;box-sizing:border-box;padding:0 9px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--text);font:600 12px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
 #sdStrip .sd-chip:hover,#sdStrip .sd-chip:focus-visible{border-color:var(--team);background:var(--card2);outline:none}
 #sdStrip .sd-chip.sd-on{background:rgba(245,158,11,.18);border-color:var(--amb,#f59e0b);box-shadow:0 0 0 1px var(--amb,#f59e0b) inset,0 0 12px rgba(245,158,11,.28)}
 #sdStrip .sd-lg{width:18px;height:18px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);border-radius:5px;padding:2px;overflow:hidden}
-#sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-drag:none}
-#sdStrip .sd-chips.sd-drag .sd-chip{pointer-events:none}
+#sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain}
 #sdStrip .sd-lg.ph{background:rgba(255,255,255,.10);color:#fff;font:800 10px Cairo,sans-serif;border-radius:50%}
 #sdStrip .sd-tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sdStrip .sd-aw{text-align:left}
@@ -20143,7 +20105,6 @@ if(fsEl()) onFs();
 var ID="sdStrip", mo=null, lastRender=0;
 var pinnedKey="", guardT=null, lastActive="";
 var rafT=null, off=0, maxOff=0, autoPaused=false, autoResumeAt=0, lastT=0;
-var pos=0, dir=1, lastSet=0, frameN=0, SPEED=30, mDown=false, mMoved=false, mSx=0, mS0=0, suppressClick=false;
 var chipsEl=null, trackEl=null, onScreenFlag=true, io=null;
 var stat={frames:0, frameMs:0, builds:0, applies:0, marks:0};
 window.__sdStat=stat;
@@ -20236,54 +20197,33 @@ function chipHtml(x){
     + '<i class="sd-min"><b></b>'+esc(minute(m))+'</i>'
     + '</button>';
 }
-/* ===== الحركة: سكرول المتصفح الأصلي (scrollLeft) — السحب بالإيد بيتصرف لوحده ===== */
-function maxScroll(){ return chipsEl?Math.max(0, chipsEl.scrollWidth - chipsEl.clientWidth):0; }
+/* ===== الحركة: transform على مسار داخلي، من غير أي قراءة layout جوه اللوب ===== */
 function measure(){
-  if(!chipsEl) return;
-  maxOff=maxScroll();
+  if(!trackEl || !chipsEl) return;
+  maxOff=Math.max(0, trackEl.scrollWidth - chipsEl.clientWidth);
   if(off>maxOff) off=maxOff;
-  if(pos>maxOff) pos=maxOff;
-}
-function rtlSign(){
-  if(!chipsEl) return 1;
-  if(chipsEl.__sdSign) return chipsEl.__sdSign;
-  var s=1;
-  try{
-    var d=getComputedStyle(chipsEl).direction;
-    if(d==="rtl"){
-      var prev=chipsEl.scrollLeft;
-      chipsEl.scrollLeft=-1;
-      s=(chipsEl.scrollLeft<0)?-1:1;
-      chipsEl.scrollLeft=prev;
-    }
-  }catch(e){}
-  chipsEl.__sdSign=s;
-  return s;
+  apply();
 }
 function apply(){
-  if(!chipsEl) return;
-  var v=off*rtlSign();
-  if(Math.abs(chipsEl.scrollLeft-v)>0.5) chipsEl.scrollLeft=v;
+  if(!trackEl) return;
+  trackEl.style.transform="translate3d("+off.toFixed(2)+"px,0,0)";
   stat.applies++;
 }
 function reduced(){ try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; } }
 function frame(ts){
   rafT=requestAnimationFrame(frame);
-  if(!trackEl || !chipsEl || document.hidden || !onScreenFlag || reduced()){ lastT=ts; return; }
-  if((frameN++ % 90)===0) measure();
+  var t0=performance.now();
+  if(!trackEl || document.hidden || !onScreenFlag || reduced()){ lastT=ts; return; }
   if(autoPaused || Date.now()<autoResumeAt){ lastT=ts; return; }
   if(maxOff<=4){ lastT=ts; return; }
   if(!lastT){ lastT=ts; return; }
   var dt=ts-lastT; lastT=ts;
   if(dt>80) dt=80;
-  var cur=Math.abs(chipsEl.scrollLeft);
-  /* لو الزائر حرّك الشريط بإيده (أو لسه فيه زخم)، بنكمل من مكانه ونستنى شوية قبل الحركة التلقائية */
-  if(Math.abs(cur-lastSet)>1.5){ pos=cur; lastSet=cur; autoResumeAt=Date.now()+3000; return; }
-  pos+=dir*(dt/1000)*SPEED;                       /* الكسور بتتجمّع هنا، فالحركة ماتقفش */
-  if(pos>=maxOff){ pos=maxOff; dir=-1; } else if(pos<=0){ pos=0; dir=1; }
-  var v=Math.round(pos);
-  if(v!==lastSet){ chipsEl.scrollLeft=v*rtlSign(); lastSet=v; stat.applies++; }
+  off += (dt/1000)*14;
+  if(off>=maxOff-0.5) off=0;
+  apply();
   stat.frames++;
+  stat.frameMs=performance.now()-t0;
 }
 function startLoop(){ if(rafT || reduced()) return; lastT=0; rafT=requestAnimationFrame(frame); }
 function stopLoop(){ if(rafT){ cancelAnimationFrame(rafT); rafT=null; } }
@@ -20294,47 +20234,33 @@ function watchVisibility(el){
     io.observe(el);
   }catch(e){ onScreenFlag=true; }
 }
-/* ===== وقف الحركة التلقائية وقت اللمس (السحب نفسه بيتصرف بالمتصفح) ===== */
-function wireAutoPause(sc){
-  if(!sc || sc.__sdPause) return;
-  sc.__sdPause=1;
-  var stop=function(){ autoPaused=true; lastT=0; };
-  var resume=function(){ autoPaused=false; autoResumeAt=Date.now()+3000; lastT=0; pos=Math.abs(sc.scrollLeft); lastSet=pos; startLoop(); };
-  /* اللمس: السحب بالإصبع بيشتغل بالسكرول الأصلي، إحنا بس بنوقف الحركة التلقائية */
-  sc.addEventListener("touchstart",stop,{passive:true});
-  sc.addEventListener("touchend",resume,{passive:true});
-  sc.addEventListener("touchcancel",resume,{passive:true});
-  /* الماوس: الحركة بتقف وهو فوق الشريط عشان الضغط على الشريحة يبقى سهل */
-  sc.addEventListener("pointerenter",function(e){ if(e.pointerType==="mouse") stop(); },{passive:true});
-  sc.addEventListener("pointerleave",function(e){ if(e.pointerType==="mouse" && !mDown) resume(); },{passive:true});
-  /* لو الشريط اتحرك بأي وسيلة تانية (عجلة الماوس، لوحة اللمس) نكمل من مكانه */
-  sc.addEventListener("scroll",function(){ var c=Math.abs(sc.scrollLeft); if(Math.abs(c-lastSet)>1.5){ pos=c; lastSet=c; autoResumeAt=Date.now()+3000; } },{passive:true});
+/* ===== السحب بالإيد ===== */
+function wireDrag(sc){
+  if(!sc || sc.__sdDrag) return;
+  sc.__sdDrag=1;
+  var sx=0, p0=0, active=false, moved=false, pid=null;
+  sc.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse" && e.button!==0) return;
+    active=true; moved=false; sx=e.clientX; p0=off; pid=e.pointerId;
+    autoPaused=true; lastT=0; stopLoop();   /* الحركة التلقائية بتقف خالص وهو ماسك الشريط */
+  });
+  sc.addEventListener("pointermove",function(e){
+    if(!active) return;
+    var dx=e.clientX-sx;
+    if(!moved && Math.abs(dx)>4){ moved=true; sc.classList.add("sd-drag"); try{ sc.setPointerCapture(pid); }catch(_){} }
+    if(moved){
+      off=Math.max(0, Math.min(maxOff, p0+dx));
+      apply();
+      if(e.cancelable) e.preventDefault();
+    }
+  });
+  var end=function(){ active=false; sc.classList.remove("sd-drag"); autoPaused=false; autoResumeAt=Date.now()+4000; lastT=0; startLoop(); setTimeout(function(){ moved=false; },0); };
+  sc.addEventListener("pointerup",end);
+  sc.addEventListener("pointercancel",end);
+  sc.addEventListener("lostpointercapture",end);
+  sc.addEventListener("click",function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); } },true);
+  sc.addEventListener("dragstart",function(e){ e.preventDefault(); });
 }
-/* سحب بالماوس (مرة واحدة على مستوى الصفحة، مش مع كل إعادة بناء للشريط) */
-(function(){
-  document.addEventListener("mousedown",function(e){
-    if(e.button!==0 || !chipsEl) return;
-    if(!(e.target && e.target.closest && e.target.closest("#sdStrip .sd-chips"))) return;
-    mDown=true; mMoved=false; mSx=e.clientX; mS0=chipsEl.scrollLeft; autoPaused=true; lastT=0;
-  });
-  window.addEventListener("mousemove",function(e){
-    if(!mDown || !chipsEl) return;
-    var dx=e.clientX-mSx;
-    if(!mMoved && Math.abs(dx)>4){ mMoved=true; chipsEl.classList.add("sd-drag"); }
-    if(mMoved){ chipsEl.scrollLeft=mS0-dx; e.preventDefault(); }
-  });
-  window.addEventListener("mouseup",function(){
-    if(!mDown) return;
-    mDown=false;
-    if(chipsEl){ chipsEl.classList.remove("sd-drag"); pos=Math.abs(chipsEl.scrollLeft); lastSet=pos; }
-    if(mMoved){ suppressClick=true; setTimeout(function(){ suppressClick=false; },0); }
-    autoPaused=false; autoResumeAt=Date.now()+3000; lastT=0; startLoop();
-  });
-  /* بعد السحب بالماوس مانسيبش «ضغطة» تشغّل ماتش بالغلط */
-  document.addEventListener("click",function(e){
-    if(suppressClick && e.target && e.target.closest && e.target.closest("#sdStrip")){ e.stopPropagation(); e.preventDefault(); }
-  },true);
-})();
 /* ===== تثبيت الماتش المختار على البث الرئيسي ===== */
 function ensureGuard(){
   if(guardT) return;
@@ -20435,26 +20361,20 @@ function render(){
   var sig=list.map(function(x){return keyOf(x.m)+":"+x.m.scoreHome+"-"+x.m.scoreAway;}).join("|");
   if(el.dataset.sig!==sig){
     el.dataset.sig=sig;
-    var keepPos=chipsEl?Math.abs(chipsEl.scrollLeft):0, keepDir=dir;
     el.innerHTML='<div class="sd-sh"><b></b>مباشر الآن</div><div class="sd-chips"><div class="sd-track">'+list.map(chipHtml).join("")+'</div></div>';
     chipsEl=el.querySelector(".sd-chips");
     trackEl=el.querySelector(".sd-track");
     bindChips(el);
-    wireAutoPause(chipsEl);
+    wireDrag(chipsEl);
     watchVisibility(el);
-    off=0; lastActive="\u0000"; pos=0; lastSet=0; dir=1;
-    try{ chipsEl.__sdSign=0; }catch(e){}
+    off=0; lastActive="\u0000";
     measure();
-    if(keepPos>0 && maxOff>0){
-      pos=Math.min(keepPos,maxOff); dir=keepDir; lastSet=Math.round(pos);
-      try{ chipsEl.scrollLeft=lastSet*rtlSign(); }catch(e){}
-    }
     syncActive();
     startLoop();
     stat.builds++;
   } else if(!chipsEl){
     chipsEl=el.querySelector(".sd-chips"); trackEl=el.querySelector(".sd-track");
-    wireAutoPause(chipsEl); measure(); startLoop();
+    wireDrag(chipsEl); measure(); startLoop();
   }
 }
 window.addEventListener("resize",function(){ measure(); });
@@ -20477,192 +20397,27 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 setTimeout(render,400);
 setTimeout(render,1500);
 })();
-</script>
-<style id="bc169">
-/* ===== البث الرئيسي على الموبايل: الصندوق نفسه 16:9 =====
-   قبل كده كان ارتفاعه بييجي من صف جدول الترتيب (258×201 = 1.28) فالصورة 16:9 كانت تتعرض contain
-   بأشرطة سودة فوق وتحت، أو تتقص لو حاولنا نغطيها. دلوقتي الصندوق بنفس نسبة الفيديو زي مشغل المعاينة،
-   فالصورة بتظهر كاملة من غير أشرطة ومن غير قص. */
-@media(max-width:699px){
-  html body.frm #bc.tv>#bcw>#bcp{
-    aspect-ratio:16/9!important;
-    height:auto!important;
-    width:100%!important;
-    max-width:none!important;
-    flex:0 0 auto!important;
-  }
-  html body.frm #bc.tv>#bcw{justify-content:flex-start!important}
-}
-</style>
-
-<style id="ltGold">
-/* ===== صف الفريق اللي بيلعب دلوقتي في جدول الترتيب جنب البث: دهبي زي شريحة الشريط ===== */
-#frS .kfr.lt-live,
-#frS .lt-card.lt-live,
-#frS .kfr.lt-playing,
-#frS .lt-card.lt-playing,
-#frS .sds-r.lt-playing{
-  border:1.5px solid var(--amb,#f59e0b)!important;
-  border-radius:10px;
-  background:rgba(245,158,11,.14)!important;
-  box-shadow:0 0 0 1px rgba(245,158,11,.55) inset,0 0 12px rgba(245,158,11,.22);
-}
-.sttbl tr.lt-playing td{background:rgba(245,158,11,.14)!important}
-.sttbl tr.lt-playing td:first-child{box-shadow:inset 2px 0 0 var(--amb,#f59e0b)}
-.sttbl tr.lt-playing td:last-child{box-shadow:inset -2px 0 0 var(--amb,#f59e0b)}
-#frS .kfr.lt-playing .lt-tn,#frS .kfr.lt-playing>span{color:var(--amb,#f59e0b)}
-</style>
-
-<script id="ltGoldJs">
-(function(){
-  "use strict";
-  function nrm(s){
-    s=String(s||"").trim();
-    try{ if(window.arTeam){ var a=window.arTeam(s); if(a) s=a; } }catch(e){}
-    try{ if(window.__ltNorm) s=String(window.__ltNorm(s)||s); }catch(e){}
-    return s.replace(/[\u064B-\u0652\u0640]/g,"")
-            .replace(/[\u0623\u0625\u0622\u0627]/g,"\u0627")
-            .replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647")
-            .replace(/[^\p{L}\p{N}]+/gu,"").toLowerCase();
-  }
-  /* الفرق اللي بتلعب دلوقتي = شرايب الشريط (مباشر + عندها سيرفر) */
-  function liveTeams(){
-    var out={}, n=0;
-    var chips=document.querySelectorAll("#sdStrip .sd-chip");
-    for(var i=0;i<chips.length;i++){
-      var k=chips[i].getAttribute("data-k")||"";
-      var p=k.split("|");
-      if(p.length<2) continue;
-      var h=nrm(p[0]), a=nrm(p[1]);
-      if(h){ out[h]=1; n++; }
-      if(a){ out[a]=1; n++; }
-    }
-    return n?out:null;
-  }
-  function tick(){
-    var host=document.getElementById("frS");
-    if(!host) return;
-    var live=liveTeams();
-    var rows=host.querySelectorAll(".kfr,.lt-card");
-    for(var i=0;i<rows.length;i++){
-      var r=rows[i];
-      var t=r.querySelector(".lt-tn")||r.querySelector("span");
-      var name=t?t.textContent:"";
-      var on=false;
-      if(live && name){ var n=nrm(name); if(n) on=!!live[n]; }
-      if(r.classList.contains("lt-live")!==on) r.classList.toggle("lt-live", on);
-    }
-  }
-  setInterval(tick,2500);
-  setTimeout(tick,1200); setTimeout(tick,2600); setTimeout(tick,5200);
-})();
-</script>
-<style id="bcFinalLayout">
-/* ===== البث الرئيسي: مشغّل 16:9 حقيقي زي مشغّل صفحة المباراة، من غير أي فراغات =====
-   قبل كده ارتفاع الفيديو كان رقم ثابت (--h) مش مربوط بعرضه، فكانت بتظهر مساحات فاضية.
-   دلوقتي الصندوق نفسه بنسبة 16:9 وعرضه من عمود الشبكة، وجدول الترتيب بياخد نفس ارتفاعه. */
-html body.frm #bc#bc.tv:not(.hide){
-  --b:clamp(34px,4.6vh,48px);--sd:clamp(300px,28%,400px);
-  display:grid!important;direction:ltr;width:100%!important;gap:0!important;
-  max-width:calc((100vh - var(--b) - var(--b) - 70px) * 1.7778 + var(--sd))!important;
-  margin-inline:auto!important;
-  grid-template-columns:minmax(0,1fr) var(--sd)!important;
-  grid-template-rows:auto var(--b) var(--b) auto auto auto auto!important;
-  grid-template-areas:"v sd" "tk sd" "nw ck" "hd hd" "q q" "b b" "t t"!important;
-}
-html body.frm #bc#bc.tv>#bcw{
-  grid-area:v!important;position:relative!important;display:block!important;
-  width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:16/9!important;
-  margin:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important;
-}
-html body.frm #bc#bc.tv>#bcw>#bcp{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-}
-html body.frm #bc#bc.tv>#tk{grid-area:tk!important;height:var(--b)!important}
-html body.frm #bc#bc.tv>#frN{grid-area:nw!important;height:var(--b)!important}
-html body.frm #bc#bc.tv>#frC{grid-area:ck!important;height:var(--b)!important}
-html body.frm #bc#bc.tv>#frS{grid-area:sd!important;height:auto!important;align-self:stretch!important;min-height:0!important}
-html body.frm #bc#bc.tv>.bch{grid-area:hd!important;display:none!important}
-html body.frm #bc#bc.tv>#bcQ{grid-area:q!important}
-html body.frm #bc#bc.tv>#spBarBc{grid-area:b!important}
-html body.frm #bc#bc.tv>#spToolsBc{grid-area:t!important}
-html body.frm #bc#bc.tv>:is(#tvLogo,#frBn){display:none!important}
-/* الموبايل: البث بنفس ارتفاع الجدول بالظبط وجنبه، بيملا خانته كاملة من غير شريط أسود فوق أو تحت */
-@media(max-width:899px){
-  html body.frm #bc#bc.tv:not(.hide){
-    --h:max(360px,min(56.25vw,calc(100vh - 110px)));
-    max-width:none!important;margin-inline:0!important;
-    grid-template-columns:minmax(0,1fr) 150px 120px!important;
-    grid-template-rows:0px calc(var(--h) - var(--b) - var(--b)) var(--b) var(--b) var(--b) auto auto auto auto!important;
-    grid-template-areas:"v lg lg" "v sd sd" "v sd sd" "nw nw nw" "tk tk ck" "hd hd hd" "q q q" "b b b" "t t t"!important;
-  }
-  html body.frm #bc#bc.tv>#bcw{height:100%!important;aspect-ratio:auto!important;background:#000!important}
-  html body.frm #bc#bc.tv>#frS{height:100%!important;align-self:stretch!important}
-  html body.frm #bc#bc.tv #bcp,
-  html body.frm #bc#bc.tv #bcp :is(.spst,.spx,.spx>div){top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important}
-  html body.frm #bc#bc.tv #bcp video{
-    position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;
-    max-width:none!important;max-height:none!important;transform:none!important;object-fit:cover!important;
-  }
-  /* الإطار (iframe) مايقدرش يتقص بـ object-fit، فبنكبّره لعرض 16:9 بنفس ارتفاع الخانة وبنوسّطه، والزيادة من الجنبين بتتخفى */
-  html body.frm #bc#bc.tv #bcp iframe{
-    position:absolute!important;top:0!important;height:100%!important;max-height:none!important;max-width:none!important;
-    width:calc((var(--h) - var(--b) - var(--b)) * 1.7778)!important;
-    min-width:100%!important;left:50%!important;transform:translateX(-50%)!important;
-  }
-}
-</style>
-
-
-
-
-
-<script id="layoutMob">
-/* ===== تخطيط الموبايل بس (أقل من 700px) =====
-   1) عمود الترتيب/الكروت بعرضه الأصلي بالظبط (مفيش توسيع).
-   2) عمود البث وعمود الكروت بنفس الارتفاع وبينزلوا مع بعض لحد شريط النتائج.
-   3) 3 كروت بالظبط ظاهرين في العمود (الباقي مخفي).
-   4) الشريط الإخباري بعرض عمود البث، والمساحة اللي على جنبه بقت جزء من عمود الكروت (مفيش فراغ ميت).
+</script><script id="layoutMob">
+/* ===== تخطيط الموبايل بس (أقل من 700px): عمود البث + عمود الترتيب أعرض + الشريط الإخباري بعرض عمود البث =====
+   بنحطه بـ!important على العناصر نفسها لأن الموقع بيحقن ستايل التخطيط بالجافاسكريبت بعد التحميل وبيغلب أي ستايل عادي.
    الديسكتوب مابنلمسوش خالص. */
 (function(){
   var MQ="(max-width:699px)";
-  var touched=[];
-  function set(el,prop,val){ if(!el) return; el.style.setProperty(prop,val,"important"); touched.push([el,prop]); }
-  function clear(){
-    for(var i=0;i<touched.length;i++){ try{ touched[i][0].style.removeProperty(touched[i][1]); }catch(e){} }
-    touched=[];
-  }
+  var BC=null,FRN=null;
   function apply(){
     try{
+      var bc=document.getElementById("bc"), frN=document.getElementById("frN");
+      if(!bc) return;
       var on=window.matchMedia && window.matchMedia(MQ).matches;
-      if(!on){ clear(); return; }
-      var bc=document.getElementById("bc"), bcw=document.getElementById("bcw"), bcp=document.getElementById("bcp");
-      var frS=document.getElementById("frS"), frN=document.getElementById("frN");
-      if(!bc||!bcw||!frS) return;
-      clear();
-      /* 1) نفس أعمدة ملفه بالظبط */
-      set(bc,"grid-template-columns","530px 150px 120px");
-      /* 2) العمودين يمتدوا لحد صف شريط النتائج */
-      set(bcw,"grid-row","1 / 5");
-      set(frS,"grid-row","1 / 5");
-      set(bcw,"height","auto"); set(bcw,"align-self","stretch");
-      set(bcp,"height","100%");
-      /* 4) الشريط الإخباري في عمود البث بس */
-      set(frN,"grid-column","1 / 2"); set(frN,"grid-row","4");
-      /* 3) 3 كروت بالظبط */
-      var kfv=frS.querySelector(".kfv"), cards=frS.querySelectorAll(".lt-card");
-      if(kfv && cards.length>3){
-        var a=cards[0].getBoundingClientRect(), c=cards[2].getBoundingClientRect();
-        var h=Math.round(c.bottom-a.top)+2;
-        if(h>40){
-          kfv.style.setProperty("height",h+"px","important");
-          kfv.style.setProperty("max-height",h+"px","important");
-          kfv.style.setProperty("overflow","hidden","important");
-          touched.push([kfv,"height"]); touched.push([kfv,"max-height"]); touched.push([kfv,"overflow"]);
-        }
+      if(!on){
+        /* الموبايل اتقفل: نشيل أي حاجة حطيناها */
+        if(BC){ bc.style.removeProperty("grid-template-columns"); BC=null; }
+        if(FRN){ frN.style.removeProperty("grid-column"); FRN=null; }
+        return;
       }
+      bc.style.setProperty("grid-template-columns","minmax(0px,1fr) 170px 130px","important");
+      BC=1;
+      if(frN){ frN.style.setProperty("grid-column","1 / 2","important"); FRN=1; }
     }catch(e){}
   }
   apply();
@@ -20670,6 +20425,12 @@ html body.frm #bc#bc.tv>:is(#tvLogo,#frBn){display:none!important}
   try{ window.addEventListener("resize",apply,{passive:true}); }catch(e){}
   setInterval(apply,2500);
 })();
-</script>
-</body>
+</script><style id="goldLiveRow">
+html body #stand .sttbl tr.sd-live>td, html body.frm #stand .sttbl tr.sd-live>td, .sttbl tr.sd-live>td{
+ background:linear-gradient(180deg,#f6b021,#e09612)!important;
+ color:#fff!important;font-weight:900!important;text-shadow:0 1px 2px rgba(0,0,0,.45)!important}
+html body #stand .sttbl tr.sd-live>td.n, html body.frm #stand .sttbl tr.sd-live>td.n{box-shadow:inset 3px 0 0 #b97b06!important;color:#fff!important}
+html body #stand .sttbl tr.sd-live>td.t{color:#fff!important}
+.sds-tb .sds-r.sd-live{background:linear-gradient(180deg,#f6b021,#e09612)!important;color:#fff!important;box-shadow:none!important}
+</style></body>
 </html>
