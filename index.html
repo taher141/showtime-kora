@@ -20036,13 +20036,13 @@ if(fsEl()) onFs();
 })();
 </script>
 <style id="sdStripCss">
-#sdStrip{display:flex;align-items:center;gap:8px;padding:4px 8px;margin:0}
+#sdStrip{display:flex;align-items:center;gap:8px;padding:4px 8px;margin:0;grid-column:1/-1;min-width:0}
 #sdStrip .sd-sh{display:flex;align-items:center;gap:6px;flex:none;font:800 12px Cairo,sans-serif;color:#fff;background:rgba(212,28,68,.16);border:1px solid rgba(212,28,68,.55);padding:6px 10px;border-radius:999px}
 #sdStrip .sd-sh b{width:7px;height:7px;border-radius:50%;background:var(--live,#d41c44);animation:sdPulse 1.6s infinite}
 @keyframes sdPulse{50%{box-shadow:0 0 0 5px rgba(212,28,68,0)}}
 #sdStrip .sd-chips{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 #sdStrip .sd-chips::-webkit-scrollbar{display:none}
-#sdStrip .sd-chip{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:250px;max-width:300px;padding:9px 11px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--text);font:600 12.5px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
+#sdStrip .sd-chip{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:250px;max-width:300px;height:40px;box-sizing:border-box;padding:0 11px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--text);font:600 12.5px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
 #sdStrip .sd-chip:hover,#sdStrip .sd-chip:focus-visible{border-color:var(--team);background:var(--card2);outline:none}
 #sdStrip .sd-lg{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);border-radius:5px;padding:2px;overflow:hidden}
 #sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain}
@@ -20053,15 +20053,20 @@ if(fsEl()) onFs();
 #sdStrip .sd-min{flex:none;display:flex;align-items:center;gap:3px;font:800 10px/1 Cairo,sans-serif;font-style:normal;color:#fff;background:var(--live,#d41c44);border-radius:999px;padding:3px 6px;direction:ltr}
 #sdStrip .sd-min b{width:4px;height:4px;border-radius:50%;background:#fff}
 @media(max-width:899px){
-#sdStrip{padding:5px 6px;gap:6px;max-height:44px}
+#sdStrip{padding:4px 6px;gap:6px;max-height:44px}
 #sdStrip .sd-sh{font-size:10px;padding:4px 7px}
-#sdStrip .sd-chip{min-width:min(70vw,240px);max-width:none;padding:6px 8px;gap:6px;font-size:11.5px}
+#sdStrip .sd-chip{min-width:min(70vw,240px);max-width:none;height:32px;padding:0 8px;gap:6px;font-size:11.5px}
 #sdStrip .sd-lg{width:18px;height:18px}
 #sdStrip .sd-sc{font-size:12px;padding:2px 6px}
 #sdStrip .sd-min{font-size:9px;padding:2px 5px}
 }
 @media(min-width:900px){
-#sdStrip .sd-chip{flex:1 1 0;min-width:0;max-width:none}
+#sdStrip{padding:0 8px;margin:0;grid-row:1;grid-column:2/4;align-self:center}
+body.frm #bc>#sdStrip{grid-row:1;grid-column:2/4;align-self:center;margin:0}
+body.frm #bc>.bch{grid-column:1/2;grid-row:1;margin:0}
+#sdStrip .sd-chip{flex:1 1 0;min-width:0;max-width:none;height:30px}
+#sdStrip .sd-lg{width:16px;height:16px}
+#sdStrip .sd-sh{font-size:11px;padding:4px 8px}
 }
 #bc.tv #frS .kfl>.kfr .sd-b{width:18px;height:18px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-4px;margin-inline-end:5px;font-style:normal;font-size:9.5px;font-weight:800;background:rgba(255,255,255,.10)}
 #bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(15,23,42,.62)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
@@ -20126,11 +20131,14 @@ function liveList(){
   }catch(e){}
   return out;
 }
-function watch(){ return document.getElementById("watch"); }
+function mainStream(){ return document.getElementById("bc"); }
 function visible(){
-  var w=watch();
-  if(!w) return false;
-  return !w.classList.contains("hide");
+  var b=mainStream();
+  if(!b) return false;
+  if(b.classList.contains("hide")) return false;
+  var w=document.getElementById("watch");
+  if(w && !w.classList.contains("hide")) return false;
+  return true;
 }
 function currentMatch(){
   var m=null;
@@ -20139,8 +20147,8 @@ function currentMatch(){
   return m;
 }
 function anchor(){
-  var w=watch(); if(!w) return null;
-  return document.getElementById("p1wrap")||document.getElementById("srv")||document.getElementById("player");
+  var b=mainStream(); if(!b) return null;
+  return document.getElementById("bcw");
 }
 function drop(){ var el=document.getElementById(ID); if(el) el.remove(); }
 function scoreOf(m){
@@ -20159,11 +20167,18 @@ function chipHtml(x){
     + '<i class="sd-min"><b></b>'+esc(minute(m))+'</i>'
     + '</button>';
 }
+function ensureObs(){
+  if(mo) return;
+  try{
+    mo=new MutationObserver(function(){ setTimeout(render,0); });
+    var b=mainStream(); if(b) mo.observe(b,{childList:true,subtree:false,attributes:true,attributeFilter:["class"]});
+    var w=document.getElementById("watch"); if(w) mo.observe(w,{attributes:true,attributeFilter:["class"]});
+  }catch(e){}
+}
 function render(){
   if(document.hidden) return;
+  ensureObs();
   if(!visible()){ drop(); return; }
-  var cm=currentMatch();
-  if(!cm || status(cm)!=="live"){ drop(); return; }
   var list=liveList();
   if(!list.length){ drop(); return; }
   var a=anchor(); if(!a||!a.parentNode){ drop(); return; }
@@ -20180,12 +20195,6 @@ function render(){
         if(!isNaN(i) && typeof window.openMatch==="function") window.openMatch(i);
       });
     });
-  }
-  if(!mo){
-    try{
-      mo=new MutationObserver(function(){ setTimeout(render,0); });
-      var w=watch(); if(w) mo.observe(w,{childList:true,subtree:false,attributes:true,attributeFilter:["class"]});
-    }catch(e){}
   }
 }
 function wrapOpen(){
