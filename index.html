@@ -20620,26 +20620,49 @@ html body.frm #bc#bc.tv>:is(#tvLogo,#frBn){display:none!important}
 
 
 <script id="layoutMob">
-/* ===== تخطيط الموبايل بس (أقل من 700px): عمود البث + عمود الترتيب أعرض + الشريط الإخباري بعرض عمود البث =====
-   بنحطه بـ!important على العناصر نفسها لأن الموقع بيحقن ستايل التخطيط بالجافاسكريبت بعد التحميل وبيغلب أي ستايل عادي.
+/* ===== تخطيط الموبايل بس (أقل من 700px) =====
+   1) عمود الترتيب/الكروت بعرضه الأصلي بالظبط (مفيش توسيع).
+   2) عمود البث وعمود الكروت بنفس الارتفاع وبينزلوا مع بعض لحد شريط النتائج.
+   3) 3 كروت بالظبط ظاهرين في العمود (الباقي مخفي).
+   4) الشريط الإخباري بعرض عمود البث، والمساحة اللي على جنبه بقت جزء من عمود الكروت (مفيش فراغ ميت).
    الديسكتوب مابنلمسوش خالص. */
 (function(){
   var MQ="(max-width:699px)";
-  var BC=null,FRN=null;
+  var touched=[];
+  function set(el,prop,val){ if(!el) return; el.style.setProperty(prop,val,"important"); touched.push([el,prop]); }
+  function clear(){
+    for(var i=0;i<touched.length;i++){ try{ touched[i][0].style.removeProperty(touched[i][1]); }catch(e){} }
+    touched=[];
+  }
   function apply(){
     try{
-      var bc=document.getElementById("bc"), frN=document.getElementById("frN");
-      if(!bc) return;
       var on=window.matchMedia && window.matchMedia(MQ).matches;
-      if(!on){
-        /* الموبايل اتقفل: نشيل أي حاجة حطيناها */
-        if(BC){ bc.style.removeProperty("grid-template-columns"); BC=null; }
-        if(FRN){ frN.style.removeProperty("grid-column"); FRN=null; }
-        return;
+      if(!on){ clear(); return; }
+      var bc=document.getElementById("bc"), bcw=document.getElementById("bcw"), bcp=document.getElementById("bcp");
+      var frS=document.getElementById("frS"), frN=document.getElementById("frN");
+      if(!bc||!bcw||!frS) return;
+      clear();
+      /* 1) نفس أعمدة ملفه بالظبط */
+      set(bc,"grid-template-columns","530px 150px 120px");
+      /* 2) العمودين يمتدوا لحد صف شريط النتائج */
+      set(bcw,"grid-row","1 / 5");
+      set(frS,"grid-row","1 / 5");
+      set(bcw,"height","auto"); set(bcw,"align-self","stretch");
+      set(bcp,"height","100%");
+      /* 4) الشريط الإخباري في عمود البث بس */
+      set(frN,"grid-column","1 / 2"); set(frN,"grid-row","4");
+      /* 3) 3 كروت بالظبط */
+      var kfv=frS.querySelector(".kfv"), cards=frS.querySelectorAll(".lt-card");
+      if(kfv && cards.length>3){
+        var a=cards[0].getBoundingClientRect(), c=cards[2].getBoundingClientRect();
+        var h=Math.round(c.bottom-a.top)+2;
+        if(h>40){
+          kfv.style.setProperty("height",h+"px","important");
+          kfv.style.setProperty("max-height",h+"px","important");
+          kfv.style.setProperty("overflow","hidden","important");
+          touched.push([kfv,"height"]); touched.push([kfv,"max-height"]); touched.push([kfv,"overflow"]);
+        }
       }
-      bc.style.setProperty("grid-template-columns","minmax(0px,1fr) 170px 130px","important");
-      BC=1;
-      if(frN){ frN.style.setProperty("grid-column","1 / 2","important"); FRN=1; }
     }catch(e){}
   }
   apply();
