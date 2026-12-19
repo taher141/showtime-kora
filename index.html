@@ -19743,5 +19743,248 @@ function hook(){
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",hook); else hook();
 })();
 </script>
+<style id="sdFsTblCss">
+#sdFsTbl{position:absolute;left:12px;bottom:12px;width:clamp(200px,26vw,330px);max-height:45%;overflow:hidden;z-index:6;pointer-events:none;display:none;
+background:rgba(4,14,32,.92);border:1px solid rgba(255,255,255,.20);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.45);color:#fff;
+font:600 clamp(9px,.72vw,11.5px)/1.25 Cairo,sans-serif;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#sdFsTbl.on{display:block}
+#sdFsTbl,#sdFsTbl *{box-sizing:border-box}
+#sdFsTbl .sdf-r{width:100%}
+#sdFsTbl .sdf-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.62);font-weight:900}
+#sdFsTbl .sdf-h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sdFsTbl .sdf-h span{color:#9fb3cc;font-weight:700}
+#sdFsTbl .sdf-b{position:relative;overflow:hidden;max-height:calc(45vh - 26px)}
+#sdFsTbl .sdf-list{will-change:transform;transition:transform .55s ease}
+#sdFsTbl .sdf-r{display:grid;grid-template-columns:18px minmax(0,1fr) 24px 18px 18px 18px 26px 34px;column-gap:0;align-items:center;height:clamp(15px,1.55vh,20px);padding:0 6px;border-bottom:1px solid rgba(255,255,255,.14)}
+#sdFsTbl .sdf-r>*{display:flex;align-items:center;justify-content:center;height:100%;min-width:0;overflow:hidden;white-space:nowrap;font-style:normal}
+#sdFsTbl .sdf-r>*+*{box-shadow:inset 1px 0 0 rgba(255,255,255,.62)}
+#sdFsTbl .sdf-r>span{justify-content:flex-start}
+#sdFsTbl .sdf-hd{background:rgba(255,255,255,.05);color:#9fb3cc;font-weight:800;font-size:.9em;border-bottom:1px solid rgba(255,255,255,.62)}
+#sdFsTbl .sdf-r>em{width:16px;height:16px;min-width:16px;max-width:16px;min-height:16px;max-height:16px;margin:auto;border-radius:50%;background:#cfe4ff;color:#0b2545;font-weight:900;font-size:.85em}
+#sdFsTbl .sdf-hd>em{width:auto;height:auto;background:none;color:#9fb3cc;font-weight:800}
+#sdFsTbl .sdf-w{color:#22c55e}
+#sdFsTbl .sdf-d{color:#f59e0b}
+#sdFsTbl .sdf-l{color:#ef4444}
+#sdFsTbl .sdf-gd{direction:ltr;unicode-bidi:isolate}
+#sdFsTbl .sdf-pos{color:#22c55e}
+#sdFsTbl .sdf-neg{color:#ef4444}
+#sdFsTbl .sdf-zero{color:#9fb3cc}
+#sdFsTbl .sdf-live{background:rgba(34,197,94,.28);box-shadow:inset 3px 0 0 #22c55e}
+</style>
+<script id="sdFsStandings">
+(function(){
+"use strict";
+var ID="sdFsTbl", T_ENTER=3000, T_SHOW=60000, T_CYCLE=1200000;
+var tShow=null,tHide=null,tCycle=null,tScroll=null,tScore=null,mo=null;
+function host(){ return document.querySelector("#bcp, #player, #player2, #atp, #tvp, .np, .bcs"); }
+function fsEl(){
+  try{ var fe=document.fullscreenElement||document.webkitFullscreenElement; if(fe) return fe; }catch(e){}
+  var h=host();
+  if(h && h.classList.contains("sp-pfs")) return h;
+  return null;
+}
+function clearAll(){ if(tShow){clearTimeout(tShow);tShow=null;} if(tHide){clearTimeout(tHide);tHide=null;} if(tCycle){clearTimeout(tCycle);tCycle=null;} if(tScroll){clearInterval(tScroll);tScroll=null;} if(tScore){clearInterval(tScore);tScore=null;} }
+function node(){ return document.getElementById(ID); }
+function hide(){ var n=node(); if(n) n.classList.remove("on"); if(tScroll){clearInterval(tScroll);tScroll=null;} if(tScore){clearInterval(tScore);tScore=null;} }
+function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function key(v){ try{ if(window.__ltNorm) return window.__ltNorm(v); }catch(e){}
+  return String(v==null?"":v).toLowerCase().replace(/^\u0627\u0644/,"").replace(/\s+/g,"").trim(); }
+function leagueList(){ try{ return (typeof stRaw==="function")?stRaw():[]; }catch(e){ return []; } }
+function liveLeague(){
+  var L=leagueList(), i, lv;
+  for(i=0;i<L.length;i++){
+    try{ lv=window.__ltLiveMatches?window.__ltLiveMatches(L[i].n):[]; }catch(e){ lv=[]; }
+    if(lv && lv.length) return {name:L[i].n, live:lv};
+  }
+  return null;
+}
+function unpack(name){
+  var L=leagueList(), i;
+  for(i=0;i<L.length;i++){ if(L[i].n===name){ try{ return stUnpack(L[i]); }catch(e){ return null; } } }
+  return null;
+}
+var GKEY="sk-fs-live-base-v1";
+function gLoad(){ try{ return JSON.parse(localStorage.getItem(GKEY)||"{}")||{}; }catch(e){ return {}; } }
+function gSave(o){ try{ localStorage.setItem(GKEY,JSON.stringify(o)); }catch(e){} }
+function officialMap(rows){
+  var m={};
+  (rows||[]).forEach(function(r){ m[key(r[0])]={p:Number(r[1]),pts:Number(r[6])}; });
+  return m;
+}
+function guardApply(name,rows,live){
+  var st=gLoad(), tag=live.map(function(m){return key(m.home)+"|"+key(m.away);}).join(";");
+  var off=officialMap(rows), now={};
+  live.forEach(function(m){ [m.home,m.away].forEach(function(t){ var k=key(t); if(off[k]) now[k]={p:off[k].p,pts:off[k].pts}; }); });
+  var e=st[name];
+  if(!e||e.tag!==tag){ st[name]={tag:tag,base:now}; gSave(st); return true; }
+  var ok=true;
+  Object.keys(e.base||{}).forEach(function(k){
+    var b=e.base[k], o=off[k];
+    if(b&&o&&(b.p!==o.p||b.pts!==o.pts)) ok=false;
+  });
+  return ok;
+}
+function build(n,name,live){
+  var lg=unpack(name);
+  if(!lg||!lg.r||!lg.r.length){ n.innerHTML=""; return; }
+  var rows=lg.r, adjusted=false;
+  try{
+    if(live&&live.length&&window.__ltCalc&&guardApply(name,lg.r,live)){
+      var base=lg.r.map(function(x){return {name:x[0],played:Number(x[1])||0,w:Number(x[2])||0,d:Number(x[3])||0,l:Number(x[4])||0,gd:(x[5]===null||x[5]===undefined||x[5]==="")?null:Number(x[5]),pts:Number(x[6])||0};});
+      var adj=window.__ltCalc(base,live);
+      if(adj&&adj.length){ rows=adj.map(function(r){return [r.name,r.played,r.w,r.d,r.l,r.gd,r.pts];}); adjusted=true; }
+    }
+  }catch(e){ adjusted=false; rows=lg.r; }
+  n.__adj=adjusted;
+  var set={};
+  (live||[]).forEach(function(m){ [m.home,m.away].forEach(function(t){ if(t) set[key(t)]=1; }); });
+  var h='<div class="sdf-h"><b>'+esc(name)+'</b><span>\u0627\u0644\u062a\u0631\u062a\u064a\u0628</span></div>';
+  h+='<div class="sdf-r sdf-hd"><b>#</b><span>\u0627\u0644\u0641\u0631\u064a\u0642</span><i>\u0644\u0639\u0628</i><i>\u0641</i><i>\u062a</i><i>\u062e</i><i>+/-</i><em>\u0646\u0642\u0627\u0637</em></div>';
+  h+='<div class="sdf-b"><div class="sdf-list">';
+  rows.forEach(function(r,i){
+    var gd=r[5], nm=r[0];
+    try{ if(window.arTeam) nm=window.arTeam(nm)||nm; }catch(e){}
+    var gnum=(gd==null||gd==="")?null:Number(gd);
+    var gok=(gnum!=null&&!isNaN(gnum));
+    var gcls=gok?(gnum>0?" sdf-pos":(gnum<0?" sdf-neg":" sdf-zero")):"";
+    var gtxt=gok?(gnum>0?"+"+gnum:String(gnum)):((gd==null||gd==="")?"\u2014":String(gd));
+    h+='<div class="sdf-r'+(set[key(r[0])]?" sdf-live":"")+'"><b>'+(i+1)+'</b><span>'+esc(nm)+'</span><i>'+esc(r[1])+'</i>'
+      +'<i class="sdf-w">'+esc(r[2])+'</i><i class="sdf-d">'+esc(r[3])+'</i><i class="sdf-l">'+esc(r[4])+'</i>'
+      +'<i class="sdf-gd'+gcls+'">'+esc(gtxt)+'</i><em>'+esc(r[6])+'</em></div>';
+  });
+  h+='</div></div>';
+  n.innerHTML=h;
+  sizeAndReset(n);
+}
+function sizeAndReset(n){
+  var run=function(){
+    var list=n.querySelector(".sdf-list"), box=n.querySelector(".sdf-b");
+    if(!list||!box) return;
+    var row=list.firstElementChild;
+    var rh=row?row.getBoundingClientRect().height:18;
+    if(!rh||rh<6) rh=18;
+    var rows=list.children.length;
+    var half=Math.ceil(rows/2);
+    var fit=Math.floor((window.innerHeight*0.45-42)/rh);
+    var vis=Math.max(3,Math.min(half,fit>0?fit:half,rows));
+    box.style.height=(vis*rh)+"px";
+    list.style.transition="none";
+    list.style.transform="translateY(0)";
+    void list.offsetHeight;
+    list.style.transition="";
+    n.__rows=rows; n.__vis=vis; n.__rh=rh; n.__idx=0;
+  };
+  run();
+  try{ requestAnimationFrame(run); }catch(e){}
+  setTimeout(run,160);
+}
+function step(){
+  var n=node(); if(!n||!n.classList.contains("on")) return;
+  var list=n.querySelector(".sdf-list"); if(!list) return;
+  var rowEl=list.firstElementChild;
+  var rh=rowEl?rowEl.getBoundingClientRect().height:(n.__rh||18);
+  if(rh>4 && Math.abs(rh-(n.__rh||0))>0.5){
+    n.__rh=rh;
+    var boxEl=n.querySelector(".sdf-b");
+    if(boxEl && n.__vis) boxEl.style.height=(n.__vis*rh)+"px";
+  }
+  var rows=n.__rows||0, vis=n.__vis||0, max=rows-vis;
+  if(max<=0) return;
+  var i=(n.__idx||0)+1;
+  if(i>max){
+    list.style.transition="none";
+    list.style.transform="translateY(0)";
+    void list.offsetHeight;
+    list.style.transition="";
+    i=0;
+  } else {
+    list.style.transform="translateY("+(-i*rh)+"px)";
+  }
+  n.__idx=i;
+}
+function mount(){
+  var fe=fsEl(); if(!fe) return null;
+  var n=node();
+  if(!n){ n=document.createElement("div"); n.id=ID; n.setAttribute("aria-hidden","true"); }
+  if(n.parentNode!==fe){ try{ fe.appendChild(n); }catch(e){ return null; } }
+  return n;
+}
+function liveSig(){
+  try{
+    var lg=liveLeague(); if(!lg) return "";
+    var sig=lg.name+"#"+lg.live.map(function(m){return key(m.home)+":"+m.scoreHome+"-"+m.scoreAway+":"+key(m.away);}).join("|");
+    /* كمان بصمة الجدول الرسمي للفريقين: لو الرسمي اتحدّث بنقاط أو لعب مختلف، البناء الجاي بيستخدم الرسمي */
+    try{
+      var lg2=unpack(lg.name), off={};
+      (lg2&&lg2.r||[]).forEach(function(r){ off[key(r[0])]=String(r[1])+"/"+String(r[6]); });
+      var names=[];
+      lg.live.forEach(function(m){ [m.home,m.away].forEach(function(t){ names.push(key(t)); }); });
+      sig+="#"+names.map(function(k){return k+"="+(off[k]||"?");}).join(",");
+    }catch(e){}
+    return sig;
+  }catch(e){ return ""; }
+}
+function refresh(n){
+  var lg=liveLeague(); if(!lg) return;
+  var keep=n.__idx||0, rowsBefore=n.__rows||0;
+  build(n,lg.name,lg.live);
+  if((n.__rows||0)===rowsBefore && keep>0){
+    var list=n.querySelector(".sdf-list");
+    if(list){ n.__idx=keep; list.style.transform="translateY("+(-keep*(n.__rh||18))+"px)"; }
+  }
+}
+function show(){
+  var lg=liveLeague();
+  if(!lg){ hide(); return; }
+  var n=mount(); if(!n) return;
+  build(n,lg.name,lg.live);
+  n.classList.add("on");
+  if(tScroll) clearInterval(tScroll);
+  tScroll=setInterval(step,1500);
+  if(tScore) clearInterval(tScore);
+  n.__sig=liveSig();
+  tScore=setInterval(function(){
+    var x=node(); if(!x||!x.classList.contains("on")) return;
+    var sg=liveSig();
+    if(sg!==x.__sig){ x.__sig=sg; refresh(x); }
+  },10000);
+  if(tHide) clearTimeout(tHide);
+  tHide=setTimeout(hide,T_SHOW);
+}
+function cycle(){ if(tCycle) clearTimeout(tCycle); tCycle=setTimeout(function(){ show(); cycle(); },T_CYCLE); }
+function attach(){
+  var fe=fsEl();
+  if(!fe) return;
+  var n=node(); if(n && n.parentNode!==fe){ try{ fe.appendChild(n); }catch(e){} }
+  if(mo) mo.disconnect();
+  try{
+    mo=new MutationObserver(function(){
+      var f=fsEl(); if(!f) return;
+      var x=node();
+      if(!x){ show(); return; }
+      if(x.parentNode!==f){ try{ f.appendChild(x); }catch(e){} }
+    });
+    mo.observe(fe,{childList:true});
+  }catch(e){}
+}
+function onFs(){
+  var fe=fsEl();
+  clearAll(); hide();
+  if(!fe) return;
+  attach();
+  tShow=setTimeout(show,T_ENTER);
+  cycle();
+}
+document.addEventListener("fullscreenchange",onFs);
+document.addEventListener("webkitfullscreenchange",onFs);
+document.addEventListener("visibilitychange",function(){ if(document.hidden){ clearAll(); hide(); } else if(fsEl()){ onFs(); } });
+try{
+  var h=host();
+  if(h) new MutationObserver(function(){ var fe=fsEl(); if(fe&&!tShow&&!tHide&&!tCycle){ onFs(); } else if(!fe){ clearAll(); hide(); } })
+    .observe(h,{attributes:true,attributeFilter:["class"]});
+}catch(e){}
+if(fsEl()) onFs();
+})();
+</script>
 </body>
 </html>
