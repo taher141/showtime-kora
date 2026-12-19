@@ -18519,7 +18519,10 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
         });
       }
     }catch(e){}
-    _logoCache[_lk] = found;
+    if(!found){
+      try{ found = (typeof tlLogo==="function" ? tlLogo(name,"") : "") || ((window.FXC && window.FXC[typeof normN==="function"?normN(name):key]) || ""); }catch(e){}
+    }
+    if(found) _logoCache[_lk] = found;
     return found;
   }
   function teamHtml(name, logo){
@@ -19442,20 +19445,37 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
 })();
 </script><style id="sdSidePolish">
 @media(min-width:1024px){
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid var(--bd2)!important}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr>*+*{border-inline-start:1px solid var(--bd2)}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(4){color:#22c55e!important;font-weight:900!important;background:rgba(34,197,94,.10)!important}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(5){color:#f59e0b!important;font-weight:900!important;background:rgba(245,158,11,.10)!important}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(6){color:#ef4444!important;font-weight:900!important;background:rgba(239,68,68,.10)!important}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr>em{width:24px;height:24px;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important;background:color-mix(in srgb,var(--team) 18%,transparent)!important;color:var(--team)!important;font-weight:900!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team) 40%,transparent)}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr .sd-b{width:16px;height:16px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-inline-end:5px;font-style:normal;font-size:9px;font-weight:800;background:rgba(255,255,255,.10)}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.18);color:inherit}
-html[data-style="classic"] #bc.tv #frS .kfh{background:var(--card2)!important;color:var(--text)!important;border-bottom:1px solid var(--bd)!important}
+#bc.tv #frS .kfh{background:var(--card2)!important;color:var(--text)!important;border-bottom:1px solid var(--bd)!important;font-weight:800!important}
+#bc.tv #frS>.kfr{background:var(--card2)!important;color:var(--muted)!important;border-bottom:1px solid var(--bd)!important;font-weight:800!important}
+#bc.tv #frS .kfl>.kfr{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid var(--bd2)!important}
+#bc.tv #frS>.kfr>*+*,#bc.tv #frS .kfl>.kfr>*+*{border-inline-start:1px solid var(--bd2)}
+#bc.tv #frS>.kfr>:nth-child(4),#bc.tv #frS .kfl>.kfr>:nth-child(4){color:#22c55e!important;font-weight:900!important;background:rgba(34,197,94,.10)!important}
+#bc.tv #frS>.kfr>:nth-child(5),#bc.tv #frS .kfl>.kfr>:nth-child(5){color:#f59e0b!important;font-weight:900!important;background:rgba(245,158,11,.10)!important}
+#bc.tv #frS>.kfr>:nth-child(6),#bc.tv #frS .kfl>.kfr>:nth-child(6){color:#ef4444!important;font-weight:900!important;background:rgba(239,68,68,.10)!important}
+#bc.tv #frS>.kfr>em{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-weight:800!important}
+#bc.tv #frS .kfl>.kfr>em{width:24px!important;height:24px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important;background:color-mix(in srgb,var(--team) 18%,transparent)!important;color:var(--team)!important;font-weight:900!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team) 40%,transparent)!important}
+#bc.tv #frS .kfl>.kfr .sd-b{width:16px;height:16px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-inline-end:5px;font-style:normal;font-size:9px;font-weight:800;background:rgba(255,255,255,.10)}
+#bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.18);color:inherit}
+html[data-style="classic"] #bc.tv #frS>.kfr>:nth-child(4),html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(4),
+html[data-style="classic"] #bc.tv #frS>.kfr>:nth-child(5),html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(5),
+html[data-style="classic"] #bc.tv #frS>.kfr>:nth-child(6),html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(6){color:#fff!important;background:transparent!important;font-weight:900!important}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr>em{background:transparent!important;color:#fff!important;box-shadow:none!important}
+html[data-style="classic"] #bc.tv #frS>.kfr>em{color:#fff!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card{background:var(--mc-bg,var(--card))!important;border:1.5px solid var(--mc-bd,var(--bd))!important;border-radius:18px!important;box-shadow:none!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card:hover{border-color:var(--team)!important;transform:translateY(-1px)!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-tn{color:var(--text)!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-sc{color:var(--text)!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-st{background:rgba(100,116,139,.25)!important;color:var(--muted)!important;border:0!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-st.live{background:#22c55e!important;color:#fff!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-st.end{background:rgba(34,197,94,.18)!important;color:#22c55e!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-foot{background:var(--mc-info,rgba(0,0,0,.18))!important;color:var(--mc-it,var(--muted))!important;border-top:1px solid color-mix(in srgb,var(--mc-bd,var(--bd)) 45%,transparent)!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-logo-ph{background:var(--card2)!important;border:1px solid var(--bd2)!important;color:var(--muted)!important}
+html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-srv{color:var(--team)!important}
 }
 </style>
 <script id="sdSideBadges">
 (function(){
-  function ok(){ try{ return window.matchMedia && window.matchMedia("(min-width:1024px)").matches && document.documentElement.getAttribute("data-style")==="classic"; }catch(e){ return false; } }
+  function ok(){ try{ return window.matchMedia && window.matchMedia("(min-width:1024px)").matches; }catch(e){ return false; } }
   function deco(){
     if(document.hidden || !ok()) return;
     var rows=document.querySelectorAll("#frS .kfl>.kfr");
