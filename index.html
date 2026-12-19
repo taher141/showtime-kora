@@ -20520,5 +20520,24 @@ html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
 }
 </style>
-</body>
+<script id="qualityAboveBtn2">
+(function(){
+ function fix(){
+  document.querySelectorAll(".spqrow.on").forEach(function(menu){
+   var box=menu.closest("#player,#player2,#bcp")||menu.parentElement;
+   if(!box)return;
+   var btns=box.querySelectorAll(".spq2"),q=null;
+   btns.forEach(function(b){if(b.textContent.indexOf("الجودة")>-1)q=b});
+   if(!q)return;
+   var br=box.getBoundingClientRect(),qr=q.getBoundingClientRect();
+   var scale=br.width/box.offsetWidth||1;
+   menu.style.setProperty("left",((qr.left-br.left)/scale)+"px","important");
+   menu.style.setProperty("right","auto","important");
+   menu.style.setProperty("top","auto","important");
+   menu.style.setProperty("bottom",(((br.bottom-qr.top)/scale)+6)+"px","important");
+  });
+ }
+ setInterval(fix,300);fix();
+})();
+</script></body>
 </html>
