@@ -19568,24 +19568,32 @@ html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-srv{color:var(--tea
 })();
 </script>
 <style id="sdLivePosCss">
-/* فريق بيلعب دلوقتي: تظليل واحد يبان في اللايت والكلاسيك */
-.sttbl tr.sd-live>td{background:rgba(34,197,94,.16)!important}
-.sttbl tr.sd-live>td.n{box-shadow:inset 3px 0 0 #22c55e!important}
-.sttbl tr.sd-live>td.t{font-weight:900!important}
-.sds-tb .sds-r.sd-live{background:rgba(34,197,94,.16)!important;box-shadow:inset 3px 0 0 #22c55e!important}
-#bc.tv #frS .kfl .kfr.sd-live{background:rgba(34,197,94,.18)!important;box-shadow:inset 3px 0 0 #22c55e!important}
-#bc.tv #frS .kfl .kfr.lt-playing{background:rgba(34,197,94,.18)!important;box-shadow:inset 3px 0 0 #22c55e!important}
-#bc.tv #frS .kfl .kfr.lt-playing>b::after{background:#22c55e!important}
+/* ===== فريق بيلعب دلوقتي: صف كامل أخضر واضح، في اللايت والكلاسيك ===== */
+html body.frm #stand .sttbl tr.sd-live>td,
+html body #stand .sttbl tr.sd-live>td,
+.sttbl tr.sd-live>td{background:rgba(34,197,94,.30)!important}
+html body.frm #stand .sttbl tr.sd-live>td.n,
+html body #stand .sttbl tr.sd-live>td.n{box-shadow:inset 3px 0 0 #22c55e!important}
+html body.frm #stand .sttbl tr.sd-live>td.t{font-weight:900!important}
+.sds-tb .sds-r.sd-live{background:rgba(34,197,94,.30)!important;box-shadow:inset 3px 0 0 #22c55e!important}
+html body.frm #bc.tv #frS .kfl>.kfr.sd-live:not(.sc):not([style*="none"]),
+html body.frm #bc.tv #frS .kfl>.kfr.lt-playing:not(.sc):not([style*="none"]){background:rgba(34,197,94,.32)!important;box-shadow:inset 3px 0 0 #22c55e!important}
+html body.frm #bc.tv #frS .kfl>.kfr.lt-playing>b::after{background:#22c55e!important}
+/* ===== سهم الحركة ===== */
 .sd-mv{font-size:10px;font-weight:900;line-height:1;margin-inline-start:4px;display:inline-block;vertical-align:middle}
 .sd-mv.up{color:#22c55e}
 .sd-mv.down{color:#ef4444}
+/* ===== فرق الأهداف: لاب بس، أهدى من ف/ت/خ ===== */
 @media(min-width:1024px){
-.sttbl td.g.gd-pos,.sttbl td.g.gd-pos bdi{color:#34d399!important}
-.sttbl td.g.gd-neg,.sttbl td.g.gd-neg bdi{color:#f87171!important}
-.sttbl td.g.gd-zero,.sttbl td.g.gd-zero bdi{color:var(--muted,#8aa0b8)!important}
-#bc.tv #frS .kfl>.kfr>:nth-child(7).gd-pos{color:#34d399!important;font-weight:700!important}
-#bc.tv #frS .kfl>.kfr>:nth-child(7).gd-neg{color:#f87171!important;font-weight:700!important}
-#bc.tv #frS .kfl>.kfr>:nth-child(7).gd-zero{color:var(--muted,#8aa0b8)!important;font-weight:700!important}
+html body.frm #stand .sttbl td.g.gd-pos,html body.frm #stand .sttbl td.g.gd-pos bdi,
+html body #stand .sttbl td.g.gd-pos,html body #stand .sttbl td.g.gd-pos bdi{color:#22c55e!important;font-weight:700!important}
+html body.frm #stand .sttbl td.g.gd-neg,html body.frm #stand .sttbl td.g.gd-neg bdi,
+html body #stand .sttbl td.g.gd-neg,html body #stand .sttbl td.g.gd-neg bdi{color:#ef4444!important;font-weight:700!important}
+html body.frm #stand .sttbl td.g.gd-zero,html body.frm #stand .sttbl td.g.gd-zero bdi,
+html body #stand .sttbl td.g.gd-zero,html body #stand .sttbl td.g.gd-zero bdi{color:var(--muted,#8aa0b8)!important;font-weight:700!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc):not([style*="none"])>:nth-child(7).gd-pos{color:#22c55e!important;font-weight:700!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc):not([style*="none"])>:nth-child(7).gd-neg{color:#ef4444!important;font-weight:700!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc):not([style*="none"])>:nth-child(7).gd-zero{color:var(--muted,#8aa0b8)!important;font-weight:700!important}
 }
 </style>
 <script id="sdLivePos">
