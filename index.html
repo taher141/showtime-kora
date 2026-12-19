@@ -20075,7 +20075,15 @@ function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){retu
 function nm(v){ try{ if(window.arTeam){ var a=window.arTeam(v); if(a) return a; } }catch(e){} return String(v||""); }
 function status(m){
   if(!m) return "";
-  try{ if(window.__ltStatusOf) return window.__ltStatusOf(m); }catch(e){}
+  var r=null;
+  try{ r = window.__ltStatusOf ? window.__ltStatusOf(m) : null; }catch(e){ r=null; }
+  if(r && typeof r==="object"){
+    var c=String(r.cls==null?"":r.cls);
+    if(c==="live") return "live";
+    if(c==="end"||c==="ended") return "ended";
+    return "soon";
+  }
+  if(typeof r==="string" && r) return r;
   if(m.ended) return "ended";
   return m._live?"live":"soon";
 }
@@ -20090,7 +20098,13 @@ function lgBox(url,name){
   if(url) return '<span class="sd-lg"><img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.parentNode.className=\'sd-lg ph\';this.parentNode.textContent=\''+ch+'\'"></span>';
   return '<span class="sd-lg ph">'+ch+'</span>';
 }
+function pageTxt(m){
+  try{ var r=window.__ltStatusOf?window.__ltStatusOf(m):null; if(r&&typeof r==="object"&&r.txt) return String(r.txt); }catch(e){}
+  return "";
+}
 function minute(m){
+  var t=pageTxt(m), parts=t.split("\n");
+  if(parts.length>1){ var p=parts[1].trim(); if(p) return /^\d+$/.test(p)?(p+"'"):p; }
   var t0=new Date(m&&m.time).getTime();
   if(isNaN(t0)) return "";
   var e=Math.floor((Date.now()-t0)/60000)+1;
@@ -20107,7 +20121,6 @@ function liveList(){
     (MATCHES||[]).forEach(function(m,i){
       if(!m) return;
       if(status(m)!=="live") return;
-      if(!/^\d+$/.test(String(m.scoreHome))||!/^\d+$/.test(String(m.scoreAway))) return;
       out.push({m:m,i:i});
     });
   }catch(e){}
@@ -20130,12 +20143,17 @@ function anchor(){
   return document.getElementById("p1wrap")||document.getElementById("srv")||document.getElementById("player");
 }
 function drop(){ var el=document.getElementById(ID); if(el) el.remove(); }
+function scoreOf(m){
+  var a=m&&m.scoreHome, b=m&&m.scoreAway;
+  var ok=function(v){ return v!==null && v!==undefined && v!=="" && /^\d+$/.test(String(v)); };
+  return (ok(a)&&ok(b)) ? (a+" - "+b) : "0 - 0";
+}
 function chipHtml(x){
   var m=x.m;
   return '<button type="button" class="sd-chip" data-i="'+x.i+'">'
     + lgBox(crest(m,"h"),nm(m.home))
     + '<span class="sd-tn">'+esc(nm(m.home))+'</span>'
-    + '<span class="sd-sc">'+esc(m.scoreHome)+' - '+esc(m.scoreAway)+'</span>'
+    + '<span class="sd-sc">'+esc(scoreOf(m))+'</span>'
     + '<span class="sd-tn sd-aw">'+esc(nm(m.away))+'</span>'
     + lgBox(crest(m,"a"),nm(m.away))
     + '<i class="sd-min"><b></b>'+esc(minute(m))+'</i>'
