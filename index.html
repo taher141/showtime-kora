@@ -19438,80 +19438,53 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
   var add={"طلائع الجيش":["Tala'ea El Gaish|El Gaish","Egypt"],"Sporting Club Baie-Mahault":["Sporting Club Baie Mahault","France"],"Chambéry Savoie":["Chambery Savoie Football|Chambery","France"],"US Saint-Philbert-de-Grand-Lieu":["Saint Philbert de Grand Lieu","France"],"La Roche-sur-Yon":["La Roche sur Yon","France"],"Balagne":["FC Balagne","France"],"Le Puy":["Le Puy Foot 43 Auvergne|Le Puy","France"],"Diables Noirs":["Diables Noirs","Congo"]};
   try{if(typeof TL_DICT!=="undefined")Object.assign(TL_DICT,add)}catch(e){}
 })();
-</script><style id="laptopTableId">
+</script>
+
+<style id="laptopTableV2">
 @media(min-width:1024px){
- #frS{background:var(--card);color:var(--text)}
- #frS .kfr{border-top:1px solid var(--bd)}
- #frS .kfr>*{border-inline-start:1px solid var(--bd);padding-inline:4px}
+ #frS{background:var(--card)}
+ #frS .kfr{display:grid!important;grid-template-columns:34px minmax(0,1fr) 40px 44px 52px 52px 44px 48px!important;height:38px!important;font-size:14px!important;padding:0!important;background:var(--card);color:var(--text);border-top:1px solid var(--bd2)}
+ #frS .kfr:nth-child(even){background:var(--card2)}
+ #frS .kfr>*{display:flex;align-items:center;justify-content:center;height:100%;border-inline-start:1px solid var(--bd);min-width:0;overflow:hidden;white-space:nowrap}
  #frS .kfr>*:first-child{border-inline-start:0}
- #frS .kfr.hd>*:nth-child(4){color:#22c55e;font-weight:900}
- #frS .kfr.hd>*:nth-child(5){color:#f59e0b;font-weight:900}
- #frS .kfr.hd>*:nth-child(6){color:#ef4444;font-weight:900}
- #frS .kfr .pts,#frS .kfr>*:last-child b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--team);color:var(--onteam);font-weight:900}
- #frS .kfr img.tlg{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}
+ #frS .kfr>span{justify-content:flex-start;padding-inline:8px;color:var(--text);font-weight:700}
+ #frS .kfr>b{color:var(--team)}
+ #frS .kfr>i,#frS .kfr>.x{display:flex!important;color:var(--text)}
+ #frS>.kfr{background:var(--team);color:var(--onteam);font-weight:900}
+ #frS>.kfr>*{color:var(--onteam)}
+ #frS>.kfr>*:nth-child(4){color:#4ade80}
+ #frS>.kfr>*:nth-child(5){color:#fbbf24}
+ #frS>.kfr>*:nth-child(6){color:#f87171}
+ #frS .kfl .kfr>em{font-style:normal}
+ #frS .kfl .kfr>em .ptsc{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--team);color:var(--onteam);font-weight:900}
+ #frS .kfr img.tlg{width:20px;height:20px;object-fit:contain;flex:none;margin-inline-end:6px}
+ #frS .kfr.lt-playing{background:#facc15!important;color:#111!important}
+ #frS .kfr.lt-playing>*{color:#111!important}
 }
 </style>
-<script id="laptopTableLogo">
-(function(){
- if(window.innerWidth<1024)return;
- function addLogos(){
-  document.querySelectorAll("#frS .kfr").forEach(function(row){
-   var nameEl=row.querySelector(".tn,.team,b,span");
-   if(!nameEl||row.querySelector("img.tlg"))return;
-   var name=(nameEl.textContent||"").trim();
-   var url="";
-   try{if(window.TLOGOS&&TLOGOS[name])url=TLOGOS[name]}catch(e){}
-   try{if(!url&&typeof logoFor==="function")url=logoFor(name)||""}catch(e){}
-   if(url){var img=document.createElement("img");img.className="tlg";img.src=url;img.alt="";nameEl.prepend(img)}
-  });
- }
- setInterval(addLogos,2000);addLogos();
-})();
-</script><style id="laptopTableFix">
-@media(min-width:1024px){
- #frS,#frS .kfr{background:var(--card)!important;color:var(--text)!important}
- #frS .kfr:nth-child(even){background:var(--card2)!important}
- #frS .kfr>*{border-inline-start:1px solid var(--bd)!important;color:var(--text)!important}
- #frS .kfr.hd,#frS .kfr:first-child{background:var(--team)!important;color:var(--onteam)!important}
-}
-</style><style id="laptopLinesFix">
-@media(min-width:1024px){
- #frS .kfr{border-top:0!important}
- #frS .kfr>*{border-inline-start:1px solid var(--bd)!important;align-self:stretch;display:flex;align-items:center;justify-content:center}
- #frS .kfr>*:first-child{border-inline-start:0!important}
-}
-</style><style id="laptopHeadFix">
-@media(min-width:1024px){
- #frS .kfr.hd>*{overflow:visible!important;white-space:nowrap}
- #frS .kfr.hd .cw{color:#22c55e!important;font-weight:900}
- #frS .kfr.hd .cd{color:#f59e0b!important;font-weight:900}
- #frS .kfr.hd .cl{color:#ef4444!important;font-weight:900}
- #frS .kfr .ptsc{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--team);color:var(--onteam);font-weight:900}
-}
-</style>
-<script id="laptopHeadJs">
+<script id="laptopTableV2Js">
 (function(){
  if(window.innerWidth<1024)return;
  function fix(){
-  document.querySelectorAll("#frS .kfr").forEach(function(row){
-   var cells=row.children;if(cells.length<6)return;
-   var texts=[].map.call(cells,function(c){return c.textContent.trim()});
-   if(texts.join(" ").indexOf("لعب")>-1||texts.indexOf("ف")>-1){
-    row.classList.add("hd");
-    [].forEach.call(cells,function(c){
-     var t=c.textContent.trim();
-     if(t==="ف"){c.textContent="فوز";c.classList.add("cw")}
-     if(t==="ت"){c.textContent="تعادل";c.classList.add("cd")}
-     if(t==="خ"){c.textContent="خسارة";c.classList.add("cl")}
-    });
-   }else{
-    var last=cells[cells.length-1];
-    if(last&&!last.querySelector(".ptsc")&&/^\d+$/.test(last.textContent.trim()))
-      last.innerHTML='<span class="ptsc">'+last.textContent.trim()+'</span>';
+  var head=document.querySelector("#frS>.kfr");
+  if(head&&head.children.length>=8){
+   var labels=["#","الفريق","لعب","فوز","تعادل","خسارة","+/-","نقط"];
+   labels.forEach(function(t,k){if(head.children[k].textContent!==t)head.children[k].textContent=t});
+  }
+  document.querySelectorAll("#frS .kfl .kfr").forEach(function(row){
+   var em=row.querySelector("em");
+   if(em&&!em.querySelector(".ptsc")&&/^\d+$/.test(em.textContent.trim()))
+     em.innerHTML='<span class="ptsc">'+em.textContent.trim()+'</span>';
+   var span=row.querySelector("span");
+   if(span&&!span.querySelector("img.tlg")){
+    var name=span.textContent.replace(/[▲▼]\d+/g,"").trim(),url="";
+    try{if(window.TLOGOS&&TLOGOS[name])url=TLOGOS[name]}catch(e){}
+    try{if(!url&&typeof logoFor==="function")url=logoFor(name)||""}catch(e){}
+    if(url){var img=document.createElement("img");img.className="tlg";img.src=url;img.alt="";span.prepend(img)}
    }
   });
  }
- setInterval(fix,1500);fix();
+ setInterval(fix,1200);fix();
 })();
 </script></body>
 </html>
