@@ -5708,7 +5708,15 @@ function bcrFail(m){
   try {
     const key = bcrKeyOf(m), list = bcrSrvs(m), i = BCR.idx;
     clearTimeout(BCR.tryT); BCR.tryT = null; clearTimeout(BCR.tryT2); BCR.tryT2 = null;
-    if (i + 1 < list.length){ BCR.srv[key] = i + 1; bcrSaveSrv(); bcSig = ""; bcSync(); return; }
+    if (i + 1 < list.length){
+      BCR.srv[key] = i + 1; bcrSaveSrv();
+      try{
+        const nx = list[i + 1] || {};
+        const nmNext = String(nx.name || nx.n || ("مشغل " + (i + 2)));
+        toast("المشغل " + (i + 1) + " مش شغال — بنحوّل لـ " + nmNext, 4000);
+      }catch(e){}
+      bcSig = ""; bcSync(); return;
+    }
     BCR.cool = BCR.cool || {}; BCR.cool[key] = Date.now();
     delete BCR.srv[key]; bcrSaveSrv();
     if (BCR.goalKey === key){ BCR.goalKey = ""; bcrDetourBack(); }
@@ -5757,7 +5765,8 @@ function bcrWarmStart(m){
     const ok = () => { if (BCR.warm && BCR.warm.tok === tok) BCR.warm.ready = 1; };
     const fail = () => { if (BCR.warm && BCR.warm.tok === tok) bcrWarmFail(m, key); };
     let kill = null;
-    try { kill = spRun(w, list[i].url, {muted: true, onFail: fail, idle: 10000, wm: 1, noCnt1: 1, softFail: 1}); } catch (e) {}
+    const srcCfg = list[i] || {};
+    try { kill = spRun(w, list[i].url, {crop: srcCfg.crop, lg: srcCfg.lg, muted: true, onFail: fail, idle: 10000, wm: 1, noCnt1: 1, softFail: 1}); } catch (e) {}
     if (!kill){ try { w.innerHTML = ""; } catch (e) {} return; }
     BCR.warm = {key: key, tok: tok, idx: i, el: w, kill: kill, ready: 0, at: Date.now(), t: null};
     const hook = () => {
@@ -5807,9 +5816,18 @@ function bcrMount(){
   if (nmEl){ if (m) bcrSetName(bcrTitle(m)); else { nmEl.textContent = ""; nmEl.classList.add("hide"); } }
   if (!m){ const d = document.createElement("div"); d.className = "bcempty"; d.textContent = "مفيش ماتش مباشر دلوقتي"; p.appendChild(d); return; }
   const list = bcrSrvs(m), key = bcrKeyOf(m);
+  /* أول مرة الماتش يتفتح في الزيارة دي: نبدأ من المشغل الأول مهما كان محفوظ من قبل */
+  BCR.seen = BCR.seen || {};
+  if (!BCR.seen[key]){ BCR.seen[key] = 1; BCR.srv[key] = 0; }
   let i = +BCR.srv[key]; if (!(i >= 0 && i < list.length)) i = 0;
   BCR.idx = i;
-  const tok = key + "|" + i; BCR.mountKey = tok;
+  /* الجودة المختارة للمصدر ده (بتتحفظ في BCR.qUrl) */
+  const srcCfg0 = list[i] || {};
+  const qAlts = (function(){ try { return bcQSrv(srcCfg0) || []; } catch (e) { return []; } })();
+  let qi = 0;
+  try { const v = BCR.qUrl && BCR.qUrl[srcCfg0.url]; if (v != null && +v >= 0 && +v < qAlts.length) qi = +v; } catch (e) {}
+  const qSel = qAlts[qi] || null;
+  const tok = key + "|" + i + "|" + qi; BCR.mountKey = tok;
   const fail = () => { if (BCR.mountKey === tok) bcrFail(m); };
   const ok = () => { if (BCR.mountKey === tok) bcrOk(key, i); };
   const qcB = (() => {
@@ -5819,8 +5837,9 @@ function bcrMount(){
       const alts = bcQSrv(cur);
       if (alts.length < 2) return null;
       const curQ = (() => { try { const v = BCR.qUrl && BCR.qUrl[cur.url]; return (v == null) ? 0 : (v | 0); } catch (e) { return 0; } })();
-      return { sel: curQ, items: alts.map((q2, qi2) => ({ n: String(q2.n || ("جودة " + (qi2 + 1))), url: q2.url })),
-        rebuild: j => { try { bcPlay(i, j | 0); } catch (e) {} } };
+      return { sel: qi, items: alts.map((q2, qi2) => ({ n: String(q2.n || ("جودة " + (qi2 + 1))), url: q2.url })),
+        /* تبديل الجودة جوه البث الرئيسي: نفس الماتش، مش القناة الثابتة */
+        rebuild: j => { try { BCR.qUrl = BCR.qUrl || {}; BCR.qUrl[cur.url] = (j | 0); bcrWarmCancel(); BCR.mountKey = ""; bcrMount(); } catch (e) {} } };
     } catch (e) { return null; }
   })();
   const scB = (() => {
@@ -5831,7 +5850,13 @@ function bcrMount(){
         rebuild: j => { try { BCR.srv[key] = (j | 0); bcrSaveSrv(); BCR.mountKey = ""; bcrMount(); } catch (e) {} } };
     } catch (e) { return null; }
   })();
-  try { BCR.kill = spRun(p, list[i].url, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1, noCnt1: 1, softFail: 1}) || mountStream(list[i].url, p, {muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1}); } catch (e) {}
+  /* قص الشعار/الإطار المرفق بالمصدر نفسه — نفس اللي بتعمله صفحة المباراة (spPlay).
+     من غيره البث المباشر كان بيعرض القناة كاملة بأشرطة سودة بدل ما يقصّها زي صفحة الماتش. */
+  const srcCfg = srcCfg0;
+  const playUrl = (qSel && qSel.url) ? qSel.url : srcCfg.url;
+  const playCrop = (qSel && qSel.crop) ? qSel.crop : srcCfg.crop;
+  const playLg = (qSel && qSel.lg) ? qSel.lg : srcCfg.lg;
+  try { BCR.kill = spRun(p, playUrl, {crop: playCrop, lg: playLg, muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1, noCnt1: 1, softFail: 1}) || mountStream(playUrl, p, {crop: playCrop, lg: playLg, muted: true, onFail: fail, qc: qcB, sc: scB, idle: 10000, wm: 1}); } catch (e) {}
   /* مؤشر تحميل وقت التبديل: الشاشة السودا بين اللقطتين مكانت بتقول للزائر إن فيه حاجة بتحصل */
   const ld = document.createElement("div");
   ld.className = "bcld";
@@ -8755,6 +8780,12 @@ function SmartPlayer(root, o){
         if (f === "auto"){
           const ar = el.videoWidth && el.videoHeight ? el.videoWidth / el.videoHeight : 0, sc = W / H;
           f = ar && (1 - Math.min(ar, sc) / Math.max(ar, sc)) <= SP_AUTO ? "fill" : "fit";
+        }
+        /* الافتراضي (من غير اختيار صريح للزائر): املأ الصندوق بقص الزيادة بدل تمديد الصورة
+           أو سيب أشرطة سودة — المصادر اللي مش 16:9 كانت بتتمدّد أو تتعرض بأشرطة */
+        if (f === "stretch"){
+          const ar0 = el.videoWidth && el.videoHeight ? el.videoWidth / el.videoHeight : 0, sc0 = W / H;
+          if (ar0 && Math.abs(ar0 - sc0) > 0.02) f = "fill";
         }
         el.style.objectFit = f === "fit" ? "contain" : f === "fill" ? "cover" : "fill";
       }
@@ -20040,13 +20071,13 @@ if(fsEl()) onFs();
 #sdStrip .sd-sh{display:flex;align-items:center;gap:6px;flex:none;font:800 11.5px Cairo,sans-serif;color:#fff;background:rgba(212,28,68,.16);border:1px solid rgba(212,28,68,.55);padding:5px 9px;border-radius:999px}
 #sdStrip .sd-sh b{width:7px;height:7px;border-radius:50%;background:var(--live,#d41c44);animation:sdPulse 1.6s infinite}
 @keyframes sdPulse{50%{box-shadow:0 0 0 5px rgba(212,28,68,0)}}
-#sdStrip .sd-chips{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-y;overscroll-behavior-x:contain;cursor:grab;-webkit-overflow-scrolling:touch}
-#sdStrip .sd-chips::-webkit-scrollbar{display:none}
+#sdStrip .sd-chips{position:relative;flex:1;min-width:0;overflow:hidden;touch-action:pan-y;overscroll-behavior-x:contain;cursor:grab}
+#sdStrip .sd-track{display:flex;gap:8px;width:max-content;will-change:transform;transform:translate3d(0,0,0)}
 #sdStrip .sd-chips.sd-drag{cursor:grabbing}
 #sdStrip .sd-chips *{user-select:none;-webkit-user-select:none}
-#sdStrip .sd-chip{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:236px;max-width:320px;height:32px;box-sizing:border-box;padding:0 9px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--text);font:600 12px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
+#sdStrip .sd-chip{touch-action:pan-y;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:236px;max-width:320px;height:32px;box-sizing:border-box;padding:0 9px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--text);font:600 12px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
 #sdStrip .sd-chip:hover,#sdStrip .sd-chip:focus-visible{border-color:var(--team);background:var(--card2);outline:none}
-#sdStrip .sd-chip.sd-on{border-color:var(--live,#d41c44);box-shadow:0 0 0 1px rgba(212,28,68,.45) inset}
+#sdStrip .sd-chip.sd-on{background:rgba(212,28,68,.20);border-color:var(--live,#d41c44);box-shadow:0 0 0 1px rgba(212,28,68,.55) inset}
 #sdStrip .sd-lg{width:18px;height:18px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);border-radius:5px;padding:2px;overflow:hidden}
 #sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain}
 #sdStrip .sd-lg.ph{background:rgba(255,255,255,.10);color:#fff;font:800 10px Cairo,sans-serif;border-radius:50%}
@@ -20068,10 +20099,14 @@ if(fsEl()) onFs();
 </style><script id="sdLiveStrip">
 (function(){
 "use strict";
-var ID="sdStrip", mo=null, pinnedKey="", guardT=null;
+var ID="sdStrip", mo=null, lastRender=0;
+var pinnedKey="", guardT=null, lastActive="";
+var rafT=null, off=0, maxOff=0, autoPaused=false, autoResumeAt=0, lastT=0;
+var chipsEl=null, trackEl=null, onScreenFlag=true, io=null;
+var stat={frames:0, frameMs:0, builds:0, applies:0, marks:0};
+window.__sdStat=stat;
 function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function nm(v){ try{ if(window.arTeam){ var a=window.arTeam(v); if(a) return a; } }catch(e){} return String(v||""); }
-/* حالة الماتش من دالة الصفحة نفسها: بترجع كائن {cls,txt,score} أو نص في نسخ قديمة */
 function pageStat(m){ try{ return window.__ltStatusOf?window.__ltStatusOf(m):null; }catch(e){ return null; } }
 function status(m){
   if(!m) return "";
@@ -20124,10 +20159,25 @@ function liveList(){
 }
 function stageEl(){ return document.getElementById("stage"); }
 function matchPageOpen(){ var w=document.getElementById("watch"); return !!(w && !w.classList.contains("hide")); }
-function drop(){ var el=document.getElementById(ID); if(el) el.remove(); }
+function drop(){
+  var el=document.getElementById(ID);
+  if(el){ if(io){ try{ io.disconnect(); }catch(e){} io=null; } el.remove(); }
+  chipsEl=null; trackEl=null; off=0; maxOff=0;
+}
+function keyOf(m){
+  if(!m) return "";
+  try{ var k=(typeof bcrKeyOf==="function")?bcrKeyOf(m):""; if(k) return String(k); }catch(e){}
+  return String(m.home||"")+"|"+String(m.away||"")+"|"+String(m.time||"");
+}
+function matchByKey(k){
+  if(!k) return null;
+  var list=(typeof MATCHES!=="undefined" && MATCHES)?MATCHES:[];
+  for(var i=0;i<list.length;i++){ if(list[i] && keyOf(list[i])===k) return list[i]; }
+  return null;
+}
 function chipHtml(x){
   var m=x.m;
-  return '<button type="button" class="sd-chip" data-i="'+x.i+'">'
+  return '<button type="button" class="sd-chip" data-k="'+esc(keyOf(m))+'">'
     + lgBox(crest(m,"h"),nm(m.home))
     + '<span class="sd-tn">'+esc(nm(m.home))+'</span>'
     + '<span class="sd-sc">'+esc(scoreOf(m))+'</span>'
@@ -20136,98 +20186,104 @@ function chipHtml(x){
     + '<i class="sd-min"><b></b>'+esc(minute(m))+'</i>'
     + '</button>';
 }
-/* تمرير تلقائي هادي: بيمشي لوحده، وبيقف لما تمسكه وبيرجع بعد ثواني */
-var autoPaused=false, autoResumeAt=0, autoLast=0, autoT=null;
+/* ===== الحركة: transform على مسار داخلي، من غير أي قراءة layout جوه اللوب ===== */
+function measure(){
+  if(!trackEl || !chipsEl) return;
+  maxOff=Math.max(0, trackEl.scrollWidth - chipsEl.clientWidth);
+  if(off>maxOff) off=maxOff;
+  apply();
+}
+function apply(){
+  if(!trackEl) return;
+  trackEl.style.transform="translate3d("+off.toFixed(2)+"px,0,0)";
+  stat.applies++;
+}
 function reduced(){ try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; } }
-function onScreen(el){ try{ var r=el.getBoundingClientRect(), h=window.innerHeight||document.documentElement.clientHeight; return r.width>4 && r.bottom>0 && r.top<h; }catch(e){ return false; } }
-/* RTL: scrollLeft في العربية بيبقى بالسالب، فبنحسب الموضع من البداية بشكل موجب */
-function sInit(sc){
-  if(sc.__sdInit) return;
-  sc.__sdInit=1;
-  var b=sc.scrollLeft;
-  try{ sc.scrollLeft=-1; sc.__sdNeg=(sc.scrollLeft<0); }catch(e){ sc.__sdNeg=false; }
-  try{ sc.scrollLeft=b; }catch(e){}
+function frame(ts){
+  rafT=requestAnimationFrame(frame);
+  var t0=performance.now();
+  if(!trackEl || document.hidden || !onScreenFlag || reduced()){ lastT=ts; return; }
+  if(autoPaused || Date.now()<autoResumeAt){ lastT=ts; return; }
+  if(maxOff<=4){ lastT=ts; return; }
+  if(!lastT){ lastT=ts; return; }
+  var dt=ts-lastT; lastT=ts;
+  if(dt>80) dt=80;
+  off += (dt/1000)*14;
+  if(off>=maxOff-0.5) off=0;
+  apply();
+  stat.frames++;
+  stat.frameMs=performance.now()-t0;
 }
-function sPos(sc){ sInit(sc); return sc.__sdNeg ? -sc.scrollLeft : sc.scrollLeft; }
-function sMax(sc){ return Math.max(0, sc.scrollWidth - sc.clientWidth); }
-function sSet(sc,p){
-  sInit(sc);
-  p=Math.max(0, Math.min(sMax(sc), p));
-  sc.scrollLeft = sc.__sdNeg ? -p : p;
+function startLoop(){ if(rafT || reduced()) return; lastT=0; rafT=requestAnimationFrame(frame); }
+function watchVisibility(el){
+  try{
+    if(io) io.disconnect();
+    io=new IntersectionObserver(function(es){ es.forEach(function(e){ onScreenFlag=!!e.isIntersecting; }); },{threshold:0.01});
+    io.observe(el);
+  }catch(e){ onScreenFlag=true; }
 }
-function autoStep(){
-  var sc=document.querySelector("#sdStrip .sd-chips");
-  if(!sc) return;
-  if(document.hidden || reduced()) return;
-  if(autoPaused || Date.now()<autoResumeAt) return;
-  if(!onScreen(sc)) return;
-  var max=sMax(sc);
-  if(max<=4) return;
-  var now=Date.now();
-  if(!autoLast){ autoLast=now; return; }
-  var dt=Math.min(400, now-autoLast); autoLast=now;
-  var next=sPos(sc) + (dt/1000)*14;
-  if(next>=max-0.5) next=0;
-  sSet(sc,next);
-}
-function autoStart(){ if(autoT || reduced()) return; autoLast=0; autoT=setInterval(autoStep,100); }
-/* سحب بالإيد أفقي من غير ما يخطف سكرول الصفحة الرأسي */
+/* ===== السحب بالإيد ===== */
 function wireDrag(sc){
   if(!sc || sc.__sdDrag) return;
   sc.__sdDrag=1;
-  var sx=0, sp=0, active=false, moved=false, pid=null;
+  var sx=0, p0=0, active=false, moved=false, pid=null;
   sc.addEventListener("pointerdown",function(e){
     if(e.pointerType==="mouse" && e.button!==0) return;
-    active=true; moved=false; sx=e.clientX; sp=sPos(sc); pid=e.pointerId;
-    autoPaused=true; autoLast=0;
+    active=true; moved=false; sx=e.clientX; p0=off; pid=e.pointerId;
+    autoPaused=true; lastT=0;
   });
   sc.addEventListener("pointermove",function(e){
     if(!active) return;
     var dx=e.clientX-sx;
     if(!moved && Math.abs(dx)>4){ moved=true; sc.classList.add("sd-drag"); try{ sc.setPointerCapture(pid); }catch(_){} }
-    if(moved){ sSet(sc, sp - dx); if(e.cancelable) e.preventDefault(); }
+    if(moved){
+      off=Math.max(0, Math.min(maxOff, p0+dx));
+      apply();
+      if(e.cancelable) e.preventDefault();
+    }
   });
-  var end=function(){ active=false; sc.classList.remove("sd-drag"); autoPaused=false; autoResumeAt=Date.now()+4000; autoLast=0; setTimeout(function(){ moved=false; },0); };
+  var end=function(){ active=false; sc.classList.remove("sd-drag"); autoPaused=false; autoResumeAt=Date.now()+4000; lastT=0; setTimeout(function(){ moved=false; },0); };
   sc.addEventListener("pointerup",end);
   sc.addEventListener("pointercancel",end);
-  sc.addEventListener("pointerleave",end);
+  sc.addEventListener("lostpointercapture",end);
   sc.addEventListener("click",function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); } },true);
   sc.addEventListener("dragstart",function(e){ e.preventDefault(); });
 }
-/* حارس التثبيت: بيمنع اللفة إنها تسحب الماتش المختار بعد ما يحل دوره (ROT) */
+/* ===== تثبيت الماتش المختار على البث الرئيسي ===== */
 function ensureGuard(){
   if(guardT) return;
-  guardT=setInterval(function(){
-    if(!pinnedKey) return;
-    try{
-      if(typeof BCR!=="object" && typeof window.BCR!=="object") return;
-      if(BCR.goalKey) return;                       /* نافذة هدف الموقع: بنسيبها وترجع لوحدها */
-      var m=(typeof bcrFind==="function")?bcrFind(pinnedKey):null;
-      if(!m || status(m)!=="live"){ pinnedKey=""; return; }
-      if(BCR.cur!==pinnedKey){
-        var keys=(typeof bcrPlayable==="function")?bcrPlayable(bcrLive()).map(bcrKeyOf):[];
-        var p=keys.indexOf(pinnedKey);
-        if(p<0){ pinnedKey=""; return; }
-        BCR.cur=pinnedKey; BCR.pos=p; BCR.start=Date.now();
-        try{ bcSig=""; }catch(e){}
-        if(typeof bcSync==="function") bcSync();
-      } else {
-        BCR.start=Date.now();                        /* نافذة اللفة تفضل من الأول */
-      }
-    }catch(e){}
-  },1000);
+  guardT=setInterval(guard,1000);
 }
-/* تثبيت البث الرئيسي على الماتش المختار من نفس مسار الموقع (BCR) وبعدين bcSync */
+function guard(){
+  stat.pinned=pinnedKey; stat.mode=(function(){ try{ return (typeof bcrMode==="function")?bcrMode():""; }catch(e){ return ""; } })();
+  if(!pinnedKey){ syncActive(); return; }
+  try{
+    if(typeof bcrMode==="function" && bcrMode()!=="auto"){ pinnedKey=""; syncActive(); return; }
+    if(typeof BCR!=="object" && typeof window.BCR!=="object") return;
+    if(BCR.goalKey){ syncActive(); return; }                 /* نافذة هدف الموقع: بنسيبها وترجع لوحدها */
+    if(BCR.cur!==pinnedKey){
+      var m=(typeof bcrFind==="function")?bcrFind(pinnedKey):null;
+      if(!m || status(m)!=="live"){ pinnedKey=""; syncActive(); return; }
+      var keys=(typeof bcrPlayable==="function")?bcrPlayable(bcrLive()).map(bcrKeyOf):[];
+      var p=keys.indexOf(pinnedKey);
+      if(p<0){ pinnedKey=""; syncActive(); return; }
+      BCR.cur=pinnedKey; BCR.pos=p; BCR.start=Date.now();
+      try{ bcSig=""; }catch(e){}
+      if(typeof bcSync==="function") bcSync();
+    } else if(Date.now()-BCR.start > BCR.ROT-5000){
+      BCR.start=Date.now();                                   /* تمديد نافذة اللفة من غير أي لمس للـ DOM */
+    }
+  }catch(e){}
+  syncActive();
+}
 function pin(m){
+  stat.pins=(stat.pins||0)+1;
   try{
     if(typeof bcrKeyOf!=="function" || typeof bcrPlayable!=="function" || typeof bcrLive!=="function") return false;
     if(typeof BCR!=="object" && typeof window.BCR!=="object") return false;
     var key=bcrKeyOf(m); if(!key) return false;
     var mode=(typeof bcrMode==="function")?bcrMode():"auto";
-    /* بث ثابت أو سلايدر: بنحوّل الوضع للفة في الذاكرة بس — مش بنحفظ ولا بنلمس Firestore */
-    if(mode!=="auto"){
-      try{ SETTINGS.bcMode="auto"; }catch(e){}
-    }
+    if(mode!=="auto"){ try{ SETTINGS.bcMode="auto"; }catch(e){} }   /* في الذاكرة بس — مش بنحفظ */
     var keys=bcrPlayable(bcrLive()).map(bcrKeyOf);
     var p=keys.indexOf(key);
     if(p<0) return false;
@@ -20236,35 +20292,53 @@ function pin(m){
     if(typeof bcSync==="function") bcSync();
     pinnedKey=key;
     ensureGuard();
-    render();
+    syncActive();
     return true;
   }catch(e){ return false; }
 }
-function bindChips(el){
+/* ===== تعليم الماتش اللي على البث الرئيسي ===== */
+function activeKey(){
   try{
-    el.querySelectorAll(".sd-chip").forEach(function(b){
-      var i=parseInt(b.getAttribute("data-i"),10);
-      if(!isNaN(i) && MATCHES && MATCHES[i] && pinnedKey && bcrKeyOf(MATCHES[i])===pinnedKey) b.classList.add("sd-on");
-    });
-  }catch(e){}
+    if(typeof bcrMode==="function" && bcrMode()!=="auto") return "";
+    return (typeof BCR==="object" && BCR.cur)?String(BCR.cur):"";
+  }catch(e){ return ""; }
+}
+function syncActive(){
+  var k=activeKey();
+  if(k===lastActive) return;
+  lastActive=k;
+  if(!chipsEl) return;
+  var chips=chipsEl.querySelectorAll(".sd-chip");
+  for(var i=0;i<chips.length;i++){
+    var b=chips[i];
+    b.classList.toggle("sd-on", !!k && b.getAttribute("data-k")===k);
+  }
+  stat.marks++;
+}
+function bindChips(el){
   el.querySelectorAll(".sd-chip").forEach(function(b){
-    b.addEventListener("click",function(ev){
-      var i=parseInt(b.getAttribute("data-i"),10);
-      if(isNaN(i) || !MATCHES || !MATCHES[i]) return;
-      pin(MATCHES[i]);
+    b.addEventListener("click",function(){
+      var k=b.getAttribute("data-k");
+      var m=matchByKey(k);          /* بنحل الماتش من المفتاح وقت الضغط، مش من رقم في المصفوفة */
+      if(!m) return;                /* الماتش مش موجود: مفيش أي حاجة تحصل */
+      pin(m);
     });
   });
 }
 function ensureObs(){
   if(mo) return;
   try{
-    mo=new MutationObserver(function(){ setTimeout(render,0); });
+    mo=new MutationObserver(function(){
+      var now=Date.now();
+      if(now-lastRender<200) return;       /* تجميع الضربات المتتالية */
+      setTimeout(render,0);
+    });
     mo.observe(document.body,{childList:true,subtree:false});
     var w=document.getElementById("watch"); if(w) mo.observe(w,{attributes:true,attributeFilter:["class"]});
   }catch(e){}
 }
 function render(){
-  if(document.hidden) return;
+  lastRender=Date.now();
   ensureObs();
   if(matchPageOpen()){ drop(); return; }
   var st=stageEl(); if(!st || !st.parentNode){ drop(); return; }
@@ -20272,18 +20346,41 @@ function render(){
   var el=document.getElementById(ID);
   if(!el){ el=document.createElement("div"); el.id=ID; }
   if(el.parentNode!==st.parentNode || el.nextElementSibling!==st) st.parentNode.insertBefore(el,st);
-  var sig=list.map(function(x){return x.i+":"+x.m.scoreHome+"-"+x.m.scoreAway+":"+x.m.time;}).join("|")+"|p:"+pinnedKey;
+  var sig=list.map(function(x){return keyOf(x.m)+":"+x.m.scoreHome+"-"+x.m.scoreAway;}).join("|");
   if(el.dataset.sig!==sig){
     el.dataset.sig=sig;
-    el.innerHTML='<div class="sd-sh"><b></b>مباشر الآن</div><div class="sd-chips">'+list.map(chipHtml).join("")+'</div>';
+    el.innerHTML='<div class="sd-sh"><b></b>مباشر الآن</div><div class="sd-chips"><div class="sd-track">'+list.map(chipHtml).join("")+'</div></div>';
+    chipsEl=el.querySelector(".sd-chips");
+    trackEl=el.querySelector(".sd-track");
     bindChips(el);
+    wireDrag(chipsEl);
+    watchVisibility(el);
+    off=0; lastActive="\u0000";
+    measure();
+    syncActive();
+    startLoop();
+    stat.builds++;
+  } else if(!chipsEl){
+    chipsEl=el.querySelector(".sd-chips"); trackEl=el.querySelector(".sd-track");
+    wireDrag(chipsEl); measure(); startLoop();
   }
-  wireDrag(el.querySelector(".sd-chips"));
 }
-autoStart();
-setInterval(function(){ if(!document.hidden) render(); },30000);
-document.addEventListener("visibilitychange",function(){ if(!document.hidden) render(); });
+window.addEventListener("resize",function(){ measure(); });
+document.addEventListener("visibilitychange",function(){ if(!document.hidden){ lastT=0; render(); } });
 window.addEventListener("hashchange",function(){ setTimeout(render,0); setTimeout(render,120); });
+/* تحديث الدقيقة بس (نص فقط، من غير إعادة بناء) */
+setInterval(function(){
+  if(document.hidden || !chipsEl) return;
+  var chips=chipsEl.querySelectorAll(".sd-chip");
+  for(var i=0;i<chips.length;i++){
+    var m=matchByKey(chips[i].getAttribute("data-k"));
+    if(!m) continue;
+    var mn=chips[i].querySelector(".sd-min"); if(!mn) continue;
+    var txt=minute(m), t=mn.lastChild;
+    if(t && t.nodeType===3 && t.nodeValue!==txt) t.nodeValue=txt;
+  }
+},30000);
+setInterval(function(){ if(!document.hidden) render(); },30000);
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",render); else render();
 setTimeout(render,400);
 setTimeout(render,1500);
