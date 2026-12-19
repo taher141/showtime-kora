@@ -18149,7 +18149,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     box=document.getElementById("radar"); toastEl=document.getElementById("radarToast");
     if(!box) return;
     render();
-    setInterval(function(){ if(!document.hidden) render(); },5000);
+    setInterval(function(){ if(!document.hidden) render(); },10000);
     document.addEventListener("visibilitychange",function(){ if(!document.hidden) render(); });
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
@@ -18255,7 +18255,7 @@ html[data-style="classic"] .hk-chip.live.gf-goal,html[data-style="classic"] .hk-
     };
   }
   scan(true);
-  setInterval(function(){ scan(false); },1500);
+  setInterval(function(){ scan(false); },2500);
   /* إعادة بناء القايمة مرة واحدة عشان الكروت المعروضة أصلاً تتعلّم */
   try{ if(typeof render==="function"){ listSig=""; render(); } }catch(e){}
 })();
@@ -18705,14 +18705,22 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
       var row = rowByName[norm(r.name)]; if(!row) return;
       var sp = row.querySelectorAll("span");
       var arrow = live.length && r.move ? '<span class="lt-arrow '+(r.move>0?"up":"down")+'">'+(r.move>0?"▲":"▼")+Math.abs(r.move)+'</span>' : "";
-      sp[0].innerHTML = (r.pos+1) + arrow;
-      sp[2].textContent = r.played;
-      sp[3].textContent = r.gd==null ? "—" : r.gd;
-      sp[4].textContent = r.pts;
+      var posHtml=(r.pos+1)+arrow;
+      if(sp[0].innerHTML!==posHtml) sp[0].innerHTML = posHtml;
+      var setc=function(el2,v){ if(el2 && el2.textContent!==String(v)) el2.textContent=String(v); };
+      setc(sp[2], r.played);
+      setc(sp[3], r.gd==null ? "—" : r.gd);
+      setc(sp[4], r.pts);
       row.classList.toggle("lt-playing", !!r.playing);
-      row.style.borderInlineStartColor = (base[r.pos] && base[r.pos].zone) || "";
-      tb.appendChild(row);
+      var z2=(base[r.pos] && base[r.pos].zone) || "";
+      if(row.style.borderInlineStartColor!==z2) row.style.borderInlineStartColor=z2;
     });
+    try{
+      var order = out.map(function(x){ return rowByName[norm(x.name)]; }).filter(Boolean);
+      var cur = Array.prototype.slice.call(tb.children);
+      var same = order.length===cur.length && order.every(function(x,i){ return x===cur[i]; });
+      if(!same && order.length){ var fr=document.createDocumentFragment(); order.forEach(function(x){ fr.appendChild(x); }); tb.appendChild(fr); }
+    }catch(e){}
     var badge = title.querySelector(".lt-livebadge");
     if(live.length && !badge){
       badge = document.createElement("span");
@@ -18761,9 +18769,11 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
     apply(document.getElementById("standBody"));
   }
   /* التناوب التلقائي: يعرض الجدول وينزل فيه لوحده، بعدين يقلب لمباريات الجولة وينزل فيها، ويلف */
-  var lastT = Date.now();
+  var lastT = Date.now(), lastPaintT = 0;
   function tick(){
     var now = Date.now(), dt = Math.min(100, now-lastT); lastT = now;
+    if (document.hidden || (now - lastPaintT) < 50){ requestAnimationFrame(tick); return; }
+    lastPaintT = now;
     document.querySelectorAll("#sdSi .sds-p").forEach(function(pan){
       if(!pan.offsetParent || document.hidden) return;
       if(now < +(pan.dataset.pauseUntil||0)) return;
@@ -18831,13 +18841,16 @@ body.frm #bc:not(.hide){grid-template-columns:minmax(0,1fr) calc(320px - 108px) 
   ["stList","standBody","sdSi"].forEach(function(id){
     var el = document.getElementById(id);
     if(el && window.MutationObserver){
-      var mo = new MutationObserver(function(){ if(id==="sdSi") applySide(); else apply(el); });
+      var mo = new MutationObserver(function(){
+        mo.disconnect();
+        try { if(id==="sdSi") applySide(); else apply(el); } finally { mo.observe(el, {childList:true}); }
+      });
       mo.observe(el, {childList:true});
     }
   });
   applyAll();
   window.__ltSideCycle = true;
-  setInterval(function(){ if(!document.hidden) applyAll(); }, 4000);
+  setInterval(function(){ if(!document.hidden) applyAll(); }, 15000);
   if(!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
 })();
 </script>
@@ -19282,6 +19295,8 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     next();
   }
   function missingNames(){
+    var __k=((typeof MATCHES!=="undefined"?MATCHES.length:0)+"|"+(typeof FX!=="undefined"?FX.length:0));
+    try{ if(window.__mnC && window.__mnC.k===__k && Date.now()-window.__mnC.t<60000) return window.__mnC.v.slice(); }catch(e){}
     var out=[];
     try{(typeof FX!=="undefined"?FX:[]).forEach(function(r){
       if(!r)return;
@@ -19294,10 +19309,11 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     try{document.querySelectorAll("#fxOutsideBox .mc-tm[data-team]").forEach(function(d){
       if(!d.querySelector("img"))out.push(d.dataset.team);
     });}catch(e){}
+    try{ window.__mnC={t:Date.now(),k:__k,v:out.slice()}; }catch(e){}
     return out;
   }
   ensureDictAll();
-  setInterval(ensureDictAll,2000);
+  setInterval(ensureDictAll,30000);
   var tlBtn=document.getElementById("tlGo");
   if(tlBtn)tlBtn.addEventListener("click",function(){
     ensureDictAll();
@@ -19381,7 +19397,7 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
       l.src=PSG; w.appendChild(l);
     });
   }
-  pin();setInterval(pin,2000);
+  pin();setInterval(pin,30000);
 })();
 </script><script id="logoSeedFix">
 (function(){
@@ -19417,12 +19433,49 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
       l.src=u; w.appendChild(l);
     });
   }
-  seed();setInterval(seed,2000);
+  seed();setInterval(seed,30000);
 })();
 </script><script id="logoPin2">
 (function(){
   var add={"طلائع الجيش":["Talaea El Gaish|El Gaish","Egypt"],"Sporting Club Baie-Mahault":["Sporting Club Baie Mahault","France"],"Chambéry Savoie":["Chambery Savoie Football|Chambery","France"],"US Saint-Philbert-de-Grand-Lieu":["Saint Philbert de Grand Lieu","France"],"La Roche-sur-Yon":["La Roche sur Yon","France"],"Balagne":["FC Balagne","France"],"Le Puy":["Le Puy Foot 43 Auvergne|Le Puy","France"],"Diables Noirs":["Diables Noirs","Congo"]};
   try{if(typeof TL_DICT!=="undefined")Object.assign(TL_DICT,add)}catch(e){}
 })();
-</script></body>
+</script><style id="sdSidePolish">
+@media(min-width:1024px){
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid var(--bd2)!important}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr>*+*{border-inline-start:1px solid var(--bd2)}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(4){color:#22c55e!important;font-weight:900!important;background:rgba(34,197,94,.10)!important}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(5){color:#f59e0b!important;font-weight:900!important;background:rgba(245,158,11,.10)!important}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(6){color:#ef4444!important;font-weight:900!important;background:rgba(239,68,68,.10)!important}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr>em{width:24px;height:24px;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important;background:color-mix(in srgb,var(--team) 18%,transparent)!important;color:var(--team)!important;font-weight:900!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team) 40%,transparent)}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr .sd-b{width:16px;height:16px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-inline-end:5px;font-style:normal;font-size:9px;font-weight:800;background:rgba(255,255,255,.10)}
+html[data-style="classic"] #bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.18);color:inherit}
+html[data-style="classic"] #bc.tv #frS .kfh{background:var(--card2)!important;color:var(--text)!important;border-bottom:1px solid var(--bd)!important}
+}
+</style>
+<script id="sdSideBadges">
+(function(){
+  function ok(){ try{ return window.matchMedia && window.matchMedia("(min-width:1024px)").matches && document.documentElement.getAttribute("data-style")==="classic"; }catch(e){ return false; } }
+  function deco(){
+    if(document.hidden || !ok()) return;
+    var rows=document.querySelectorAll("#frS .kfl>.kfr");
+    for (var i=0;i<rows.length;i++){
+      var row=rows[i], nm=row.children[1];
+      if(!nm || nm.dataset.sdB) continue;
+      var name=String(nm.textContent||"").trim();
+      if(!name) continue;
+      nm.dataset.sdB="1";
+      var u="";
+      try{ u=(typeof tlLogo==="function"?tlLogo(name,""):"")||((window.FXC&&window.FXC[typeof normN==="function"?normN(name):name])||""); }catch(e){ u=""; }
+      var node;
+      if(u){ node=document.createElement("img"); node.alt=""; node.loading="lazy"; node.decoding="async"; node.className="sd-b"; node.src=u; node.onerror=function(){ this.remove(); }; }
+      else { node=document.createElement("i"); node.className="sd-b sd-b1"; node.textContent=name.charAt(0); }
+      nm.insertBefore(node, nm.firstChild);
+    }
+  }
+  setInterval(deco, 1500);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) deco(); });
+})();
+</script>
+</body>
 </html>
