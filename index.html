@@ -9,81 +9,7 @@
     var ok = h === 'showtimekora.top' || h.endsWith('.showtimekora.top');
     if (window.top !== window.self || !ok){
       try{ window.stop(); }catch(e){}
-      document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff"><style id="laptopTable2026Css">
-@media(min-width:1024px){
- html body.frm #bc.tv #frS{background:var(--card)!important;color:var(--text)!important}
- html body.frm #bc.tv #frS .kfh{background:var(--team)!important;color:var(--onteam)!important}
- html body.frm #bc.tv #frS .kfh small{color:var(--onteam)!important}
- html body.frm #bc.tv #frS .kfr:not(.sc){display:grid!important;grid-template-columns:30px minmax(0,1fr) 38px 38px 58px 58px 0 46px!important;column-gap:0!important;padding:0!important;box-sizing:border-box}
- html body.frm #bc.tv #frS .kfr:not(.sc)>:nth-child(7){display:none!important}
- html body.frm #bc.tv #frS>.kfr{background:var(--card2)!important;color:var(--text)!important;border-bottom:1px solid var(--bd)!important;font-size:11.5px!important;font-weight:900}
- html body.frm #bc.tv #frS .kfl .kfr{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid var(--bd2)!important}
- html body.frm #bc.tv #frS .kfl .kfr:nth-child(even){background:var(--card2)!important}
- html body.frm #bc.tv #frS .kfl .kfr.lt-playing{background:#ffe27a!important}
- html body.frm #bc.tv #frS .kfr>*{align-self:stretch;justify-self:stretch;width:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box;padding-inline:4px;border-inline-start:1px solid var(--bd)!important;color:var(--text)!important;min-width:0}
- html body.frm #bc.tv #frS .kfr>*:first-child{border-inline-start:0!important}
- html body.frm #bc.tv #frS .kfr:not(.sc)>i.x:nth-child(n){display:flex!important;align-items:center!important;justify-content:center!important}
- html body.frm #bc.tv #frS .kfr:not(.sc)>i.x:nth-child(7){display:none!important}
- html body.frm #bc.tv #frS .kfr>span{justify-content:flex-start!important;gap:6px;overflow:hidden;white-space:nowrap;text-align:right}
- html body.frm #bc.tv #frS .kfl .kfr.lt-playing>*{color:#0c2f66!important}
- html body.frm #bc.tv #frS>.kfr>:nth-child(4){color:#22c55e!important}
- html body.frm #bc.tv #frS>.kfr>:nth-child(5){color:#f59e0b!important}
- html body.frm #bc.tv #frS>.kfr>:nth-child(6){color:#ef4444!important}
- html body.frm #bc.tv #frS .kfr>b{color:var(--team)!important}
- html body.frm #bc.tv #frS .kfl .kfr.lt-playing>b{color:#0c2f66!important}
- html body.frm #bc.tv #frS .kfr:not(.sc)>em{width:46px!important;max-width:none!important;justify-self:stretch!important}
- html body.frm #bc.tv #frS .kfl .kfr:not(.sc)>em{background:radial-gradient(circle at center,var(--team) 0 14px,transparent 15px)!important;color:var(--onteam)!important;font-weight:900}
- html body.frm #bc.tv #frS .kfr img.tlg{width:22px;height:22px;flex:none;object-fit:contain}
- html body.frm #bc.tv #frS .kfr .tlg-sp{width:22px;height:22px;flex:none}
-}
-</style>
-<script id="laptopTable2026">
-(function(){
- function norm(x){return String(x||"").trim().toLowerCase().replace(/[\u064b-\u0652\u0640]/g,"").replace(/\s+/g," ")}
- function lookup(name){
-  var key=norm(name),url="";
-  try{ if(typeof TLOGOS!=="undefined"&&TLOGOS){ if(TLOGOS[name])return TLOGOS[name];
-    for(var k in TLOGOS){ if(norm(k)===key&&TLOGOS[k])return TLOGOS[k]; } } }catch(e){}
-  try{ var saved=JSON.parse(localStorage.getItem("sk_tlogos2")||"{}");
-    if(saved[name])return saved[name];
-    for(var k2 in saved){ if(norm(k2)===key&&saved[k2])return saved[k2]; } }catch(e){}
-  try{ (typeof MATCHES!=="undefined"?MATCHES:[]).forEach(function(m){ if(url)return;
-    if(norm(m.home)===key&&m.homeLogo)url=m.homeLogo;
-    else if(norm(m.away)===key&&m.awayLogo)url=m.awayLogo; }); }catch(e){}
-  if(url)return url;
-  try{ if(typeof DF!=="undefined"&&Array.isArray(DF.sch)) DF.sch.forEach(function(x){ if(url)return;
-    var h=x.home,a=x.away;
-    try{ if(window.arTeam){h=window.arTeam(h);a=window.arTeam(a);} }catch(e){}
-    if((norm(h)===key||norm(x.home)===key)&&x.homeLogo)url=x.homeLogo;
-    else if((norm(a)===key||norm(x.away)===key)&&x.awayLogo)url=x.awayLogo; }); }catch(e){}
-  return url;
- }
- function fix(){
-  if(window.innerWidth<1024)return;
-  var S=document.getElementById("frS"); if(!S)return;
-  var head=S.querySelector(":scope>.kfr");
-  if(head&&head.children.length>=8&&head.children[2].textContent.trim()==="لعب"){
-   var words={3:"فوز",4:"تعادل",5:"خسارة"};
-   for(var i in words){ var c=head.children[i],t=c.textContent.trim();
-     if(t==="ف"||t==="ت"||t==="خ")c.textContent=words[i]; }
-  }
-  S.querySelectorAll(".kfl .kfr:not(.sc)").forEach(function(row){
-   var cell=row.children[1]; if(!cell||cell.querySelector("img.tlg,.tlg-sp"))return;
-   var clone=cell.cloneNode(true);
-   clone.querySelectorAll(".lt-arrow,img").forEach(function(e){e.remove()});
-   var name=clone.textContent.trim().replace(/[▲▼]\d+/g,"").trim();
-   if(!name)return;
-   var url=lookup(name);
-   if(url){ var img=document.createElement("img"); img.className="tlg"; img.alt=""; img.loading="lazy";
-     img.onerror=function(){ var sp=document.createElement("span"); sp.className="tlg-sp"; img.replaceWith(sp); };
-     img.src=url; cell.prepend(img);
-   }else{ var sp2=document.createElement("span"); sp2.className="tlg-sp"; cell.prepend(sp2); }
-  });
- }
- setInterval(fix,1200); fix();
-})();
-</script>
-</body>';
+      document.documentElement.innerHTML = '<head><title></title></head><body style="margin:0;background:#fff"></body>';
       document.documentElement.style.background = '#fff';
     }
   }catch(e){}
@@ -14292,8 +14218,7 @@ function tlMsg(){
   const got = all.filter(n => TLOGOS[n]).length, left = tlPending().length;
   let t = left ? ("جاري جلب شعارات الأندية: " + got + " من " + all.length) : (got < all.length ? ("شعارات الأندية: " + got + " من " + all.length + " (الباقي مش متاح حالياً)") : ("شعارات الأندية: " + got + " من " + all.length + " ✓"));
   const extra = tlLast || (tlBusy && tlCur ? ("الآن: " + tlCur) : "");
-  let rep = ""; try { rep = localStorage.getItem("sk_tl_report") || ""; } catch (e) {}
-  el.textContent = t + (extra ? " — " + extra : "") + (rep ? " | آخر تقرير جلب: " + rep : "");
+  el.textContent = t + (extra ? " — " + extra : "");
 }
 /* يكمّل الشعارات الفاضية في المباريات المضافة فعلاً (لو الأدمن مسجّل دخول) */
 function tlFill(){
@@ -19301,7 +19226,6 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     var busy=false; try{busy=!!tlBusy;}catch(e){}
     if(busy){setTimeout(function(){fetchMissing(names,force);},4000);return;}
     fetching=true;
-    if(force){try{localStorage.removeItem("sk_tl_report");}catch(e){}}
     var i=0,got=0,failed=[],ratePauses=0,stopped="";
     var btn=document.getElementById("tlGo");
     function progress(txt){ if(force&&btn)btn.textContent=txt; }
@@ -19312,15 +19236,10 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
       try{if(typeof render==="function")render();}catch(e){}
       if(force){
         var msg="الشعارات: جاب "+got+" من "+(got+failed.length);
-        var full=msg;
-        if(failed.length){
-          full+="، اتعذر في ("+failed.length+"): "+failed.join("، ");
-          msg+="، اتعذر في: "+failed.slice(0,8).join("، ")+(failed.length>8?" — والقايمة كاملة ثابتة في سطر الشعارات فوق الزرار":"");
-        }
-        if(stopped){msg+=" — "+stopped;full+=" — "+stopped;}
-        try{localStorage.setItem("sk_tl_report",full);}catch(e){}
+        if(failed.length)msg+="، اتعذر في: "+failed.slice(0,8).join("، ")+(failed.length>8?" وغيرهم":"");
+        if(stopped)msg+=" — "+stopped;
         try{if(typeof toast==="function")toast(msg,9000);}catch(e){}
-        try{var el=document.getElementById("tlMsg"); if(el)el.textContent=full;}catch(e){}
+        try{var el=document.getElementById("tlMsg"); if(el)el.textContent=msg;}catch(e){}
       }
     }
     function next(){
@@ -19479,14 +19398,7 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     "نهضة بركان":"https://r2.thesportsdb.com/images/media/team/badge/f296p91743053568.png",
     "سيمبا":"https://r2.thesportsdb.com/images/media/team/badge/52p6sd1790008641.png",
     "الجيش الملكي":"https://r2.thesportsdb.com/images/media/team/badge/jkjp961777421509.png",
-    "عزام يونايتد":"https://r2.thesportsdb.com/images/media/team/badge/lzqhed1673938793.png",
-    "طلائع الجيش":"https://r2.thesportsdb.com/images/media/team/badge/a4scm31589807423.png",
-    "Chambéry Savoie":"https://r2.thesportsdb.com/images/media/team/badge/cto3nu1673032747.png",
-    "US Saint-Philbert-de-Grand-Lieu":"https://r2.thesportsdb.com/images/media/team/badge/rp0li81732584206.png",
-    "La Roche-sur-Yon":"https://r2.thesportsdb.com/images/media/team/badge/kuu8vv1732583553.png",
-    "Balagne":"https://r2.thesportsdb.com/images/media/team/badge/1perra1721817562.png",
-    "Le Puy":"https://r2.thesportsdb.com/images/media/team/badge/uhsmj31781478894.png",
-    "Diables Noirs":"https://r2.thesportsdb.com/images/media/team/badge/ut7ys91629162969.png"
+    "عزام يونايتد":"https://r2.thesportsdb.com/images/media/team/badge/lzqhed1673938793.png"
   };
   function seed(){
     try{
@@ -19509,11 +19421,8 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
 })();
 </script><script id="logoPin2">
 (function(){
-  var add={"طلائع الجيش":["Tala'ea El Gaish|El Gaish","Egypt"],"Sporting Club Baie-Mahault":["Sporting Club Baie Mahault","France"],"Chambéry Savoie":["Chambery Savoie Football|Chambery","France"],"US Saint-Philbert-de-Grand-Lieu":["Saint Philbert de Grand Lieu","France"],"La Roche-sur-Yon":["La Roche sur Yon","France"],"Balagne":["FC Balagne","France"],"Le Puy":["Le Puy Foot 43 Auvergne|Le Puy","France"],"Diables Noirs":["Diables Noirs","Congo"]};
+  var add={"طلائع الجيش":["Talaea El Gaish|El Gaish","Egypt"],"Sporting Club Baie-Mahault":["Sporting Club Baie Mahault","France"],"Chambéry Savoie":["Chambery Savoie Football|Chambery","France"],"US Saint-Philbert-de-Grand-Lieu":["Saint Philbert de Grand Lieu","France"],"La Roche-sur-Yon":["La Roche sur Yon","France"],"Balagne":["FC Balagne","France"],"Le Puy":["Le Puy Foot 43 Auvergne|Le Puy","France"],"Diables Noirs":["Diables Noirs","Congo"]};
   try{if(typeof TL_DICT!=="undefined")Object.assign(TL_DICT,add)}catch(e){}
 })();
-</script>
-
-
-</body>
+</script></body>
 </html>
