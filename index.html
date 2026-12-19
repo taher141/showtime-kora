@@ -19475,24 +19475,62 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
 })();
 </script><style id="sdSidePolish">
 @media(min-width:1024px){
-#bc.tv #frS .kfh{background:var(--card2)!important;color:var(--text)!important;border-bottom:1px solid var(--bd)!important;font-weight:800!important}
-#bc.tv #frS>.kfr{background:var(--card2)!important;color:var(--muted)!important;border-bottom:1px solid var(--bd)!important;font-weight:800!important}
-#bc.tv #frS .kfl>.kfr{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid rgba(255,255,255,.62)!important}
-#bc.tv #frS .kfl>.kfr>:nth-child(2){color:#fff!important}
-#bc.tv #frS .kfl>.kfr>:nth-child(3){color:#fff!important;background:transparent!important;font-weight:700!important}
-#bc.tv #frS>.kfr>*+*{border-inline-start:1px solid var(--bd2)}
-#bc.tv #frS .kfl>.kfr{column-gap:0!important;align-items:stretch!important}
-#bc.tv #frS .kfl>.kfr>*{display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important;min-height:100%!important;position:relative;border-inline-start:0!important}
-#bc.tv #frS .kfl>.kfr>:nth-child(2){justify-content:flex-start!important}
-#bc.tv #frS .kfl>.kfr>*+*::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:1px;background:rgba(255,255,255,.62);pointer-events:none}
-#bc.tv #frS .kfl>.kfr>:nth-child(1){color:#fff!important}
-#bc.tv #frS>.kfr>:nth-child(4),#bc.tv #frS .kfl>.kfr>:nth-child(4){color:#22c55e!important;font-weight:900!important;background:rgba(34,197,94,.10)!important}
-#bc.tv #frS>.kfr>:nth-child(5),#bc.tv #frS .kfl>.kfr>:nth-child(5){color:#f59e0b!important;font-weight:900!important;background:rgba(245,158,11,.10)!important}
-#bc.tv #frS>.kfr>:nth-child(6),#bc.tv #frS .kfl>.kfr>:nth-child(6){color:#ef4444!important;font-weight:900!important;background:rgba(239,68,68,.10)!important}
-#bc.tv #frS>.kfr>em{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-weight:800!important}
-#bc.tv #frS .kfl>.kfr>em{width:24px!important;height:24px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important;background:#cfe4ff!important;color:#0b2545!important;font-weight:900!important;box-shadow:inset 0 0 0 1px rgba(11,37,69,.18)!important}
+#bc.tv #frS .kfh{background:var(--card2)!important;color:var(--text)!important;border-bottom:0!important;font-weight:800!important}
+/* one outer line above the label row, same colour and weight as the grid lines (no double with the bar above) */
+html body.frm #bc.tv #frS>.kfr:not(.sc):not([style*="none"]){border-top:1px solid rgba(255,255,255,.62)!important}
+/* ===== one shared grid for the label row and every data row: 8 cells = #, name, played, W, D, L, +/-, points ===== */
+html body.frm #bc.tv #frS>.kfr:not(.sc):not([style*="none"]),
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc):not([style*="none"]){
+display:grid!important;
+grid-template-columns:28px minmax(0,1fr) 30px 26px 26px 26px 34px 34px!important;
+grid-auto-flow:row!important;
+column-gap:0!important;row-gap:0!important;
+align-items:center!important;
+padding:0 4px!important;margin:0!important;
+width:100%!important;box-sizing:border-box!important;
+border-bottom:1px solid rgba(255,255,255,.62)!important;
+color:var(--text)!important}
+html body.frm #bc.tv #frS>.kfr:not(.sc):not([style*="none"]){background:var(--card2)!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc):not([style*="none"]){background:var(--card)!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc):nth-child(even):not([style*="none"]){background:var(--card2)!important}
+/* ===== cells: same box in both rows so every boundary lands in the same place ===== */
+html body.frm #bc.tv #frS>.kfr:not(.sc)>*,
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>*{
+display:flex!important;align-items:center!important;justify-content:center!important;
+min-width:0!important;height:100%!important;min-height:0!important;
+padding:0!important;margin:0!important;border:0!important;
+background:transparent!important;color:inherit!important;
+font-style:normal!important;box-shadow:none!important;overflow:hidden!important}
+/* exactly one divider per cell edge, identical in both rows (8 cells -> 7 edges) */
+html body.frm #bc.tv #frS>.kfr:not(.sc)>*+*,
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>*+*{box-shadow:inset 1px 0 0 rgba(255,255,255,.62)!important}
+/* the W/D/L cells are real columns, not hidden ones */
+html body.frm #bc.tv #frS>.kfr:not(.sc)>i.x,
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>i.x{display:flex!important}
+/* ===== header row: labels only, never the W/D/L colours ===== */
+html body.frm #bc.tv #frS>.kfr:not(.sc)>*{background:transparent!important;color:var(--muted)!important;font-weight:800!important;font-size:12px!important}
+html body.frm #bc.tv #frS>.kfr:not(.sc)>:nth-child(2){justify-content:flex-start!important}
+/* ===== data rows ===== */
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>:nth-child(1){color:#fff!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>:nth-child(2){color:#fff!important;justify-content:flex-start!important;text-align:start!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>:nth-child(3){color:#fff!important;font-weight:700!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>:nth-child(4){color:#22c55e!important;font-weight:800!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>:nth-child(5){color:#f59e0b!important;font-weight:800!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>:nth-child(6){color:#ef4444!important;font-weight:800!important}
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>:nth-child(7){color:var(--muted)!important}
+/* ===== points: a 24x24 circle that cannot be stretched ===== */
+html body.frm #bc.tv #frS .kfl>.kfr:not(.sc)>em{
+width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+max-width:24px!important;max-height:24px!important;flex:0 0 24px!important;aspect-ratio:1/1!important;
+border-radius:50%!important;background:#cfe4ff!important;color:#0b2545!important;
+display:flex!important;align-items:center!important;justify-content:center!important;
+margin:auto!important;padding:0!important;font-weight:900!important;font-size:13px!important;line-height:1!important;
+box-shadow:inset 1px 0 0 rgba(255,255,255,.62),inset 0 0 0 1px rgba(11,37,69,.18)!important}
+html body.frm #bc.tv #frS>.kfr:not(.sc)>em{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;flex:0 1 auto!important;aspect-ratio:auto!important;border-radius:0!important;background:transparent!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.62)!important;color:var(--muted)!important;font-size:12px!important}
+/* team badge inside the name cell */
 #bc.tv #frS .kfl>.kfr .sd-b{width:16px;height:16px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-inline-end:5px;font-style:normal;font-size:9px;font-weight:800;background:rgba(255,255,255,.10)}
 #bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.18);color:inherit}
+/* classic: match cards follow the theme instead of the frame's forced blue */
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card{background:var(--mc-bg,var(--card))!important;border:1.5px solid var(--mc-bd,var(--bd))!important;border-radius:18px!important;box-shadow:none!important}
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card:hover{border-color:var(--team)!important;transform:translateY(-1px)!important}
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-tn{color:var(--text)!important}
