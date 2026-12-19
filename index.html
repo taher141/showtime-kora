@@ -8197,14 +8197,6 @@ function spClean(c){
 const spSer = s => JSON.stringify(SP_KEYS.map(k => s[k]));
 /* اسم الموقع (الدومين) من الرابط — بيتحفظ القص باسمه عشان كل موقع له أبعاده */
 function spHost(u){ try { return new URL(u, location.href).hostname.toLowerCase().replace(/^www\./, "").replace(/\./g, "_"); } catch (e) { return ""; } }
-/* مفتاح لكل صفحة/قناة لوحدها (مش الدومين كله) — لمواقع فيها أكتر من قناة بشكل مختلف لكل واحدة */
-function spPageKey(u){
-  try {
-    const x = new URL(u, location.href), host = spHost(u);
-    const rest = (x.pathname + x.search + x.hash).replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 120);
-    return rest ? (host + "__" + rest) : host;
-  } catch (e) { return spHost(u); }
-}
 /* التمويه بيتحفظ لكل دومين (أي رابط من نفس الموقع ياخده)، حتى لو الروابط فيديو مباشر بتتحفظ لكل رابط لوحده */
 const MK_KEYS = SP_KEYS.filter(k => /^m[kxywbenpt]\d?$/.test(k));
 function mkPick(sObj){ const r = {}; MK_KEYS.forEach(k => { r[k] = sObj[k]; }); return r; }
@@ -8262,13 +8254,8 @@ function SmartPlayer(root, o){
   const lgFix = arr => { if (linkLg){ const m = arr.find(x => x.id === "main"); if (m) ["x","y","w","o"].forEach(k => { m[k] = linkLg[k]; }); } return arr; };
   /* قص ثابت لكل موقع (iframe): بيتحفظ باسم دومين الرابط ويتطبق على كل روابط نفس الموقع بس */
   const HK = mode === "page" ? spHost(o.url) : "";
-  const PK = mode === "page" ? spPageKey(o.url) : "";   /* مفتاح القناة لوحدها — أدق من HK، بيتفحص الأول */
-  const cachedGC = (k) => { try { const c = JSON.parse(localStorage.getItem("sk_settings") || "null"); const v = c && c.crops && c.crops[k]; return (v && typeof v === "object") ? v : null; } catch (e) { return null; } };
-  const cropAt = (k) => (k && SETTINGS.crops && typeof SETTINGS.crops === "object" && SETTINGS.crops[k] && typeof SETTINGS.crops[k] === "object") ? SETTINGS.crops[k] : (k ? cachedGC(k) : null);
-  /* لو القناة دي ليها قص محفوظ لوحدها بيتفضّل، وإلا بيترجع لقص الدومين العام (التوافق مع كل القصّات القديمة) */
-  let savedAtPK = !!cropAt(PK);
-  let savePerPage = savedAtPK;
-  const GC = (PK && cropAt(PK)) || (HK ? cropAt(HK) : null);
+  const cachedGC = () => { try { const c = JSON.parse(localStorage.getItem("sk_settings") || "null"); const v = c && c.crops && c.crops[HK]; return (v && typeof v === "object") ? v : null; } catch (e) { return null; } };
+  const GC = (HK && SETTINGS.crops && typeof SETTINGS.crops === "object" && SETTINGS.crops[HK] && typeof SETTINGS.crops[HK] === "object") ? SETTINGS.crops[HK] : (HK ? cachedGC() : null);
   /* حماية من قص قديم/غلط: قص محفوظ لموقع (iframe) بيقطع أكتر من 20% من أي ناحية أو أكتر من 50% إجمالي
      بيخلي الصفحة تبان مكبّرة ومقطوعة (أشرطة الموقع فوق + زراير موقع تاني) → بيتجاهل وتتعرض الصفحة كاملة.
      الأدمن لسه شايف قصه زي ما هو عشان يقدر يعدله أو يمسحه. */
@@ -8308,18 +8295,6 @@ function SmartPlayer(root, o){
     '<div class="spmsg"></div>';
   const fx = root.querySelector(".spx"), sel = root.querySelector(".spsel"), box = root.querySelector(".spbox");
   const vwb = root.querySelector(".spview"), ful = root.querySelector(".spful"), msgEl = root.querySelector(".spmsg"), ov = root.querySelector(".spov"), lgHost = root.querySelector(".splgs");
-  /* زرار رجوع ثابت وظاهر دايمًا فوق المعاينة (بدون فتح لوحة الأدوات) — يرجّع لعرض الصفحة كاملة لاختيار قناة تانية */
-  if (admin && mode === "page") {
-    try {
-      if (getComputedStyle(root).position === "static") root.style.position = "relative";
-      const backBtn = document.createElement("button");
-      backBtn.type = "button";
-      backBtn.textContent = "⬅ رجوع لباقي القنوات";
-      backBtn.style.cssText = "position:absolute;top:8px;left:8px;z-index:30;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer";
-      backBtn.addEventListener("click", (ev) => { ev.stopPropagation(); mountFrame(); fullPage(); });
-      root.appendChild(backBtn);
-    } catch (e) {}
-  }
   const MK_IDS = ["", "2", "3", "4"];
   const mkEls = MK_IDS.map(id => ({id, cv: root.querySelector('.spmkc[data-m="' + id + '"]'), mk: root.querySelector('.spmk[data-m="' + id + '"]'), mkf: root.querySelector('.spmkf[data-m="' + id + '"]')})); let mkEdit = false, mkSel = "";
   const MK_NAMES = ["كلام تحت", "لوجو الشاشة", "ركن", "أخرى"], MK_NUM = {"": "①", "2": "②", "3": "③", "4": "④"};
@@ -8581,7 +8556,7 @@ function SmartPlayer(root, o){
       /* القص بيتغيّر حسب نوع اللي دخل: صفحة ليها قصها بالموقع، وفيديو ليه قص الجودة نفسها */
       curUrl = s.u || curUrl;
       if (nk === "page" && !wasPage){
-        const gc = (SETTINGS.crops && (SETTINGS.crops[spPageKey(s.u)] || SETTINGS.crops[spHost(s.u)])) || item.crop || null;
+        const gc = (SETTINGS.crops && SETTINGS.crops[spHost(s.u)]) || item.crop || null;
         S = mkMerge(spClean(gc), s.u); savedJson = gc ? spSer(S) : ""; cropOn = hasRegion();
       } else if (nk !== "page" && wasPage){
         S = mkMerge(spClean(item.crop || null), s.u); savedJson = ""; cropOn = hasRegion();
@@ -9584,16 +9559,14 @@ function SmartPlayer(root, o){
     const mh = spHost(curUrl);
     if (mh) SETTINGS.masks = Object.assign({}, SETTINGS.masks, {[mh]: mkPick(S)});
     if (mode === "page"){
-      const useKey = savePerPage ? PK : HK;
-      if (!useKey) return say("تعذر تحديد الموقع من الرابط", "err");
-      SETTINGS.crops = Object.assign({}, SETTINGS.crops, {[useKey]: obj}); delete SETTINGS.crop; persistSettings();
-      if (savePerPage) savedAtPK = true;
+      if (!HK) return say("تعذر تحديد الموقع من الرابط", "err");
+      SETTINGS.crops = Object.assign({}, SETTINGS.crops, {[HK]: obj}); delete SETTINGS.crop; persistSettings();
     }
     else if (!persist(obj)) return say("تعذر الحفظ", "err");
     else if (mh) persistSettings();
     savedJson = spSer(S);
     try { localStorage.setItem("sp_last" + (HK ? ":" + HK : ""), JSON.stringify(obj)); } catch (e) {}
-    sync(); say(mode === "page" ? (savePerPage ? "✓ تم حفظ القص — بيظهر لهذه الصفحة/القناة بس" : "✓ تم حفظ القص الثابت — بيظهر لكل الزوار على كل روابط الموقع ده بس") : (o.savedMsg || "✓ تم الحفظ — الزوار هيشوفوا الفيديو بالقص ده"), "ok");
+    sync(); say(mode === "page" ? "✓ تم حفظ القص الثابت — بيظهر لكل الزوار على كل روابط الموقع ده بس" : (o.savedMsg || "✓ تم الحفظ — الزوار هيشوفوا الفيديو بالقص ده"), "ok");
   }
   function doReset(){
     S = Object.assign({}, SP_BASE); cropOn = false; selecting = false; vb = null; prevS = null; closeBar(); sel.style.display = "none";
@@ -9603,9 +9576,7 @@ function SmartPlayer(root, o){
   function doDelete(){
     { const mh = spHost(curUrl); if (mh && SETTINGS.masks && SETTINGS.masks[mh]){ const c = Object.assign({}, SETTINGS.masks); delete c[mh]; SETTINGS.masks = c; if (mode !== "page") persistSettings(); } }
     if (mode === "page"){
-      const delKey = (PK && SETTINGS.crops && SETTINGS.crops[PK]) ? PK : HK;
-      if (SETTINGS.crops && delKey){ const c = Object.assign({}, SETTINGS.crops); delete c[delKey]; SETTINGS.crops = c; }
-      if (delKey === PK) savedAtPK = false;
+      if (SETTINGS.crops && HK){ const c = Object.assign({}, SETTINGS.crops); delete c[HK]; SETTINGS.crops = c; }
       delete SETTINGS.crop; persistSettings();
     }
     else if (!persist(null)) return say("تعذر الحذف", "err");
@@ -9677,7 +9648,6 @@ function SmartPlayer(root, o){
     h += '<div class="spr">' +
       (isP ? '<button type="button" class="g" data-a="vo">🎥 الفيديو فقط</button><button type="button" data-a="sel">🎯 تحديد الفيديو من جديد</button><button type="button" data-a="r169">📐 ضبط على 16:9</button><button type="button" data-a="full">📄 الصفحة كاملة</button>' : '') +
       '<button type="button" data-a="fs">⤢ ملء الشاشة</button></div>';
-    if (isP) h += '<label class="spn" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-a="perpage"' + (savePerPage ? " checked" : "") + '> احفظ لهذه الصفحة بس (مش كل روابط الموقع)</label>';
     h += '<div class="spr"><button type="button" class="p" data-a="save">💾 حفظ للزوار</button><button type="button" data-a="reset">↺ إعادة الضبط</button><button type="button" class="d" data-a="del">🗑 حذف المحفوظ</button><button type="button" data-a="tab">↗ فتح في تبويب</button></div>';
     h += '<div class="spn" data-s="st"></div><div class="spn" data-s="msg"></div>';
     h += '<details open><summary>🖥 عرض الصورة</summary><div class="spr seg" style="margin:6px 0">' +
@@ -9842,10 +9812,6 @@ function SmartPlayer(root, o){
           else say("صورة داخل صورة غير مدعومة هنا", "err");
           break;
       }
-    };
-    tools.onchange = e => {
-      const c = e.target.closest && e.target.closest('input[data-a="perpage"]');
-      if (c) savePerPage = !!c.checked;
     };
     tools.onpointerdown = e => {
       const b = e.target.closest('[data-a="ovmv"]'); if (!b || !tools.contains(b)) return;
@@ -10110,7 +10076,7 @@ function SmartPlayer(root, o){
   if (mode === "page" && HK){
     onSet = () => {
       if (dead) return;
-      const g = SETTINGS.crops && ((PK && SETTINGS.crops[PK]) || SETTINGS.crops[HK]);
+      const g = SETTINGS.crops && SETTINGS.crops[HK];
       if (!g || typeof g !== "object") return;
       const n = spClean(g);
       if (spSer(n) === spSer(S)){ if (admin && !selecting){ savedJson = spSer(S); sync(); } return; }
@@ -14252,7 +14218,8 @@ function tlMsg(){
   const got = all.filter(n => TLOGOS[n]).length, left = tlPending().length;
   let t = left ? ("جاري جلب شعارات الأندية: " + got + " من " + all.length) : (got < all.length ? ("شعارات الأندية: " + got + " من " + all.length + " (الباقي مش متاح حالياً)") : ("شعارات الأندية: " + got + " من " + all.length + " ✓"));
   const extra = tlLast || (tlBusy && tlCur ? ("الآن: " + tlCur) : "");
-  el.textContent = t + (extra ? " — " + extra : "");
+  let rep = ""; try { rep = localStorage.getItem("sk_tl_report") || ""; } catch (e) {}
+  el.textContent = t + (extra ? " — " + extra : "") + (rep ? " | آخر تقرير جلب: " + rep : "");
 }
 /* يكمّل الشعارات الفاضية في المباريات المضافة فعلاً (لو الأدمن مسجّل دخول) */
 function tlFill(){
@@ -19260,6 +19227,7 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     var busy=false; try{busy=!!tlBusy;}catch(e){}
     if(busy){setTimeout(function(){fetchMissing(names,force);},4000);return;}
     fetching=true;
+    if(force){try{localStorage.removeItem("sk_tl_report");}catch(e){}}
     var i=0,got=0,failed=[],ratePauses=0,stopped="";
     var btn=document.getElementById("tlGo");
     function progress(txt){ if(force&&btn)btn.textContent=txt; }
@@ -19270,10 +19238,15 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
       try{if(typeof render==="function")render();}catch(e){}
       if(force){
         var msg="الشعارات: جاب "+got+" من "+(got+failed.length);
-        if(failed.length)msg+="، اتعذر في: "+failed.slice(0,8).join("، ")+(failed.length>8?" وغيرهم":"");
-        if(stopped)msg+=" — "+stopped;
+        var full=msg;
+        if(failed.length){
+          full+="، اتعذر في ("+failed.length+"): "+failed.join("، ");
+          msg+="، اتعذر في: "+failed.slice(0,8).join("، ")+(failed.length>8?" — والقايمة كاملة ثابتة في سطر الشعارات فوق الزرار":"");
+        }
+        if(stopped){msg+=" — "+stopped;full+=" — "+stopped;}
+        try{localStorage.setItem("sk_tl_report",full);}catch(e){}
         try{if(typeof toast==="function")toast(msg,9000);}catch(e){}
-        try{var el=document.getElementById("tlMsg"); if(el)el.textContent=msg;}catch(e){}
+        try{var el=document.getElementById("tlMsg"); if(el)el.textContent=full;}catch(e){}
       }
     }
     function next(){
@@ -19432,7 +19405,14 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
     "نهضة بركان":"https://r2.thesportsdb.com/images/media/team/badge/f296p91743053568.png",
     "سيمبا":"https://r2.thesportsdb.com/images/media/team/badge/52p6sd1790008641.png",
     "الجيش الملكي":"https://r2.thesportsdb.com/images/media/team/badge/jkjp961777421509.png",
-    "عزام يونايتد":"https://r2.thesportsdb.com/images/media/team/badge/lzqhed1673938793.png"
+    "عزام يونايتد":"https://r2.thesportsdb.com/images/media/team/badge/lzqhed1673938793.png",
+    "طلائع الجيش":"https://r2.thesportsdb.com/images/media/team/badge/a4scm31589807423.png",
+    "Chambéry Savoie":"https://r2.thesportsdb.com/images/media/team/badge/cto3nu1673032747.png",
+    "US Saint-Philbert-de-Grand-Lieu":"https://r2.thesportsdb.com/images/media/team/badge/rp0li81732584206.png",
+    "La Roche-sur-Yon":"https://r2.thesportsdb.com/images/media/team/badge/kuu8vv1732583553.png",
+    "Balagne":"https://r2.thesportsdb.com/images/media/team/badge/1perra1721817562.png",
+    "Le Puy":"https://r2.thesportsdb.com/images/media/team/badge/uhsmj31781478894.png",
+    "Diables Noirs":"https://r2.thesportsdb.com/images/media/team/badge/ut7ys91629162969.png"
   };
   function seed(){
     try{
@@ -19455,8 +19435,67 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
 })();
 </script><script id="logoPin2">
 (function(){
-  var add={"طلائع الجيش":["Talaea El Gaish|El Gaish","Egypt"],"Sporting Club Baie-Mahault":["Sporting Club Baie Mahault","France"],"Chambéry Savoie":["Chambery Savoie Football|Chambery","France"],"US Saint-Philbert-de-Grand-Lieu":["Saint Philbert de Grand Lieu","France"],"La Roche-sur-Yon":["La Roche sur Yon","France"],"Balagne":["FC Balagne","France"],"Le Puy":["Le Puy Foot 43 Auvergne|Le Puy","France"],"Diables Noirs":["Diables Noirs","Congo"]};
+  var add={"طلائع الجيش":["Tala'ea El Gaish|El Gaish","Egypt"],"Sporting Club Baie-Mahault":["Sporting Club Baie Mahault","France"],"Chambéry Savoie":["Chambery Savoie Football|Chambery","France"],"US Saint-Philbert-de-Grand-Lieu":["Saint Philbert de Grand Lieu","France"],"La Roche-sur-Yon":["La Roche sur Yon","France"],"Balagne":["FC Balagne","France"],"Le Puy":["Le Puy Foot 43 Auvergne|Le Puy","France"],"Diables Noirs":["Diables Noirs","Congo"]};
   try{if(typeof TL_DICT!=="undefined")Object.assign(TL_DICT,add)}catch(e){}
+})();
+</script><style id="laptopTableId">
+@media(min-width:1024px){
+ #frS{background:var(--card);color:var(--text)}
+ #frS .kfr{border-top:1px solid var(--bd)}
+ #frS .kfr>*{border-inline-start:1px solid var(--bd);padding-inline:4px}
+ #frS .kfr>*:first-child{border-inline-start:0}
+ #frS .kfr.hd>*:nth-child(4){color:#22c55e;font-weight:900}
+ #frS .kfr.hd>*:nth-child(5){color:#f59e0b;font-weight:900}
+ #frS .kfr.hd>*:nth-child(6){color:#ef4444;font-weight:900}
+ #frS .kfr .pts,#frS .kfr>*:last-child b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--team);color:var(--onteam);font-weight:900}
+ #frS .kfr img.tlg{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}
+}
+</style>
+<script id="laptopTableLogo">
+(function(){
+ if(window.innerWidth<1024)return;
+ function addLogos(){
+  document.querySelectorAll("#frS .kfr").forEach(function(row){
+   var nameEl=row.querySelector(".tn,.team,b,span");
+   if(!nameEl||row.querySelector("img.tlg"))return;
+   var name=(nameEl.textContent||"").trim();
+   var url="";
+   try{if(window.TLOGOS&&TLOGOS[name])url=TLOGOS[name]}catch(e){}
+   try{if(!url&&typeof logoFor==="function")url=logoFor(name)||""}catch(e){}
+   if(url){var img=document.createElement("img");img.className="tlg";img.src=url;img.alt="";nameEl.prepend(img)}
+  });
+ }
+ setInterval(addLogos,2000);addLogos();
+})();
+</script><script id="freezeWatch">
+(function(){
+  var last={};
+  setInterval(function(){
+    document.querySelectorAll("#player video,#bcp video,.spx>video").forEach(function(v,i){
+      if(v.paused||v.ended)return;
+      var key=i+"_"+(v.currentSrc||"").slice(-40);
+      var now=v.currentTime;
+      if(last[key]!==undefined&&Math.abs(now-last[key])<0.05){
+        last[key+"_stall"]=(last[key+"_stall"]||0)+1;
+        if(last[key+"_stall"]>=3){
+          try{
+            if(v.buffered&&v.buffered.length){
+              var end=v.buffered.end(v.buffered.length-1);
+              if(end-now>2)v.currentTime=Math.max(now,end-6);
+            }
+          }catch(e){}
+          var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+          last[key+"_stall"]=0;
+        }
+      }else last[key+"_stall"]=0;
+      last[key]=now;
+    });
+  },1000);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)document.querySelectorAll("#player video,#bcp video").forEach(function(v){
+      if(!v.paused){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
+    });
+  });
 })();
 </script></body>
 </html>
