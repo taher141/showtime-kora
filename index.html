@@ -19529,7 +19529,7 @@ box-shadow:inset 1px 0 0 rgba(255,255,255,.62),inset 0 0 0 1px rgba(11,37,69,.18
 html body.frm #bc.tv #frS>.kfr:not(.sc)>em{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;flex:0 1 auto!important;aspect-ratio:auto!important;border-radius:0!important;background:transparent!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.62)!important;color:var(--muted)!important;font-size:12px!important}
 /* team badge inside the name cell */
 #bc.tv #frS .kfl>.kfr .sd-b{width:16px;height:16px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-inline-end:5px;font-style:normal;font-size:9px;font-weight:800;background:rgba(255,255,255,.10)}
-#bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.18);color:inherit}
+#bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(15,23,42,.62)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
 /* classic: match cards follow the theme instead of the frame's forced blue */
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card{background:var(--mc-bg,var(--card))!important;border:1.5px solid var(--mc-bd,var(--bd))!important;border-radius:18px!important;box-shadow:none!important}
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card:hover{border-color:var(--team)!important;transform:translateY(-1px)!important}
@@ -19545,26 +19545,73 @@ html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-srv{color:var(--tea
 </style>
 <script id="sdSideBadges">
 (function(){
-  function ok(){ try{ return window.matchMedia && window.matchMedia("(min-width:1024px)").matches; }catch(e){ return false; } }
-  function deco(){
-    if(document.hidden || !ok()) return;
-    var rows=document.querySelectorAll("#frS .kfl>.kfr");
-    for (var i=0;i<rows.length;i++){
-      var row=rows[i], nm=row.children[1];
-      if(!nm || nm.dataset.sdB) continue;
-      var name=String(nm.textContent||"").trim();
-      if(!name) continue;
-      nm.dataset.sdB="1";
-      var u="";
-      try{ u=(typeof tlLogo==="function"?tlLogo(name,""):"")||((window.FXC&&window.FXC[typeof normN==="function"?normN(name):name])||""); }catch(e){ u=""; }
-      var node;
-      if(u){ node=document.createElement("img"); node.alt=""; node.loading="lazy"; node.decoding="async"; node.className="sd-b"; node.src=u; node.onerror=function(){ this.remove(); }; }
-      else { node=document.createElement("i"); node.className="sd-b sd-b1"; node.textContent=name.charAt(0); }
-      nm.insertBefore(node, nm.firstChild);
+  "use strict";
+  function norm(v){ try{ if(window.__ltNorm) return window.__ltNorm(v); }catch(e){}
+    return String(v==null?"":v).toLowerCase().replace(/^\u0627\u0644/,"").replace(/\s+/g," ").trim(); }
+  var map={}, sig="";
+  function buildMap(){
+    var m={};
+    try{
+      (MATCHES||[]).forEach(function(x){
+        if(!x) return;
+        if(x.home&&x.homeLogo) m[norm(x.home)]=x.homeLogo;
+        if(x.away&&x.awayLogo) m[norm(x.away)]=x.awayLogo;
+      });
+    }catch(e){}
+    try{
+      var sch=(typeof DF!=="undefined"&&Array.isArray(DF.sch))?DF.sch:[];
+      sch.forEach(function(x){
+        if(!x) return;
+        if(x.home&&x.homeLogo) m[norm(x.home)]=x.homeLogo;
+        if(x.away&&x.awayLogo) m[norm(x.away)]=x.awayLogo;
+      });
+    }catch(e){}
+    return m;
+  }
+  function crest(name){
+    var k=norm(name);
+    if(map[k]) return map[k];
+    try{ if(typeof tlLogo==="function"){ var u=tlLogo(name,""); if(u) return u; } }catch(e){}
+    try{ if(window.FXC){ var v=window.FXC[(typeof normN==="function"?normN(name):name)]; if(v) return v; } }catch(e){}
+    return "";
+  }
+  window.__sdCrest=crest;
+  function letter(name){ return String(name||"").trim().charAt(0)||"?"; }
+  function setNode(nm,name){
+    var u=crest(name), node=nm.querySelector(":scope>.sd-b");
+    if(node && node.dataset.u===u) return;
+    if(node) node.remove();
+    if(u){
+      var im=document.createElement("img");
+      im.alt=""; im.loading="lazy"; im.decoding="async"; im.className="sd-b"; im.src=u; im.dataset.u=u;
+      im.onerror=function(){
+        var p=document.createElement("i");
+        p.className="sd-b sd-b1"; p.dataset.u=""; p.textContent=letter(name);
+        if(im.parentNode) im.parentNode.replaceChild(p,im);
+      };
+      nm.insertBefore(im,nm.firstChild);
+    } else {
+      var i=document.createElement("i");
+      i.className="sd-b sd-b1"; i.dataset.u=""; i.textContent=letter(name);
+      nm.insertBefore(i,nm.firstChild);
     }
   }
-  setInterval(deco, 1500);
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden) deco(); });
+  function deco(){
+    if(document.hidden) return;
+    var now=buildMap(), k=Object.keys(now).join("|");
+    if(k!==sig){ sig=k; map=now; }
+    var rows=document.querySelectorAll("#frS .kfl>.kfr");
+    for(var i=0;i<rows.length;i++){
+      var nm=rows[i].children[1];
+      if(!nm) continue;
+      var name=String(nm.textContent||"").replace(/\s+/g," ").trim();
+      if(!name) continue;
+      setNode(nm,name);
+    }
+  }
+  setInterval(deco,1500);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) deco(); });
+  deco();
 })();
 </script>
 <style id="sdLivePosCss">
@@ -19848,7 +19895,9 @@ function build(n,name,live){
     var gok=(gnum!=null&&!isNaN(gnum));
     var gcls=gok?(gnum>0?" sdf-pos":(gnum<0?" sdf-neg":" sdf-zero")):"";
     var gtxt=gok?(gnum>0?"+"+gnum:String(gnum)):((gd==null||gd==="")?"\u2014":String(gd));
-    h+='<div class="sdf-r'+(set[key(r[0])]?" sdf-live":"")+'"><b>'+(i+1)+'</b><span>'+esc(nm)+'</span><i>'+esc(r[1])+'</i>'
+    var lg="";
+    try{ var u=(window.__sdCrest?window.__sdCrest(r[0]):""); lg=u?'<img class="sdf-lg" src="'+esc(u)+'" alt="">':'<i class="sdf-lg">'+esc(String(nm||"?").trim().charAt(0))+'</i>'; }catch(e){ lg=""; }
+    h+='<div class="sdf-r'+(set[key(r[0])]?" sdf-live":"")+'"><b>'+(i+1)+'</b><span class="sdf-tn">'+lg+esc(nm)+'</span><i>'+esc(r[1])+'</i>'
       +'<i class="sdf-w">'+esc(r[2])+'</i><i class="sdf-d">'+esc(r[3])+'</i><i class="sdf-l">'+esc(r[4])+'</i>'
       +'<i class="sdf-gd'+gcls+'">'+esc(gtxt)+'</i><em>'+esc(r[6])+'</em></div>';
   });
@@ -19986,5 +20035,116 @@ try{
 if(fsEl()) onFs();
 })();
 </script>
-</body>
+<style id="sdStripCss">
+#sdStrip{display:flex;align-items:center;gap:10px;padding:8px 10px 10px;margin:0}
+#sdStrip .sd-sh{display:flex;align-items:center;gap:6px;flex:none;font:800 12px Cairo,sans-serif;color:#fff;background:rgba(212,28,68,.16);border:1px solid rgba(212,28,68,.55);padding:6px 10px;border-radius:999px}
+#sdStrip .sd-sh b{width:7px;height:7px;border-radius:50%;background:var(--live,#d41c44);animation:sdPulse 1.6s infinite}
+@keyframes sdPulse{50%{box-shadow:0 0 0 5px rgba(212,28,68,0)}}
+#sdStrip .sd-chips{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+#sdStrip .sd-chips::-webkit-scrollbar{display:none}
+#sdStrip .sd-chip{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:250px;max-width:300px;padding:9px 11px;background:var(--card);border:1px solid var(--bd);border-radius:14px;color:var(--text);font:600 12.5px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
+#sdStrip .sd-chip:hover,#sdStrip .sd-chip:focus-visible{border-color:var(--team);background:var(--card2);outline:none}
+#sdStrip .sd-lg{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);border-radius:5px;padding:2px;overflow:hidden}
+#sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain}
+#sdStrip .sd-lg.ph{background:rgba(255,255,255,.10);color:#fff;font:800 11px Cairo,sans-serif;border-radius:50%}
+#sdStrip .sd-tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sdStrip .sd-aw{text-align:left}
+#sdStrip .sd-sc{flex:none;font-weight:900;font-size:13px;color:#fff;background:rgba(255,255,255,.07);border-radius:8px;padding:3px 7px;direction:ltr;unicode-bidi:isolate}
+#sdStrip .sd-min{flex:none;display:flex;align-items:center;gap:3px;font:800 10px/1 Cairo,sans-serif;font-style:normal;color:#fff;background:var(--live,#d41c44);border-radius:999px;padding:3px 6px;direction:ltr}
+#sdStrip .sd-min b{width:4px;height:4px;border-radius:50%;background:#fff}
+@media(max-width:899px){
+#sdStrip{flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 6px}
+#sdStrip .sd-sh{align-self:flex-start}
+#sdStrip .sd-chip{min-width:min(72vw,250px);max-width:none}
+}
+@media(min-width:900px){
+#sdStrip .sd-chip{flex:1 1 0;min-width:0;max-width:none}
+}
+#bc.tv #frS .kfl>.kfr .sd-b{width:18px;height:18px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-4px;margin-inline-end:5px;font-style:normal;font-size:9.5px;font-weight:800;background:rgba(255,255,255,.10)}
+#bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(15,23,42,.62)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
+#sdFsTbl .sdf-lg{width:14px;height:14px;flex:none;border-radius:50%;object-fit:contain;background:rgba(255,255,255,.10);margin-inline-end:4px;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:800}
+#sdFsTbl .sdf-tn{display:flex;align-items:center;justify-content:flex-start;min-width:0;gap:2px}
+</style><script id="sdLiveStrip">
+(function(){
+"use strict";
+var ID="sdStrip", sig="";
+function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function nm(v){ try{ if(window.arTeam){ var a=window.arTeam(v); if(a) return a; } }catch(e){} return String(v||""); }
+function crest(m,side){
+  var direct=side==="h"?m.homeLogo:m.awayLogo;
+  if(direct) return direct;
+  try{ if(window.__sdCrest) return window.__sdCrest(side==="h"?m.home:m.away); }catch(e){}
+  return "";
+}
+function lgBox(url,name){
+  var ch=esc(String(name||"?").trim().charAt(0));
+  if(url) return '<span class="sd-lg"><img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.parentNode.className=\'sd-lg ph\';this.parentNode.textContent=\''+ch+'\'"></span>';
+  return '<span class="sd-lg ph">'+ch+'</span>';
+}
+function minute(m){
+  var t0=new Date(m&&m.time).getTime();
+  if(isNaN(t0)) return "";
+  var e=Math.floor((Date.now()-t0)/60000)+1;
+  if(e<1) return "";
+  if(e<=45) return e+"'";
+  if(e<=47) return "45+'";
+  if(e<=62) return "استراحة";
+  var v=Math.max(46,e-17);
+  return (v>90?("90+"+Math.min(v-90,10)):v)+"'";
+}
+function liveList(){
+  var out=[];
+  try{
+    (MATCHES||[]).forEach(function(m,i){
+      if(!m||m.ended) return;
+      var st="";
+      try{ st=window.__ltStatusOf?window.__ltStatusOf(m):""; }catch(e){ st=""; }
+      if(st!=="live") return;
+      if(!/^\d+$/.test(String(m.scoreHome))||!/^\d+$/.test(String(m.scoreAway))) return;
+      out.push({m:m,i:i});
+    });
+  }catch(e){}
+  return out;
+}
+function host(){ return document.getElementById("bcw")||document.getElementById("bcp"); }
+function chipHtml(x){
+  var m=x.m;
+  return '<button type="button" class="sd-chip" data-i="'+x.i+'">'
+    + lgBox(crest(m,"h"),nm(m.home))
+    + '<span class="sd-tn">'+esc(nm(m.home))+'</span>'
+    + '<span class="sd-sc">'+esc(m.scoreHome)+' - '+esc(m.scoreAway)+'</span>'
+    + '<span class="sd-tn sd-aw">'+esc(nm(m.away))+'</span>'
+    + lgBox(crest(m,"a"),nm(m.away))
+    + '<i class="sd-min"><b></b>'+esc(minute(m))+'</i>'
+    + '</button>';
+}
+function render(){
+  var h=host(); if(!h||!h.parentNode) return;
+  var list=liveList();
+  var el=document.getElementById(ID);
+  if(!list.length){ if(el) el.remove(); sig=""; return; }
+  var s=list.map(function(x){return x.i+":"+x.m.scoreHome+"-"+x.m.scoreAway+":"+x.m.time;}).join("|");
+  if(!el){
+    el=document.createElement("div");
+    el.id=ID;
+    h.parentNode.insertBefore(el,h);
+  }
+  if(el.dataset.sig===s) return;
+  el.dataset.sig=s;
+  el.innerHTML='<div class="sd-sh"><b></b>مباشر الآن</div><div class="sd-chips">'+list.map(chipHtml).join("")+'</div>';
+  el.querySelectorAll(".sd-chip").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-i"),10);
+      if(!isNaN(i) && typeof window.openMatch==="function") window.openMatch(i);
+    });
+  });
+}
+function tick(){ if(document.hidden) return; render(); }
+setInterval(tick,30000);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) tick(); });
+window.addEventListener("hashchange",tick);
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",render); else render();
+setTimeout(render,400);
+})();
+</script></body>
 </html>
