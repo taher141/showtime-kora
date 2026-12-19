@@ -7891,10 +7891,37 @@ function mountStream(raw, p, o){
   if (o.muted) v.muted = true;
   p.appendChild(v);
   const stopVideo = () => { try { v.pause(); v.removeAttribute("src"); v.srcObject = null; v.load(); } catch (e) {} };
+  let sdHls = null, sdReload = null, sdLastT = -1, sdMove = Date.now(), sdTries = 0, sdReloads = 0, sdLastReload = 0, sdLine = null;
+  const sdSay = t => {
+    try{
+      if (!sdLine){
+        sdLine = document.createElement("div");
+        sdLine.style.cssText = "position:absolute;inset-inline:10px;bottom:10px;z-index:9;background:rgba(0,0,0,.72);color:#fff;font:700 12px/1.45 Cairo,Tahoma,Arial,sans-serif;padding:6px 10px;border-radius:10px;text-align:center;pointer-events:none";
+        p.appendChild(sdLine);
+      }
+      sdLine.textContent = t;
+    }catch(e){}
+  };
+  const sdTimer = setInterval(() => {
+    if (dead || document.hidden) return;
+    const now = Date.now(), t = v.currentTime || 0;
+    if (t !== sdLastT){ sdLastT = t; sdMove = now; sdTries = 0; if (sdLine){ try{ sdLine.remove(); }catch(e){} sdLine = null; } return; }
+    if (v.paused || v.ended || v.readyState === 0) return;
+    if (now - sdMove < 3000) return;
+    sdTries++;
+    if (sdTries === 1){ try{ const r = v.play(); if (r && r.catch) r.catch(()=>{}); }catch(e){} try{ if (sdHls) sdHls.startLoad(); }catch(e){} return; }
+    if (sdTries === 2){ try{ if (sdHls && sdHls.recoverMediaError) sdHls.recoverMediaError(); }catch(e){} return; }
+    if (sdReloads >= 2){ sdSay("البث واقف، بنجرب سيرفر تاني"); try{ fail(); }catch(e){} return; }
+    if (now - sdLastReload < 60000) return;
+    sdLastReload = now; sdReloads++; sdTries = 0; sdMove = now;
+    const at = v.currentTime || 0;
+    try{ if (sdReload) sdReload(at); }catch(e){}
+  }, 1000);
 
   if (s.k === "video"){
     v.addEventListener("error", () => fail());
     v.src = s.u;
+    sdReload = at => { try{ v.src = s.u; v.load(); try{ v.currentTime = at; }catch(e){} const r = v.play(); if (r && r.catch) r.catch(()=>{}); }catch(e){} };
     kill = stopVideo;
   } else if (s.k === "hls"){
     const native = v.canPlayType("application/vnd.apple.mpegurl");
@@ -7912,6 +7939,8 @@ function mountStream(raw, p, o){
         let net = 0, med = 0, retried = false;
         const h = new Hls(HLS_CFG);
         h.loadSource(s.u); h.attachMedia(v);
+        sdHls = h;
+        sdReload = at => { try{ h.stopLoad(); h.loadSource(s.u); h.startLoad(); try{ v.currentTime = at; }catch(e){} }catch(e){} };
         h.on(Hls.Events.ERROR, (e, d) => {
           if (!d.fatal) return;
           if (msDrm){ fail(msDrm); return; }
@@ -7935,6 +7964,7 @@ function mountStream(raw, p, o){
       } else if (native){
         v.addEventListener("error", () => fail());
         v.src = s.u; kill = stopVideo;
+        sdReload = at => { try{ v.src = s.u; v.load(); try{ v.currentTime = at; }catch(e){} const r = v.play(); if (r && r.catch) r.catch(()=>{}); }catch(e){} };
       } else fail();
     }).catch(() => {
       if (dead) return;
@@ -7996,7 +8026,7 @@ function mountStream(raw, p, o){
       })();
     }
   }
-  return () => { dead = true; if (kill){ try { kill(); } catch (e) {} kill = null; } };
+  return () => { dead = true; try { clearInterval(sdTimer); } catch (e) {} if (kill){ try { kill(); } catch (e) {} kill = null; } };
 }
 
 function playUrl(url, target){
@@ -18149,7 +18179,7 @@ body.frm #frC{min-height:clamp(26px,2.2vw,36px);font-size:clamp(13px,1.2vw,20px)
     box=document.getElementById("radar"); toastEl=document.getElementById("radarToast");
     if(!box) return;
     render();
-    setInterval(function(){ if(!document.hidden) render(); },10000);
+    setInterval(function(){ if(document.hidden) return; var bc=document.getElementById("bc"); if(bc && !bc.classList.contains("hide")) return; render(); },10000);
     document.addEventListener("visibilitychange",function(){ if(!document.hidden) render(); });
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
@@ -19448,19 +19478,16 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
 #bc.tv #frS .kfh{background:var(--card2)!important;color:var(--text)!important;border-bottom:1px solid var(--bd)!important;font-weight:800!important}
 #bc.tv #frS>.kfr{background:var(--card2)!important;color:var(--muted)!important;border-bottom:1px solid var(--bd)!important;font-weight:800!important}
 #bc.tv #frS .kfl>.kfr{background:var(--card)!important;color:var(--text)!important;border-bottom:1px solid var(--bd2)!important}
+#bc.tv #frS .kfl>.kfr>:nth-child(2){color:#fff!important}
+#bc.tv #frS .kfl>.kfr>:nth-child(3){color:#fff!important;background:transparent!important;font-weight:700!important}
 #bc.tv #frS>.kfr>*+*,#bc.tv #frS .kfl>.kfr>*+*{border-inline-start:1px solid var(--bd2)}
 #bc.tv #frS>.kfr>:nth-child(4),#bc.tv #frS .kfl>.kfr>:nth-child(4){color:#22c55e!important;font-weight:900!important;background:rgba(34,197,94,.10)!important}
 #bc.tv #frS>.kfr>:nth-child(5),#bc.tv #frS .kfl>.kfr>:nth-child(5){color:#f59e0b!important;font-weight:900!important;background:rgba(245,158,11,.10)!important}
 #bc.tv #frS>.kfr>:nth-child(6),#bc.tv #frS .kfl>.kfr>:nth-child(6){color:#ef4444!important;font-weight:900!important;background:rgba(239,68,68,.10)!important}
 #bc.tv #frS>.kfr>em{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-weight:800!important}
-#bc.tv #frS .kfl>.kfr>em{width:24px!important;height:24px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important;background:color-mix(in srgb,var(--team) 18%,transparent)!important;color:var(--team)!important;font-weight:900!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team) 40%,transparent)!important}
+#bc.tv #frS .kfl>.kfr>em{width:24px!important;height:24px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:auto!important;padding:0!important;background:rgba(255,255,255,.10)!important;color:#fff!important;font-weight:900!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.20)!important}
 #bc.tv #frS .kfl>.kfr .sd-b{width:16px;height:16px;border-radius:50%;object-fit:contain;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-inline-end:5px;font-style:normal;font-size:9px;font-weight:800;background:rgba(255,255,255,.10)}
 #bc.tv #frS .kfl>.kfr .sd-b1{background:rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.18);color:inherit}
-html[data-style="classic"] #bc.tv #frS>.kfr>:nth-child(4),html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(4),
-html[data-style="classic"] #bc.tv #frS>.kfr>:nth-child(5),html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(5),
-html[data-style="classic"] #bc.tv #frS>.kfr>:nth-child(6),html[data-style="classic"] #bc.tv #frS .kfl>.kfr>:nth-child(6){color:#fff!important;background:transparent!important;font-weight:900!important}
-html[data-style="classic"] #bc.tv #frS .kfl>.kfr>em{background:transparent!important;color:#fff!important;box-shadow:none!important}
-html[data-style="classic"] #bc.tv #frS>.kfr>em{color:#fff!important}
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card{background:var(--mc-bg,var(--card))!important;border:1.5px solid var(--mc-bd,var(--bd))!important;border-radius:18px!important;box-shadow:none!important}
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card:hover{border-color:var(--team)!important;transform:translateY(-1px)!important}
 html[data-style="classic"] body.frm #bc.tv #frS .lt-card .lt-tn{color:var(--text)!important}
