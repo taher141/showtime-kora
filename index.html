@@ -20110,16 +20110,17 @@ if(fsEl()) onFs();
 #sdStrip .sd-sh{display:flex;align-items:center;gap:6px;flex:none;font:800 11.5px Cairo,sans-serif;color:#fff;background:rgba(212,28,68,.16);border:1px solid rgba(212,28,68,.55);padding:5px 9px;border-radius:999px}
 #sdStrip .sd-sh b{width:7px;height:7px;border-radius:50%;background:var(--live,#d41c44);animation:sdPulse 1.6s infinite}
 @keyframes sdPulse{50%{box-shadow:0 0 0 5px rgba(212,28,68,0)}}
-#sdStrip .sd-chips{position:relative;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;cursor:grab}
+#sdStrip .sd-chips{position:relative;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;touch-action:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;scroll-behavior:auto;contain:layout style}
 #sdStrip .sd-chips::-webkit-scrollbar{display:none;width:0;height:0}
 #sdStrip .sd-track{display:flex;gap:8px;width:max-content}
 #sdStrip .sd-chips.sd-drag{cursor:grabbing}
 #sdStrip .sd-chips *{user-select:none;-webkit-user-select:none}
-#sdStrip .sd-chip{touch-action:pan-y;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:236px;max-width:320px;height:32px;box-sizing:border-box;padding:0 9px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--text);font:600 12px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
+#sdStrip .sd-chip{touch-action:auto;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:236px;max-width:320px;height:32px;box-sizing:border-box;padding:0 9px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--text);font:600 12px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
 #sdStrip .sd-chip:hover,#sdStrip .sd-chip:focus-visible{border-color:var(--team);background:var(--card2);outline:none}
 #sdStrip .sd-chip.sd-on{background:rgba(245,158,11,.18);border-color:var(--amb,#f59e0b);box-shadow:0 0 0 1px var(--amb,#f59e0b) inset,0 0 12px rgba(245,158,11,.28)}
 #sdStrip .sd-lg{width:18px;height:18px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);border-radius:5px;padding:2px;overflow:hidden}
-#sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain}
+#sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-drag:none}
+#sdStrip .sd-chips.sd-drag .sd-chip{pointer-events:none}
 #sdStrip .sd-lg.ph{background:rgba(255,255,255,.10);color:#fff;font:800 10px Cairo,sans-serif;border-radius:50%}
 #sdStrip .sd-tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sdStrip .sd-aw{text-align:left}
@@ -20142,6 +20143,7 @@ if(fsEl()) onFs();
 var ID="sdStrip", mo=null, lastRender=0;
 var pinnedKey="", guardT=null, lastActive="";
 var rafT=null, off=0, maxOff=0, autoPaused=false, autoResumeAt=0, lastT=0;
+var pos=0, dir=1, lastSet=0, frameN=0, SPEED=30, mDown=false, mMoved=false, mSx=0, mS0=0, suppressClick=false;
 var chipsEl=null, trackEl=null, onScreenFlag=true, io=null;
 var stat={frames:0, frameMs:0, builds:0, applies:0, marks:0};
 window.__sdStat=stat;
@@ -20240,6 +20242,7 @@ function measure(){
   if(!chipsEl) return;
   maxOff=maxScroll();
   if(off>maxOff) off=maxOff;
+  if(pos>maxOff) pos=maxOff;
 }
 function rtlSign(){
   if(!chipsEl) return 1;
@@ -20266,19 +20269,21 @@ function apply(){
 function reduced(){ try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; } }
 function frame(ts){
   rafT=requestAnimationFrame(frame);
-  var t0=performance.now();
-  if(!trackEl || document.hidden || !onScreenFlag || reduced()){ lastT=ts; return; }
+  if(!trackEl || !chipsEl || document.hidden || !onScreenFlag || reduced()){ lastT=ts; return; }
+  if((frameN++ % 90)===0) measure();
   if(autoPaused || Date.now()<autoResumeAt){ lastT=ts; return; }
   if(maxOff<=4){ lastT=ts; return; }
   if(!lastT){ lastT=ts; return; }
   var dt=ts-lastT; lastT=ts;
   if(dt>80) dt=80;
-  off=Math.abs(chipsEl.scrollLeft);          /* لو الزائر سحب بإيده، بنكمل من مكانه */
-  if(off>=maxOff-1){ off=0; }
-  else { off+= (dt/1000)*14; if(off>maxOff) off=maxOff; }
-  apply();
+  var cur=Math.abs(chipsEl.scrollLeft);
+  /* لو الزائر حرّك الشريط بإيده (أو لسه فيه زخم)، بنكمل من مكانه ونستنى شوية قبل الحركة التلقائية */
+  if(Math.abs(cur-lastSet)>1.5){ pos=cur; lastSet=cur; autoResumeAt=Date.now()+3000; return; }
+  pos+=dir*(dt/1000)*SPEED;                       /* الكسور بتتجمّع هنا، فالحركة ماتقفش */
+  if(pos>=maxOff){ pos=maxOff; dir=-1; } else if(pos<=0){ pos=0; dir=1; }
+  var v=Math.round(pos);
+  if(v!==lastSet){ chipsEl.scrollLeft=v*rtlSign(); lastSet=v; stat.applies++; }
   stat.frames++;
-  stat.frameMs=performance.now()-t0;
 }
 function startLoop(){ if(rafT || reduced()) return; lastT=0; rafT=requestAnimationFrame(frame); }
 function stopLoop(){ if(rafT){ cancelAnimationFrame(rafT); rafT=null; } }
@@ -20294,15 +20299,42 @@ function wireAutoPause(sc){
   if(!sc || sc.__sdPause) return;
   sc.__sdPause=1;
   var stop=function(){ autoPaused=true; lastT=0; };
-  var resume=function(){ autoPaused=false; autoResumeAt=Date.now()+4000; lastT=0; startLoop(); };
-  sc.addEventListener("pointerdown",stop,{passive:true});
+  var resume=function(){ autoPaused=false; autoResumeAt=Date.now()+3000; lastT=0; pos=Math.abs(sc.scrollLeft); lastSet=pos; startLoop(); };
+  /* اللمس: السحب بالإصبع بيشتغل بالسكرول الأصلي، إحنا بس بنوقف الحركة التلقائية */
   sc.addEventListener("touchstart",stop,{passive:true});
-  sc.addEventListener("pointerup",resume,{passive:true});
-  sc.addEventListener("pointercancel",resume,{passive:true});
   sc.addEventListener("touchend",resume,{passive:true});
   sc.addEventListener("touchcancel",resume,{passive:true});
-  sc.addEventListener("scroll",function(){ if(!autoPaused) off=Math.abs(sc.scrollLeft); },{passive:true});
+  /* الماوس: الحركة بتقف وهو فوق الشريط عشان الضغط على الشريحة يبقى سهل */
+  sc.addEventListener("pointerenter",function(e){ if(e.pointerType==="mouse") stop(); },{passive:true});
+  sc.addEventListener("pointerleave",function(e){ if(e.pointerType==="mouse" && !mDown) resume(); },{passive:true});
+  /* لو الشريط اتحرك بأي وسيلة تانية (عجلة الماوس، لوحة اللمس) نكمل من مكانه */
+  sc.addEventListener("scroll",function(){ var c=Math.abs(sc.scrollLeft); if(Math.abs(c-lastSet)>1.5){ pos=c; lastSet=c; autoResumeAt=Date.now()+3000; } },{passive:true});
 }
+/* سحب بالماوس (مرة واحدة على مستوى الصفحة، مش مع كل إعادة بناء للشريط) */
+(function(){
+  document.addEventListener("mousedown",function(e){
+    if(e.button!==0 || !chipsEl) return;
+    if(!(e.target && e.target.closest && e.target.closest("#sdStrip .sd-chips"))) return;
+    mDown=true; mMoved=false; mSx=e.clientX; mS0=chipsEl.scrollLeft; autoPaused=true; lastT=0;
+  });
+  window.addEventListener("mousemove",function(e){
+    if(!mDown || !chipsEl) return;
+    var dx=e.clientX-mSx;
+    if(!mMoved && Math.abs(dx)>4){ mMoved=true; chipsEl.classList.add("sd-drag"); }
+    if(mMoved){ chipsEl.scrollLeft=mS0-dx; e.preventDefault(); }
+  });
+  window.addEventListener("mouseup",function(){
+    if(!mDown) return;
+    mDown=false;
+    if(chipsEl){ chipsEl.classList.remove("sd-drag"); pos=Math.abs(chipsEl.scrollLeft); lastSet=pos; }
+    if(mMoved){ suppressClick=true; setTimeout(function(){ suppressClick=false; },0); }
+    autoPaused=false; autoResumeAt=Date.now()+3000; lastT=0; startLoop();
+  });
+  /* بعد السحب بالماوس مانسيبش «ضغطة» تشغّل ماتش بالغلط */
+  document.addEventListener("click",function(e){
+    if(suppressClick && e.target && e.target.closest && e.target.closest("#sdStrip")){ e.stopPropagation(); e.preventDefault(); }
+  },true);
+})();
 /* ===== تثبيت الماتش المختار على البث الرئيسي ===== */
 function ensureGuard(){
   if(guardT) return;
@@ -20403,15 +20435,20 @@ function render(){
   var sig=list.map(function(x){return keyOf(x.m)+":"+x.m.scoreHome+"-"+x.m.scoreAway;}).join("|");
   if(el.dataset.sig!==sig){
     el.dataset.sig=sig;
+    var keepPos=chipsEl?Math.abs(chipsEl.scrollLeft):0, keepDir=dir;
     el.innerHTML='<div class="sd-sh"><b></b>مباشر الآن</div><div class="sd-chips"><div class="sd-track">'+list.map(chipHtml).join("")+'</div></div>';
     chipsEl=el.querySelector(".sd-chips");
     trackEl=el.querySelector(".sd-track");
     bindChips(el);
     wireAutoPause(chipsEl);
     watchVisibility(el);
-    off=0; lastActive="\u0000";
-    try{ chipsEl.scrollLeft=0; chipsEl.__sdSign=0; }catch(e){}
+    off=0; lastActive="\u0000"; pos=0; lastSet=0; dir=1;
+    try{ chipsEl.__sdSign=0; }catch(e){}
     measure();
+    if(keepPos>0 && maxOff>0){
+      pos=Math.min(keepPos,maxOff); dir=keepDir; lastSet=Math.round(pos);
+      try{ chipsEl.scrollLeft=lastSet*rtlSign(); }catch(e){}
+    }
     syncActive();
     startLoop();
     stat.builds++;
@@ -20520,5 +20557,62 @@ setTimeout(render,1500);
   setTimeout(tick,1200); setTimeout(tick,2600); setTimeout(tick,5200);
 })();
 </script>
+<style id="bcFinalLayout">
+/* ===== البث الرئيسي: مشغّل 16:9 حقيقي زي مشغّل صفحة المباراة، من غير أي فراغات =====
+   قبل كده ارتفاع الفيديو كان رقم ثابت (--h) مش مربوط بعرضه، فكانت بتظهر مساحات فاضية.
+   دلوقتي الصندوق نفسه بنسبة 16:9 وعرضه من عمود الشبكة، وجدول الترتيب بياخد نفس ارتفاعه. */
+html body.frm #bc#bc.tv:not(.hide){
+  --b:clamp(34px,4.6vh,48px);--sd:clamp(300px,28%,400px);
+  display:grid!important;direction:ltr;width:100%!important;gap:0!important;
+  max-width:calc((100vh - var(--b) - var(--b) - 70px) * 1.7778 + var(--sd))!important;
+  margin-inline:auto!important;
+  grid-template-columns:minmax(0,1fr) var(--sd)!important;
+  grid-template-rows:auto var(--b) var(--b) auto auto auto auto!important;
+  grid-template-areas:"v sd" "tk sd" "nw ck" "hd hd" "q q" "b b" "t t"!important;
+}
+html body.frm #bc#bc.tv>#bcw{
+  grid-area:v!important;position:relative!important;display:block!important;
+  width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:16/9!important;
+  margin:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important;
+}
+html body.frm #bc#bc.tv>#bcw>#bcp{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+}
+html body.frm #bc#bc.tv>#tk{grid-area:tk!important;height:var(--b)!important}
+html body.frm #bc#bc.tv>#frN{grid-area:nw!important;height:var(--b)!important}
+html body.frm #bc#bc.tv>#frC{grid-area:ck!important;height:var(--b)!important}
+html body.frm #bc#bc.tv>#frS{grid-area:sd!important;height:auto!important;align-self:stretch!important;min-height:0!important}
+html body.frm #bc#bc.tv>.bch{grid-area:hd!important;display:none!important}
+html body.frm #bc#bc.tv>#bcQ{grid-area:q!important}
+html body.frm #bc#bc.tv>#spBarBc{grid-area:b!important}
+html body.frm #bc#bc.tv>#spToolsBc{grid-area:t!important}
+html body.frm #bc#bc.tv>:is(#tvLogo,#frBn){display:none!important}
+/* الموبايل: البث بنفس ارتفاع الجدول بالظبط وجنبه، بيملا خانته كاملة من غير شريط أسود فوق أو تحت */
+@media(max-width:899px){
+  html body.frm #bc#bc.tv:not(.hide){
+    --h:max(360px,min(56.25vw,calc(100vh - 110px)));
+    max-width:none!important;margin-inline:0!important;
+    grid-template-columns:minmax(0,1fr) 150px 120px!important;
+    grid-template-rows:0px calc(var(--h) - var(--b) - var(--b)) var(--b) var(--b) var(--b) auto auto auto auto!important;
+    grid-template-areas:"v lg lg" "v sd sd" "v sd sd" "nw nw nw" "tk tk ck" "hd hd hd" "q q q" "b b b" "t t t"!important;
+  }
+  html body.frm #bc#bc.tv>#bcw{height:100%!important;aspect-ratio:auto!important;background:#000!important}
+  html body.frm #bc#bc.tv>#frS{height:100%!important;align-self:stretch!important}
+  html body.frm #bc#bc.tv #bcp,
+  html body.frm #bc#bc.tv #bcp :is(.spst,.spx,.spx>div){top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important}
+  html body.frm #bc#bc.tv #bcp video{
+    position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;transform:none!important;object-fit:cover!important;
+  }
+  /* الإطار (iframe) مايقدرش يتقص بـ object-fit، فبنكبّره لعرض 16:9 بنفس ارتفاع الخانة وبنوسّطه، والزيادة من الجنبين بتتخفى */
+  html body.frm #bc#bc.tv #bcp iframe{
+    position:absolute!important;top:0!important;height:100%!important;max-height:none!important;max-width:none!important;
+    width:calc((var(--h) - var(--b) - var(--b)) * 1.7778)!important;
+    min-width:100%!important;left:50%!important;transform:translateX(-50%)!important;
+  }
+}
+</style>
 </body>
 </html>
