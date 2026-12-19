@@ -20614,5 +20614,39 @@ html body.frm #bc#bc.tv>:is(#tvLogo,#frBn){display:none!important}
   }
 }
 </style>
+
+
+
+
+
+<script id="layoutMob">
+/* ===== تخطيط الموبايل بس (أقل من 700px): عمود البث + عمود الترتيب أعرض + الشريط الإخباري بعرض عمود البث =====
+   بنحطه بـ!important على العناصر نفسها لأن الموقع بيحقن ستايل التخطيط بالجافاسكريبت بعد التحميل وبيغلب أي ستايل عادي.
+   الديسكتوب مابنلمسوش خالص. */
+(function(){
+  var MQ="(max-width:699px)";
+  var BC=null,FRN=null;
+  function apply(){
+    try{
+      var bc=document.getElementById("bc"), frN=document.getElementById("frN");
+      if(!bc) return;
+      var on=window.matchMedia && window.matchMedia(MQ).matches;
+      if(!on){
+        /* الموبايل اتقفل: نشيل أي حاجة حطيناها */
+        if(BC){ bc.style.removeProperty("grid-template-columns"); BC=null; }
+        if(FRN){ frN.style.removeProperty("grid-column"); FRN=null; }
+        return;
+      }
+      bc.style.setProperty("grid-template-columns","minmax(0px,1fr) 170px 130px","important");
+      BC=1;
+      if(frN){ frN.style.setProperty("grid-column","1 / 2","important"); FRN=1; }
+    }catch(e){}
+  }
+  apply();
+  setTimeout(apply,300); setTimeout(apply,1200); setTimeout(apply,3000);
+  try{ window.addEventListener("resize",apply,{passive:true}); }catch(e){}
+  setInterval(apply,2500);
+})();
+</script>
 </body>
 </html>
