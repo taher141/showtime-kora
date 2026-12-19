@@ -20479,5 +20479,41 @@ html body #stand .sttbl tr.sd-live>td.t{color:#fff!important}
 </style><style id="stretchBc">
 html body #bcp .spx>video,html body #bcp .spx>iframe{object-fit:fill!important}
 html body #bcp .spst,html body #bcp .spx{background:#000!important}
+</style><style id="qpopBottom">
+/* قايمة الجودات: تحت فوق كلمة الجودة، مش في نص البث */
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow,
+html body #bcp .spqrow,
+html body #player .spqrow{
+  top:auto!important;
+  bottom:46px!important;
+  left:10px!important;
+  right:auto!important;
+  margin:0!important;
+}
+</style><style id="goldRowAll">
+html body #frS .kfr.sd-live, html body #frS .kfr.lt-playing, html body #frS .kfr.lt-live,
+html body #frS .lt-card.sd-live, html body #frS .lt-card.lt-playing, html body #frS .lt-card.lt-live,
+html body .sds-tb .sds-r.sd-live, html body .sds-tb .sds-r.lt-playing{
+  background:linear-gradient(180deg,#f6b021,#e09612)!important;
+  color:#fff!important;font-weight:900!important;
+  border-color:#b97b06!important;
+  box-shadow:none!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)!important;
+}
+html body #frS .kfr.sd-live *, html body #frS .kfr.lt-playing *, html body #frS .kfr.lt-live *,
+html body #frS .lt-card.sd-live *, html body #frS .lt-card.lt-playing *, html body #frS .lt-card.lt-live *,
+html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
+  color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.45)!important;
+}
+</style><style id="fsFull">
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs):fullscreen,
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs):-webkit-full-screen{
+  width:100vw!important;height:100vh!important;max-height:100vh!important;
+  aspect-ratio:auto!important;background:#000!important;
+}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs):fullscreen .spst,
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs):fullscreen .spx{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
 </style></body>
 </html>
