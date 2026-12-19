@@ -20483,17 +20483,6 @@ html body #stand .sttbl tr.sd-live>td.t{color:#fff!important}
 </style><style id="stretchBc">
 html body #bcp .spx>video,html body #bcp .spx>iframe{object-fit:fill!important}
 html body #bcp .spst,html body #bcp .spx{background:#000!important}
-</style><style id="qpopBottom">
-/* قايمة الجودات: تحت فوق كلمة الجودة، مش في نص البث */
-:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow,
-html body #bcp .spqrow,
-html body #player .spqrow{
-  top:auto!important;
-  bottom:46px!important;
-  left:10px!important;
-  right:auto!important;
-  margin:0!important;
-}
 </style><style id="goldRowAll">
 html body #frS .kfr.sd-live, html body #frS .kfr.lt-playing, html body #frS .kfr.lt-live,
 html body #frS .lt-card.sd-live, html body #frS .lt-card.lt-playing, html body #frS .lt-card.lt-live,
@@ -20526,18 +20515,36 @@ html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
   document.querySelectorAll(".spqrow.on").forEach(function(menu){
    var box=menu.closest("#player,#player2,#bcp")||menu.parentElement;
    if(!box)return;
-   var btns=box.querySelectorAll(".spq2"),q=null;
-   btns.forEach(function(b){if(b.textContent.indexOf("الجودة")>-1)q=b});
+   /* القايمة فوق الزرار اللي فتحها: «الجودة» أو «المشغل»، اللي واخد .on */
+   var q=box.querySelector(".spq2.on");
+   if(!q){var btns=box.querySelectorAll(".spq2");btns.forEach(function(b){if(b.textContent.indexOf("الجودة")>-1)q=b});}
    if(!q)return;
    var br=box.getBoundingClientRect(),qr=q.getBoundingClientRect();
    var scale=br.width/box.offsetWidth||1;
-   menu.style.setProperty("left",((qr.left-br.left)/scale)+"px","important");
+   var mw=menu.offsetWidth||64;
+   var left=((qr.right-br.left)/scale)-mw;
+   left=Math.max(8,Math.min(left,box.offsetWidth-mw-8));
+   menu.style.setProperty("left",left+"px","important");
    menu.style.setProperty("right","auto","important");
    menu.style.setProperty("top","auto","important");
    menu.style.setProperty("bottom",(((br.bottom-qr.top)/scale)+6)+"px","important");
   });
  }
  setInterval(fix,300);fix();
+})();
+</script><script id="liveStripSlider">
+(function(){
+ function vis(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>50&&r.height>50&&getComputedStyle(el).display!=="none"}
+ function fix(){
+  var slider=document.querySelector(".hero,.slider,#hero,.sl-wrap");
+  var player=document.querySelector("#player video,#player iframe");
+  var strip=null;
+  document.querySelectorAll(".sd-sh").forEach(function(h){strip=h.parentElement});
+  if(!strip)return;
+  var show=vis(player)&&!vis(slider);
+  strip.style.display=show?"":"none";
+ }
+ setInterval(fix,800);fix();
 })();
 </script></body>
 </html>
