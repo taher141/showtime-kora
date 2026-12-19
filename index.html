@@ -8413,13 +8413,15 @@ function SmartPlayer(root, o){
     if (!qbtn || !qrow) return;
     const abtn = (qMode === "s" && sbtn) ? sbtn : qbtn;
     const rb = root.getBoundingClientRect(), bb = abtn.getBoundingClientRect();
+    /* إطار الموبايل بيتصغّر بـzoom: مقاسات الشاشة من getBoundingClientRect لازم ترجع لمقاسات التصميم قبل ما تتحط في style */
+    const sc = root.clientWidth ? (rb.width / root.clientWidth) : 1;
     const qw = qrow.offsetWidth || 64;
-    let ql = bb.right - rb.left - qw;   /* طرف القايمة على طرف الزرار، ومقصوصة جوه حدود المشغّل */
+    let ql = (bb.right - rb.left) / sc - qw;   /* طرف القايمة على طرف الزرار، ومقصوصة جوه حدود المشغّل */
     ql = Math.max(8, Math.min(ql, root.clientWidth - qw - 8));
     qrow.style.left = ql + "px";
     /* طرف القايمة السفلي لازق في طرف الزرار العلوي بالظبط */
-    qrow.style.bottom = Math.max(0, Math.round(rb.bottom - bb.top)) + "px";
-    qrow.style.maxHeight = Math.max(88, Math.round(bb.top - rb.top) - 6) + "px";
+    qrow.style.bottom = Math.max(0, Math.round((rb.bottom - bb.top) / sc)) + "px";
+    qrow.style.maxHeight = Math.max(88, Math.round((bb.top - rb.top) / sc) - 6) + "px";
   }
   function qClose(){
     qOpen = false; clearTimeout(qTimer); qTimer = null;
@@ -10016,7 +10018,9 @@ function SmartPlayer(root, o){
       const st = root.querySelector(".sptop");
       if (st) st.style.top = (VR ? Math.max(8, Math.round(VR.t) + 8) : 10) + "px";
       if (ctl && ctl.el){
-        const gap = VR ? Math.max(0, Math.round(root.clientHeight - (VR.t + VR.h))) : 0;
+        /* الشريط على أول البث من تحت دايمًا؛ في ملء الشاشة بس يقرب على صورة الفيديو لو في أشرطة سودا */
+        const mainBar = (root.id === "player" || root.id === "player2" || root.id === "bcp");
+        const gap = (VR && (!mainBar || inFS())) ? Math.max(0, Math.round(root.clientHeight - (VR.t + VR.h))) : 0;
         ctl.el.style.bottom = gap + "px";
       }
     }catch(e){}
@@ -20515,31 +20519,6 @@ html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs):fullscreen .spx{
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
 }
-</style><script id="playerBarBottom">
-(function(){
- function fix(){
-  document.querySelectorAll("#player,#player2,#bcp").forEach(function(box){
-   var v=box.querySelector("video"),bar=box.querySelector(".spctl");
-   if(v&&bar){
-    var br=box.getBoundingClientRect(),vr=v.getBoundingClientRect();
-    if(vr.height>40&&br.height>40){
-     var gap=Math.max(0,br.bottom-vr.bottom);
-     bar.style.bottom=gap+"px";
-    }
-   }
-   var q=box.querySelector(".spq2"),menu=box.querySelector(".spqrow");
-   if(q&&menu&&menu.classList.contains("on")){
-    var br2=box.getBoundingClientRect(),qr=q.getBoundingClientRect();
-    menu.style.left=Math.max(4,qr.left-br2.left)+"px";
-    menu.style.right="auto";menu.style.top="auto";
-    menu.style.bottom=(br2.bottom-qr.top+6)+"px";
-   }
-  });
- }
- setInterval(fix,700);fix();
-})();
-</script><style id="qualityAboveBtn">
-.spqrow.on{left:auto!important;right:88px!important;top:auto!important;bottom:46px!important}
-@media(max-width:640px){.spqrow.on{right:76px!important;bottom:40px!important}}
-</style></body>
+</style><style id="albaCover">#player iframe.alba-cover,#bcp iframe.alba-cover{width:100%!important;height:100%!important;object-fit:cover!important}</style>
+<script id="albaCoverJs">(function(){function fix(){document.querySelectorAll("#player iframe,#bcp iframe").forEach(function(f){var src=(f.getAttribute("src")||"").toLowerCase();f.classList.toggle("alba-cover",src.indexOf("albaplayer")>-1||src.indexOf("yallashootstream")>-1)})}setInterval(fix,800);fix()})();</script></body>
 </html>
