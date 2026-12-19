@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T12:35:41.674Z",
+  "updated": "2026-12-19T14:19:13.941Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -786,7 +786,7 @@
       {"home":"Stade Bordelais","away":"Lorient","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/273.png","league":"كأس فرنسا","time":"2026-12-18T21:45:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":5,"sources":[],"eid":"401937579","eslug":"fra.coupe_de_france","ended":true},
       {"home":"Versailles 78","away":"Nantes","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/10675.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/165.png","league":"كأس فرنسا","time":"2026-12-18T21:45:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":0,"sources":[],"eid":"401937593","eslug":"fra.coupe_de_france","ended":true},
       {"home":"Pontarlier","away":"Saint-Étienne","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/178.png","league":"كأس فرنسا","time":"2026-12-18T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":2,"sources":[],"eid":"401937563","eslug":"fra.coupe_de_france","ended":true},
-      {"home":"Les Ulis","away":"St-Ouen L'Aumone","homeLogo":"","awayLogo":"","league":"كأس فرنسا","time":"2026-12-19T14:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401937598","eslug":"fra.coupe_de_france"},
+      {"home":"Les Ulis","away":"St-Ouen L'Aumone","homeLogo":"","awayLogo":"","league":"كأس فرنسا","time":"2026-12-19T14:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":0,"sources":[],"eid":"401937598","eslug":"fra.coupe_de_france","ended":true},
       {"home":"ES Thaon","away":"US Quevilly","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/7721.png","league":"كأس فرنسا","time":"2026-12-19T16:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401937594","eslug":"fra.coupe_de_france"},
       {"home":"FC Chambly","away":"Epinal","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/11880.png","awayLogo":"","league":"كأس فرنسا","time":"2026-12-19T16:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401937595","eslug":"fra.coupe_de_france"},
       {"home":"FC Limonest","away":"Annecy","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/18066.png","league":"كأس فرنسا","time":"2026-12-19T16:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401937575","eslug":"fra.coupe_de_france"},
