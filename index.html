@@ -20515,5 +20515,28 @@ html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs):fullscreen .spx{
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
 }
-</style></body>
+</style><script id="playerBarBottom">
+(function(){
+ function fix(){
+  document.querySelectorAll("#player,#player2,#bcp").forEach(function(box){
+   var v=box.querySelector("video"),bar=box.querySelector(".spctl");
+   if(v&&bar){
+    var br=box.getBoundingClientRect(),vr=v.getBoundingClientRect();
+    if(vr.height>40&&br.height>40){
+     var gap=Math.max(0,br.bottom-vr.bottom);
+     bar.style.bottom=gap+"px";
+    }
+   }
+   var q=box.querySelector(".spq2"),menu=box.querySelector(".spqrow");
+   if(q&&menu&&menu.classList.contains("on")){
+    var br2=box.getBoundingClientRect(),qr=q.getBoundingClientRect();
+    menu.style.left=Math.max(4,qr.left-br2.left)+"px";
+    menu.style.right="auto";menu.style.top="auto";
+    menu.style.bottom=(br2.bottom-qr.top+6)+"px";
+   }
+  });
+ }
+ setInterval(fix,700);fix();
+})();
+</script></body>
 </html>
