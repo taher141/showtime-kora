@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T17:59:29.007Z",
+  "updated": "2026-12-19T18:05:59.393Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -1002,7 +1002,7 @@
     "كأس السوبر الأوروبي": [
     ],
     "السوبر السعودي": [
-      {"home":"Al-Qadsiah","away":"Al-Ahli","homeLogo":"https://r2.thesportsdb.com/images/media/team/badge/ok63wb1719134839.png","awayLogo":"https://r2.thesportsdb.com/images/media/team/badge/1bbtgb1755192301.png","league":"السوبر السعودي","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[]}
+      {"home":"Al-Qadsiah","away":"Al-Ahli","homeLogo":"https://r2.thesportsdb.com/images/media/team/badge/ok63wb1719134839.png","awayLogo":"https://r2.thesportsdb.com/images/media/team/badge/1bbtgb1755192301.png","league":"السوبر السعودي","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":2,"sources":[],"ended":true}
     ],
     "دوري أبطال آسيا النخبة": [
       {"home":"بوهانغ ستيلرز","away":"غامبا أوساكا","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/9693.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/7102.png","league":"دوري أبطال آسيا النخبة","time":"2026-11-04T12:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":3,"sources":[],"eid":"401912614","eslug":"afc.champions","ended":true},
@@ -1059,7 +1059,7 @@
       {"home":"نواذيبو","away":"الترجي الرياضي التونسي","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8377.png","league":"دوري أبطال أفريقيا","time":"2026-12-06T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":3,"sources":[],"eid":"401932159","eslug":"caf.champions","ended":true},
       {"home":"بيراميدز","away":"الهلال السوداني","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-18T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":1,"sources":[],"eid":"401932134","eslug":"caf.champions","ended":true},
       {"home":"الترجي الرياضي التونسي","away":"بترو إتليتيكو","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8377.png","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-18T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":4,"scoreAway":3,"sources":[],"eid":"401932154","eslug":"caf.champions","ended":true},
-      {"home":"الزمالك","away":"يانغ أفريكانز","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932152","eslug":"caf.champions"},
+      {"home":"الزمالك","away":"يانغ أفريكانز","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401932152","eslug":"caf.champions","ended":true},
       {"home":"النادي الإفريقي","away":"مولودية الجزائر","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T18:15:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932153","eslug":"caf.champions"},
       {"home":"المغرب الفاسي","away":"هورويا","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932149","eslug":"caf.champions"},
       {"home":"نهضة بركان","away":"سيمبا","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-12-19T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401932150","eslug":"caf.champions"},
