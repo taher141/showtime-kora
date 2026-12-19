@@ -1098,7 +1098,9 @@ html:has(body.adm){scroll-padding-top:calc(var(--atabsH,0px) + 60px)}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2{flex:none;height:30px;padding:0 10px;display:none;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--team) 65%,transparent);border-radius:10px;background:linear-gradient(145deg,color-mix(in srgb,var(--team) 38%,rgba(10,12,18,.85)),rgba(10,12,18,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2 svg{width:14px;height:14px;flex:none}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spq2.on{background:linear-gradient(145deg,var(--team),color-mix(in srgb,var(--team) 55%,#000))}
-:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow{position:absolute;z-index:38;left:10px;bottom:54px;min-width:118px;max-width:62%;flex-direction:column;align-items:stretch;display:none;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(20,30,46,.94),rgba(7,13,23,.96));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.55);overflow-y:auto;scrollbar-width:none}
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow{position:absolute;z-index:60;right:10px;top:46px;bottom:auto;left:auto;min-width:118px;max-width:62%;flex-direction:column;align-items:stretch;display:none;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(20,30,46,.94),rgba(7,13,23,.96));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 26px rgba(0,0,0,.55);overflow-y:auto;scrollbar-width:none}
+/* القايمة بتتحط بـJS جنب الزرار (left/bottom inline) — القاعدة دي بتمنع القاعدة الافتراضية إنها تطوّل الصندوق على الشريط */
+:is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow[style]{top:auto;right:auto;left:auto;bottom:auto}
 /* قائمة طويلة (مشغلات + جوداتهم): تتقص وتتسحب بدل ما تخرج من البلاير */
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow{max-height:calc(100% - 96px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 :is(#player,#player2,#atp,#tvp,#bcp,.np,.bcs).sp .spqrow::-webkit-scrollbar{display:none}
@@ -1283,6 +1285,10 @@ body.sp-lock{overflow:hidden}
 .bclive i{display:block;width:10px;height:10px;border-radius:50%;background:var(--team);box-shadow:0 0 0 4px color-mix(in srgb,var(--team) 22%,transparent);animation:bcpulse 1.6s ease-in-out infinite}
 @keyframes bcpulse{50%{opacity:.4}}
 #bcw{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--team);background:#000}
+/* البث الرئيسي: الصورة تملأ الصندوق دايماً (زي مشغل المعاينة اللي صندوقه 16:9 فمابيبانش فيه أشرطة).
+   من غير كده، لو الزائر كان مختار «أصلي» أو الموقع عليه وضع عرض «أصلي»، الفيديو بيتحط contain جوه صندوق 4:3
+   فبتظهر أشرطة سودة فوق وتحت. */
+#bcp .spx>video{object-fit:cover!important}
 /* شريط الجودات فوق البث الرئيسي: مربعات متلاصقة في شريط واحد */
 #bcQ,#mq{display:flex;margin:0 0 8px;border:1px solid var(--team);border-radius:14px;overflow:hidden;background:var(--card)}
 #bcQ.hide,#mq.hide{display:none}
@@ -8320,7 +8326,19 @@ function SmartPlayer(root, o){
     const s = spClean(c), a = [s.L, s.R, s.T, s.B].map(v => Math.abs(Number(v) || 0));
     return (a.some(v => v > SP_CUT_SIDE) || a.reduce((x, y) => x + y, 0) > SP_CUT_ALL) ? null : c;
   };
-  const baseCrop = GC || o.crop;   /* نفس القص للزائر والأدمن بالظبط (كان الزائر بيتجاهل أي قص بيقطع أكتر من 20% وده كان بيفرّق عن اللي الأدمن شايفه) */
+  /* ===== قص افتراضي مقاس لكل موقع (iframe) =====
+   قياس فعلي: الصفحة بتتفتح على 1280×720 (نفس مقاس الإطار في المشغل) وبيتقاس مكان الفيديو الحقيقي جواها.
+   بيستخدم بس لو مفيش قص محفوظ للموقع ولا قص على الرابط نفسه، والأدمن مش شايفه عشان يقدر يقص براحته. */
+const SP_HOST_CROP = {
+  "23_koora_site":            {L: 3.5, T: 6.9, R: 3.5, B: 0},   /* هيدر المتصفح 50px + أشرطة جانبية 44px جوه المشغل */
+  "21_koora_site":            {L: 3.5, T: 6.9, R: 3.5, B: 0},
+  "26_yallashoot111_store":   {L: 3.5, T: 6.9, R: 3.5, B: 0},
+  "alwanlivehd_blogspot_com": {L: 3.2, T: 8.2, R: 3.2, B: 0},   /* فيديو 1198×674 عند (41,59) */
+  "livery_yallashootstream_com":  {L: 0, T: 7.5, R: 0, B: 0},   /* الهيدر متقاس؛ أشرطة الجنب ماتقاستش (الفيديو ماحمّلش) */
+  "livenew_yallashootstream_com": {L: 0, T: 7.5, R: 0, B: 0}
+};
+const HC0 = (mode === "page" && !admin && !GC && !(o.crop && (Number(o.crop.L) || Number(o.crop.T) || Number(o.crop.R) || Number(o.crop.B)))) ? (SP_HOST_CROP[HK] || null) : null;
+const baseCrop = GC || HC0 || o.crop;   /* نفس القص للزائر والأدمن بالظبط (كان الزائر بيتجاهل أي قص بيقطع أكتر من 20% وده كان بيفرّق عن اللي الأدمن شايفه) */
   let curUrl = o.url, S = mkMerge(spClean(baseCrop), o.url), savedJson = baseCrop ? spSer(S) : "", preloaded = false;
   let hls = null, dead = false, cropOn = false, selecting = false, selStart = null;
   const T = {frame: null, anim: null};
@@ -20077,7 +20095,7 @@ if(fsEl()) onFs();
 #sdStrip .sd-chips *{user-select:none;-webkit-user-select:none}
 #sdStrip .sd-chip{touch-action:pan-y;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:236px;max-width:320px;height:32px;box-sizing:border-box;padding:0 9px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--text);font:600 12px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}
 #sdStrip .sd-chip:hover,#sdStrip .sd-chip:focus-visible{border-color:var(--team);background:var(--card2);outline:none}
-#sdStrip .sd-chip.sd-on{background:rgba(212,28,68,.20);border-color:var(--live,#d41c44);box-shadow:0 0 0 1px rgba(212,28,68,.55) inset}
+#sdStrip .sd-chip.sd-on{background:rgba(245,158,11,.18);border-color:var(--amb,#f59e0b);box-shadow:0 0 0 1px var(--amb,#f59e0b) inset,0 0 12px rgba(245,158,11,.28)}
 #sdStrip .sd-lg{width:18px;height:18px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);border-radius:5px;padding:2px;overflow:hidden}
 #sdStrip .sd-lg img{max-width:100%;max-height:100%;object-fit:contain}
 #sdStrip .sd-lg.ph{background:rgba(255,255,255,.10);color:#fff;font:800 10px Cairo,sans-serif;border-radius:50%}
@@ -20147,11 +20165,19 @@ function scoreOf(m){
   return (ok(a)&&ok(b)) ? (a+" - "+b) : "0 - 0";
 }
 function liveList(){
-  var out=[];
+  var out=[], ok=null;
+  /* بنعرض بس الماتشات اللي الضغط عليها بينفع فعلًا: ليها سيرفر، مش في الاستراحة، ومش واقعة دلوقتي */
+  try{
+    if(typeof bcrPlayable==="function" && typeof bcrLive==="function" && typeof bcrKeyOf==="function"){
+      ok={};
+      bcrPlayable(bcrLive()).forEach(function(m){ try{ ok[bcrKeyOf(m)]=1; }catch(e){} });
+    }
+  }catch(e){ ok=null; }
   try{
     (MATCHES||[]).forEach(function(m,i){
       if(!m) return;
       if(status(m)!=="live") return;
+      if(ok && !ok[keyOf(m)]) return;
       out.push({m:m,i:i});
     });
   }catch(e){}
@@ -20215,6 +20241,7 @@ function frame(ts){
   stat.frameMs=performance.now()-t0;
 }
 function startLoop(){ if(rafT || reduced()) return; lastT=0; rafT=requestAnimationFrame(frame); }
+function stopLoop(){ if(rafT){ cancelAnimationFrame(rafT); rafT=null; } }
 function watchVisibility(el){
   try{
     if(io) io.disconnect();
@@ -20230,7 +20257,7 @@ function wireDrag(sc){
   sc.addEventListener("pointerdown",function(e){
     if(e.pointerType==="mouse" && e.button!==0) return;
     active=true; moved=false; sx=e.clientX; p0=off; pid=e.pointerId;
-    autoPaused=true; lastT=0;
+    autoPaused=true; lastT=0; stopLoop();   /* الحركة التلقائية بتقف خالص وهو ماسك الشريط */
   });
   sc.addEventListener("pointermove",function(e){
     if(!active) return;
@@ -20242,7 +20269,7 @@ function wireDrag(sc){
       if(e.cancelable) e.preventDefault();
     }
   });
-  var end=function(){ active=false; sc.classList.remove("sd-drag"); autoPaused=false; autoResumeAt=Date.now()+4000; lastT=0; setTimeout(function(){ moved=false; },0); };
+  var end=function(){ active=false; sc.classList.remove("sd-drag"); autoPaused=false; autoResumeAt=Date.now()+4000; lastT=0; startLoop(); setTimeout(function(){ moved=false; },0); };
   sc.addEventListener("pointerup",end);
   sc.addEventListener("pointercancel",end);
   sc.addEventListener("lostpointercapture",end);
