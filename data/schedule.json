@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T16:17:36.584Z",
+  "updated": "2026-12-20T16:37:57.168Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -262,7 +262,7 @@
       {"home":"Mainz","away":"كولن","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/2950.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/122.png","league":"الدوري الألماني","time":"2026-12-19T16:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":2,"sources":[],"eid":"401884695","eslug":"ger.1","ended":true},
       {"home":"SV Elversberg","away":"Hamburg SV","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/10388.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/127.png","league":"الدوري الألماني","time":"2026-12-19T16:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":1,"sources":[],"eid":"401884692","eslug":"ger.1","ended":true},
       {"home":"آر بي لايبزيغ","away":"بوروسيا دورتموند","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/11420.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/124.png","league":"الدوري الألماني","time":"2026-12-19T19:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":0,"sources":[],"eid":"401884699","eslug":"ger.1","ended":true},
-      {"home":"فرايبورغ","away":"شتوتغارت","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/126.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/134.png","league":"الدوري الألماني","time":"2026-12-20T16:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401884697","eslug":"ger.1"},
+      {"home":"فرايبورغ","away":"شتوتغارت","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/126.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/134.png","league":"الدوري الألماني","time":"2026-12-20T16:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":1,"sources":[],"eid":"401884697","eslug":"ger.1","ended":true},
       {"home":"1. FC Union Berlin","away":"هوفنهايم","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/598.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/7911.png","league":"الدوري الألماني","time":"2026-12-20T18:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401884694","eslug":"ger.1"},
       {"home":"Schalke 04","away":"بوروسيا مونشنغلادباخ","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/133.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/268.png","league":"الدوري الألماني","time":"2026-12-20T20:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401884693","eslug":"ger.1"}
     ],

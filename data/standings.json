@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T16:17:36.584Z",
+  "updated": "2026-12-20T16:37:57.168Z",
   "tables": [
     {
       "n": "الدوري الإنجليزي",
@@ -88,17 +88,17 @@
       "z": ["أبطال أوروبا:4","الدوري الأوروبي:2","المؤتمر الأوروبي:1","ملحق الهبوط:1","هبوط:2"],
       "r": [
         "Bayer Leverkusen|14|10|1|3|16|31",
+        "SC Freiburg|14|9|3|2|15|30",
         "Borussia Dortmund|14|9|3|2|10|30",
         "Bayern Munich|14|8|5|1|21|29",
-        "SC Freiburg|13|8|3|2|14|27",
         "RB Leipzig|14|8|1|5|15|25",
         "FC Augsburg|14|6|3|5|7|21",
         "SV Elversberg|14|6|2|6|-1|20",
         "Eintracht Frankfurt|14|5|5|4|-6|20",
         "Werder Bremen|14|5|4|5|0|19",
         "FC Cologne|14|4|5|5|2|17",
-        "VfB Stuttgart|13|5|2|6|-2|17",
         "Mainz|14|5|2|7|-3|17",
+        "VfB Stuttgart|14|5|2|7|-3|17",
         "Hamburg SV|14|5|2|7|-15|17",
         "TSG Hoffenheim|13|5|1|7|-4|16",
         "SC Paderborn 07|14|3|4|7|-5|13",
