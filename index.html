@@ -8254,6 +8254,10 @@ function spClean(c){
 const spSer = s => JSON.stringify(SP_KEYS.map(k => s[k]));
 /* اسم الموقع (الدومين) من الرابط — بيتحفظ القص باسمه عشان كل موقع له أبعاده */
 function spHost(u){ try { return new URL(u, location.href).hostname.toLowerCase().replace(/^www\./, "").replace(/\./g, "_"); } catch (e) { return ""; } }
+/* علامة قناة اختيارية يضيفها الأدمن آخر الرابط بصيغة #ch=اسم (مع أو بدون #wait جنبها) — بتتقرا هنا بس،
+   وبتتشال قبل ما الرابط يتبعت فعليًا للموقع التاني، فهو نفسه ميشوفهاش ولا يتأثر بيها */
+function spChanTag(u){ const m = /#ch=([a-zA-Z0-9_-]{1,40})\b/i.exec(u || ""); return m ? m[1] : ""; }
+function spStripChanTag(u){ return (u || "").replace(/#ch=[a-zA-Z0-9_-]{1,40}\b/i, ""); }
 /* التمويه بيتحفظ لكل دومين (أي رابط من نفس الموقع ياخده)، حتى لو الروابط فيديو مباشر بتتحفظ لكل رابط لوحده */
 const MK_KEYS = SP_KEYS.filter(k => /^m[kxywbenpt]\d?$/.test(k));
 function mkPick(sObj){ const r = {}; MK_KEYS.forEach(k => { r[k] = sObj[k]; }); return r; }
@@ -8311,8 +8315,11 @@ function SmartPlayer(root, o){
   const lgFix = arr => { if (linkLg){ const m = arr.find(x => x.id === "main"); if (m) ["x","y","w","o"].forEach(k => { m[k] = linkLg[k]; }); } return arr; };
   /* قص ثابت لكل موقع (iframe): بيتحفظ باسم دومين الرابط ويتطبق على كل روابط نفس الموقع بس */
   const HK = mode === "page" ? spHost(o.url) : "";
-  const cachedGC = () => { try { const c = JSON.parse(localStorage.getItem("sk_settings") || "null"); const v = c && c.crops && c.crops[HK]; return (v && typeof v === "object") ? v : null; } catch (e) { return null; } };
-  const GC = (HK && SETTINGS.crops && typeof SETTINGS.crops === "object" && SETTINGS.crops[HK] && typeof SETTINGS.crops[HK] === "object") ? SETTINGS.crops[HK] : (HK ? cachedGC() : null);
+  const CHAN = mode === "page" ? spChanTag(o.url) : "";   /* علامة قناة اختيارية (#ch=...) للمواقع اللي رابطها ثابت ومش بيتغيّر مع كل قناة */
+  const PK = CHAN ? (HK + "__" + CHAN) : "";
+  const cachedGC = (k) => { try { const c = JSON.parse(localStorage.getItem("sk_settings") || "null"); const v = c && c.crops && c.crops[k]; return (v && typeof v === "object") ? v : null; } catch (e) { return null; } };
+  const cropAt = (k) => (k && SETTINGS.crops && typeof SETTINGS.crops === "object" && SETTINGS.crops[k] && typeof SETTINGS.crops[k] === "object") ? SETTINGS.crops[k] : (k ? cachedGC(k) : null);
+  const GC = (PK && cropAt(PK)) || (HK ? cropAt(HK) : null);
   /* حماية من قص قديم/غلط: قص محفوظ لموقع (iframe) بيقطع أكتر من 20% من أي ناحية أو أكتر من 50% إجمالي
      بيخلي الصفحة تبان مكبّرة ومقطوعة (أشرطة الموقع فوق + زراير موقع تاني) → بيتجاهل وتتعرض الصفحة كاملة.
      الأدمن لسه شايف قصه زي ما هو عشان يقدر يعدله أو يمسحه. */
@@ -8352,6 +8359,33 @@ function SmartPlayer(root, o){
     '<div class="spmsg"></div>';
   const fx = root.querySelector(".spx"), sel = root.querySelector(".spsel"), box = root.querySelector(".spbox");
   const vwb = root.querySelector(".spview"), ful = root.querySelector(".spful"), msgEl = root.querySelector(".spmsg"), ov = root.querySelector(".spov"), lgHost = root.querySelector(".splgs");
+  /* زرار رجوع ثابت وظاهر دايمًا فوق المعاينة (بدون فتح لوحة الأدوات) — بيحاول يرجّع الموقع التاني لصفحته الرئيسية.
+     تنبيه مهم: لو الموقع التاني بيحفظ آخر قناة فتحها الزائر بنفسه (في localStorage بتاعه هو)، مفيش طريقة
+     تقنية نقدر نمسح الحفظ ده من بره، لأنه محمي بقانون أمان المتصفح؛ في الحالة دي الموقع ممكن يرجع لنفس القناة
+     لوحده حتى بعد إعادة التحميل، وده سلوك الموقع التاني نفسه مش حاجة في كودنا. */
+  if (admin && mode === "page") {
+    try {
+      if (getComputedStyle(root).position === "static") root.style.position = "relative";
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.textContent = "⬅ رجوع لباقي القنوات";
+      backBtn.style.cssText = "position:absolute;top:8px;left:8px;z-index:30;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer";
+      backBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        try {
+          const home = new URL(o.url).origin + "/";
+          const oldFr = fx.querySelector("iframe");
+          const fresh = document.createElement("iframe");
+          if (oldFr) { for (const a of oldFr.getAttributeNames()) fresh.setAttribute(a, oldFr.getAttribute(a)); }
+          fresh.src = home;
+          fx.innerHTML = "";
+          fx.appendChild(fresh);
+        } catch (e) {}
+        fullPage();
+      });
+      root.appendChild(backBtn);
+    } catch (e) {}
+  }
   const MK_IDS = ["", "2", "3", "4"];
   const mkEls = MK_IDS.map(id => ({id, cv: root.querySelector('.spmkc[data-m="' + id + '"]'), mk: root.querySelector('.spmk[data-m="' + id + '"]'), mkf: root.querySelector('.spmkf[data-m="' + id + '"]')})); let mkEdit = false, mkSel = "";
   const MK_NAMES = ["كلام تحت", "لوجو الشاشة", "ركن", "أخرى"], MK_NUM = {"": "①", "2": "②", "3": "③", "4": "④"};
@@ -8615,7 +8649,7 @@ function SmartPlayer(root, o){
       /* القص بيتغيّر حسب نوع اللي دخل: صفحة ليها قصها بالموقع، وفيديو ليه قص الجودة نفسها */
       curUrl = s.u || curUrl;
       if (nk === "page" && !wasPage){
-        const gc = (SETTINGS.crops && SETTINGS.crops[spHost(s.u)]) || item.crop || null;
+        const gc = (SETTINGS.crops && (SETTINGS.crops[spHost(s.u) + "__" + spChanTag(s.u)] || SETTINGS.crops[spHost(s.u)])) || item.crop || null;
         S = mkMerge(spClean(gc), s.u); savedJson = gc ? spSer(S) : ""; cropOn = hasRegion();
       } else if (nk !== "page" && wasPage){
         S = mkMerge(spClean(item.crop || null), s.u); savedJson = ""; cropOn = hasRegion();
@@ -8922,7 +8956,8 @@ function SmartPlayer(root, o){
     if (admin || hasRegion()) f.setAttribute("scrolling", "no");
     /* اختياري لكل رابط: لو الرابط آخره #wait، نخفي الصفحة المدمجة ورا عداد لحد ما مشغّلها الصغير يكبر. الروابط العادية ما بتتأثرش */
     const hold = /#wait\s*$/i.test(o.url || "");
-    f.src = hold ? o.url.replace(/#wait\s*$/i, "") : o.url;
+    const cleanUrl = spStripChanTag(o.url || "");   /* علامة #ch= بتتشال هنا؛ الموقع التاني نفسه ميشوفهاش خالص */
+    f.src = hold ? cleanUrl.replace(/#wait\s*$/i, "") : cleanUrl;
     const old = root.querySelector(".spwait"); if (old) old.remove();
     if (hold){
       f.style.visibility = "hidden";
@@ -9625,14 +9660,15 @@ function SmartPlayer(root, o){
     const mh = spHost(curUrl);
     if (mh) SETTINGS.masks = Object.assign({}, SETTINGS.masks, {[mh]: mkPick(S)});
     if (mode === "page"){
-      if (!HK) return say("تعذر تحديد الموقع من الرابط", "err");
-      SETTINGS.crops = Object.assign({}, SETTINGS.crops, {[HK]: obj}); delete SETTINGS.crop; persistSettings();
+      const useKey = PK || HK;
+      if (!useKey) return say("تعذر تحديد الموقع من الرابط", "err");
+      SETTINGS.crops = Object.assign({}, SETTINGS.crops, {[useKey]: obj}); delete SETTINGS.crop; persistSettings();
     }
     else if (!persist(obj)) return say("تعذر الحفظ", "err");
     else if (mh) persistSettings();
     savedJson = spSer(S);
     try { localStorage.setItem("sp_last" + (HK ? ":" + HK : ""), JSON.stringify(obj)); } catch (e) {}
-    sync(); say(mode === "page" ? "✓ تم حفظ القص الثابت — بيظهر لكل الزوار على كل روابط الموقع ده بس" : (o.savedMsg || "✓ تم الحفظ — الزوار هيشوفوا الفيديو بالقص ده"), "ok");
+    sync(); say(mode === "page" ? (PK ? "✓ تم حفظ القص — بيظهر لهذه القناة بس (" + CHAN + ")" : "✓ تم حفظ القص الثابت — بيظهر لكل الزوار على كل روابط الموقع ده بس") : (o.savedMsg || "✓ تم الحفظ — الزوار هيشوفوا الفيديو بالقص ده"), "ok");
   }
   function doReset(){
     S = Object.assign({}, SP_BASE); cropOn = false; selecting = false; vb = null; prevS = null; closeBar(); sel.style.display = "none";
@@ -9642,7 +9678,8 @@ function SmartPlayer(root, o){
   function doDelete(){
     { const mh = spHost(curUrl); if (mh && SETTINGS.masks && SETTINGS.masks[mh]){ const c = Object.assign({}, SETTINGS.masks); delete c[mh]; SETTINGS.masks = c; if (mode !== "page") persistSettings(); } }
     if (mode === "page"){
-      if (SETTINGS.crops && HK){ const c = Object.assign({}, SETTINGS.crops); delete c[HK]; SETTINGS.crops = c; }
+      const delKey = PK || HK;
+      if (SETTINGS.crops && delKey){ const c = Object.assign({}, SETTINGS.crops); delete c[delKey]; SETTINGS.crops = c; }
       delete SETTINGS.crop; persistSettings();
     }
     else if (!persist(null)) return say("تعذر الحذف", "err");
@@ -10144,7 +10181,7 @@ function SmartPlayer(root, o){
   if (mode === "page" && HK){
     onSet = () => {
       if (dead) return;
-      const g = SETTINGS.crops && SETTINGS.crops[HK];
+      const g = SETTINGS.crops && ((PK && SETTINGS.crops[PK]) || SETTINGS.crops[HK]);
       if (!g || typeof g !== "object") return;
       const n = spClean(g);
       if (spSer(n) === spSer(S)){ if (admin && !selecting){ savedJson = spSer(S); sync(); } return; }
