@@ -8339,7 +8339,7 @@ function SmartPlayer(root, o){
   const prefMode = fs => vmF() || ((V === "fit" || V === "fill") ? V : "stretch");   /* عرض الصورة: ممتد (الافتراضي) / أصلي / تكبير */
 
   if (!baseCrop && admin && mode === "page"){
-    const last = spLast(HK);
+    const last = spLast(PK || HK);   /* لو القناة دي ليها "آخر قص" خاص بيها بيترجّع، وإلا من غير تخمين من قناة تانية */
     if (last){ S = mkMerge(spClean(last), o.url); preloaded = true; }
   }
 
@@ -9667,7 +9667,7 @@ function SmartPlayer(root, o){
     else if (!persist(obj)) return say("تعذر الحفظ", "err");
     else if (mh) persistSettings();
     savedJson = spSer(S);
-    try { localStorage.setItem("sp_last" + (HK ? ":" + HK : ""), JSON.stringify(obj)); } catch (e) {}
+    try { const lastKey = PK || HK; localStorage.setItem("sp_last" + (lastKey ? ":" + lastKey : ""), JSON.stringify(obj)); } catch (e) {}
     sync(); say(mode === "page" ? (PK ? "✓ تم حفظ القص — بيظهر لهذه القناة بس (" + CHAN + ")" : "✓ تم حفظ القص الثابت — بيظهر لكل الزوار على كل روابط الموقع ده بس") : (o.savedMsg || "✓ تم الحفظ — الزوار هيشوفوا الفيديو بالقص ده"), "ok");
   }
   function doReset(){
