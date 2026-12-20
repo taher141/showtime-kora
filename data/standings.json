@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-20T17:59:27.376Z",
+  "updated": "2026-12-20T18:39:41.984Z",
   "tables": [
     {
       "n": "الدوري الإنجليزي",
       "u": "2026-12-20",
       "z": ["أبطال أوروبا:4","الدوري الأوروبي:1","هبوط:3"],
       "r": [
-        "Arsenal|15|10|4|1|13|34",
+        "Arsenal|16|11|4|1|14|37",
         "Manchester City|16|9|4|3|11|31",
         "Brighton & Hove Albion|16|9|3|4|21|30",
         "Liverpool|16|8|5|3|7|29",
@@ -25,7 +25,7 @@
         "Fulham|16|2|7|7|-8|13",
         "Crystal Palace|16|3|3|10|-16|12",
         "Ipswich Town|16|3|3|10|-17|12",
-        "Manchester United|15|2|5|8|-13|11"
+        "Manchester United|16|2|5|9|-14|11"
       ]
     },
     {
@@ -95,15 +95,15 @@
         "FC Augsburg|14|6|3|5|7|21",
         "SV Elversberg|14|6|2|6|-1|20",
         "Eintracht Frankfurt|14|5|5|4|-6|20",
+        "TSG Hoffenheim|14|6|1|7|0|19",
         "Werder Bremen|14|5|4|5|0|19",
         "FC Cologne|14|4|5|5|2|17",
         "Mainz|14|5|2|7|-3|17",
         "VfB Stuttgart|14|5|2|7|-3|17",
         "Hamburg SV|14|5|2|7|-15|17",
-        "TSG Hoffenheim|13|5|1|7|-4|16",
         "SC Paderborn 07|14|3|4|7|-5|13",
         "Schalke 04|13|2|4|7|-12|10",
-        "1. FC Union Berlin|13|1|4|8|-21|7",
+        "1. FC Union Berlin|14|1|4|9|-25|7",
         "Borussia Mönchengladbach|13|1|3|9|-16|6"
       ]
     },
