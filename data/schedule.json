@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:58:39.397Z",
+  "updated": "2026-12-21T19:01:53.784Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -485,7 +485,7 @@
       {"home":"Genclerbirligi","away":"تشوروم سبور","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/996.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/132334.png","league":"الدوري التركي","time":"2026-12-20T12:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":1,"sources":[],"eid":"401888362","eslug":"tur.1","ended":true},
       {"home":"Samsunspor","away":"Gaziantep FK","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/11429.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/20070.png","league":"الدوري التركي","time":"2026-12-20T15:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":1,"sources":[],"eid":"401888214","eslug":"tur.1","ended":true},
       {"home":"بشكتاش","away":"Caykur Rizespor","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/1895.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/7656.png","league":"الدوري التركي","time":"2026-12-20T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":0,"sources":[],"eid":"401888215","eslug":"tur.1","ended":true},
-      {"home":"طرابزون سبور","away":"Kocaelispor","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/997.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/995.png","league":"الدوري التركي","time":"2026-12-21T19:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401888220","eslug":"tur.1"}
+      {"home":"طرابزون سبور","away":"Kocaelispor","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/997.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/995.png","league":"الدوري التركي","time":"2026-12-21T19:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":1,"sources":[],"eid":"401888220","eslug":"tur.1","ended":true}
     ],
     "الدوري الأوروبي": [
       {"home":"بشكتاش","away":"هبوعيل بئر السبع","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/1895.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/13083.png","league":"الدوري الأوروبي","time":"2026-11-26T19:45:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":1,"sources":[],"eid":"401915506","eslug":"uefa.europa","ended":true},
