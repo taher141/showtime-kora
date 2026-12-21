@@ -20500,9 +20500,9 @@ setTimeout(render,1500);
         if(FRN){ frN.style.removeProperty("grid-column"); FRN=null; }
         return;
       }
-      bc.style.setProperty("grid-template-columns","minmax(0px,1fr) 170px 130px","important");
+      bc.style.setProperty("grid-template-columns","minmax(0px,1fr) 62px","important");
       BC=1;
-      if(frN){ frN.style.setProperty("grid-column","1 / 2","important"); FRN=1; }
+      if(frN){ frN.style.setProperty("grid-column","1 / -1","important"); FRN=1; }
     }catch(e){}
   }
   apply();
@@ -20583,5 +20583,226 @@ html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
  }
  setInterval(fix,800);fix();
 })();
-</script></body>
+</script><!-- ===== تعديلات الموبايل (699px وأقل): شريط مباشر الآن + دورة الترتيب والجولة بعد السلايدر + البث الرئيسي بعرض الشاشة ===== -->
+<style id="skMobile">
+@media(max-width:699px){
+/* 1) شريط «مباشر الآن»: يظهر طول ما فيه ماتش مباشر وبعرض الشاشة كلها (سكربت liveStripSlider كان بيخفيه بـ display:none) */
+html body #sdStrip{display:flex!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px 6px!important;box-sizing:border-box!important}
+
+/* 2) البث الرئيسي: بعرض الشاشة وبمقاس البث العادي 16:9، من غير الترتيب والكروت اللي جنبه (وضع .tv هو المستخدم على الموبايل) */
+html body.frm #bc:not(.hide),html body.frm #bc.tv:not(.hide){--b:30px;zoom:1!important;width:100%!important;max-width:100%!important;grid-template-columns:minmax(0,1fr) 62px!important;grid-template-rows:none!important;grid-auto-rows:auto!important;grid-template-areas:"v v" "q q" "b b" "t t" "nw nw" "tk ck"!important}
+html body.frm #frS,html body.frm #bc.tv #frS,html body.frm #bc.tv>#tvLogo{display:none!important}
+html body.frm #bc>#bcw,html body.frm #bc.tv>#bcw{grid-area:v!important;display:block!important;width:100%!important;max-width:100%!important;height:auto!important;margin:0!important;border-radius:0!important}
+html body.frm #bc #bcw>#bcp,html body.frm #bc.tv>#bcw>#bcp{width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:none!important;flex:none!important}
+html body.frm #bc.tv>#tk{height:auto!important;min-height:30px!important}
+html body.frm #bc.tv>#tk .tki{font-size:13px!important}
+html body.frm #bc.tv>#frC,html body.frm #frC{font-size:15px!important;min-height:30px!important;padding:0 6px!important}
+html body.frm #bc.tv>#frN,html body.frm #frN{min-height:30px!important;padding:2px 8px!important}
+html body.frm #bc.tv #frN p,html body.frm #frN p{font-size:11px!important;line-height:1.4!important}
+html body.frm #frN small{font-size:9px!important}
+html body.frm #frN .ic{width:22px!important;height:22px!important;font-size:13px!important}
+
+/* 3) دورة الترتيب + مباريات الجولة بعد ما السلايدر يخلص لفته */
+body.skcyc #sl,body.skcyc .heroK-wrap{display:none!important}
+#skCyc{display:none}
+body.skcyc #skCyc{display:block}
+#skCyc{box-sizing:border-box;width:100%;height:var(--skh,320px);padding:10px 12px 4px;background:var(--bg);direction:rtl;font-family:Cairo,Tahoma,"Segoe UI",Arial,sans-serif;color:var(--text)}
+#skCyc .skc-in{position:relative;height:100%;display:flex;flex-direction:column;border:1px solid var(--bd);border-radius:16px;background:var(--card);overflow:hidden}
+#skCyc .skc-hd{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--bd2);font-weight:800;font-size:14px}
+#skCyc .skc-hd img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
+#skCyc .skc-hd b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#skCyc .skc-hd small{color:var(--muted);font-size:11.5px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+#skCyc .skc-bd{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+#skCyc .skc-c{min-width:0;min-height:0;display:flex;flex-direction:column}
+#skCyc .skc-c+.skc-c{border-inline-start:1px solid var(--bd)}
+#skCyc .skc-lb{flex:none;padding:4px 8px;text-align:center;font-size:11.5px;font-weight:800;color:var(--muted);background:var(--card2)}
+#skCyc .skc-sc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#skCyc .skc-sc::-webkit-scrollbar{display:none}
+#skCyc .skc-r{display:grid;grid-template-columns:20px minmax(0,1fr) 22px 19px 19px 19px 28px;align-items:center;gap:2px;height:31px;padding:0 6px 0 4px;text-align:center;font-size:13.5px;font-weight:700;border-bottom:1px solid var(--bd2);border-inline-start:3px solid transparent}
+#skCyc .skc-r.h{position:sticky;top:0;z-index:1;height:26px;background:var(--card2);color:var(--muted);font-size:11.5px;font-weight:800}
+#skCyc .skc-r .rk{color:var(--muted);font-size:12px}
+#skCyc .skc-r .tn{display:flex;align-items:center;gap:5px;min-width:0;text-align:start}
+#skCyc .skc-r .tn img{width:17px;height:17px;object-fit:contain;flex:none}
+#skCyc .skc-r .tn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:800}
+#skCyc .skc-r.h .tn{justify-content:flex-start}
+#skCyc .skc-r .pt{color:var(--team);font-weight:900;font-size:14.5px}
+#skCyc .skc-rd .lt-cards{gap:6px;padding:6px}
+#skCyc .skc-rd .lt-card{grid-template-areas:"st st st" "home sc away";grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 2px;padding:7px 3px 0;border-radius:12px;overflow:hidden}
+#skCyc .skc-rd .lt-mid{display:contents}
+#skCyc .skc-rd .lt-card br,#skCyc .skc-rd .lt-srv{display:none}
+#skCyc .skc-rd .lt-card>.lt-tm:first-child{grid-area:home}
+#skCyc .skc-rd .lt-card>.lt-tm:nth-child(3){grid-area:away}
+#skCyc .skc-rd .lt-sc{grid-area:sc;align-self:center;font-size:15px;white-space:nowrap}
+#skCyc .skc-rd .lt-st{grid-area:st;justify-self:center;margin:0;font-size:10px;padding:2px 8px}
+#skCyc .skc-rd .lt-st.live{font-size:10.5px;padding:2px 9px}
+#skCyc .skc-rd .lt-tm{gap:3px}
+#skCyc .skc-rd .lt-logo,#skCyc .skc-rd .lt-logo-ph{width:26px;height:26px;font-size:12px}
+#skCyc .skc-rd .lt-tn{font-size:10px;line-height:1.25;overflow-wrap:break-word;word-break:normal}
+#skCyc .skc-rd .lt-foot{grid-column:1/-1;margin:3px -3px 0;padding:4px 4px;font-size:9.5px}
+#skCyc .skc-rd .lt-empty{padding:14px 8px;font-size:12px;color:var(--muted);text-align:center}
+#skCyc .skc-bar{position:absolute;inset:auto 0 0 0;height:3px;background:transparent}
+#skCyc .skc-bar i{display:block;height:100%;width:0;background:var(--team)}
+@keyframes skcBar{from{width:0}to{width:100%}}
+}
+</style>
+<script id="skCycle">
+(function(){
+  if(window.__skCyc) return; window.__skCyc=1;
+  var KEY="sk_cyc2", DUR=10000, FRESH=15*60000, BOOT=Date.now();
+  var mq=window.matchMedia?window.matchMedia("(max-width:699px)"):{matches:false};
+  var phase="slider", li=0, t0=0, pan=null, lgs=[], tkHome=null, tkMoved=false, slStart=Date.now(), slH=0;
+  var restored=false, pendingSi=null, emptyMode=false, raf=0, lastTick=Date.now(), saved=null;
+  try{ var j=JSON.parse(localStorage.getItem(KEY)||"null"); if(j&&j.at&&Date.now()-j.at<FRESH) saved=j; }catch(e){}
+  function g(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({ph:phase,i:li,si:(typeof slIdx==="number"?slIdx:0),at:Date.now()})); }catch(e){} }
+  function eligible(){
+    try{
+      if(!mq.matches) return false;
+      if(document.documentElement.getAttribute("data-style")==="classic") return false;
+      var b=document.body; if(b.classList.contains("frm")||b.classList.contains("adm")) return false;
+      var h=g("home"), a=g("admin"), w=g("watch"), bc=g("bc");
+      if(!h||h.classList.contains("hide")) return false;
+      if(a&&!a.classList.contains("hide")) return false;
+      if(w&&!w.classList.contains("hide")) return false;
+      if(bc&&!bc.classList.contains("hide")) return false;
+      if(typeof mode!=="undefined"&&mode!=="home") return false;
+      if(typeof SETTINGS!=="undefined"&&SETTINGS&&(SETTINGS.sliderOn===false||SETTINGS.sideSt===false)) return false;
+      return true;
+    }catch(e){ return false; }
+  }
+  function slideCount(){ var t=g("slt"), s=g("sl"); if(!t||!s||s.classList.contains("hide")) return 0; return t.children.length; }
+  function tableFor(name){
+    var ls=stRaw(), al=null; try{ al=leagueAlias(name); }catch(e){}
+    return (al&&ls.find(function(x){ return al.test(String(x.n)); }))||ls.find(function(x){ return String(x.n).indexOf(name)>-1||name.indexOf(String(x.n))>-1; })||null;
+  }
+  function leagues(){
+    var out=[]; try{
+      var chips=document.querySelectorAll("#leagueStrip .league-chip");
+      for(var i=0;i<chips.length;i++){
+        var n=chips[i].dataset.league; if(!n) continue;
+        var t=tableFor(n); if(!t) continue;
+        var im=chips[i].querySelector("img");
+        out.push({n:n,t:t,img:im?(im.currentSrc||im.src||""):""});
+      }
+    }catch(e){}
+    return out;
+  }
+  function norm(s){ try{ if(window.__ltNorm) return window.__ltNorm(s); }catch(e){} return String(s||"").toLowerCase().replace(/\s+/g,""); }
+  function logoMap(){
+    var mp={};
+    function put(n,l){ if(n&&l){ mp[norm(n)]=l; } }
+    try{ (MATCHES||[]).forEach(function(m){ put(m.home,m.homeLogo); put(m.away,m.awayLogo); }); }catch(e){}
+    try{ if(typeof DF!=="undefined"&&DF&&Array.isArray(DF.sch)) DF.sch.forEach(function(x){ put(x.home,x.homeLogo); put(x.away,x.awayLogo); }); }catch(e){}
+    return mp;
+  }
+  function ensurePan(){
+    var sl=g("sl"); if(!sl||!sl.parentNode) return null;
+    if(!pan){
+      pan=document.createElement("div"); pan.id="skCyc";
+      pan.innerHTML='<div class="skc-in"><div class="skc-hd"><img alt=""><b></b><small></small></div><div class="skc-bd"><div class="skc-c"><div class="skc-lb">جدول الترتيب</div><div class="skc-sc skc-tb"></div></div><div class="skc-c"><div class="skc-lb">مباريات الجولة</div><div class="skc-sc skc-rd"></div></div></div><div class="skc-bar"><i></i></div></div>';
+    }
+    if(pan.parentNode!==sl.parentNode||pan.previousSibling!==sl) sl.parentNode.insertBefore(pan,sl.nextSibling);
+    return pan;
+  }
+  function render(){
+    var L=lgs[li]; if(!L||!pan) return;
+    var u=stUnpack(L.t), zc=[]; try{ zc=stZones(u).z; }catch(e){}
+    var mp=logoMap();
+    var rows='<div class="skc-r h"><span>#</span><span class="tn">الفريق</span><span>لعب</span><span>ف</span><span>ت</span><span>خ</span><span>نقاط</span></div>';
+    u.r.forEach(function(r,k){
+      var nm=r[0], ar=nm; try{ if(window.arTeam) ar=window.arTeam(nm); }catch(e){}
+      var lg=mp[norm(nm)]||mp[norm(ar)]||"", im="";
+      if(lg){ var src=lg; try{ src=logoUrl(lg)||lg; }catch(e){} im='<img src="'+esc(src)+'" alt="" onerror="this.remove()">'; }
+      rows+='<div class="skc-r"'+(zc[k]?' style="border-inline-start-color:'+zc[k]+'"':'')+'><span class="rk">'+(k+1)+'</span><span class="tn">'+im+'<b>'+esc(ar)+'</b></span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span><span>'+r[4]+'</span><span class="pt">'+r[6]+'</span></div>';
+    });
+    var cards=""; try{ cards=window.__ltCardsFor?window.__ltCardsFor(L.n):""; }catch(e){}
+    if(!cards) cards='<div class="lt-empty">لا توجد مباريات مسجلة لجولة هذا الدوري.</div>';
+    var tb=pan.querySelector(".skc-tb"), rd=pan.querySelector(".skc-rd");
+    tb.innerHTML=rows; rd.innerHTML=cards; tb.scrollTop=0; rd.scrollTop=0;
+    var im2=pan.querySelector(".skc-hd img"); if(L.img){ im2.src=L.img; im2.style.display=""; } else im2.style.display="none";
+    pan.querySelector(".skc-hd b").textContent=L.n;
+    pan.querySelector(".skc-hd small").textContent=(li+1)+" / "+lgs.length;
+    var bar=pan.querySelector(".skc-bar i"); bar.style.animation="none"; void bar.offsetWidth; bar.style.animation="skcBar "+DUR+"ms linear forwards";
+  }
+  function loop(){
+    raf=0; if(phase!=="tbl"||!pan) return;
+    var f=Math.max(0,Math.min(1,(Date.now()-t0-1500)/(DUR-3500)));
+    ["skc-tb","skc-rd"].forEach(function(c){ var e=pan.querySelector("."+c); if(!e) return; var m=e.scrollHeight-e.clientHeight; if(m>2) e.scrollTop=m*f; });
+    raf=requestAnimationFrame(loop);
+  }
+  function moveTk(){
+    var tk=g("tk"); if(!tk||!tk.parentNode||tkMoved||!pan) return;
+    tkHome={p:tk.parentNode,n:tk.nextSibling}; pan.parentNode.insertBefore(tk,pan.nextSibling); tkMoved=true;
+  }
+  function restoreTk(){
+    if(!tkMoved) return; tkMoved=false;
+    var tk=g("tk"); if(!tk||!pan||tk.previousSibling!==pan) return;
+    if(tkHome&&tkHome.n&&tkHome.n.parentNode===tkHome.p) tkHome.p.insertBefore(tk,tkHome.n);
+    else { var st=g("stage"); if(st&&st.parentNode) st.parentNode.insertBefore(tk,st); }
+  }
+  function enter(idx,empty){
+    lgs=leagues(); if(!lgs.length||!ensurePan()) return false;
+    phase="tbl"; emptyMode=!!empty; li=Math.max(0,Math.min(idx||0,lgs.length-1)); t0=Date.now();
+    pan.style.setProperty("--skh",(slH>120?slH:320)+"px");
+    document.body.classList.add("skcyc"); moveTk(); render(); save();
+    if(!raf) raf=requestAnimationFrame(loop);
+    return true;
+  }
+  function leave(){
+    phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); restoreTk(); slStart=Date.now();
+    try{ slGo(0,"instant"); }catch(e){}
+    save();
+  }
+  function next(){
+    li++;
+    if(li>=lgs.length){
+      if(emptyMode||slideCount()===0){ lgs=leagues(); li=0; if(!lgs.length){ leave(); return; } t0=Date.now(); render(); save(); return; }
+      leave(); return;
+    }
+    t0=Date.now(); render(); save();
+  }
+  function tick(){
+    var now=Date.now(), d=now-lastTick; lastTick=now;
+    if(document.hidden){ t0+=d; slStart+=d; return; }
+    if(!eligible()){
+      if(phase==="tbl"){ phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); restoreTk(); }
+      return;
+    }
+    var sl=g("sl"); if(sl&&sl.offsetHeight>120&&!document.body.classList.contains("skcyc")) slH=sl.offsetHeight;
+    if(phase==="slider"){
+      var n=slideCount();
+      if(!restored){
+        if(saved&&saved.ph==="tbl"){ if(enter(saved.i)){ restored=true; return; } if(now-BOOT>20000) restored=true; }
+        else if(saved&&typeof saved.si==="number"){ if(n>0){ pendingSi=saved.si; restored=true; } else if(now-BOOT>20000) restored=true; }
+        else restored=true;
+      }
+      if(pendingSi!==null&&n>0){ if(pendingSi<n&&pendingSi>0){ try{ slIdx=pendingSi; slGo(pendingSi,"instant"); }catch(e){} } pendingSi=null; }
+      if(!restored) return;
+      if(n===0){ if(now-BOOT>6000) enter(0,true); }
+      else if(n===1&&now-slStart>5000) enter(0);
+    }else{
+      if(emptyMode&&slideCount()>0){ leave(); return; }
+      if(now-t0>=DUR) next();
+    }
+  }
+  /* نهاية لفة السلايدر: أول ما التقليب التلقائي يرجع من الأخير للأول نفتح دورة الترتيب بدل ما يبدأ من الأول */
+  var _go=window.slGo;
+  if(typeof _go==="function"){
+    window.slGo=function(i,how){
+      try{
+        if(how===undefined&&phase==="slider"&&eligible()){
+          var t=g("slt"), n=t?t.children.length:0;
+          if(n>1&&i>=n&&enter(0)) return;
+        }
+      }catch(e){}
+      var r=_go.apply(this,arguments);
+      try{ if(phase==="slider") save(); }catch(e){}
+      return r;
+    };
+  }
+  setInterval(tick,300);
+})();
+</script>
+</body>
 </html>
