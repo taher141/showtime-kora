@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T19:01:53.784Z",
+  "updated": "2026-12-21T19:20:33.005Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Everton","away":"Coventry City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png","league":"الدوري الإنجليزي","time":"2026-11-06T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401879242","eslug":"eng.1","ended":true},
@@ -429,7 +429,7 @@
       {"home":"Al Khaleej","away":"Al Diriyah","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/21829.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/131746.png","league":"الدوري السعودي","time":"2026-12-18T15:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":5,"sources":[],"eid":"401900849","eslug":"ksa.1","ended":true},
       {"home":"Al Taawoun","away":"Al Faisaly","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/18459.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/21446.png","league":"الدوري السعودي","time":"2026-12-18T16:45:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":0,"sources":[],"eid":"401900846","eslug":"ksa.1","ended":true},
       {"home":"Al Riyadh","away":"الهلال","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/21965.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/929.png","league":"الدوري السعودي","time":"2026-12-21T16:45:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":4,"sources":[],"eid":"401900900","eslug":"ksa.1","ended":true},
-      {"home":"الاتحاد","away":"Al Shabab","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/2276.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/793.png","league":"الدوري السعودي","time":"2026-12-21T19:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401900903","eslug":"ksa.1"}
+      {"home":"الاتحاد","away":"Al Shabab","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/2276.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/793.png","league":"الدوري السعودي","time":"2026-12-21T19:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":4,"scoreAway":4,"sources":[],"eid":"401900903","eslug":"ksa.1","ended":true}
     ],
     "الدوري التركي": [
       {"home":"Gaziantep FK","away":"Kasimpasa","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/20070.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/6870.png","league":"الدوري التركي","time":"2026-11-06T19:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":2,"sources":[],"eid":"401888256","eslug":"tur.1","ended":true},
