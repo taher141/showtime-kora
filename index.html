@@ -20618,14 +20618,15 @@ body.skcyc #skCyc{display:block}
 #skCyc .skc-lb{flex:none;padding:4px 8px;text-align:center;font-size:11.5px;font-weight:800;color:var(--muted);background:var(--card2)}
 #skCyc .skc-sc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 #skCyc .skc-sc::-webkit-scrollbar{display:none}
-#skCyc .skc-r{display:grid;grid-template-columns:20px minmax(0,1fr) 22px 19px 19px 19px 28px;align-items:center;gap:2px;height:31px;padding:0 6px 0 4px;text-align:center;font-size:13.5px;font-weight:700;border-bottom:1px solid var(--bd2);border-inline-start:3px solid transparent}
+#skCyc .skc-r{display:grid;grid-template-columns:22px minmax(0,1fr) 34px 38px;align-items:center;gap:2px;height:36px;padding:0 6px 0 4px;text-align:center;font-size:13.5px;font-weight:700;border-bottom:1px solid var(--bd2);border-inline-start:3px solid transparent}
 #skCyc .skc-r.h{position:sticky;top:0;z-index:1;height:26px;background:var(--card2);color:var(--muted);font-size:11.5px;font-weight:800}
 #skCyc .skc-r .rk{color:var(--muted);font-size:12px}
 #skCyc .skc-r .tn{display:flex;align-items:center;gap:5px;min-width:0;text-align:start}
 #skCyc .skc-r .tn img{width:17px;height:17px;object-fit:contain;flex:none}
-#skCyc .skc-r .tn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:800}
+#skCyc .skc-r .tn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:800}
+#skCyc .skc-r i.pt{font-style:normal}
 #skCyc .skc-r.h .tn{justify-content:flex-start}
-#skCyc .skc-r .pt{color:var(--team);font-weight:900;font-size:14.5px}
+#skCyc .skc-r .pt{width:30px;height:30px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#4fc3f7;color:#062a44;font-weight:900;font-size:14px}
 #skCyc .skc-rd .lt-cards{gap:6px;padding:6px}
 #skCyc .skc-rd .lt-card{grid-template-areas:"st st st" "home sc away";grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 2px;padding:7px 3px 0;border-radius:12px;overflow:hidden}
 #skCyc .skc-rd .lt-mid{display:contents}
@@ -20648,9 +20649,9 @@ body.skcyc #skCyc{display:block}
 <script id="skCycle">
 (function(){
   if(window.__skCyc) return; window.__skCyc=1;
-  var KEY="sk_cyc2", DUR=10000, FRESH=15*60000, BOOT=Date.now();
+  var KEY="sk_cyc2", DUR=15000, FRESH=15*60000, BOOT=Date.now();
   var mq=window.matchMedia?window.matchMedia("(max-width:699px)"):{matches:false};
-  var phase="slider", li=0, t0=0, pan=null, lgs=[], tkHome=null, tkMoved=false, slStart=Date.now(), slH=0;
+  var phase="slider", li=0, t0=0, pan=null, lgs=[], slStart=Date.now(), slH=0;
   var restored=false, pendingSi=null, emptyMode=false, raf=0, lastTick=Date.now(), saved=null;
   try{ var j=JSON.parse(localStorage.getItem(KEY)||"null"); if(j&&j.at&&Date.now()-j.at<FRESH) saved=j; }catch(e){}
   function g(id){ return document.getElementById(id); }
@@ -20709,12 +20710,12 @@ body.skcyc #skCyc{display:block}
     var L=lgs[li]; if(!L||!pan) return;
     var u=stUnpack(L.t), zc=[]; try{ zc=stZones(u).z; }catch(e){}
     var mp=logoMap();
-    var rows='<div class="skc-r h"><span>#</span><span class="tn">الفريق</span><span>لعب</span><span>ف</span><span>ت</span><span>خ</span><span>نقاط</span></div>';
+    var rows='<div class="skc-r h"><span>#</span><span class="tn">الفريق</span><span>لعب</span><span>نقاط</span></div>';
     u.r.forEach(function(r,k){
       var nm=r[0], ar=nm; try{ if(window.arTeam) ar=window.arTeam(nm); }catch(e){}
       var lg=mp[norm(nm)]||mp[norm(ar)]||"", im="";
       if(lg){ var src=lg; try{ src=logoUrl(lg)||lg; }catch(e){} im='<img src="'+esc(src)+'" alt="" onerror="this.remove()">'; }
-      rows+='<div class="skc-r"'+(zc[k]?' style="border-inline-start-color:'+zc[k]+'"':'')+'><span class="rk">'+(k+1)+'</span><span class="tn">'+im+'<b>'+esc(ar)+'</b></span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span><span>'+r[4]+'</span><span class="pt">'+r[6]+'</span></div>';
+      rows+='<div class="skc-r"'+(zc[k]?' style="border-inline-start-color:'+zc[k]+'"':'')+'><span class="rk">'+(k+1)+'</span><span class="tn">'+im+'<b>'+esc(ar)+'</b></span><span>'+r[1]+'</span><span><i class="pt">'+r[6]+'</i></span></div>';
     });
     var cards=""; try{ cards=window.__ltCardsFor?window.__ltCardsFor(L.n):""; }catch(e){}
     if(!cards) cards='<div class="lt-empty">لا توجد مباريات مسجلة لجولة هذا الدوري.</div>';
@@ -20731,26 +20732,20 @@ body.skcyc #skCyc{display:block}
     ["skc-tb","skc-rd"].forEach(function(c){ var e=pan.querySelector("."+c); if(!e) return; var m=e.scrollHeight-e.clientHeight; if(m>2) e.scrollTop=m*f; });
     raf=requestAnimationFrame(loop);
   }
-  function moveTk(){
-    var tk=g("tk"); if(!tk||!tk.parentNode||tkMoved||!pan) return;
-    tkHome={p:tk.parentNode,n:tk.nextSibling}; pan.parentNode.insertBefore(tk,pan.nextSibling); tkMoved=true;
-  }
-  function restoreTk(){
-    if(!tkMoved) return; tkMoved=false;
-    var tk=g("tk"); if(!tk||!pan||tk.previousSibling!==pan) return;
-    if(tkHome&&tkHome.n&&tkHome.n.parentNode===tkHome.p) tkHome.p.insertBefore(tk,tkHome.n);
-    else { var st=g("stage"); if(st&&st.parentNode) st.parentNode.insertBefore(tk,st); }
+  function placeTk(){
+    var tk=g("tk"), sl=g("sl"); if(!tk||!sl||!sl.parentNode) return;
+    if(tk.nextSibling!==sl) sl.parentNode.insertBefore(tk,sl);
   }
   function enter(idx,empty){
     lgs=leagues(); if(!lgs.length||!ensurePan()) return false;
     phase="tbl"; emptyMode=!!empty; li=Math.max(0,Math.min(idx||0,lgs.length-1)); t0=Date.now();
     pan.style.setProperty("--skh",(slH>120?slH:320)+"px");
-    document.body.classList.add("skcyc"); moveTk(); render(); save();
+    document.body.classList.add("skcyc"); render(); save();
     if(!raf) raf=requestAnimationFrame(loop);
     return true;
   }
   function leave(){
-    phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); restoreTk(); slStart=Date.now();
+    phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); slStart=Date.now();
     try{ slGo(0,"instant"); }catch(e){}
     save();
   }
@@ -20766,9 +20761,10 @@ body.skcyc #skCyc{display:block}
     var now=Date.now(), d=now-lastTick; lastTick=now;
     if(document.hidden){ t0+=d; slStart+=d; return; }
     if(!eligible()){
-      if(phase==="tbl"){ phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); restoreTk(); }
+      if(phase==="tbl"){ phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); }
       return;
     }
+    placeTk();
     var sl=g("sl"); if(sl&&sl.offsetHeight>120&&!document.body.classList.contains("skcyc")) slH=sl.offsetHeight;
     if(phase==="slider"){
       var n=slideCount();
