@@ -20656,11 +20656,15 @@ body.skcyc #skCyc{display:block}
   try{ var j=JSON.parse(localStorage.getItem(KEY)||"null"); if(j&&j.at&&Date.now()-j.at<FRESH) saved=j; }catch(e){}
   function g(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({ph:phase,i:li,si:(typeof slIdx==="number"?slIdx:0),at:Date.now()})); }catch(e){} }
+  function isClassic(){ return document.documentElement.getAttribute("data-style")==="classic"; }
+  function anchorEl(){ return isClassic()?(document.querySelector(".heroK-wrap")||g("heroK")):g("sl"); }
+  function hkActive(){ var st=g("heroKStage"); if(!st) return -1; var c=st.children; for(var i=0;i<c.length;i++) if(c[i].classList.contains("is-active")) return i; return -1; }
+  function curSlide(){ if(isClassic()) return Math.max(0,hkActive()); return (typeof slIdx==="number"?slIdx:0); }
+  function gotoSlide(i){ try{ if(isClassic()){ var nb=g("heroKNext"), n=slideCount(); hkMute=Date.now()+1500; for(var k=0;k<n&&nb&&hkActive()!==i;k++) nb.click(); } else { slGo(i,"instant"); } }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({ph:phase,i:li,si:curSlide(),at:Date.now()})); }catch(e){} }
   function eligible(){
     try{
       if(!mq.matches) return false;
-      if(document.documentElement.getAttribute("data-style")==="classic") return false;
       var b=document.body; if(b.classList.contains("frm")||b.classList.contains("adm")) return false;
       var h=g("home"), a=g("admin"), w=g("watch"), bc=g("bc");
       if(!h||h.classList.contains("hide")) return false;
@@ -20672,7 +20676,7 @@ body.skcyc #skCyc{display:block}
       return true;
     }catch(e){ return false; }
   }
-  function slideCount(){ var t=g("slt"), s=g("sl"); if(!t||!s||s.classList.contains("hide")) return 0; return t.children.length; }
+  function slideCount(){ if(isClassic()){ var h=g("heroK"), st=g("heroKStage"); if(!h||!st||h.classList.contains("hide")) return 0; return st.querySelectorAll(".heroK-slide").length; } var t=g("slt"), s=g("sl"); if(!t||!s||s.classList.contains("hide")) return 0; return t.children.length; }
   function tableFor(name){
     var ls=stRaw(), al=null; try{ al=leagueAlias(name); }catch(e){}
     return (al&&ls.find(function(x){ return al.test(String(x.n)); }))||ls.find(function(x){ return String(x.n).indexOf(name)>-1||name.indexOf(String(x.n))>-1; })||null;
@@ -20698,7 +20702,7 @@ body.skcyc #skCyc{display:block}
     return mp;
   }
   function ensurePan(){
-    var sl=g("sl"); if(!sl||!sl.parentNode) return null;
+    var sl=anchorEl(); if(!sl||!sl.parentNode) return null;
     if(!pan){
       pan=document.createElement("div"); pan.id="skCyc";
       pan.innerHTML='<div class="skc-in"><div class="skc-hd"><img alt=""><b></b><small></small></div><div class="skc-bd"><div class="skc-c"><div class="skc-lb">جدول الترتيب</div><div class="skc-sc skc-tb"></div></div><div class="skc-c"><div class="skc-lb">مباريات الجولة</div><div class="skc-sc skc-rd"></div></div></div><div class="skc-bar"><i></i></div></div>';
@@ -20738,7 +20742,7 @@ body.skcyc #skCyc{display:block}
     raf=requestAnimationFrame(loop);
   }
   function placeTk(){
-    var tk=g("tk"), sl=g("sl"); if(!tk||!sl||!sl.parentNode) return;
+    var tk=g("tk"), sl=anchorEl(); if(!tk||!sl||!sl.parentNode) return;
     if(tk.nextSibling!==sl) sl.parentNode.insertBefore(tk,sl);
   }
   function enter(idx,empty){
@@ -20750,7 +20754,7 @@ body.skcyc #skCyc{display:block}
   }
   function leave(){
     phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); slStart=Date.now();
-    try{ slGo(0,"instant"); }catch(e){}
+    hkMute=Date.now()+2000; gotoSlide(0);
     save();
   }
   function next(){
@@ -20768,7 +20772,7 @@ body.skcyc #skCyc{display:block}
       if(phase==="tbl"){ phase="slider"; emptyMode=false; document.body.classList.remove("skcyc"); }
       return;
     }
-    placeTk();
+    placeTk(); hkWatch();
     var sl=g("sl"); if(sl&&sl.offsetHeight>120&&!document.body.classList.contains("skcyc")) slH=sl.offsetHeight;
     if(phase==="slider"){
       var n=slideCount();
@@ -20777,7 +20781,7 @@ body.skcyc #skCyc{display:block}
         else if(saved&&typeof saved.si==="number"){ if(n>0){ pendingSi=saved.si; restored=true; } else if(now-BOOT>20000) restored=true; }
         else restored=true;
       }
-      if(pendingSi!==null&&n>0){ if(pendingSi<n&&pendingSi>0){ try{ slIdx=pendingSi; slGo(pendingSi,"instant"); }catch(e){} } pendingSi=null; }
+      if(pendingSi!==null&&n>0){ if(pendingSi<n&&pendingSi>0){ try{ if(!isClassic()) slIdx=pendingSi; }catch(e){} gotoSlide(pendingSi); } pendingSi=null; }
       if(!restored) return;
       if(n===0){ if(now-BOOT>6000) enter(0,true); }
       else if(n===1&&now-slStart>5000) enter(0);
@@ -20786,12 +20790,26 @@ body.skcyc #skCyc{display:block}
       if(now-t0>=DUR) next();
     }
   }
+  /* الاستايل الكلاسيك: السلايدر مش بيعدّي على slGo، فبنراقب تغيّر الشريحة النشطة ونعرف إنه رجع من الأخيرة للأولى */
+  var hkPrev=-1, hkMute=0;
+  function hkWatch(){
+    if(!isClassic()) return;
+    var st=g("heroKStage"); if(!st||st._skw) return; st._skw=1; hkPrev=hkActive();
+    try{
+      new MutationObserver(function(){
+        var a=hkActive(), n=st.querySelectorAll(".heroK-slide").length; if(a<0) return;
+        var pv=hkPrev; hkPrev=a;
+        if(phase==="slider"&&Date.now()>hkMute&&n>1&&a===0&&pv===n-1&&eligible()){ enter(0); }
+        else if(phase==="slider"&&pv!==a){ save(); }
+      }).observe(st,{attributes:true,attributeFilter:["class"],subtree:true});
+    }catch(e){}
+  }
   /* نهاية لفة السلايدر: أول ما التقليب التلقائي يرجع من الأخير للأول نفتح دورة الترتيب بدل ما يبدأ من الأول */
   var _go=window.slGo;
   if(typeof _go==="function"){
     window.slGo=function(i,how){
       try{
-        if(how===undefined&&phase==="slider"&&eligible()){
+        if(how===undefined&&phase==="slider"&&!isClassic()&&eligible()){
           var t=g("slt"), n=t?t.children.length:0;
           if(n>1&&i>=n&&enter(0)) return;
         }
