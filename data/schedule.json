@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T21:00:13.917Z",
+  "updated": "2026-12-22T21:08:49.955Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Leeds United","away":"Tottenham Hotspur","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/357.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/367.png","league":"الدوري الإنجليزي","time":"2026-11-07T14:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":0,"sources":[],"eid":"401878758","eslug":"eng.1","ended":true},
@@ -934,7 +934,7 @@
       {"home":"Plymouth Argyle","away":"Peterborough United","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/307.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/342.png","league":"كأس دوري البطولة الإنجليزية","time":"2026-12-09T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":3,"sources":[],"eid":"401936579","eslug":"eng.trophy","ended":true},
       {"home":"Barnet","away":"Leicester City","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/280.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/375.png","league":"كأس دوري البطولة الإنجليزية","time":"2026-12-22T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":5,"sources":[],"eid":"401936562","eslug":"eng.trophy","ended":true},
       {"home":"Luton Town","away":"Crystal Palace U21","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/301.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/21033.png","league":"كأس دوري البطولة الإنجليزية","time":"2026-12-22T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":5,"scoreAway":1,"sources":[],"eid":"401936573","eslug":"eng.trophy","ended":true},
-      {"home":"Notts County","away":"Blackpool","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/340.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/346.png","league":"كأس دوري البطولة الإنجليزية","time":"2026-12-22T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401936575","eslug":"eng.trophy"},
+      {"home":"Notts County","away":"Blackpool","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/340.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/346.png","league":"كأس دوري البطولة الإنجليزية","time":"2026-12-22T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":2,"sources":[],"eid":"401936575","eslug":"eng.trophy","ended":true},
       {"home":"Wycombe Wanderers","away":"Arsenal U21","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/344.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/19299.png","league":"كأس دوري البطولة الإنجليزية","time":"2026-12-22T21:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":3,"scoreAway":1,"sources":[],"eid":"401936555","eslug":"eng.trophy","ended":true}
     ],
     "كأس الملك": [
