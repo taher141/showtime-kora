@@ -20652,7 +20652,7 @@ body.skcyc #skCyc{display:block}
   var KEY="sk_cyc2", DUR=15000, FRESH=15*60000, BOOT=Date.now();
   var mq=window.matchMedia?window.matchMedia("(max-width:699px)"):{matches:false};
   var phase="slider", li=0, t0=0, pan=null, lgs=[], slStart=Date.now(), slH=0;
-  var restored=false, pendingSi=null, emptyMode=false, raf=0, lastTick=Date.now(), saved=null;
+  var manual={}, restored=false, pendingSi=null, emptyMode=false, raf=0, lastTick=Date.now(), saved=null;
   try{ var j=JSON.parse(localStorage.getItem(KEY)||"null"); if(j&&j.at&&Date.now()-j.at<FRESH) saved=j; }catch(e){}
   function g(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -20703,6 +20703,11 @@ body.skcyc #skCyc{display:block}
       pan=document.createElement("div"); pan.id="skCyc";
       pan.innerHTML='<div class="skc-in"><div class="skc-hd"><img alt=""><b></b><small></small></div><div class="skc-bd"><div class="skc-c"><div class="skc-lb">جدول الترتيب</div><div class="skc-sc skc-tb"></div></div><div class="skc-c"><div class="skc-lb">مباريات الجولة</div><div class="skc-sc skc-rd"></div></div></div><div class="skc-bar"><i></i></div></div>';
     }
+    if(!pan._tch){
+      pan._tch=1;
+      var hold=function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest(".skc-tb,.skc-rd"):null; if(!t) return; manual[t.classList.contains("skc-tb")?"skc-tb":"skc-rd"]=true; };
+      ["touchstart","pointerdown","mousedown","wheel"].forEach(function(n){ pan.addEventListener(n,hold,{passive:true,capture:true}); });
+    }
     if(pan.parentNode!==sl.parentNode||pan.previousSibling!==sl) sl.parentNode.insertBefore(pan,sl.nextSibling);
     return pan;
   }
@@ -20720,7 +20725,7 @@ body.skcyc #skCyc{display:block}
     var cards=""; try{ cards=window.__ltCardsFor?window.__ltCardsFor(L.n):""; }catch(e){}
     if(!cards) cards='<div class="lt-empty">لا توجد مباريات مسجلة لجولة هذا الدوري.</div>';
     var tb=pan.querySelector(".skc-tb"), rd=pan.querySelector(".skc-rd");
-    tb.innerHTML=rows; rd.innerHTML=cards; tb.scrollTop=0; rd.scrollTop=0;
+    manual={}; tb.innerHTML=rows; rd.innerHTML=cards; tb.scrollTop=0; rd.scrollTop=0;
     var im2=pan.querySelector(".skc-hd img"); if(L.img){ im2.src=L.img; im2.style.display=""; } else im2.style.display="none";
     pan.querySelector(".skc-hd b").textContent=L.n;
     pan.querySelector(".skc-hd small").textContent=(li+1)+" / "+lgs.length;
@@ -20729,7 +20734,7 @@ body.skcyc #skCyc{display:block}
   function loop(){
     raf=0; if(phase!=="tbl"||!pan) return;
     var f=Math.max(0,Math.min(1,(Date.now()-t0-1500)/(DUR-3500)));
-    ["skc-tb","skc-rd"].forEach(function(c){ var e=pan.querySelector("."+c); if(!e) return; var m=e.scrollHeight-e.clientHeight; if(m>2) e.scrollTop=m*f; });
+    ["skc-tb","skc-rd"].forEach(function(c){ if(manual[c]) return; var e=pan.querySelector("."+c); if(!e) return; var m=e.scrollHeight-e.clientHeight; if(m>2) e.scrollTop=m*f; });
     raf=requestAnimationFrame(loop);
   }
   function placeTk(){
