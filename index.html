@@ -7764,7 +7764,7 @@ function toEmbed(u){
    لو فاضي: روابط http بتتحوّل لـ https زي الأول (بتشتغل بس لو السيرفر بيدعم https) */
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
 /* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
-const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 8000000, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 3, maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 20, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 25000};
+const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 3000000, capLevelToPlayerSize: true, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 3, maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 20, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 12000, fragLoadingMaxRetry: 4, fragLoadingRetryDelay: 600, manifestLoadingMaxRetry: 3, manifestLoadingRetryDelay: 700, levelLoadingMaxRetry: 4, levelLoadingRetryDelay: 700};
 /* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 5 ثواني */
 const SP_FRAME_HOLD = 5000;
 let SP_WAIT_TICK = false;   /* v68: الرابط اللي بيتفتح عليه علامة ⏳ */
@@ -7953,13 +7953,14 @@ function mountStream(raw, p, o){
   } else if (s.k === "hls"){
     const native = v.canPlayType("application/vnd.apple.mpegurl");
     let msDrm = null, msProxied = /\/api\/proxy\?/.test(s.u || "");
-    (function(){
+    setTimeout(function(){
+      if (dead || (v && v.readyState >= 2)) return;
       try {
         fetch(s.u, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
           if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) msDrm = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
         }).catch(() => {});
       } catch (e) {}
-    })();
+    }, 4000);
     loadLib("hls").then(() => {
       if (dead) return;
       if (Hls.isSupported()){
@@ -8880,7 +8881,7 @@ function SmartPlayer(root, o){
     return v;
   }
   async function playHls(){
-    if (SP_WAIT_TICK){ spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
+    if (SP_WAIT_TICK){ SP_WAIT_TICK = false; spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
     const v = makeVideo();
     const native = v.canPlayType("application/vnd.apple.mpegurl");
     let ok = true;
@@ -8888,15 +8889,18 @@ function SmartPlayer(root, o){
     if (dead) return;
     /* سلسلة محاولات تلقائية قبل الاستسلام: مباشر → بروكسي بـReferer الموقع → بروكسي بـReferer أصل الرابط نفسه.
        محاولة أخيرة فقط، مش ضمان تشغيل أي رابط (روابط DRM حقيقية أو منتهية فعليًا تفضل مش شغالة مهما حاولنا). */
+    const hsKey = "sk_hs:" + String(o.url || "").slice(0, 200);
     let hlsStage = 0, drmMsg = null;
+    try { const hs0 = +sessionStorage.getItem(hsKey); if (hs0 === 1 || hs0 === 2) hlsStage = hs0; } catch (e) {}
     const hlsAlreadyProxied = /\/api\/proxy\?/.test(o.url || "");
-    (function peekDrm(){
+    setTimeout(function peekDrm(){
+      if (dead || (v && v.readyState >= 2)) return;
       try {
         fetch(o.url, {signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined}).then(r => r.text()).then(t => {
           if (/#EXT-X-KEY/i.test(t) && /(widevine|playready|fairplay|sample-aes)/i.test(t)) drmMsg = "هذا البث محمي DRM ولا يمكن تشغيله خارج تطبيقه الأصلي";
         }).catch(() => {});
       } catch (e) {}
-    })();
+    }, 4000);
     const hlsStageUrl = () => {
       if (hlsStage === 0 || !REF_PROXY || hlsAlreadyProxied) return o.url;
       let refGuess;
@@ -8918,6 +8922,7 @@ function SmartPlayer(root, o){
               hlsLoadAt();
               return;
             }
+            try { sessionStorage.removeItem(hsKey); } catch (e) {}
             fail("تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
             return;
           }
@@ -8925,6 +8930,7 @@ function SmartPlayer(root, o){
           fail(drmMsg || "تعذر تشغيل البث — غالبًا الرابط منتهي أو السيرفر بيمنع التشغيل من موقع تاني.");
         });
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          try { if (hlsStage > 0) sessionStorage.setItem(hsKey, String(hlsStage)); else sessionStorage.removeItem(hsKey); } catch (e) {}
           qLevels = (hls && hls.levels && hls.levels.length > 1) ? hls.levels.slice() : null;
           qRender();
         });
@@ -8942,7 +8948,7 @@ function SmartPlayer(root, o){
     startPlay(v);
   }
   function playVideo(){
-    if (SP_WAIT_TICK){ spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
+    if (SP_WAIT_TICK){ SP_WAIT_TICK = false; spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
     const v = makeVideo();
     v.src = o.url;
     startPlay(v);
@@ -10606,6 +10612,7 @@ function spPreview(r, sel, saveBtn){
   var pvTok = ++SP_PV_TOK; spPvMsg(p, false);
   const url = normUrl(raw), s = url ? streamKind(url) : null;
   if (!s || (s.k !== "hls" && s.k !== "video" && s.k !== "iframe")){ curKill = mountStream(raw, p); return; }
+  SP_WAIT_TICK = false;
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
@@ -10649,6 +10656,7 @@ function spRun(p, raw, opt){
   const url = normUrl(raw); if (!url) return null;
   const s = streamKind(url);
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
+  SP_WAIT_TICK = false;
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
@@ -20583,7 +20591,11 @@ html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
  }
  setInterval(fix,800);fix();
 })();
-</script><!-- ===== تعديلات الموبايل (699px وأقل): شريط مباشر الآن + دورة الترتيب والجولة بعد السلايدر + البث الرئيسي بعرض الشاشة ===== -->
+</script><style id="skStripFix">
+/* نتيجة شريط «مباشر الآن»: كانت بتتعرض معكوسة (direction:ltr) بالنسبة لمكان الفريقين في الواجهة العربية */
+#sdStrip .sd-sc{direction:rtl!important;unicode-bidi:isolate!important}
+</style>
+<!-- ===== تعديلات الموبايل (699px وأقل): شريط مباشر الآن + دورة الترتيب والجولة بعد السلايدر + البث الرئيسي بعرض الشاشة ===== -->
 <style id="skMobile">
 @media(max-width:699px){
 /* 1) شريط «مباشر الآن»: يظهر طول ما فيه ماتش مباشر وبعرض الشاشة كلها (سكربت liveStripSlider كان بيخفيه بـ display:none) */
