@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T21:08:49.955Z",
+  "updated": "2026-12-22T22:01:33.319Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Leeds United","away":"Tottenham Hotspur","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/357.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/367.png","league":"الدوري الإنجليزي","time":"2026-11-07T14:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":0,"sources":[],"eid":"401878758","eslug":"eng.1","ended":true},
@@ -942,7 +942,7 @@
     "السوبر الإسباني": [
     ],
     "السوبر الإيطالي": [
-      {"home":"إنتر ميلان","away":"Lazio","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/110.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/112.png","league":"السوبر الإيطالي","time":"2026-12-22T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401928184","eslug":"ita.super_cup"}
+      {"home":"إنتر ميلان","away":"Lazio","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/110.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/112.png","league":"السوبر الإيطالي","time":"2026-12-22T22:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":2,"sources":[],"eid":"401928184","eslug":"ita.super_cup","ended":true}
     ],
     "الدرع الألماني": [
     ],
