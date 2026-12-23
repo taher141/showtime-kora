@@ -8279,7 +8279,7 @@ function spWaitRing(p, ms){
   try { const old = p.querySelector(".spwait"); if (old) old.remove(); } catch (e) {}
   const el = document.createElement("div");
   el.className = "spwait";
-  el.innerHTML = "<i></i>";
+  el.innerHTML = "<i></i><span class=\"spwtx\">جاري تجهيز السيرفر</span>";
   p.appendChild(el);
   if (ms) setTimeout(() => { try { el.remove(); } catch (e) {} }, ms);
   return el;
@@ -8369,8 +8369,8 @@ function SmartPlayer(root, o){
       if (getComputedStyle(root).position === "static") root.style.position = "relative";
       const backBtn = document.createElement("button");
       backBtn.type = "button";
-      backBtn.textContent = "⬅ رجوع لباقي القنوات";
-      backBtn.style.cssText = "position:absolute;top:8px;left:8px;z-index:30;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer";
+      backBtn.textContent = "رجوع";
+      backBtn.style.cssText = "position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer";
       backBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         try {
@@ -9495,7 +9495,7 @@ function SmartPlayer(root, o){
   function applyTkr(){
     if (!tkrEl) return;
     const W = root.clientWidth;
-    if (!TKR.on || !TKR.items.length || !W){ tkrEl.style.display = "none"; tkrSig = ""; return; }
+    if (admin || !TKR.on || !TKR.items.length || !W){ tkrEl.style.display = "none"; tkrSig = ""; return; }
     const px = Math.round(TKR.s * Math.min(1.25, Math.max(.95, W / 800)) * 10) / 10;
     const hk = Math.min(1.25, Math.max(.95, W / 800));
     tkrEl.style.height = Math.max(TKR.h * hk, px * 1.35) + "px";
@@ -20591,7 +20591,12 @@ html body .sds-tb .sds-r.sd-live *, html body .sds-tb .sds-r.lt-playing *{
  }
  setInterval(fix,800);fix();
 })();
-</script><style id="skStripFix">
+</script><style id="skWaitTxt">
+/* نص تحت دايرة الانتظار؛ بيتشال مع الدايرة لأنهم في نفس العنصر */
+.sp .spwait,.spwait{flex-direction:column!important;gap:12px}
+.spwait .spwtx{color:rgba(255,255,255,.88);font-size:13px;font-weight:700;line-height:1.4;text-align:center}
+</style>
+<style id="skStripFix">
 /* نتيجة شريط «مباشر الآن»: كانت بتتعرض معكوسة (direction:ltr) بالنسبة لمكان الفريقين في الواجهة العربية */
 #sdStrip .sd-sc{direction:rtl!important;unicode-bidi:isolate!important}
 </style>
