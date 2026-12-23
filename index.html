@@ -20862,6 +20862,36 @@ body.skxCin #bc.skxGoal{animation:skxP .8s ease-in-out infinite}
 @keyframes skxP{50%{box-shadow:0 0 90px 24px var(--gc),0 0 0 200vmax rgba(0,0,0,.9)}}
 #skxX{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:250;display:none;padding:8px 14px;border-radius:20px;border:1px solid #555;background:#111;color:#fff;font:inherit;cursor:pointer}
 body.skxCin #skxX{display:block}
+
+/* v2: الهيدر */
+body:not(.adm) header{padding-inline:8px;column-gap:6px}
+#skxT,#skxL{display:flex;gap:4px;grid-row:1}
+#skxL{grid-column:3;justify-self:end;align-items:center}
+body.adm #skxL{display:none}
+#skxT button,#skxL>button{width:40px;height:40px;min-width:0;margin:0;padding:0;border-radius:12px!important;border:1px solid var(--bd)!important;background:var(--card)!important;color:var(--team);display:grid;place-items:center}
+#skxL>button.hide{display:none}
+#skxL svg{width:22px;height:22px}
+@media(max-width:480px){#skxT button,#skxL>button{width:32px;height:32px;border-radius:10px!important}#skxL svg{width:18px;height:18px}header .brand{zoom:.8}}
+/* زرار السينما جوه المشغل */
+.skxP{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:40;width:36px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);cursor:pointer;padding:0}
+#p1wrap,#bcw{position:relative}
+body.skxCin .skxTg{position:relative;z-index:70;border-radius:14px;box-shadow:-18px 0 45px var(--c1),18px 0 45px var(--c2),0 0 0 200vmax rgba(0,0,0,.9)!important}
+body.skxCin .skxTg.skxGoal{animation:skxP .8s ease-in-out infinite}
+body.skxCin #tk{opacity:.08}
+/* هوية النادي */
+:root[data-club] body:not(.adm) header{background:linear-gradient(135deg,var(--acc),var(--bg) 45%,var(--bg) 55%,var(--acc));box-shadow:0 3px 0 var(--team)}
+:root[data-club] .hbq,:root[data-club] .hbar2{color:var(--team)!important}
+:root[data-club] #tk,:root[data-club] #tk .tkv{background:var(--card2)!important;color:#fff!important;border-color:var(--acc)!important}
+:root[data-club] #tk .tkt *{color:#fff!important}
+:root[data-club] #tk .tkl{background:var(--acc)!important;color:#fff}
+:root[data-club] #sl{background:var(--bg)}
+:root[data-club] #sl .slw{background:var(--card);box-shadow:0 0 0 2px var(--acc)}
+:root[data-club] #tabs button{--tc:var(--acc)!important;background:var(--card2)!important;border-color:var(--acc)!important;color:#fff!important}
+:root[data-club] #tabs button.on{background:var(--acc)!important;box-shadow:0 0 14px var(--acc)}
+:root[data-club] :is(.mframe .sched,.mcard,#wt>*,#radar,.rd-match){background-color:var(--card)!important;border-color:var(--acc)!important}
+:root[data-club] :is(#wt,.mc-info){background:var(--card2)!important;border-color:var(--bd)!important}
+:root[data-club] :is(#p1wrap,#bc){border-radius:14px;box-shadow:0 0 0 3px var(--acc),0 0 22px var(--acc)}
+:root[data-club] #skxBg{opacity:.14}
 </style>
 <script id="skxJs">
 (function(){
@@ -20925,28 +20955,43 @@ sh.onclick=function(){
  m.onclick=function(e){if(e.target===m)m.remove()};B.appendChild(m);
 };
 /* ===== السينما ===== */
-var bc=document.getElementById("bc"),timer=0,gt=0;
-function curMatch(){try{return bcrFind(BCR.cur)}catch(e){return null}}
+var bc=document.getElementById("bc"),p1=document.getElementById("p1wrap"),tg=null,timer=0,gt=0;
+function curMatch(){
+ try{
+  if(tg===p1){var t=document.getElementById("wt").textContent;
+   return MATCHES.find(function(m){return t.indexOf(dispTeam(m.home))>-1&&t.indexOf(dispTeam(m.away))>-1})||null}
+  return bcrFind(BCR.cur);
+ }catch(e){return null}
+}
 function colors(){
  var m=curMatch(),a="",b="";try{if(m){a=teamCol(m.home);b=teamCol(m.away)}}catch(e){}
- bc.style.setProperty("--c1",a||"var(--acc)");bc.style.setProperty("--c2",b||"var(--acc)");
+ tg.style.setProperty("--c1",a||"var(--acc)");tg.style.setProperty("--c2",b||"var(--acc)");
 }
+function seen(e){return e&&e.getClientRects().length>0}
 function size(){
- bc.style.width=bc.style.transform="";
+ tg.style.width=tg.style.transform="";
  var vw=R.clientWidth,w=Math.min(vw-8,Math.max(320,innerHeight*1.45),1400);
- bc.style.width=w+"px";
- bc.style.transform="translateX("+((vw-w)/2-bc.getBoundingClientRect().left)+"px)";
+ tg.style.width=w+"px";
+ tg.style.transform="translateX("+((vw-w)/2-tg.getBoundingClientRect().left)+"px)";
+}
+function off(){
+ B.classList.remove("skxCin");clearInterval(timer);
+ if(tg){tg.style.width=tg.style.transform="";tg.classList.remove("skxTg","skxGoal")}
 }
 function cinema(on){
- if(!bc)return;
- if(on&&(bc.classList.contains("hide")||!bc.offsetParent)){alert("مفيش بث ظاهر دلوقتي");return}
- B.classList.toggle("skxCin",on);clearInterval(timer);
- if(on){colors();size();bc.scrollIntoView({block:"center",behavior:"smooth"});
-  timer=setInterval(function(){colors();if(bc.classList.contains("hide"))cinema(false)},2000)}
- else{bc.style.width=bc.style.transform="";bc.classList.remove("skxGoal")}
+ off();if(!on)return;
+ tg=seen(p1)?p1:seen(bc)?bc:null;
+ if(!tg){alert("مفيش بث ظاهر دلوقتي");return}
+ tg.classList.add("skxTg");B.classList.add("skxCin");colors();size();
+ tg.scrollIntoView({block:"center",behavior:"smooth"});
+ timer=setInterval(function(){if(!seen(tg))off();else colors()},2000);
 }
-cin.onclick=function(){cinema(true)};exit.onclick=function(){cinema(false)};
-addEventListener("keydown",function(e){if(e.key==="Escape")cinema(false)});
+cin.onclick=function(){cinema(true)};exit.onclick=off;
+[document.getElementById("bcw"),p1].forEach(function(h){
+ if(!h)return;var b=el("button","","🎬");b.type="button";b.className="skxP";b.title=b.ariaLabel="وضع السينما";
+ b.onclick=function(e){e.stopPropagation();cinema(!B.classList.contains("skxCin"))};h.appendChild(b);
+});
+addEventListener("keydown",function(e){if(e.key==="Escape")off()});
 addEventListener("resize",function(){if(B.classList.contains("skxCin"))size()});
 /* نبض التوهج مع الجول */
 if(typeof goalFlash==="function"){
@@ -20955,15 +21000,23 @@ if(typeof goalFlash==="function"){
   var r=old.apply(this,arguments);
   try{
    var h=+m.scoreHome,a=+m.scoreAway,now=curMatch();
-   if(bc&&(h>ph||a>pa)&&(test||(now&&mKey(now)===mKey(m)))){
-    bc.style.setProperty("--gc",teamCol(h>ph?m.home:m.away)||"#ffd100");
-    bc.classList.add("skxGoal");clearTimeout(gt);gt=setTimeout(function(){bc.classList.remove("skxGoal")},9000);
+   if(tg&&(h>ph||a>pa)&&(test||(now&&mKey(now)===mKey(m)))){
+    tg.style.setProperty("--gc",teamCol(h>ph?m.home:m.away)||"#ffd100");
+    tg.classList.add("skxGoal");clearTimeout(gt);gt=setTimeout(function(){tg.classList.remove("skxGoal")},9000);
    }
   }catch(e){}
   return r;
  };
 }
 apply(store(KEY));
+})();
+</script>
+<script id="skxJs2">
+(function(){
+var head=document.querySelector("header"),T=document.getElementById("skxT");
+if(!head||!T)return;
+var L=document.createElement("div");L.id="skxL";head.appendChild(L);
+["menuBtn","favBtn","dualHdr"].forEach(function(i){var b=document.getElementById(i);if(b)L.appendChild(b)});
 })();
 </script>
 </body>
