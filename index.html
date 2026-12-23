@@ -19269,11 +19269,11 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
             var h=ar(hn), a=ar(an);
             var key=nm(h)+"|"+nm(a)+"|"+fxCairo(ms).slice(0,10);
             if(seen[key]) return; seen[key]=1;
-            if(already(h,a,ms)) return;                /* موجودة عنده أصلاً ما تتكررش */
+            var dup=already(h,a,ms);                /* موجودة عنده أصلاً: تظهر معلّمة بدل ما تتشال */
             var eps=String(e.Eps||"");
             var ended=/^(FT|AET|PEN)/i.test(eps), live=/^\d{1,3}/.test(eps)||/^HT$/i.test(eps);
             var sh=parseInt(e.Tr1,10), sa=parseInt(e.Tr2,10);
-            rows.push({ms:ms,home:h,away:a,league:league,ended:ended,live:live,
+            rows.push({ms:ms,home:h,away:a,league:league+(dup?' • موجودة عندك':''),ended:ended,live:live,
               sh:isNaN(sh)?null:sh,sa:isNaN(sa)?null:sa,
               min:/^HT$/i.test(eps)?"استراحة":(/^\d/.test(eps)?(eps.charAt(eps.length-1)==="'"?eps:eps+"'"):"")});
           });
@@ -19512,7 +19512,10 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
      أسماء الدوريات في الكروت بتيجي إنجليزي من المصدر (Primeira Liga / Eredivisie / Botola / Super Lig)،
      فالفلتر لازم يعرف الإنجليزي والعربي، ويستبعد الدرجة التانية صراحة. */
   var KNOWN=/england - premier league|egypt - premier league|spain - la ?liga|italy - serie a|brazil - serie a|germany - bundesliga|austria - bundesliga|france - ligue 1|champions league|europa league|conference league|primeira liga|eredivisie|botola|turkey - super lig|süper lig|saudi arabia - pro league|coupe de france|fa cup|copa del rey|coppa italia|dfb|king cup|caf|الدوري الإنجليزي|الدوري الإسباني|الدوري الإيطالي|الدوري الألماني|الدوري الفرنسي|الدوري البرتغالي|الدوري الهولندي|الدوري المغربي|الدوري التركي|الدوري السعودي|الدوري المصري|دوري أبطال|الدوري الأوروبي|دوري المؤتمرات|الكونفدرالية|كأس فرنسا|كأس إسبانيا|كأس إيطاليا|كأس ألمانيا|كأس العالم/i;
-  var SECOND=/botola\s*(pro\s*)?2|division\s*[123]|national league|ligue\s*3|serie d|segunda federacion|tercera|3rd division|الدرجة الثالثة|درجة تالتة|serie b|serie c|la ?liga 2|ligue 2|bundesliga 2|2\. bundesliga|3\. liga|regionalliga|championship|league one|league two|segunda|primera federacion|eerste divisie|liga portugal 2|tff 1|division 2|2nd division|درجة تانية|الدرجة الثانية/i;
+  /* كؤوس السوبر والكؤوس القارية والمحلية الكبيرة + الدوريات المهمة لجمهور عربي، بدل قايمة بيضاء ضيقة كانت بتخفي كل حاجة غير الهولندي */
+  var BIG=/super\s*cup|supercup|السوبر|libertadores|sudamericana|copa america|concacaf|afc champions|afc cup|caf champions|caf confed|africa cup of nations|asian cup|arab cup|king cup|كأس الملك|كأس مصر|كأس السوبر|community shield|troph[eé]e des champions|cup final|state cup/i;
+  var REGION=/saudi|emirates|\buae\b|qatar|kuwait|bahrain|oman|jordan|iraq|lebanon|syria|palestine|libya|tunisia|algeria|morocco|egypt|sudan|yemen|turkiye|turkey|greece|netherlands|portugal|brazil|argentina|uruguay|colombia|chile|mexico|united states|japan|south korea|china|australia|iran|belgium|scotland|السعودي|الإمارات|قطر|الكويت|البحرين|عمان|الأردن|العراق|لبنان|سوريا|فلسطين|ليبيا|تونس|الجزائر|المغرب|مصر|السودان|اليمن|تركيا|اليونان|هولندا|البرتغال|البرازيل|الأرجنتين|المكسيك|أمريكا|اليابان|كوريا|الصين|أستراليا|إيران|بلجيكا|أسكتلندا/i;
+  var SECOND=/(?:\d\.?\s*)division|azadegan|botola\s*(pro\s*)?2|division\s*[123]|national league|ligue\s*3|serie d|segunda federacion|tercera|3rd division|الدرجة الثالثة|درجة تالتة|serie b|serie c|la ?liga 2|ligue 2|bundesliga 2|2\. bundesliga|3\. liga|regionalliga|championship|league one|league two|segunda|primera federacion|eerste divisie|liga portugal 2|tff 1|division 2|2nd division|درجة تانية|الدرجة الثانية/i;
   var box=document.getElementById("fxOutsideBox");
   if(box){
     function cards(){return [].slice.call(box.querySelectorAll(":scope > div.mcard"));}
@@ -19523,13 +19526,13 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
       var vis=0;
       cards().forEach(function(c){
         var lt=leagueText(c);
-        var known=KNOWN.test(lt)&&!SECOND.test(lt);
+        var known=(KNOWN.test(lt)||BIG.test(lt)||REGION.test(lt))&&!SECOND.test(lt);
         var show=known&&(!q||c.textContent.toLowerCase().indexOf(q)>-1);
         c.style.display=show?"":"none";
         if(show)vis++;
       });
       var head=box.querySelector(":scope > p.note");
-      if(head&&cards().length)head.textContent="مباريات اليوم خارج دورياتك - الدوريات المعروفة بس - بتوقيت القاهرة ("+vis+")";
+      if(head&&cards().length)head.textContent="مباريات اليوم خارج دورياتك - أهم المسابقات - بتوقيت القاهرة ("+vis+")";
       return vis;
     }
     function process(){
