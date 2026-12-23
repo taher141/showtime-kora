@@ -20897,11 +20897,15 @@ html.skxLock,html.skxLock body{overflow:hidden!important;overscroll-behavior:non
 #skxL #menuBtn{align-content:center;justify-content:center}
 #skxL #menuBtn>i{width:18px!important;height:2px!important;margin:2px auto!important}
 /* شريط النتائج والأخبار وشريط الماتش الجاي بلون النادي */
-html:root[data-club] body #tk#tk.tk,html:root[data-club] body #tk#tk.tk .tkv,html:root[data-club] body.frm #bc#bc.tv>#tk.tk,html:root[data-club] body.frm #bc.tv>#frN:is(*,#x#x){background:var(--acc)!important}
+html:root[data-club] body #tk#tk.tk,html:root[data-club] body #tk#tk.tk .tkv,html:root[data-club] body.frm #bc#bc.tv>#tk.tk{background:var(--card)!important}
+html:root[data-club] body.frm #bc.tv>#frN:is(*,#x#x){background:var(--card2)!important;border-bottom:1px solid var(--acc)!important}
 html:root[data-club] body #tk#tk.tk *,html:root[data-club] body.frm #bc#bc.tv>#tk.tk *,html:root[data-club] body.frm #bc.tv>#frN:is(*,#x#x) *{background-color:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
-html:root[data-club] body #tk#tk.tk .tkl,html:root[data-club] body.frm #bc#bc.tv>#tk.tk .tkl,html:root[data-club] body.frm #bc#bc.tv>#frC#frC{background:color-mix(in srgb,var(--acc) 60%,#000)!important;color:#fff!important}
-html:root[data-club] body #tk#tk.tk .tkv,html:root[data-club] body.frm #bc#bc.tv>#tk.tk .tkv{background:var(--acc)!important}
+html:root[data-club] body #tk#tk.tk .tkl,html:root[data-club] body.frm #bc#bc.tv>#tk.tk .tkl,html:root[data-club] body.frm #bc#bc.tv>#frC#frC{background:var(--bg)!important;color:#fff!important}
+html:root[data-club] body #tk#tk.tk .tkv,html:root[data-club] body.frm #bc#bc.tv>#tk.tk .tkv{background:var(--card)!important}
 body.skxCin #frN#frN{filter:blur(5px)!important;opacity:.55!important;pointer-events:none}
+/* شعار النادي في خلفية الهيدر من غير مط */
+:root[data-club] body:not(.adm) header{overflow:hidden;isolation:isolate}
+:root[data-club] body:not(.adm) header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--skxLogo) center/auto 165% no-repeat;opacity:.2;transform:perspective(500px) rotateX(14deg) rotateY(-12deg);filter:drop-shadow(5px 8px 3px #000) drop-shadow(-1px -1px 0 rgba(255,255,255,.35))}
 </style>
 <script id="skxJs">
 (function(){
@@ -20949,7 +20953,7 @@ function apply(id){
   function img(){var i=el("img");i.src=u;i.alt=c[0];i.className="skxHl";return i}
   document.querySelectorAll(".skxHl").forEach(function(x){x.remove()});
   sh.textContent="";var s=img();s.className="";sh.appendChild(s);
-  head.querySelector(".brand").appendChild(img());
+  
   var bh=document.querySelector("#bc .bch");if(bh)bh.appendChild(img());
  });
 }
