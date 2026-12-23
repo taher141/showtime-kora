@@ -20839,5 +20839,35 @@ body.skcyc #skCyc{display:block}
   setInterval(tick,300);
 })();
 </script>
-</body>
+<style id="cinemaClubThemes">
+body.cinema-on{background:#000}
+body.cinema-on #bc{box-shadow:0 0 60px 18px rgba(11,139,251,.55),0 0 120px 40px rgba(239,68,68,.35);position:relative;z-index:50}
+body.cinema-on main,body.cinema-on section{opacity:.25}
+#cinemaBtn,#clubBtn{position:fixed;bottom:18px;z-index:9999;border:1px solid var(--team,#0b8bfb);background:rgba(3,10,24,.92);color:#fff;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer}
+#cinemaBtn{left:18px}#clubBtn{left:130px}
+#clubMenu{position:fixed;left:18px;bottom:66px;z-index:9999;display:none;flex-direction:column;gap:6px;background:rgba(3,10,24,.96);border:1px solid var(--team,#0b8bfb);border-radius:14px;padding:10px}
+#clubMenu.on{display:flex}
+#clubMenu button{background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:800;cursor:pointer;text-align:right}
+</style>
+<script id="cinemaClubThemesJs">
+(function(){
+ var clubs={"الأهلي":"#c8102e","الزمالك":"#ffffff","ريال مدريد":"#febe10","برشلونة":"#a50044","مانشستر سيتي":"#6cabdd","ليفربول":"#c8102e","الهلال":"#0057b8","النصر":"#ffcf00","الأصلي":"#0b8bfb"};
+ var b=document.createElement("button");b.id="cinemaBtn";b.textContent="🎬 سينما";
+ b.onclick=function(){document.body.classList.toggle("cinema-on")};
+ var c=document.createElement("button");c.id="clubBtn";c.textContent="ثيم النادي";
+ var m=document.createElement("div");m.id="clubMenu";
+ Object.keys(clubs).forEach(function(name){
+  var x=document.createElement("button");x.textContent=name;
+  x.onclick=function(){
+   document.documentElement.style.setProperty("--team",clubs[name]);
+   document.documentElement.style.setProperty("--acc",clubs[name]);
+   try{localStorage.setItem("sk-club-theme",name)}catch(e){}
+   m.classList.remove("on");
+  };m.appendChild(x);
+ });
+ c.onclick=function(){m.classList.toggle("on")};
+ document.body.append(b,c,m);
+ try{var saved=localStorage.getItem("sk-club-theme");if(saved&&clubs[saved]){document.documentElement.style.setProperty("--team",clubs[saved]);document.documentElement.style.setProperty("--acc",clubs[saved])}}catch(e){}
+})();
+</script></body>
 </html>
