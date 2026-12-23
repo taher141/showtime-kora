@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:07:34.680Z",
+  "updated": "2026-12-23T16:18:18.152Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"برايتون أند هوف ألبيون","away":"Brentford","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/331.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/337.png","league":"الدوري الإنجليزي","time":"2026-11-08T16:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":0,"sources":[],"eid":"401879244","eslug":"eng.1","ended":true},
@@ -902,7 +902,7 @@
     "كأس السوبر الأوروبي": [
     ],
     "السوبر السعودي": [
-      {"home":"Al-Nassr","away":"Al-Kholood","homeLogo":"https://r2.thesportsdb.com/images/media/team/badge/84yvqi1748524565.png","awayLogo":"https://r2.thesportsdb.com/images/media/team/badge/vv44v01755192851.png","league":"السوبر السعودي","time":"2026-12-20T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":0,"sources":[],"ended":true}
+      {"home":"Al-Ahli","away":"Al-Nassr","homeLogo":"https://r2.thesportsdb.com/images/media/team/badge/1bbtgb1755192301.png","awayLogo":"https://r2.thesportsdb.com/images/media/team/badge/84yvqi1748524565.png","league":"السوبر السعودي","time":"2026-12-23T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[]}
     ],
     "دوري أبطال آسيا النخبة": [
       {"home":"نيفتشي فرغانة","away":"الهلال","homeLogo":"","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/929.png","league":"دوري أبطال آسيا النخبة","time":"2026-11-23T15:45:00+02:00","channel":"","commentator":"","note":"","scoreHome":2,"scoreAway":2,"sources":[],"eid":"401912612","eslug":"afc.champions","ended":true},
