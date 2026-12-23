@@ -11485,11 +11485,83 @@ function loadJsonFallback(){
     .then(d => { if (Array.isArray(d) && !MATCHES.length){ MATCHES = d; try { dfApply(); lvReapply(); } catch (e) {} render(); } }).catch(() => {});
 }
 
+
+/* ===== kora-live snapshot (staged patch, additive) =====
+   Reads Firestore site/live written by the kora-live worker once a minute and feeds it into the
+   existing live layer (lvIngest/lvSet). The page keeps its own 15s polling exactly as before; this
+   only adds a second, server-side source so scores and minutes land the moment the worker writes.
+   Never overrides fresher local data. Remove the two skLiveStart/skStandingsStart calls to undo. */
+var SKL = { doc: null };
+function sklMinFromKickoff(t) {
+  if (!t) return "";
+  var el = (Date.now() - t) / 60000;
+  if (el < 0) return "";
+  if (el <= 45) return Math.max(1, Math.ceil(el)) + "'";
+  if (el <= 62) return "استراحة";
+  var m2 = Math.ceil(el - 17);
+  return (m2 >= 90 ? 90 : m2) + "'";
+}
+function sklEntry(m, stamp) {
+  if (!m || !m.h || !m.a) return null;
+  var src = m.src || "365";
+  var h = m.h, a = m.a, lg = m.lg || "";
+  if (src !== "365") {
+    try { h = lvLsAr(h); a = lvLsAr(a); } catch (e) {}
+    if (src === "ls") { try { lg = lvLsLeague(m.country || "", m.lg || "") || lg; } catch (e) {} }
+  }
+  var min = m.min || "";
+  if (!min && m.state === "in") min = sklMinFromKickoff(m.t);
+  return {
+    h: h, a: a, sh: m.sh, sa: m.sa, state: m.state, min: min,
+    at: m.minAt || stamp, src: src, eid: m.eid || null, lg: lg,
+    d: m.d || null, t: m.t || Date.parse(m.kickoff) || 0
+  };
+}
+function sklApply(d) {
+  if (!d || !Array.isArray(d.matches)) return;
+  SKL.doc = d;
+  var stamp = d.updatedMs || Date.parse(d.updated) || Date.now();
+  var ch = false;
+  d.matches.forEach(function (m) {
+    try {
+      var u = sklEntry(m, stamp);
+      if (!u) return;
+      var tgt = lvFind(u);
+      if (tgt && tgt._lvSrcAt && tgt._lvSrcAt > (u.at || stamp) + 5000) return;
+      if (lvIngest(u)) ch = true;
+    } catch (e) {}
+  });
+  if (ch) { try { render(); } catch (e) {} }
+}
+function skLiveStart(db) {
+  if (!db) return;
+  try { db.doc("site/live").onSnapshot(function (sn) { sklApply(sn.exists ? sn.data() : null); }); } catch (e) {}
+}
+function skStandingsStart(db) {
+  if (!db) return;
+  try {
+    db.doc("site/standings").onSnapshot(function (sn) {
+      var d = sn.exists ? sn.data() : null;
+      if (!d || !Array.isArray(d.tables) || !d.tables.length) return;
+      DF.st = d.tables;
+      try { dfStand(); } catch (e) {}
+      try { render(); } catch (e) {}
+    });
+  } catch (e) {}
+}
+function skLiveStatus() {
+  var d = SKL.doc;
+  if (!d) return "لا يوجد سنابشوت";
+  var age = Math.round((Date.now() - (d.updatedMs || Date.parse(d.updated))) / 1000);
+  return (d.src || "?") + " · " + age + "s" + (d.stale ? " · متأخر" : "");
+}
+
 async function initFirebase(){
   await loadScript(FB_BASE + "firebase-app-compat.js");
   await loadScript(FB_BASE + "firebase-firestore-compat.js");
   firebase.initializeApp(FIREBASE_CONFIG);
   fbDb = firebase.firestore();
+  try { skLiveStart(fbDb); skStandingsStart(fbDb); } catch (e) {}
   fbDb.doc("site/matches").onSnapshot(snap => {
     const d = snap.exists ? snap.data() : null;
     MATCHES = d && Array.isArray(d.list) ? d.list.map(skHealLive) : [];
