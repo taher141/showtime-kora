@@ -20839,57 +20839,132 @@ body.skcyc #skCyc{display:block}
   setInterval(tick,300);
 })();
 </script>
-<style id="cinemaClubV3">
-header{position:relative}
-header .brand{margin-inline:auto;text-align:center}
-#skTopBtns{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px;z-index:60}
-#cinemaBtn,#clubBtn{border:1px solid var(--team,#0b8bfb);background:rgba(3,10,24,.92);color:#fff;border-radius:999px;padding:6px 10px;font-weight:900;cursor:pointer;font-size:12px}
-#clubMenu{position:fixed;right:10px;top:76px;z-index:9999;display:none;flex-direction:column;gap:6px;background:rgba(3,10,24,.97);border:1px solid var(--team,#0b8bfb);border-radius:14px;padding:10px}
-#clubMenu.on{display:flex}
-#clubMenu button{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:800;cursor:pointer}
-#clubMenu img{width:24px;height:24px;object-fit:contain}
-body.cinema-on{background:#000}
-body.cinema-on #bc{box-shadow:0 0 60px 18px var(--team,#0b8bfb);position:relative;z-index:50}
-@media(max-width:640px){header .brand{transform:scale(.82)}#cinemaBtn,#clubBtn{font-size:11px;padding:5px 8px}}
+<style id="skxCss">
+body:not(.adm) header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+body:not(.adm) header .brand{grid-column:2;grid-row:1;text-align:center;justify-self:center;display:flex;flex-direction:column;align-items:center}
+body:not(.adm) header .tools{grid-column:3;grid-row:1;justify-self:end}
+#skxT{grid-column:1;grid-row:1;justify-self:start;display:flex;gap:6px}
+body.adm #skxT{display:none}
+@media(max-width:760px){body:not(.adm) header .tools{grid-column:1/-1;grid-row:2;justify-self:center}}
+#skxT button{width:40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--team);cursor:pointer;display:grid;place-items:center;font-size:20px;padding:0}
+#skxT img,#skxMenu img{width:26px;height:26px;object-fit:contain}
+.skxHl{width:30px;height:30px;object-fit:contain}
+#skxBg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/min(80vw,520px) no-repeat;opacity:.08}
+#skxMenu{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+#skxMenu>div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;width:min(360px,100%);max-height:85vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#skxMenu button{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card2);color:var(--text);font:inherit;cursor:pointer}
+#skxMenu .all{grid-column:1/-1;justify-content:center}
+:root[data-club] #bc{border-radius:14px;box-shadow:0 0 0 2px var(--acc)}
+body.skxCin #bc{position:relative;z-index:70;border-radius:14px;box-shadow:-18px 0 45px var(--c1),18px 0 45px var(--c2),0 0 0 200vmax rgba(0,0,0,.9)!important}
+body.skxCin header{opacity:.08;pointer-events:none}
+body.skxCin .sdb{visibility:hidden}
+body.skxCin #bc.skxGoal{animation:skxP .8s ease-in-out infinite}
+@keyframes skxP{50%{box-shadow:0 0 90px 24px var(--gc),0 0 0 200vmax rgba(0,0,0,.9)}}
+#skxX{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:250;display:none;padding:8px 14px;border-radius:20px;border:1px solid #555;background:#111;color:#fff;font:inherit;cursor:pointer}
+body.skxCin #skxX{display:block}
 </style>
-<script id="cinemaClubV3Js">
+<script id="skxJs">
 (function(){
- var clubs={
-  "الأهلي":{team:"#c8102e",bg:"#160407",card:"#2a0a10",card2:"#3d0f18",bd:"#7f1d2d"},
-  "الزمالك":{team:"#e11d48",bg:"#0b0b10",card:"#17171f",card2:"#22222e",bd:"#4b4b5e"},
-  "ريال مدريد":{team:"#febe10",bg:"#0d0b04",card:"#211c08",card2:"#2e270c",bd:"#8a6d1f"},
-  "برشلونة":{team:"#a50044",bg:"#0a0618",card:"#180d33",card2:"#221247",bd:"#5b2a86"},
-  "مانشستر سيتي":{team:"#6cabdd",bg:"#04121f",card:"#0a2438",card2:"#10334d",bd:"#2f6f9f"},
-  "ليفربول":{team:"#c8102e",bg:"#140407",card:"#260a10",card2:"#360f18",bd:"#7f1d2d"},
-  "الهلال":{team:"#0057b8",bg:"#020d1f",card:"#061d3d",card2:"#0a2a56",bd:"#1d4e89"},
-  "النصر":{team:"#ffcf00",bg:"#0f0d02",card:"#241f06",card2:"#332b09",bd:"#8a7300"},
-  "الأصلي":{team:"#0b8bfb",bg:"",card:"",card2:"",bd:""}
- };
- function apply(name){
-  var t=clubs[name];if(!t)return;
-  var r=document.documentElement.style;
-  r.setProperty("--team",t.team);r.setProperty("--acc",t.team);
-  ["bg","card","card2","bd"].forEach(function(k){if(t[k])r.setProperty("--"+k,t[k]);else r.removeProperty("--"+k)});
-  try{localStorage.setItem("sk-club-theme",name)}catch(e){}
- }
- var wrap=document.createElement("div");wrap.id="skTopBtns";
- var b=document.createElement("button");b.id="cinemaBtn";b.type="button";b.textContent="🎬 سينما";
- b.addEventListener("click",function(){document.body.classList.toggle("cinema-on")});
- var c=document.createElement("button");c.id="clubBtn";c.type="button";c.textContent="ثيم النادي";
- var m=document.createElement("div");m.id="clubMenu";
- Object.keys(clubs).forEach(function(name){
-  var x=document.createElement("button");x.type="button";
-  var url="";try{if(window.TLOGOS&&TLOGOS[name])url=TLOGOS[name]}catch(e){}
-  x.innerHTML=(url?'<img src="'+url+'" alt="">':"")+"<span>"+name+"</span>";
-  x.addEventListener("click",function(){apply(name);m.classList.remove("on")});
-  m.appendChild(x);
+var R=document.documentElement,B=document.body,KEY="skx_club",head=document.querySelector("header");
+if(!head)return;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}}
+/* id: [الاسم، اسم البحث، البلد، زرار، عنوان، خلفية، كارت، كارت2، حدود] */
+var C={
+ahly:["الأهلي","Al Ahly","Egypt","#d0102b","#ff5a6e","#1a0306","#2b070c","#420b13","#7a1522"],
+zamalek:["الزمالك","Zamalek","Egypt","#c8102e","#ffffff","#121214","#1f1f23","#2e2e34","#8c1c2e"],
+real:["ريال مدريد","Real Madrid","Spain","#8a6d0f","#f3dc8a","#0b0c1a","#15172c","#212444","#5c5220"],
+barca:["برشلونة","Barcelona","Spain","#a50044","#ffcb05","#060b2a","#0c1446","#2a0b33","#6d1247"],
+city:["مانشستر سيتي","Manchester City","England","#1c7fc0","#8fd0ff","#041826","#082a42","#0d3d5e","#2b77a8"],
+liverpool:["ليفربول","Liverpool","England","#c8102e","#ff6b73","#1a0405","#2c080b","#430d11","#7d171f"],
+hilal:["الهلال","Al Hilal","Saudi","#1d5fd1","#7fb0ff","#030d24","#07183d","#0c255c","#1c4a9e"],
+nassr:["النصر","Al Nassr","Saudi","#8f6f00","#ffd100","#0a1030","#141b45","#222a5c","#7a640f"]};
+var cache={};try{cache=JSON.parse(store("skx_logos")||"{}")}catch(e){}
+function siteLogo(n){try{for(var i=0;i<MATCHES.length;i++){var m=MATCHES[i];if(m.home===n&&m.homeLogo)return logoUrl(m.homeLogo);if(m.away===n&&m.awayLogo)return logoUrl(m.awayLogo)}}catch(e){}return ""}
+function logo(id,cb){
+ var c=C[id],u=cache[id]||siteLogo(c[0]);if(u)return cb(u);
+ fetch("https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t="+encodeURIComponent(c[1])).then(function(r){return r.json()}).then(function(j){
+  var t=(j.teams||[]).filter(function(x){return x.strSport==="Soccer"&&String(x.strCountry).indexOf(c[2])>-1})[0];
+  if(t&&t.strBadge){cache[id]=t.strBadge;store("skx_logos",JSON.stringify(cache));cb(t.strBadge)}
+ }).catch(function(){});
+}
+function el(tag,id,text){var e=document.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;return e}
+var box=el("div","skxT"),cin=el("button","","🎬"),sh=el("button","","🛡️");
+cin.type=sh.type="button";cin.title=cin.ariaLabel="وضع السينما";sh.title=sh.ariaLabel="ثيم النادي";
+box.append(cin,sh);head.appendChild(box);
+var bg=el("div","skxBg"),exit=el("button","skxX","✕ خروج من السينما");B.append(bg,exit);
+var vars=["--acc","--accd","--team","--g","--bg","--card","--card2","--bd","--bd2","--in","--ctx","--text","--muted","--wt","--onteam","--mc-bg","--mc-bd","--mc-t","--mc-lg","--mc-lgb","--mc-info","--mc-ib","--mc-it","--mc-end"];
+var icon=document.querySelector('link[rel="icon"]'),icon0=icon&&icon.href,cur=null;
+function apply(id){
+ cur=C[id]?id:null;
+ document.querySelectorAll(".skxHl").forEach(function(x){x.remove()});
+ vars.forEach(function(v){R.style.removeProperty(v)});
+ R.removeAttribute("data-club");bg.style.backgroundImage="";sh.textContent="🛡️";if(icon)icon.href=icon0;
+ if(!cur)return;
+ var c=C[id],a=c[3],t=c[4],g=c[5],k=c[6],k2=c[7],bd=c[8];
+ [a,a,t,t,g,k,k2,bd,k2,g,k2,"#f5f6fa","#b9bfd0","#ffffff","#111111",k,a,"#ffffff",k2,bd,k2,bd,"#e4e7f0",k2].forEach(function(val,i){R.style.setProperty(vars[i],val)});
+ R.setAttribute("data-club",id);
+ logo(id,function(u){
+  if(cur!==id)return;
+  bg.style.backgroundImage='url("'+u+'")';if(icon)icon.href=u;
+  function img(){var i=el("img");i.src=u;i.alt=c[0];i.className="skxHl";return i}
+  document.querySelectorAll(".skxHl").forEach(function(x){x.remove()});
+  sh.textContent="";var s=img();s.className="";sh.appendChild(s);
+  head.querySelector(".brand").appendChild(img());
+  var bh=document.querySelector("#bc .bch");if(bh)bh.appendChild(img());
  });
- c.addEventListener("click",function(){m.classList.toggle("on")});
- wrap.append(b,c);
- var header=document.querySelector("header");
- if(header)header.appendChild(wrap);else document.body.prepend(wrap);
- document.body.appendChild(m);
- try{var saved=localStorage.getItem("sk-club-theme");if(saved)apply(saved)}catch(e){}
+}
+sh.onclick=function(){
+ var m=el("div","skxMenu"),p=el("div");m.appendChild(p);
+ Object.keys(C).forEach(function(id){
+  var b=el("button"),i=el("img");i.alt="";b.append(i,document.createTextNode(C[id][0]));
+  logo(id,function(u){i.src=u});
+  b.onclick=function(){store(KEY,id);apply(id);m.remove()};p.appendChild(b);
+ });
+ var o=el("button","","هوية الموقع الأصلية");o.className="all";
+ o.onclick=function(){store(KEY,null);apply(null);m.remove()};p.appendChild(o);
+ m.onclick=function(e){if(e.target===m)m.remove()};B.appendChild(m);
+};
+/* ===== السينما ===== */
+var bc=document.getElementById("bc"),timer=0,gt=0;
+function curMatch(){try{return bcrFind(BCR.cur)}catch(e){return null}}
+function colors(){
+ var m=curMatch(),a="",b="";try{if(m){a=teamCol(m.home);b=teamCol(m.away)}}catch(e){}
+ bc.style.setProperty("--c1",a||"var(--acc)");bc.style.setProperty("--c2",b||"var(--acc)");
+}
+function size(){
+ bc.style.width=bc.style.transform="";
+ var vw=R.clientWidth,w=Math.min(vw-8,Math.max(320,innerHeight*1.45),1400);
+ bc.style.width=w+"px";
+ bc.style.transform="translateX("+((vw-w)/2-bc.getBoundingClientRect().left)+"px)";
+}
+function cinema(on){
+ if(!bc)return;
+ if(on&&(bc.classList.contains("hide")||!bc.offsetParent)){alert("مفيش بث ظاهر دلوقتي");return}
+ B.classList.toggle("skxCin",on);clearInterval(timer);
+ if(on){colors();size();bc.scrollIntoView({block:"center",behavior:"smooth"});
+  timer=setInterval(function(){colors();if(bc.classList.contains("hide"))cinema(false)},2000)}
+ else{bc.style.width=bc.style.transform="";bc.classList.remove("skxGoal")}
+}
+cin.onclick=function(){cinema(true)};exit.onclick=function(){cinema(false)};
+addEventListener("keydown",function(e){if(e.key==="Escape")cinema(false)});
+addEventListener("resize",function(){if(B.classList.contains("skxCin"))size()});
+/* نبض التوهج مع الجول */
+if(typeof goalFlash==="function"){
+ var old=goalFlash;
+ goalFlash=function(m,ph,pa,test){
+  var r=old.apply(this,arguments);
+  try{
+   var h=+m.scoreHome,a=+m.scoreAway,now=curMatch();
+   if(bc&&(h>ph||a>pa)&&(test||(now&&mKey(now)===mKey(m)))){
+    bc.style.setProperty("--gc",teamCol(h>ph?m.home:m.away)||"#ffd100");
+    bc.classList.add("skxGoal");clearTimeout(gt);gt=setTimeout(function(){bc.classList.remove("skxGoal")},9000);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+apply(store(KEY));
 })();
-</script></body>
+</script>
+</body>
 </html>
