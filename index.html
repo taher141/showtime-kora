@@ -20874,7 +20874,8 @@ body.adm #skxL{display:none}
 @media(max-width:480px){#skxT button,#skxL>button{width:32px;height:32px;border-radius:10px!important}#skxL svg{width:18px;height:18px}header .brand{zoom:.8}}
 body.skxCin .skxTg{position:relative;z-index:70;border-radius:14px;box-shadow:-18px 0 45px var(--c1),18px 0 45px var(--c2),0 0 0 200vmax rgba(0,0,0,.9)!important}
 body.skxCin .skxTg.skxGoal{animation:skxP .8s ease-in-out infinite}
-body.skxCin #tk{opacity:.08}
+body.skxCin #tk,body.skxCin .sptkr{filter:blur(5px)!important;opacity:.55!important;pointer-events:none}
+html.skxLock,html.skxLock body{overflow:hidden!important;overscroll-behavior:none}
 /* هوية النادي */
 :root[data-club] body:not(.adm) header{background:linear-gradient(135deg,var(--acc),var(--bg) 45%,var(--bg) 55%,var(--acc));box-shadow:0 3px 0 var(--team)}
 :root[data-club] .hbq,:root[data-club] .hbar2{color:var(--team)!important}
@@ -20967,23 +20968,29 @@ function colors(){
  tg.style.setProperty("--c1",a||"var(--acc)");tg.style.setProperty("--c2",b||"var(--acc)");
 }
 function seen(e){return e&&e.getClientRects().length>0}
+/* توسيط المشغل بمقاسه الأصلي من غير تكبير */
 function size(){
- tg.style.width=tg.style.transform="";
- var vw=R.clientWidth,w=Math.min(vw-8,Math.max(320,innerHeight*1.45),1400);
- tg.style.width=w+"px";
- tg.style.transform="translateX("+((vw-w)/2-tg.getBoundingClientRect().left)+"px)";
+ tg.style.transform="";
+ var r=tg.getBoundingClientRect();
+ tg.style.transform="translateY("+(innerHeight/2-(r.top+r.height/2))+"px)";
 }
+/* قفل السكرول طول ما السينما شغالة */
+var lockY=0;
+function on_(){return B.classList.contains("skxCin")}
+function stop(e){if(on_()&&!(tg&&tg.contains(e.target)&&e.type==="wheel"))e.preventDefault()}
+addEventListener("touchmove",stop,{passive:false,capture:true});
+addEventListener("wheel",stop,{passive:false,capture:true});
+addEventListener("scroll",function(){if(on_()&&Math.abs(scrollY-lockY)>1)scrollTo({top:lockY,behavior:"instant"})},{passive:true});
 function off(){
- B.classList.remove("skxCin");clearInterval(timer);
+ B.classList.remove("skxCin");R.classList.remove("skxLock");clearInterval(timer);
  if(tg){tg.style.width=tg.style.transform="";tg.classList.remove("skxTg","skxGoal")}
 }
 function cinema(on){
  off();if(!on)return;
  tg=seen(p1)?p1:seen(bc)?bc:null;
  if(!tg){alert("مفيش بث ظاهر دلوقتي");return}
- tg.classList.add("skxTg");B.classList.add("skxCin");colors();size();
- tg.scrollIntoView({block:"center",behavior:"smooth"});
- timer=setInterval(function(){if(!seen(tg))off();else colors()},2000);
+ lockY=scrollY;tg.classList.add("skxTg");B.classList.add("skxCin");R.classList.add("skxLock");colors();size();
+ timer=setInterval(function(){if(!seen(tg))off();else{colors();size()}},1000);
 }
 cin.onclick=function(){cinema(true)};exit.onclick=off;
 addEventListener("keydown",function(e){if(e.key==="Escape")off()});
