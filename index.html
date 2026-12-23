@@ -20839,43 +20839,57 @@ body.skcyc #skCyc{display:block}
   setInterval(tick,300);
 })();
 </script>
-
-<style id="cinemaClubV2">
-#cinemaBtn,#clubBtn{position:static;border:1px solid var(--team,#0b8bfb);background:rgba(3,10,24,.92);color:#fff;border-radius:999px;padding:7px 12px;font-weight:900;cursor:pointer;font-size:13px}
-#clubMenu{position:fixed;right:12px;top:70px;z-index:9999;display:none;flex-direction:column;gap:6px;background:rgba(3,10,24,.97);border:1px solid var(--team,#0b8bfb);border-radius:14px;padding:10px}
+<style id="cinemaClubV3">
+header{position:relative}
+header .brand{margin-inline:auto;text-align:center}
+#skTopBtns{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px;z-index:60}
+#cinemaBtn,#clubBtn{border:1px solid var(--team,#0b8bfb);background:rgba(3,10,24,.92);color:#fff;border-radius:999px;padding:6px 10px;font-weight:900;cursor:pointer;font-size:12px}
+#clubMenu{position:fixed;right:10px;top:76px;z-index:9999;display:none;flex-direction:column;gap:6px;background:rgba(3,10,24,.97);border:1px solid var(--team,#0b8bfb);border-radius:14px;padding:10px}
 #clubMenu.on{display:flex}
 #clubMenu button{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:800;cursor:pointer}
 #clubMenu img{width:24px;height:24px;object-fit:contain}
 body.cinema-on{background:#000}
 body.cinema-on #bc{box-shadow:0 0 60px 18px var(--team,#0b8bfb);position:relative;z-index:50}
+@media(max-width:640px){header .brand{transform:scale(.82)}#cinemaBtn,#clubBtn{font-size:11px;padding:5px 8px}}
 </style>
-<script id="cinemaClubV2Js">
+<script id="cinemaClubV3Js">
 (function(){
- var clubs={"الأهلي":"#c8102e","الزمالك":"#e11d48","ريال مدريد":"#febe10","برشلونة":"#a50044","مانشستر سيتي":"#6cabdd","ليفربول":"#c8102e","الهلال":"#0057b8","النصر":"#ffcf00","الأصلي":"#0b8bfb"};
- var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:6px 12px";
- var b=document.createElement("button");b.id="cinemaBtn";b.textContent="🎬 سينما";
- b.onclick=function(){
-  var bc=document.getElementById("bc");
-  if(!bc||bc.getBoundingClientRect().height<50){return}
-  document.body.classList.toggle("cinema-on");
+ var clubs={
+  "الأهلي":{team:"#c8102e",bg:"#160407",card:"#2a0a10",card2:"#3d0f18",bd:"#7f1d2d"},
+  "الزمالك":{team:"#e11d48",bg:"#0b0b10",card:"#17171f",card2:"#22222e",bd:"#4b4b5e"},
+  "ريال مدريد":{team:"#febe10",bg:"#0d0b04",card:"#211c08",card2:"#2e270c",bd:"#8a6d1f"},
+  "برشلونة":{team:"#a50044",bg:"#0a0618",card:"#180d33",card2:"#221247",bd:"#5b2a86"},
+  "مانشستر سيتي":{team:"#6cabdd",bg:"#04121f",card:"#0a2438",card2:"#10334d",bd:"#2f6f9f"},
+  "ليفربول":{team:"#c8102e",bg:"#140407",card:"#260a10",card2:"#360f18",bd:"#7f1d2d"},
+  "الهلال":{team:"#0057b8",bg:"#020d1f",card:"#061d3d",card2:"#0a2a56",bd:"#1d4e89"},
+  "النصر":{team:"#ffcf00",bg:"#0f0d02",card:"#241f06",card2:"#332b09",bd:"#8a7300"},
+  "الأصلي":{team:"#0b8bfb",bg:"",card:"",card2:"",bd:""}
  };
- var c=document.createElement("button");c.id="clubBtn";c.textContent="ثيم النادي";
+ function apply(name){
+  var t=clubs[name];if(!t)return;
+  var r=document.documentElement.style;
+  r.setProperty("--team",t.team);r.setProperty("--acc",t.team);
+  ["bg","card","card2","bd"].forEach(function(k){if(t[k])r.setProperty("--"+k,t[k]);else r.removeProperty("--"+k)});
+  try{localStorage.setItem("sk-club-theme",name)}catch(e){}
+ }
+ var wrap=document.createElement("div");wrap.id="skTopBtns";
+ var b=document.createElement("button");b.id="cinemaBtn";b.type="button";b.textContent="🎬 سينما";
+ b.addEventListener("click",function(){document.body.classList.toggle("cinema-on")});
+ var c=document.createElement("button");c.id="clubBtn";c.type="button";c.textContent="ثيم النادي";
  var m=document.createElement("div");m.id="clubMenu";
  Object.keys(clubs).forEach(function(name){
-  var x=document.createElement("button");
+  var x=document.createElement("button");x.type="button";
   var url="";try{if(window.TLOGOS&&TLOGOS[name])url=TLOGOS[name]}catch(e){}
   x.innerHTML=(url?'<img src="'+url+'" alt="">':"")+"<span>"+name+"</span>";
-  x.onclick=function(){
-   document.documentElement.style.setProperty("--team",clubs[name]);
-   document.documentElement.style.setProperty("--acc",clubs[name]);
-   try{localStorage.setItem("sk-club-theme",name)}catch(e){}
-   m.classList.remove("on");
-  };m.appendChild(x);
+  x.addEventListener("click",function(){apply(name);m.classList.remove("on")});
+  m.appendChild(x);
  });
- c.onclick=function(){m.classList.toggle("on")};
- bar.append(b,c);
- document.body.prepend(bar);document.body.appendChild(m);
- try{var saved=localStorage.getItem("sk-club-theme");if(saved&&clubs[saved]){document.documentElement.style.setProperty("--team",clubs[saved]);document.documentElement.style.setProperty("--acc",clubs[saved])}}catch(e){}
+ c.addEventListener("click",function(){m.classList.toggle("on")});
+ wrap.append(b,c);
+ var header=document.querySelector("header");
+ if(header)header.appendChild(wrap);else document.body.prepend(wrap);
+ document.body.appendChild(m);
+ try{var saved=localStorage.getItem("sk-club-theme");if(saved)apply(saved)}catch(e){}
 })();
 </script></body>
 </html>
