@@ -3746,6 +3746,9 @@ function lvCands(){
   });
 }
 function lvSet(m, u){
+  /* لا تتحول المباراة إلى «جارية» إلا بحالة in أو post من المصدر، ولا قبل الميعاد بأكثر من 5 دقائق */
+  if (!u || (u.state !== "in" && u.state !== "post")) return false;
+  if (u.state === "in" && new Date(m.time).getTime() - Date.now() > 5 * 6e4) return false;
   if (lvManual(m)) return false;
   /* LiveScore هو المصدر الأساسي: لو حدّث الماتش خلال آخر 25 ثانية، ESPN وTheSportsDB مايرجعوش النتيجة لورا */
   if (u && u.src && u.src !== "ls" && m._lvSrc === "ls" && Date.now() - (m._lvSrcAt || 0) < 25000) return false;
