@@ -11618,10 +11618,20 @@ function skPresenceMatch(m){
   try { SKPM.m = m ? skcHash(mKey(m)) : ""; if (window.__skBeat) window.__skBeat(); } catch (e) {}
 }
 function startPresence(){
-  const sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  /* نفس المتصفح = نفس الرقم، عشان الريفرش مايتحسبش زائر جديد */
+  let sid = "", last = "";
+  try { sid = localStorage.getItem("sk_pid") || ""; last = localStorage.getItem("sk_plast") || ""; } catch (e) {}
+  if (!sid){ sid = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem("sk_pid", sid); } catch (e) {} }
   /* الماتش بيدخل في اسم المستند نفسه (sid~hash) مش كحقل جديد، عشان قواعد Firestore الحالية تفضل زي ما هي */
   const ref = () => fbDb.collection("presence").doc(sid + (SKPM.m ? "~" + SKPM.m : ""));
-  const beat = () => { if (!document.hidden) ref().set({t: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); };
+  const beat = () => {
+    if (document.hidden) return;
+    const r = ref();
+    /* لو انتقل من ماتش لماتش: امسح السجل القديم */
+    if (last && last !== r.id) fbDb.collection("presence").doc(last).delete().catch(() => {});
+    last = r.id; try { localStorage.setItem("sk_plast", last); } catch (e) {}
+    r.set({t: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {});
+  };
   window.__skBeat = beat;
   const url = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_CONFIG.projectId + "/databases/(default)/documents:runAggregationQuery?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey);
   const count = () => {
