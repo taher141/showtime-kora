@@ -3734,7 +3734,9 @@ const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإ�
 /* v74: النتيجة المحفوظة لوحدها مش دليل إن الماتش "يدوي" — الأدمن بينشر النتيجة اللايف على Firebase،
    وكان ده بيوقف البولّينج لكل الزوار عند آخر نتيجة منشورة (مثال: الهلال 2-0 فضل واقف والنتيجة الحقيقية 3-0).
    بقى الماتش اليدوي = المنتهي بس، أو اللي مش ليه أي مصدر بيانات. */
-function lvManual(m){ return !m._lv && (!!m.ended || (!m.eid && !m.eslug && !LV_SLUG[m.league] && !LV_SDB[m.league])); }
+/* أي كأس أو سوبر: بيتربط بالمصدر بأسماء الفريقين والميعاد */
+function lvIsCup(l){ return /كأس|كاس|سوبر/.test(String(l || "")); }
+function lvManual(m){ return !m._lv && (!!m.ended || (!m.eid && !m.eslug && !LV_SLUG[m.league] && !LV_SDB[m.league] && !lvIsCup(m.league))); }
 function lvCands(){
   const now = Date.now();
   return MATCHES.filter(m => {
@@ -3853,6 +3855,7 @@ function lvFind(u){
     const same = x._lvk === k;
     if (!same){
       if (x._lv || x.ended || lvManual(x)) return;
+      if (u.cup && !lvIsCup(x.league)) return;
       if (u.lg && lvLg(x.league) !== lvLg(u.lg)) return;
       if (u.d){ if (lvDay(x.time) !== u.d) return; }
       else { const t = new Date(x.time).getTime(); if (isNaN(t) || Math.abs(t - u.t) > 30 * 60000) return; }
@@ -3861,7 +3864,7 @@ function lvFind(u){
     if (sc > bs){ bs = sc; best = x; tie = false; } else if (sc === bs && sc > 0) tie = true;
   });
   if (best && bs >= 2 && !tie) return best;
-  const hit = MATCHES.find(x => x && lvN(x.home) === lvN(u.h) && lvN(x.away) === lvN(u.a) && (u.d ? lvDay(x.time) === u.d : Math.abs(new Date(x.time) - u.t) < 864e5));
+  const hit = MATCHES.find(x => x && (!u.cup || lvIsCup(x.league)) && lvN(x.home) === lvN(u.h) && lvN(x.away) === lvN(u.a) && (u.d ? lvDay(x.time) === u.d : Math.abs(new Date(x.time) - u.t) < 864e5));
   return hit || null;
 }
 function lvIngest(u){
@@ -3947,11 +3950,12 @@ async function lvTick(){
         for (const stg of jL.Stages){
           try {
             const lgArL = lvLsLeague(stg.Cnm, stg.Snm);
-            if (!lgArL) continue;
+            const cupL = !lgArL && /cup|copa|coppa|coupe|pokal|kupa|taca|trophy|shield|super ?c/i.test(String(stg.Snm || "")) && !/women|feminine|u\d{2}|youth|reserve|academy/i.test(String(stg.Snm || "") + " " + String(stg.Cnm || ""));
+          if (!lgArL && !cupL) continue;
             for (const e of (stg.Events || [])){
               try {
                 const eps = String(e.Eps || "");
-                const isPost = /^(FT|AET|PEN)/i.test(eps);
+                const isPost = /^(FT|AET|AP|PEN)/i.test(eps);
                 const isIn = /^\d{1,3}/.test(eps) || /^HT$/i.test(eps);
                 if (!isPost && !isIn) continue;
                 const shL = parseInt(e.Tr1, 10), saL = parseInt(e.Tr2, 10);
@@ -3960,7 +3964,7 @@ async function lvTick(){
                 let tL = Date.now();
                 try { const esd = String(e.Esd || ""); if (/^\d{14}$/.test(esd)){ tL = Date.UTC(+esd.slice(0, 4), +esd.slice(4, 6) - 1, +esd.slice(6, 8), +esd.slice(8, 10), +esd.slice(10, 12), +esd.slice(12, 14)); } } catch (x) {}
                 const uL = {h: normN(hnL), a: normN(anL), t: tL, sh: shL, sa: saL, state: isPost ? "post" : "in", min: isPost ? "" : (/^HT$/i.test(eps) ? "استراحة" : (/^\d/.test(eps) ? (eps.charAt(eps.length - 1) === "'" ? eps : eps + "'") : "")), at: Date.now(), lg: lgArL, eid: String(e.Eid || ""), src: "ls"};
-                if (lvIngest(uL)) changed = true;
+                if (cupL) uL.cup = 1; if (lvIngest(uL)) changed = true;
               } catch (x) {}
             }
           } catch (x) {}
