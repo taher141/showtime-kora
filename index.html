@@ -3735,8 +3735,12 @@ const LV_SLUG = {"الدوري الإنجليزي":"eng.1","الدوري الإ�
    وكان ده بيوقف البولّينج لكل الزوار عند آخر نتيجة منشورة (مثال: الهلال 2-0 فضل واقف والنتيجة الحقيقية 3-0).
    بقى الماتش اليدوي = المنتهي بس، أو اللي مش ليه أي مصدر بيانات. */
 /* أي كأس أو سوبر: بيتربط بالمصدر بأسماء الفريقين والميعاد */
-function lvIsCup(l){ return /كأس|كاس|سوبر/.test(String(l || "")); }
-function lvManual(m){ return !m._lv && (!!m.ended || (!m.eid && !m.eslug && !LV_SLUG[m.league] && !LV_SDB[m.league] && !lvIsCup(m.league))); }
+function lvIsCup(l){ return /كأس|كاس|سوبر|cup|copa|coppa|coupe|pokal|kupa|trophy|shield|super ?c/i.test(String(l || "")); }
+function lvOther(l){ return lvIsCup(l) || (!LV_SLUG[l] && !LV_SDB[l]); }
+/* مطابقة الاسم بأي كتابة: عربي أو إنجليزي، ومن غير علامات الحروف (ç ş ü ...) */
+function lvFold(s){ return String(s || "").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function lvSimAny(card, src){ let en = card; try { en = enTeam(card); } catch (e) {} return Math.max(lvSim(card, src), lvSim(lvFold(card), lvFold(src)), lvSim(lvFold(en), lvFold(src))); }
+function lvManual(m){ return !m._lv && !!m.ended; }   /* أي مباراة لم تنتهِ تتربط بالمصدر أياً كان اسم بطولتها */
 function lvCands(){
   const now = Date.now();
   return MATCHES.filter(m => {
@@ -3855,16 +3859,16 @@ function lvFind(u){
     const same = x._lvk === k;
     if (!same){
       if (x._lv || x.ended || lvManual(x)) return;
-      if (u.cup && !lvIsCup(x.league)) return;
-      if (u.lg && lvLg(x.league) !== lvLg(u.lg)) return;
+      if (u.cup && !lvOther(x.league)) return;
+      if (u.lg && !lvOther(x.league) && lvLg(x.league) !== lvLg(u.lg)) return;
       if (u.d){ if (lvDay(x.time) !== u.d) return; }
       else { const t = new Date(x.time).getTime(); if (isNaN(t) || Math.abs(t - u.t) > 30 * 60000) return; }
     }
-    const sc = lvSim(x.home, u.h) + lvSim(x.away, u.a) + (same ? 1 : 0);
+    const sc = Math.max(lvSimAny(x.home, u.h), lvSimAny(x.home, u.hn || u.h)) + Math.max(lvSimAny(x.away, u.a), lvSimAny(x.away, u.an || u.a)) + (same ? 1 : 0);
     if (sc > bs){ bs = sc; best = x; tie = false; } else if (sc === bs && sc > 0) tie = true;
   });
   if (best && bs >= 2 && !tie) return best;
-  const hit = MATCHES.find(x => x && (!u.cup || lvIsCup(x.league)) && lvN(x.home) === lvN(u.h) && lvN(x.away) === lvN(u.a) && (u.d ? lvDay(x.time) === u.d : Math.abs(new Date(x.time) - u.t) < 864e5));
+  const hit = MATCHES.find(x => x && (!u.cup || lvOther(x.league)) && lvN(x.home) === lvN(u.h) && lvN(x.away) === lvN(u.a) && (u.d ? lvDay(x.time) === u.d : Math.abs(new Date(x.time) - u.t) < 864e5));
   return hit || null;
 }
 function lvIngest(u){
@@ -3950,7 +3954,7 @@ async function lvTick(){
         for (const stg of jL.Stages){
           try {
             const lgArL = lvLsLeague(stg.Cnm, stg.Snm);
-            const cupL = !lgArL && /cup|copa|coppa|coupe|pokal|kupa|taca|trophy|shield|super ?c/i.test(String(stg.Snm || "")) && !/women|feminine|u\d{2}|youth|reserve|academy/i.test(String(stg.Snm || "") + " " + String(stg.Cnm || ""));
+            const cupL = !lgArL && !/women|feminine|u\d{2}|youth|reserve|academy/i.test(String(stg.Snm || "") + " " + String(stg.Cnm || ""));
           if (!lgArL && !cupL) continue;
             for (const e of (stg.Events || [])){
               try {
@@ -3964,7 +3968,7 @@ async function lvTick(){
                 let tL = Date.now();
                 try { const esd = String(e.Esd || ""); if (/^\d{14}$/.test(esd)){ tL = Date.UTC(+esd.slice(0, 4), +esd.slice(4, 6) - 1, +esd.slice(6, 8), +esd.slice(8, 10), +esd.slice(10, 12), +esd.slice(12, 14)); } } catch (x) {}
                 const uL = {h: normN(hnL), a: normN(anL), t: tL, sh: shL, sa: saL, state: isPost ? "post" : "in", min: isPost ? "" : (/^HT$/i.test(eps) ? "استراحة" : (/^\d/.test(eps) ? (eps.charAt(eps.length - 1) === "'" ? eps : eps + "'") : "")), at: Date.now(), lg: lgArL, eid: String(e.Eid || ""), src: "ls"};
-                if (cupL) uL.cup = 1; if (lvIngest(uL)) changed = true;
+                if (cupL) uL.cup = 1; uL.hn = (e.T1 && e.T1[0] && e.T1[0].Nm) || ""; uL.an = (e.T2 && e.T2[0] && e.T2[0].Nm) || ""; if (lvIngest(uL)) changed = true;
               } catch (x) {}
             }
           } catch (x) {}
