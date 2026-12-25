@@ -7922,7 +7922,17 @@ function mountStream(raw, p, o){
     }
     f.src = toEmbed(s.u);
     p.appendChild(f);
-    return null;
+    /* روابط من غير امتداد .m3u8 (زي matchora-…/ch/993336) اللي بترجّع بلاي‌ليست HLS: البراوزر بيعرضها
+       بمشغل ميديا صغير في النص، فبنسأل السيرفر مرة واحدة ونبدّلها بمشغل الفيديو. غير كده بتفضل صفحة زي الأول. */
+    let pvSwap = null, pvGone = false;
+    if (/^https?:/i.test(s.u)){
+      spHlsPeek(s.u).then(ok => {
+        if (!ok || pvGone) return;
+        try { f.remove(); } catch (e) {}
+        pvSwap = mountStream("hls:" + url, p, o);
+      });
+    }
+    return () => { pvGone = true; try { f.remove(); } catch (e) {} if (pvSwap){ try { pvSwap(); } catch (e) {} pvSwap = null; } };
   }
   const v = document.createElement("video");
   v.controls = true; v.autoplay = true; v.playsInline = true;
@@ -10621,14 +10631,45 @@ function spPvMsg(p, on){
     p.appendChild(d);
   }
 }
-function spPreview(r, sel, saveBtn){
+/* بعض السيرفرات (زي matchora-f42moq99…/ch/993336) بترجّع بلاي‌ليست HLS من غير امتداد .m3u8،
+   فالرابط بيتحسب «صفحة» والبراوزر بيعرضه بمشغل صغير في النص. بنسأل السيرفر بنفسه مرة واحدة
+   في مربع التجربة بس: لو رجّع m3u8 نشغّله كمشغل فيديو زي أي HLS. */
+function spHlsPeek(u){
+  return new Promise(function(res){
+    if (!window.fetch) return res(false);
+    var AC = window.AbortController, ac = AC ? new AC() : null, done = false;
+    function fin(v){ if (done) return; done = true; clearTimeout(to); res(!!v); }
+    var to = setTimeout(function(){ try { if (ac) ac.abort(); } catch (e) {} fin(false); }, 12000);
+    fetch(u, { cache: "no-store", credentials: "omit", signal: ac ? ac.signal : undefined })
+      .then(function(r){
+        if (!r.ok) return fin(false);
+        var ct = String(r.headers.get("content-type") || "").toLowerCase();
+        if (/mpegurl|m3u/.test(ct)) return fin(true);
+        if (/html|json|javascript|css|image|font|video\/(mp4|webm)/.test(ct)) return fin(false);
+        return r.text().then(function(t){ fin(/^\s*#EXTM3U/i.test(String(t).slice(0, 200))); }).catch(function(){ fin(false); });
+      })
+      .catch(function(){ fin(false); });
+  });
+}
+function spPreview(r, sel, saveBtn, forceKind){
   const p = $("#atp"), wc = r.querySelector(".wc");
   let raw = r.querySelector(sel || ".u").value;
   if (wc && wc.checked && raw.trim()) raw = raw.trim() + "#wait";
   stop();
   var pvTok = ++SP_PV_TOK; spPvMsg(p, false);
-  const url = normUrl(raw), s = url ? streamKind(url) : null;
+  const url = normUrl(raw); let s = url ? streamKind(url) : null;
   if (!s || (s.k !== "hls" && s.k !== "video" && s.k !== "iframe")){ curKill = mountStream(raw, p); return; }
+  if (forceKind === "hls" && s.k === "iframe") s = { k: "hls", u: s.u };
+  if (s.k === "iframe" && !forceKind && /^https?:/i.test(s.u)){
+    spHlsPeek(s.u).then(function(isHls){
+      if (pvTok !== SP_PV_TOK) return;
+      if (isHls) spPreview(r, sel, saveBtn, "hls"); else spPvMount(p, r, sel, saveBtn, url, s, pvTok);
+    });
+    return;
+  }
+  spPvMount(p, r, sel, saveBtn, url, s, pvTok);
+}
+function spPvMount(p, r, sel, saveBtn, url, s, pvTok){
   SP_WAIT_TICK = false;
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
@@ -10673,13 +10714,24 @@ function spRun(p, raw, opt){
   const url = normUrl(raw); if (!url) return null;
   const s = streamKind(url);
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
-  SP_WAIT_TICK = false;
-  const inst = new SmartPlayer(p, {
-    kind: s.k === "iframe" ? "page" : s.k,
-    url: s.k === "iframe" ? toEmbed(s.u) : s.u,
-    crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail, qc: opt.qc || null, sc: opt.sc || null, idle: opt.idle || 0, wm: !!opt.wm, lgFull: !!opt.lgFull, noCnt1: !!opt.noCnt1, softFail: !!opt.softFail
-  });
-  return () => inst.destroy();
+  const mk = kind => {
+    SP_WAIT_TICK = false;
+    return new SmartPlayer(p, {
+      kind: kind === "iframe" ? "page" : kind,
+      url: kind === "iframe" ? toEmbed(s.u) : s.u,
+      crop: opt.crop, lg: opt.lg, admin: opt.admin, bar: opt.bar, tools: opt.tools, onSave: opt.onSave, onSaveLg: opt.onSaveLg, muted: opt.muted, onFail: opt.onFail, qc: opt.qc || null, sc: opt.sc || null, idle: opt.idle || 0, wm: !!opt.wm, lgFull: !!opt.lgFull, noCnt1: !!opt.noCnt1, softFail: !!opt.softFail
+    });
+  };
+  let inst = mk(s.k), gone = false;
+  /* نفس الحكاية: رابط من غير .m3u8 بيرجّع بلاي‌ليست HLS → بنفحصه مرة ونبدّل للمشغل الحقيقي */
+  if (s.k === "iframe" && /^https?:/i.test(s.u)){
+    spHlsPeek(s.u).then(ok => {
+      if (!ok || gone) return;
+      try { inst.destroy(); } catch (e) {}
+      inst = mk("hls");
+    });
+  }
+  return () => { gone = true; try { inst.destroy(); } catch (e) {} };
 }
 /* استعادة جلسة الأدمن المحفوظة ثم إعادة التشغيل بالأدوات */
 function spRestore(rerun){
