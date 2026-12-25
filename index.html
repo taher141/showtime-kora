@@ -21182,11 +21182,12 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
 <style id="skOrderCss">
 #admin .skord{grid-column:1/-1;grid-row:auto;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;width:100%;margin:2px 0 6px;font-size:13px}
 #admin .skord button{white-space:nowrap}
-#admin .skord b{color:var(--muted);font-weight:700;white-space:nowrap}
-#admin .skord select,#admin .skord button{width:auto;min-width:0;margin:0;min-height:34px;padding:4px 10px;font:inherit;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--text);cursor:pointer}
-#admin .skord button:disabled{opacity:.4;cursor:default}
+#admin .skord b{color:var(--muted);font-weight:700}
+#admin .skord input,#admin .skord button{margin:0;min-height:38px;padding:4px 10px;font:inherit;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--text)}
+#admin .skord input{width:64px;flex:none;text-align:center;font-size:16px}
+#admin .skord button{width:auto;min-width:64px;cursor:pointer}
+#admin .skflash{outline:2px solid #fb923c;outline-offset:2px;border-radius:8px}
 @media(min-width:701px){#admin #arows .row.qrow:has(.cpy){grid-template-columns:minmax(0,1fr) auto auto auto auto auto auto!important;grid-template-areas:"u u u u u u u" "n t c p w m d"!important}#admin #arows .row.qrow>.qrm{grid-area:d}#admin #arows .row.qrow>.mv{flex-direction:row;flex-wrap:nowrap}}
-@media(max-width:700px){#admin .skord b{flex:0 0 100%}#admin .skord select{flex:1 0 100%}#admin .skord button{flex:1}#admin .skord select,#admin .skord button{min-height:42px;font-size:14px}}
 </style>
 <script id="skOrderJs">
 (function(){
@@ -21203,11 +21204,20 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
   }
   function bar(el, cls, label){
     var d = document.createElement("div"); d.className = "skord";
-    d.innerHTML = '<b>ترتيب ' + label + '</b><select aria-label="مكان ' + label + '"></select><button type="button">⤒ لفوق خالص</button><button type="button">⤓ لتحت خالص</button>';
-    d.querySelector("select").onchange = function(){ move(el, cls, +this.value); };
-    var bt = d.querySelectorAll("button");
-    bt[0].onclick = function(){ move(el, cls, 0); };
-    bt[1].onclick = function(){ move(el, cls, peers(el, cls).length - 1); };
+    d.innerHTML = '<b>المكان</b><input type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" aria-label="مكان ' + label + '"><span></span><button type="button">نقل</button>';
+    var inp = d.querySelector("input");
+    function go(){
+      var v = inp.value.replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 1776; }).trim();
+      var list = peers(el, cls);
+      if (!/^\d+$/.test(v)){ inp.value = list.indexOf(el) + 1; return; }
+      var to = Math.min(Math.max(+v, 1), list.length) - 1;
+      inp.value = to + 1; inp.blur();
+      move(el, cls, to);
+      el.classList.add("skflash"); setTimeout(function(){ el.classList.remove("skflash"); }, 1200);
+    }
+    inp.onfocus = function(){ inp.select(); };
+    inp.onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); go(); } };
+    d.querySelector("button").onclick = go;
     return d;
   }
   function paint(){
@@ -21215,12 +21225,11 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
       document.querySelectorAll(k[0]).forEach(function(el){
         var d = el.querySelector(":scope > .skord");
         if (!d){ d = bar(el, k[1], k[2]); el.appendChild(d); }
-        var list = peers(el, k[1]), i = list.indexOf(el), n = list.length, s = d.querySelector("select"), key = i + "/" + n;
+        var list = peers(el, k[1]), i = list.indexOf(el), n = list.length, key = i + "/" + n;
         if (d.dataset.k === key) return;
-        d.dataset.k = key; s.innerHTML = "";
-        for (var j = 0; j < n; j++) s.add(new Option("المكان " + (j + 1) + " من " + n, j));
-        s.value = i;
-        var bt = d.querySelectorAll("button"); bt[0].disabled = i === 0; bt[1].disabled = i === n - 1;
+        d.dataset.k = key;
+        d.querySelector("input").value = i + 1;
+        d.querySelector("span").textContent = "من " + n;
         d.style.display = n > 1 ? "" : "none";
       });
     });
