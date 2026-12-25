@@ -8964,10 +8964,16 @@ function SmartPlayer(root, o){
     v.src = o.url;
     startPlay(v);
   }
+  /* بعض المواقع (matchora.st) بترفض التشغيل خالص جوه إطار عليه sandbox،
+     فبنستثنيها من الصفة دي بس — باقي الروابط ويوتيوب زي ما هم. */
+  const SB_REFUSE = /^(?:[a-z0-9-]+\.)*matchora\.st$/i;
+  function sbRefusesSandbox(u){
+    try { return SB_REFUSE.test(new URL(u || "", location.href).hostname.toLowerCase()); } catch(e){ return false; }
+  }
   function mountFrame(){
     fx.innerHTML = "";
     const f = document.createElement("iframe");
-    if (S.sb) f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+    if (S.sb && !sbRefusesSandbox(o.url)) f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
     f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");   /* من غير fullscreen: ملء الشاشة من زرارنا بس عشان الكلام يفضل ظاهر */
     f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     if (admin || hasRegion()) f.setAttribute("scrolling", "no");
