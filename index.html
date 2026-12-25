@@ -21179,5 +21179,56 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
 ["menuBtn","favBtn","dualHdr"].forEach(function(i){var b=document.getElementById(i);if(b)L.appendChild(b)});
 })();
 </script>
+<style id="skOrderCss">
+#admin .skord{grid-column:1/-1;grid-row:auto;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;width:100%;margin:2px 0 6px;font-size:13px}
+#admin .skord button{white-space:nowrap}
+#admin .skord b{color:var(--muted);font-weight:700;white-space:nowrap}
+#admin .skord select,#admin .skord button{width:auto;min-width:0;margin:0;min-height:34px;padding:4px 10px;font:inherit;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--text);cursor:pointer}
+#admin .skord button:disabled{opacity:.4;cursor:default}
+@media(min-width:701px){#admin #arows .row.qrow:has(.cpy){grid-template-columns:minmax(0,1fr) auto auto auto auto auto auto!important;grid-template-areas:"u u u u u u u" "n t c p w m d"!important}#admin #arows .row.qrow>.qrm{grid-area:d}#admin #arows .row.qrow>.mv{flex-direction:row;flex-wrap:nowrap}}
+@media(max-width:700px){#admin .skord b{flex:0 0 100%}#admin .skord select{flex:1 0 100%}#admin .skord button{flex:1}#admin .skord select,#admin .skord button{min-height:42px;font-size:14px}}
+</style>
+<script id="skOrderJs">
+(function(){
+  var root = document.getElementById("admin"); if (!root) return;
+  var KINDS = [["#arows > .srvc","srvc","السيرفر"],["#admin .csrc > .row, #bcQRows > .row, #arows .qrow","row","الرابط"],
+    ["#chRows .chc, #libRows .chc","chc","القناة"],["#rdRows .chc","chc","المحطة"],["#nrows > .nrow","nrow","المباراة"]];
+  function peers(el, cls){ return Array.prototype.filter.call(el.parentNode.children, function(x){ return x.classList.contains(cls); }); }
+  function move(el, cls, to){
+    var list = peers(el, cls), from = list.indexOf(el); if (to === from || !list[to]) return;
+    el.parentNode.insertBefore(el, to < from ? list[to] : list[to].nextSibling);
+    var card = el.closest(".chc");
+    try { if (card && card.closest("#libRows")){ libSum(card); libApplyView(); } } catch (e) {}
+    paint(); el.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+  function bar(el, cls, label){
+    var d = document.createElement("div"); d.className = "skord";
+    d.innerHTML = '<b>ترتيب ' + label + '</b><select aria-label="مكان ' + label + '"></select><button type="button">⤒ لفوق خالص</button><button type="button">⤓ لتحت خالص</button>';
+    d.querySelector("select").onchange = function(){ move(el, cls, +this.value); };
+    var bt = d.querySelectorAll("button");
+    bt[0].onclick = function(){ move(el, cls, 0); };
+    bt[1].onclick = function(){ move(el, cls, peers(el, cls).length - 1); };
+    return d;
+  }
+  function paint(){
+    KINDS.forEach(function(k){
+      document.querySelectorAll(k[0]).forEach(function(el){
+        var d = el.querySelector(":scope > .skord");
+        if (!d){ d = bar(el, k[1], k[2]); el.appendChild(d); }
+        var list = peers(el, k[1]), i = list.indexOf(el), n = list.length, s = d.querySelector("select"), key = i + "/" + n;
+        if (d.dataset.k === key) return;
+        d.dataset.k = key; s.innerHTML = "";
+        for (var j = 0; j < n; j++) s.add(new Option("المكان " + (j + 1) + " من " + n, j));
+        s.value = i;
+        var bt = d.querySelectorAll("button"); bt[0].disabled = i === 0; bt[1].disabled = i === n - 1;
+        d.style.display = n > 1 ? "" : "none";
+      });
+    });
+  }
+  var t = 0;
+  new MutationObserver(function(){ if (!t) t = requestAnimationFrame(function(){ t = 0; paint(); }); }).observe(root, {childList:true, subtree:true});
+  paint();
+})();
+</script>
 </body>
 </html>
