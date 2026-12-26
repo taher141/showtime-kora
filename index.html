@@ -3552,9 +3552,17 @@ body.mlLock{overflow:hidden}
 .mlPlay u{display:block;text-decoration:none;font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}
 .mlOld{font-style:normal;font-size:9.5px;font-weight:800;color:var(--amb);border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:middle}
 .mlLk{display:flex;align-items:center;gap:8px;padding:0 10px 10px}
+.mlQ{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 10px 9px}
+.mlQ>span{font-size:10.5px;font-weight:800;color:var(--muted);margin-inline-end:2px}
+.mlQb{border:1px solid #123a6b;background:#07182e;color:#9fb4d0;border-radius:999px;padding:4px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.mlQb:hover{border-color:#1e4f8f;color:#cfe0f7}
+.mlQb.on{background:#0e2b4d;border-color:var(--team);color:#fff}
 .mlLk code{flex:1 1 auto;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#050f20;border:1px solid #0b2a52;border-radius:7px;padding:5px 7px}
 .mlCopy{flex:0 0 auto;border:1px solid var(--bd);background:#0b1e3a;color:#cfe0f7;border-radius:8px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
 .mlCopy.done{border-color:#34d399;color:#34d399}
+.mlAp{flex:0 0 auto;border:1px solid #2f6fb0;background:#0d2c4e;color:#cfe6ff;border-radius:8px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mlAp:hover{border-color:var(--team);color:#fff}
+.mlAp.done{border-color:#34d399;color:#34d399}
 .mlMore{width:100%;margin-top:8px;background:transparent;border:1px dashed var(--bd);color:var(--muted);border-radius:10px;padding:9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .mlMore:hover{color:var(--text);border-color:var(--team)}
 .mlErr{border:1px solid #ef4444;background:rgba(239,68,68,.14);color:var(--text);border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.7}
@@ -3572,6 +3580,8 @@ body.mlLock{overflow:hidden}
   .mlPlay{padding:11px 12px 9px}
   .mlPlay b{font-size:14.5px}
   .mlLk{padding:0 9px 9px}
+  .mlQ{padding:0 9px 8px;gap:5px}
+  .mlQb{font-size:10.5px;padding:4px 9px}
   .mlLk code{font-size:10px}
 }
 </style>
@@ -21803,7 +21813,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   var ARABIC_CC = ["QA","SA","AE","EG","KW","BH","OM","JO","LB","IQ","SY","MA","DZ","TN","LY","SD","YE","PS"];
   var PER = 12;
 
-  var links = null, linksGen = "", cats = {}, shown = {}, catBusy = {};
+  var links = null, linksGen = "", cats = {}, shown = {}, catBusy = {}, twins = {};
   var open = "", selBtn = null, kill = null, started = false, busy = false, waiters = [];
   var tiles = {}, view = null;
 
@@ -21861,6 +21871,34 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     return u;
   }
   function hostOf(u){ try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return String(u || "").slice(0, 40); } }
+
+  /* رابط النسخ لكل جودة/سيرفر: توكن دراما بيتلف على /play، ورابط CDN بيتاخد خام
+     عشان مشغّل الموقع يمرّره على البروكسي بتاعه ويشغّله زي ما بيعمل مع أي http */
+  function copyUrlOf(u){
+    if (/\/hls\?u=/i.test(String(u))) return rawOf(u);
+    return wrapUrl(u);
+  }
+
+  /* beIN عنده أكتر من سيرفر: توكن دراما لايف، ورابط CDN الدائم في نفس الملف.
+     بنجيب الدائم جنب التوكن لأي قناة beIN مرقّمة، وكل واحد بيتنسخ وبيتشغّل لوحده */
+  function beINNum(n){
+    var m = String(n || "").match(/beIN\s*(\d+)/i);
+    if (m) return parseInt(m[1], 10);
+    if (/الرياضية/.test(n || "")) return 4;
+    return 0;
+  }
+  function buildTwins(list){
+    var t = {};
+    list.forEach(function(c){
+      if (c.group !== "CDN") return;
+      var m = String(c.name || "").match(/beIN\s*Sports\s*(\d+)/i);
+      if (!m) return;
+      var q = (c.quals || [])[0];
+      if (!q) return;
+      t[parseInt(m[1], 10)] = { url: q.url, label: "سيرفر CDN", resolution: q.resolution || "", copy: copyUrlOf(q.url) };
+    });
+    return t;
+  }
   function fmtStamp(s){
     var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     return m ? (m[3] + "/" + m[2] + " · " + m[4] + ":" + m[5]) : "";
@@ -21898,7 +21936,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function mountMl(u, chan, qi){
     var url = normUrl(u);
     if (!url) return null;
-    var s, forced = !!(chan && chan.page);
+    var s, forced = !!(chan && chan.page) || !!(chan && chan.quals && chan.quals[qi] && chan.quals[qi].pg);
     if (forced) s = { k: "iframe", u: url };
     else if (url.indexOf(WRAP) === 0) s = { k: "iframe", u: url };
     else s = spKindFix(streamKind(url));
@@ -21933,8 +21971,11 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function playChan(chan, btn, qi){
     if (!chan) return;
     qi = qi || 0;
+    if (chan.quals && qi >= chan.quals.length) qi = 0;
     var x = (chan.quals && chan.quals[qi]) || { url: chan.playUrl, resolution: "" };
     if (!x || !x.url) return;
+    chan.qi = qi;
+    if (chan.paint) { try { chan.paint(); } catch (e) {} }
     if (btn){
       if (selBtn) selBtn.classList.remove("on");
       selBtn = btn; btn.classList.add("on");
@@ -21950,7 +21991,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (meta){ var it = document.createElement("i"); it.textContent = meta; elName.appendChild(it); }
     clearP("");
     var pl = $("mlPlay"); if (pl) pl.classList.add("has");
-    note("المصدر: " + hostOf(chan.copyUrl || x.url) + (x.resolution ? " · " + x.resolution : ""));
+    note("المصدر: " + hostOf(x.copy || x.url) + (x.resolution ? " · " + x.resolution : ""));
     var k = null;
     try { k = mountMl(wrapUrl(x.url), chan, qi); } catch (e) { k = null; }
     kill = k || null;
@@ -21987,6 +22028,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       });
       if (!chans.length) throw new Error("الملف وصل بس مفيش فيه قنوات بروابط");
       links = chans;
+      twins = buildTwins(chans);
       linksGen = (d && d.generated_at) || "";
       var drama = chans.filter(function(c){ return c.group !== "CDN" && SPORT.indexOf(c.group) > -1 && keepSport(c.name, c.group, false); }).length;
       var cdn = chans.filter(function(c){ return c.group === "CDN"; }).length;
@@ -22107,20 +22149,132 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var st = document.createElement("u");
     st.textContent = chan.stamp ? ("آخر تحديث: " + chan.stamp) : "آخر تحديث: مش معروف";
     play.append(nm, st);
-    play.onclick = function(){ playChan(chan, play); };
+    play.onclick = function(){ playChan(chan, play, chan.qi || 0); };
 
     var lk = document.createElement("div");
     lk.className = "mlLk";
     var code = document.createElement("code");
-    code.textContent = chan.copyUrl;
-    code.title = chan.copyUrl;
+    var ap = document.createElement("button");
+    ap.type = "button"; ap.className = "mlAp"; ap.textContent = "طبق";
+    ap.title = "حط الرابط المختار سيرفر زيادة على ماتش النهاردة اللي عليه نفس القناة";
+    ap.onclick = function(){ applyLink(chan, ap); };
     var cp = document.createElement("button");
     cp.type = "button"; cp.className = "mlCopy"; cp.textContent = "نسخ";
     cp.onclick = function(){ copyText(chan.copyUrl, cp); };
-    lk.append(code, cp);
+    lk.append(code, ap, cp);
 
-    row.append(play, lk);
+    /* كل قناة ليها أكتر من جودة/سيرفر: شرايح اختيار، والنسخ والتشغيل بيمشوا على المختارة */
+    var bar = null;
+    function paint(){
+      var x = chan.quals[chan.qi] || {};
+      if (x.copy) chan.copyUrl = x.copy;
+      code.textContent = chan.copyUrl;
+      code.title = chan.copyUrl;
+      if (bar) [].forEach.call(bar.querySelectorAll(".mlQb"), function(b, j){ b.classList.toggle("on", j === chan.qi); });
+    }
+    if (chan.quals.length > 1){
+      bar = document.createElement("div");
+      bar.className = "mlQ";
+      var lb = document.createElement("span");
+      lb.textContent = "الجودة:";
+      bar.appendChild(lb);
+      chan.quals.forEach(function(x, j){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mlQb";
+        b.textContent = qLabel(x, j);
+        b.onclick = function(){
+          chan.qi = j;
+          paint();
+          if (play.classList.contains("on")) playChan(chan, play, j);
+        };
+        bar.appendChild(b);
+      });
+    }
+    chan.paint = paint;
+    paint();
+    if (bar) row.append(play, bar, lk); else row.append(play, lk);
     return row;
+  }
+
+  /* ---------- «طبق»: الرابط المختار يروح سيرفر زيادة على ماتش النهاردة اللي عليه نفس القناة ----------
+     زي المكتبة القديمة في التطبيق، بس إضافة بس: مفيش سيرفر موجود بيتشال أو بيتغيّر */
+  function chNorm(s){
+    return String(s || "").toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[^a-z0-9\u0600-\u06FF]+/g, "");
+  }
+  function chNum(s){ var m = String(s || "").match(/(\d+)/); return m ? String(+m[1]) : ""; }
+  function sameChan(a, b){
+    var x = chNorm(a), y = chNorm(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    var bx = /bein/.test(x), by = /bein/.test(y);
+    if (bx && by){ var nx = chNum(x), ny = chNum(y); if (nx && nx === ny) return true; }
+    if (/رياض/.test(x) && /رياض/.test(y)){ var rx = chNum(x), ry = chNum(y); if (rx && rx === ry) return true; }
+    return false;
+  }
+  /* أسماء القناة اللي ممكن تكون مكتوبة في الماتش */
+  function chanKeys(name){
+    var n = String(name || "").trim(), out = [n];
+    if (/الرياضي/.test(n)) out.push("beIN 4");
+    var m = n.match(/beIN\s*(\d+)/i);
+    if (m) out.push("beIN Sports " + m[1], "beIN " + m[1]);
+    return out;
+  }
+  function matchOfChan(m, name){
+    var c = String((m && m.channel) || "").trim();
+    if (!c) return false;
+    return chanKeys(name).some(function(k){ return sameChan(k, c); });
+  }
+  function sameLink(a, b){
+    try { return normUrl(a) === normUrl(b); } catch (e) { return String(a) === String(b); }
+  }
+  function applyLink(chan, btn){
+    if (!chan) return;
+    var qi = chan.qi || 0, q = chan.quals[qi] || {};
+    var link = q.copy || chan.copyUrl;
+    if (!link){ toast("مفيش رابط في القناة دي"); return; }
+    var list = null;
+    try { list = (typeof MATCHES !== "undefined" && Array.isArray(MATCHES)) ? MATCHES : null; } catch (e) { list = null; }
+    if (!list){ toast("مش قادر أوصل لجدول المباريات"); return; }
+    var today = [];
+    list.forEach(function(m){
+      if (!m || m.ended) return;
+      try { if (typeof expired === "function" && expired(m)) return; } catch (e) {}
+      var d = 0;
+      try { d = (typeof dayOffset === "function") ? dayOffset(m) : 0; } catch (e) { d = 0; }
+      if (d !== 0) return;
+      if (!matchOfChan(m, chan.name)) return;
+      today.push(m);
+    });
+    if (!today.length){ toast("مفيش ماتش النهاردة على «" + chan.name + "»"); return; }
+    var added = 0, dup = 0;
+    today.forEach(function(m){
+      m.sources = Array.isArray(m.sources) ? m.sources : [];
+      var has = m.sources.some(function(s){
+        if (!s) return false;
+        if (sameLink(s.url, link)) return true;
+        return (s.qs || []).some(function(x){ return x && sameLink(x.url, link); });
+      });
+      if (has){ dup++; return; }
+      var nm = "المكتبة: " + chan.name + (chan.quals.length > 1 ? " · " + qLabel(q, qi) : "");
+      m.sources.push({ name: nm, url: link, qs: [{ n: String(q.resolution || q.label || ""), url: link }] });
+      added++;
+    });
+    var said = added
+      ? ("اتضاف " + (chan.quals.length > 1 ? ("«" + qLabel(q, qi) + "» ") : "") + "على " + added + " ماتش النهاردة ✓" + (dup ? " (كان موجود في " + dup + ")" : ""))
+      : ("الرابط ده موجود بالفعل في " + dup + " ماتش النهاردة");
+    if (added){ try { if (typeof aSave === "function") aSave(); } catch (e) {} }
+    /* رسالة الحفظ/النشر بتيجي من aSave، فبنأجل رسالتنا شوية عشان تبان هي */
+    setTimeout(function(){ try { toast(said, 4000); } catch (e) {} }, 140);
+    if (btn){
+      btn.classList.add("done");
+      var old = btn.textContent;
+      btn.textContent = added ? "✓ اتضاف" : "✓ موجود";
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove("done"); }, 1600);
+    }
   }
 
   function copyText(txt, btn){
@@ -22158,13 +22312,20 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         if ((c.group === "CDN") !== wantCdn) return;
         if (SPORT.indexOf(c.group) < 0) return;
         if (!keepSport(c.name, c.group, false)) return;
-        var q0 = c.quals[0].url, isCdn = (c.group === "CDN"), raw = rawOf(q0);
+        var isCdn = (c.group === "CDN");
+        var qs = c.quals.map(function(x){
+          return { url: x.url, label: x.label || "", resolution: x.resolution || "", copy: copyUrlOf(x.url), pg: /\/hls\?u=/i.test(x.url) };
+        });
+        if (!isCdn){
+          var tw = twins[beINNum(c.name)];
+          if (tw) qs.push({ url: tw.url, label: tw.label, resolution: tw.resolution, copy: tw.copy, pg: true });
+        }
         var chan = {
-          name: c.name, group: c.group,
+          name: c.name, group: c.group, qi: 0,
           stamp: c.verified_at ? stampOf(c.verified_at) : (linksGen ? stampOf(linksGen) : ""),
           stale: isStale(c.verified_at || linksGen),
-          quals: isCdn ? [{ url: q0, resolution: c.quals[0].resolution || "", label: c.quals[0].label || "" }] : c.quals,
-          copyUrl: isCdn ? raw : wrapUrl(q0),
+          quals: qs,
+          copyUrl: qs[0].copy,
           page: isCdn
         };
         if (!groups[chan.group]){ groups[chan.group] = []; order.push(chan.group); }
@@ -22183,7 +22344,8 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
           name: r.n, group: g,
           stamp: gen ? stampOf(gen) : "",
           stale: isStale(gen),
-          quals: [{ url: pageUrl, resolution: r.q || "", label: "" }],
+          qi: 0,
+          quals: [{ url: pageUrl, resolution: r.q || "", label: "", copy: hlsUrl }],
           copyUrl: hlsUrl,
           page: true
         };
