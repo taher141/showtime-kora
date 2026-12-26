@@ -10634,6 +10634,18 @@ function spPvMsg(p, on){
 /* بعض السيرفرات (زي matchora-f42moq99…/ch/993336) بترجّع بلاي‌ليست HLS من غير امتداد .m3u8،
    فالرابط بيتحسب «صفحة» والبراوزر بيعرضه بمشغل صغير في النص. بنسأل السيرفر بنفسه مرة واحدة
    في مربع التجربة بس: لو رجّع m3u8 نشغّله كمشغل فيديو زي أي HLS. */
+/* روابط عمالنا بترجّع بلاي‌ليست HLS دايمًا (من غير امتداد .m3u8)، فبنعاملها HLS على طول
+   من غير ما نسأل السيرفر: الفحص بالشبكة كان ممكن يفشل على جهاز/شبكة معينة فيرجع للصفحة الصغيرة. */
+const SP_HLS_HOST = /(?:^|\.)tbbarakat\.workers\.dev$/i;
+const SP_HLS_PATH = /^\/(?:ch|t24|tvc|casp)(?:\/|$)/i;
+function spOwnHls(u){
+  try { const x = new URL(u || "", location.href); return SP_HLS_HOST.test(x.hostname) || SP_HLS_PATH.test(x.pathname); }
+  catch(e){ return false; }
+}
+/* رابط «صفحة» بيخصنا؟ يتحوّل HLS فورًا. أي حد تاني بيفضل زي ما هو. */
+function spKindFix(s){
+  return (s && s.k === "iframe" && spOwnHls(s.u)) ? { k: "hls", u: s.u } : s;
+}
 function spHlsPeek(u){
   return new Promise(function(res){
     if (!window.fetch) return res(false);
@@ -10979,7 +10991,7 @@ function spPlay(m, k, p, qi, forceHls){
   if (qi < 0 || !qs[qi] || !qs[qi].url){ mq.sel = -1; mqRender(); curKill = mountStream("", p); return; }
   const q = qs[qi], url = normUrl(q.url);
   SP_WAIT_TICK = /#wait\s*$/i.test(q.url || "");
-  let s = streamKind(url);
+  let s = spKindFix(streamKind(url));
   if (forceHls && s && s.k === "iframe") s = { k: "hls", u: s.u };
   const qOk = !!s && (s.k === "hls" || s.k === "video" || s.k === "iframe");
   mq.chip = qOk && qs.filter(x => x.url).length >= 2;
