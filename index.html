@@ -7869,7 +7869,7 @@ function mountStream(raw, p, o){
   p.innerHTML = ""; p.classList.remove("rdbox");
   const url = normUrl(raw);
   if (!url){ p.textContent = o.empty || "لم يتم إضافة مصدر البث لهذا السيرفر بعد"; return null; }
-  const s = streamKind(url);
+  const s = spKindFix(streamKind(url));
   let dead = false, kill = null;
   const fail = msg => {
     if (dead) return;
@@ -10636,11 +10636,10 @@ function spPvMsg(p, on){
    في مربع التجربة بس: لو رجّع m3u8 نشغّله كمشغل فيديو زي أي HLS. */
 /* روابط عمالنا بترجّع بلاي‌ليست HLS دايمًا (من غير امتداد .m3u8)، فبنعاملها HLS على طول
    من غير ما نسأل السيرفر: الفحص بالشبكة كان ممكن يفشل على جهاز/شبكة معينة فيرجع للصفحة الصغيرة. */
-const SP_HLS_HOST = /(?:^|\.)tbbarakat\.workers\.dev$/i;
-const SP_HLS_PATH = /^\/(?:ch|t24|tvc|casp)(?:\/|$)/i;
 function spOwnHls(u){
-  try { const x = new URL(u || "", location.href); return SP_HLS_HOST.test(x.hostname) || SP_HLS_PATH.test(x.pathname); }
-  catch(e){ return false; }
+  try { const x = new URL(u || "", location.href);
+    return /(?:^|\.)tbbarakat\.workers\.dev$/i.test(x.hostname) || /^\/(?:ch|t24|tvc|casp)(?:\/|$)/i.test(x.pathname);
+  } catch(e){ return false; }
 }
 /* رابط «صفحة» بيخصنا؟ يتحوّل HLS فورًا. أي حد تاني بيفضل زي ما هو. */
 function spKindFix(s){
@@ -10724,7 +10723,7 @@ function spPvMount(p, r, sel, saveBtn, url, s, pvTok){
 /* تشغيل عام بالمشغّل الذكي (للتلفزيون وNBA): يرجّع دالة الإيقاف، أو null لو النوع غير مدعوم */
 function spRun(p, raw, opt){
   const url = normUrl(raw); if (!url) return null;
-  const s = streamKind(url);
+  const s = spKindFix(streamKind(url));
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
   const mk = kind => {
     SP_WAIT_TICK = false;
@@ -21327,23 +21326,37 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
 </html>
 
 <script>
-/* ===== تشخيص مؤقت (يتشال بعد ما نخلص) — بيورينا مين اللي ركّب المشغل ومقاس الفيديو أول لحظة ===== */
+/* ===== تشخيص مؤقت v3 ===== */
 (function(){
-  var REC = [], seen = new WeakSet(), lastMnt = "-", peekLog = [];
-  function tag(n){ return function(){ lastMnt = n; try { return arguments.length && false; } catch(e){} }; }
-  try { if (typeof spPlay === "function"){ var _p = spPlay; spPlay = function(){ lastMnt = "spPlay"; return _p.apply(null, arguments); }; } } catch(e){}
-  try { if (typeof spRun === "function"){ var _r = spRun; spRun = function(){ lastMnt = "spRun"; return _r.apply(null, arguments); }; } } catch(e){}
-  try { if (typeof mountStream === "function"){ var _m = mountStream; mountStream = function(){ lastMnt = "mountStream"; return _m.apply(null, arguments); }; } } catch(e){}
-  try { if (typeof spPreview === "function"){ var _v = spPreview; spPreview = function(){ lastMnt = "spPreview"; return _v.apply(null, arguments); }; } } catch(e){}
-  try { if (typeof spHlsPeek === "function"){ var _k = spHlsPeek; spHlsPeek = function(u){ return _k.apply(null, arguments).then(function(v){ peekLog.push((v?"T":"F")+" "+String(u).split("/").slice(-2).join("/").slice(0,22)); return v; }); }; } } catch(e){}
+  var REC = [], seen = new WeakSet(), lastMnt = "-", peekLog = [], kindLog = [], spLog = [], stackLog = [];
+  function tag(name, fn){ return function(){ lastMnt = name; return fn.apply(null, arguments); }; }
+  try { if (typeof spPlay === "function"){ var _p = spPlay; spPlay = tag("spPlay", _p); } } catch(e){}
+  try { if (typeof spRun === "function"){ var _r = spRun; spRun = tag("spRun", _r); } } catch(e){}
+  try { if (typeof mountStream === "function"){ var _m = mountStream; mountStream = tag("mountStream", _m); } } catch(e){}
+  try { if (typeof spKindFix === "function"){ var _f = spKindFix; spKindFix = function(s){
+      var r = _f.apply(null, arguments);
+      try { if (s && /tbbarakat\.workers\.dev|\/(ch|t24|tvc|casp)\//.test(String(s.u||""))) kindLog.push((s.k||"?")+">"+((r&&r.k)||"?")); } catch(e){}
+      return r; }; } } catch(e){}
+  try { if (typeof spHlsPeek === "function"){ var _k = spHlsPeek; spHlsPeek = function(u){ return _k.apply(null, arguments).then(function(v){ peekLog.push((v?"T":"F")); return v; }); }; } } catch(e){}
+  try { if (typeof SmartPlayer === "function"){ var _SP = SmartPlayer; SmartPlayer = new Proxy(_SP, { construct: function(t, args){ try { spLog.push(String(((args[1]||{}).kind)||"?")); } catch(e){} return new t(...args); } }); } } catch(e){}
+  try {
+    var oc = document.createElement.bind(document);
+    document.createElement = function(t){
+      var el = oc(t);
+      try { if (String(t).toLowerCase() === "iframe"){ el.__st = (new Error()).stack || ""; } } catch(e){}
+      return el;
+    };
+  } catch(e){}
   var el = document.createElement("div");
-  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483600;background:rgba(0,0,0,.9);color:#0f0;font:11px/1.45 monospace;padding:5px 7px;direction:ltr;text-align:left;white-space:pre-wrap;pointer-events:none";
-  el.textContent = "DIAG: waiting…";
+  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483600;background:rgba(0,0,0,.93);color:#0f0;font:10px/1.35 monospace;padding:4px 6px;direction:ltr;text-align:left;white-space:pre-wrap;pointer-events:none;max-height:46vh;overflow:hidden";
   function paint(){
-    var lines = ["MNT:" + lastMnt];
-    REC.slice(-3).forEach(function(r){ lines.push(r); });
-    if (peekLog.length) lines.push("peek:" + peekLog.slice(-2).join(" | "));
-    el.textContent = lines.join("\n");
+    var L = ["MNT:" + lastMnt];
+    REC.slice(-2).forEach(function(r){ L.push(r); });
+    if (spLog.length) L.push("SP:" + spLog.slice(-3).join(","));
+    if (kindLog.length) L.push("kind:" + kindLog.slice(-2).join(","));
+    if (peekLog.length) L.push("peek:" + peekLog.slice(-2).join(","));
+    if (stackLog.length) L.push("IFR@:" + stackLog.slice(-1)[0]);
+    el.textContent = L.join("\n");
   }
   function scan(){
     var list = document.querySelectorAll("video,iframe");
@@ -21353,13 +21366,18 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
       var r = m.getBoundingClientRect();
       if (!r.width && !r.height) continue;
       seen.add(m);
-      var host = "-"; try { host = new URL(m.src || m.currentSrc || "", location.href).pathname.slice(0,26); } catch(e){}
+      var src = m.src || m.currentSrc || "";
+      var host = "-"; try { host = new URL(src, location.href).pathname.slice(0,22); } catch(e){}
       REC.push((m.tagName === "VIDEO" ? "VID" : "IFR") + " " + Math.round(r.width) + "x" + Math.round(r.height) + " via " + lastMnt + " " + host);
+      if (m.tagName === "IFRAME"){
+        var st = String(m.__st || "").split("\n").slice(1,4).map(function(x){ return x.trim().replace(/^at /, "").replace(/https?:\/\/[^ )]+/g, "").slice(0,40); }).join(" < ");
+        if (st) stackLog.push(st);
+      }
       paint();
     }
   }
-  document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(el); });
   if (document.body) document.body.appendChild(el);
+  document.addEventListener("DOMContentLoaded", function(){ if (el.parentNode !== document.body) document.body.appendChild(el); });
   setInterval(scan, 120);
   paint();
 })();
