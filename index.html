@@ -11053,6 +11053,7 @@ function spPlay(m, k, p, qi, forceHls){
     }
     return;
   }
+  try { void p.getBoundingClientRect(); } catch (e) {}   /* نجبر المتصفح يحسب مقاس الحاوية قبل التركيب */
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
@@ -11100,6 +11101,11 @@ function spPlay(m, k, p, qi, forceHls){
   });
   curKill = () => inst.destroy();
   mqWatch();
+  /* أول رسم: الفيديو ياخد مقاس الحاوية على طول (مش بعد ما الميتاداتا توصل) عشان ما يبانش صغير لحظة ثم يكبر */
+  if (s.k !== "iframe"){
+    const fillVid = () => { const v = p.querySelector("video"); if (!v) return false; v.style.width = "100%"; v.style.height = "100%"; return true; };
+    if (!fillVid()){ let fn = 0; const ft = setInterval(() => { if (fillVid() || ++fn > 40) clearInterval(ft); }, 25); }
+  }
   /* روابط من غير امتداد .m3u8 (زي matchora-…/ch/993336): لو السيرفر بيرجّع بلاي‌ليست HLS بنعيد التركيب
      كمشغل فيديو بدل ما البراوزر يعرضها بمشغل صغير في النص. غير كده بتفضل صفحة زي الأول. */
   if (s.k === "iframe" && !forceHls && !SP_WAIT_TICK && /^https?:/i.test(s.u)){
