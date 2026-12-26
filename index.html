@@ -13089,10 +13089,12 @@ function chPickBar(m){
     };
     const libNames = [];
     try { libList().forEach(c => { if (!c) return; if (c.name) libNames.push(c.name); (c.aliases || []).forEach(a => libNames.push(a)); }); } catch (e) {}
-    addGroup("من المكتبة", libNames);
-    try { CHANNELS.forEach(g => addGroup(g[0], g[1])); } catch (e) {}
-    try { if (typeof mlEnsure === "function") mlEnsure(); } catch (e) {}
-    try { if (typeof mlOnReady === "function") mlOnReady(function(){ addGroup("المكتبة الحديثة", (typeof mlChanNames === "function") ? mlChanNames() : []); }); } catch (e) {}
+    try {
+      if (typeof mlPickGroups === "function") mlPickGroups(addGroup, libNames);
+      else { addGroup("من المكتبة", libNames); CHANNELS.forEach(g => addGroup(g[0], g[1])); }
+    } catch (e) {
+      try { addGroup("من المكتبة", libNames); CHANNELS.forEach(g => addGroup(g[0], g[1])); } catch (x) {}
+    }
     if (String(m.channel || "").trim()) sel.value = m.channel;
   };
   sel.addEventListener("focus", build);
@@ -13922,7 +13924,7 @@ function makeCombo(id, groups){
   tg.onclick = () => { if (list.classList.contains("hide")){ inp.blur(); open(); } else close(); };
   document.addEventListener("pointerdown", e => { if (!wrap.contains(e.target)) close(); });
 }
-makeCombo("achan", () => { try { if (typeof mlEnsure === "function") mlEnsure(); } catch (e) {} const n = libCollect().filter(c => c.name && c.sources.length).map(c => c.name); const ml = (typeof mlChanNames === "function") ? mlChanNames() : []; return (n.length ? [["📚 Library (channels with servers)", n]] : []).concat(chanList(false)).concat(ml.length ? [["المكتبة الحديثة", ml]] : []); });
+makeCombo("achan", () => { try { if (typeof mlPickList === "function") return mlPickList(); } catch (e) {} const n = libCollect().filter(c => c.name && c.sources.length).map(c => c.name); return (n.length ? [["مكتبة الروابط", n]] : []).concat(chanList(false)); });
 makeCombo("acomm", COMMENTATORS);
 
 
@@ -22429,6 +22431,52 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (links){ try { fn(); } catch (e) {} return; }
     waiters.push(fn);
     ensure();
+  };
+
+  /* ---------- قوايم اختيار القناة في الأدمن: مجموعتين واضحتين ----------
+     «المكتبة الحديثة» الأول، وبعدها «مكتبة الروابط» (مكتبة الروابط + قايمة القنوات) */
+  function pickModern(){
+    try { ensure(); } catch (e) {}
+    if (!links) return [];
+    var out = [], seen = {};
+    links.forEach(function(c){
+      if (SPORT.indexOf(c.group) < 0 || !keepSport(c.name, c.group, false)) return;
+      var n = String(c.name || "").trim();
+      if (!n) return;
+      var k = n.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1; out.push(n);
+    });
+    return out;
+  }
+  function pickOld(extra){
+    var out = [], seen = {};
+    var add = function(n){
+      n = String(n || "").trim();
+      if (!n) return;
+      var k = n.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1; out.push(n);
+    };
+    (Array.isArray(extra) ? extra : []).forEach(add);
+    try { libCollect().forEach(function(c){ if (!c) return; add(c.name); (c.aliases || []).forEach(add); }); } catch (e) {}
+    try { chanList(false).forEach(function(g){ (g[1] || []).forEach(add); }); } catch (e) {}
+    try { CHANNELS.forEach(function(g){ (g[1] || []).forEach(add); }); } catch (e) {}
+    return out;
+  }
+  window.mlPickGroups = function(addGroup, oldNames){
+    if (typeof addGroup !== "function") return;
+    var ml = pickModern();
+    if (ml.length) addGroup("المكتبة الحديثة", ml);
+    var old = pickOld(oldNames);
+    if (old.length) addGroup("مكتبة الروابط", old);
+  };
+  window.mlPickList = function(){
+    var out = [], ml = pickModern();
+    if (ml.length) out.push(["المكتبة الحديثة", ml]);
+    var old = pickOld(null);
+    if (old.length) out.push(["مكتبة الروابط", old]);
+    return out;
   };
 
   if ("IntersectionObserver" in window){
