@@ -8631,7 +8631,7 @@ function SmartPlayer(root, o){
     if (qBusy || !QC || !QC.items) return;
     const item = QC.items[i] || {}, url = normUrl(item.url || "");
     if (!url) return;
-    const s = streamKind(url);
+    const s = spKindFix(streamKind(url));   /* v69: نفس قاعدة spPlay/spRun — أي رابط سيرفر بتاعنا بيتشغّل HLS، مش إطار مدمج */
     const nk = s.k === "iframe" ? "page" : (s.k === "hls" ? "hls" : (s.k === "video" ? "video" : ""));
     /* روابط عليها علامة ⏳ انتظار: التبديل ليها يستنى مدة الانتظار كلها زي الفتح الأول بالظبط */
     const holdW = nk === "page" && /#wait\s*$/i.test(item.url || "");
@@ -21324,61 +21324,3 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
 </script>
 </body>
 </html>
-
-<script>
-/* ===== تشخيص مؤقت v3 ===== */
-(function(){
-  var REC = [], seen = new WeakSet(), lastMnt = "-", peekLog = [], kindLog = [], spLog = [], stackLog = [];
-  function tag(name, fn){ return function(){ lastMnt = name; return fn.apply(null, arguments); }; }
-  try { if (typeof spPlay === "function"){ var _p = spPlay; spPlay = tag("spPlay", _p); } } catch(e){}
-  try { if (typeof spRun === "function"){ var _r = spRun; spRun = tag("spRun", _r); } } catch(e){}
-  try { if (typeof mountStream === "function"){ var _m = mountStream; mountStream = tag("mountStream", _m); } } catch(e){}
-  try { if (typeof spKindFix === "function"){ var _f = spKindFix; spKindFix = function(s){
-      var r = _f.apply(null, arguments);
-      try { if (s && /tbbarakat\.workers\.dev|\/(ch|t24|tvc|casp)\//.test(String(s.u||""))) kindLog.push((s.k||"?")+">"+((r&&r.k)||"?")); } catch(e){}
-      return r; }; } } catch(e){}
-  try { if (typeof spHlsPeek === "function"){ var _k = spHlsPeek; spHlsPeek = function(u){ return _k.apply(null, arguments).then(function(v){ peekLog.push((v?"T":"F")); return v; }); }; } } catch(e){}
-  try { if (typeof SmartPlayer === "function"){ var _SP = SmartPlayer; SmartPlayer = new Proxy(_SP, { construct: function(t, args){ try { spLog.push(String(((args[1]||{}).kind)||"?")); } catch(e){} return new t(...args); } }); } } catch(e){}
-  try {
-    var oc = document.createElement.bind(document);
-    document.createElement = function(t){
-      var el = oc(t);
-      try { if (String(t).toLowerCase() === "iframe"){ el.__st = (new Error()).stack || ""; } } catch(e){}
-      return el;
-    };
-  } catch(e){}
-  var el = document.createElement("div");
-  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483600;background:rgba(0,0,0,.93);color:#0f0;font:10px/1.35 monospace;padding:4px 6px;direction:ltr;text-align:left;white-space:pre-wrap;pointer-events:none;max-height:46vh;overflow:hidden";
-  function paint(){
-    var L = ["MNT:" + lastMnt];
-    REC.slice(-2).forEach(function(r){ L.push(r); });
-    if (spLog.length) L.push("SP:" + spLog.slice(-3).join(","));
-    if (kindLog.length) L.push("kind:" + kindLog.slice(-2).join(","));
-    if (peekLog.length) L.push("peek:" + peekLog.slice(-2).join(","));
-    if (stackLog.length) L.push("IFR@:" + stackLog.slice(-1)[0]);
-    el.textContent = L.join("\n");
-  }
-  function scan(){
-    var list = document.querySelectorAll("video,iframe");
-    for (var i=0;i<list.length;i++){
-      var m = list[i];
-      if (seen.has(m)) continue;
-      var r = m.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      seen.add(m);
-      var src = m.src || m.currentSrc || "";
-      var host = "-"; try { host = new URL(src, location.href).pathname.slice(0,22); } catch(e){}
-      REC.push((m.tagName === "VIDEO" ? "VID" : "IFR") + " " + Math.round(r.width) + "x" + Math.round(r.height) + " via " + lastMnt + " " + host);
-      if (m.tagName === "IFRAME"){
-        var st = String(m.__st || "").split("\n").slice(1,4).map(function(x){ return x.trim().replace(/^at /, "").replace(/https?:\/\/[^ )]+/g, "").slice(0,40); }).join(" < ");
-        if (st) stackLog.push(st);
-      }
-      paint();
-    }
-  }
-  if (document.body) document.body.appendChild(el);
-  document.addEventListener("DOMContentLoaded", function(){ if (el.parentNode !== document.body) document.body.appendChild(el); });
-  setInterval(scan, 120);
-  paint();
-})();
-</script>
