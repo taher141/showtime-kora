@@ -3499,70 +3499,100 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
     <datalist id="chNames"></datalist>
     <datalist id="libNames"></datalist>
     <style id="mlCss">
-/* ===== المكتبة الحديثة: أيقونات صفحة اللينكات، وتحت كل أيقونة قنواتها الرياضية، والمشغّل مشغّل الموقع نفسه ===== */
+/* ===== المكتبة الحديثة: شريط أيقونات، وكل أيقونة بتفتح شاشة كاملة بقنواتها ===== */
 #mlBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 #mlState{font-size:11.5px;font-weight:800;color:var(--muted);background:var(--in);border:1px solid var(--k-bd,var(--bd));border-radius:999px;padding:3px 9px}
 #mlState.ok{color:#34d399}
 #mlState.bad{color:#f87171}
 #mlBar button{border:1px solid var(--k-bd,var(--bd));background:var(--card);color:var(--text);border-radius:9px;padding:6px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-#mlBar button:hover{filter:brightness(1.15)}
-#mlMain{display:block}
-#mlPlay{min-width:0;max-width:920px;margin-top:14px}
-#mlName{font-size:14px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px}
-#mlName i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
-.mlPh{font-size:13px;padding:0 10px;line-height:1.6}
-#mlNote{font-size:11.5px;color:var(--muted);margin-top:8px;min-height:17px;line-height:1.6}
+.mlPh{font-size:13px;padding:0 4px;line-height:1.6}
 
-/* شريط أفقي واحد بعرض الصفحة، بيسكرول يمين وشمال. مفيش ظلال ولا بلور ولا أنيميشن، والفتح بيغير كلاس بس */
-#mlStrip{display:flex;flex-wrap:nowrap;gap:10px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;-webkit-overflow-scrolling:touch;contain:paint}
-.mlT{flex:0 0 auto;min-width:0}
-/* كارت المجموعة: غامق بحواف مدوّرة، أيقونة فوق واسم المجموعة تحتها */
-.mlTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:106px;min-height:106px;padding:14px 8px 12px;border-radius:18px;border:1px solid #1b2c48;background:#0a1a30;color:#dbe6f6;font:inherit;cursor:pointer;transition:none;box-shadow:none;filter:none;-webkit-tap-highlight-color:transparent}
+/* الشريط: صف أفقي واحد بعرض الصفحة، بيسكرول يمين وشمال */
+#mlStrip{display:flex;flex-wrap:nowrap;gap:10px;align-items:flex-start;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.mlTile{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:106px;min-height:106px;padding:14px 8px 12px;border-radius:18px;border:1px solid #1b2c48;background:#0a1a30;color:#dbe6f6;font:inherit;cursor:pointer;transition:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mlTile:hover{border-color:#2a4166}
 .mlTile:focus-visible{outline:2px solid var(--team);outline-offset:2px}
 .mlTile .mlTic{display:block;line-height:0;color:#93a7c6}
 .mlTile svg{width:26px;height:26px;display:block;fill:currentColor}
 .mlTile b{font-size:12.5px;font-weight:800;color:#dbe6f6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlT .mlTc{display:none}
-.mlT.open{width:min(380px,86vw);background:var(--card);border:1px solid var(--team);border-radius:16px;padding:10px}
-.mlT.open .mlTile{flex-direction:row;width:auto;min-height:0;gap:9px;padding:2px 2px 2px 0;border:0;background:transparent;justify-content:flex-start;border-radius:10px}
-.mlT.open .mlTile .mlTic{color:var(--team)}
-.mlT.open .mlTile svg{width:22px;height:22px}
-.mlT.open .mlTile b{font-size:13.5px}
-.mlT.open .mlTc{display:block;margin-top:8px;max-height:min(58vh,460px);overflow-y:auto;overscroll-behavior:contain;contain:content;padding-inline-end:2px}
-.mlGh{font-size:10.5px;font-weight:900;color:var(--muted);margin:8px 0 4px;padding:0 2px}
+
+/* الشاشة الكاملة */
+body.mlLock{overflow:hidden}
+#mlView{position:fixed;inset:0;z-index:99990;background:#040c18;display:none;flex-direction:column;overflow:hidden}
+#mlView.on{display:flex}
+.mlvBar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#05152c;border-bottom:1px solid var(--bd2)}
+.mlvTitle{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.mlvTitle .mlvIc{line-height:0;color:var(--team);flex:0 0 auto}
+.mlvTitle svg{width:24px;height:24px;fill:currentColor}
+.mlvTitle b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlvTitle u{text-decoration:none;font-size:11.5px;font-weight:800;color:var(--muted);flex:0 0 auto}
+#mlvClose{flex:0 0 auto;border:1px solid var(--bd);background:#0b1e3a;color:var(--text);border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+#mlvClose:hover{border-color:var(--team);color:#fff}
+.mlvBody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:10px 12px 40px}
+#mlPlay{min-width:0;max-width:min(920px,calc(46vh * 16 / 9));margin:0 auto 12px}
+#mlName{font-size:14px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px}
+#mlName i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
+#mlNote{font-size:11.5px;color:var(--muted);margin-top:8px;min-height:17px;line-height:1.6}
+#mlPlay .mlHint{display:none;font-size:12px;font-weight:800;color:var(--muted);padding:0 2px}
+#mlPlay:not(.has) #mlP{display:none}
+#mlPlay:not(.has) .mlHint{display:block}
+#mlPlay:not(.has){margin-bottom:6px}
+#mlPlay:not(.has) #mlName,#mlPlay:not(.has) #mlNote{display:none}
+
+/* قنوات المجموعة: كبيرة، بعرض الشاشة، واحدة ورا التانية */
+#mlvList{max-width:920px;margin:0 auto;width:100%}
+.mlGh{font-size:11.5px;font-weight:900;color:var(--muted);margin:14px 2px 6px}
 .mlGh:first-child{margin-top:0}
-.mlGl{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
-.mlMore{width:100%;margin-top:5px;background:transparent;border:1px dashed var(--k-bd,var(--bd));color:var(--muted);border-radius:9px;padding:6px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.mlGl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.mlRow{background:var(--in);border:1px solid var(--bd2);border-radius:12px;overflow:hidden}
+.mlRow:hover{border-color:#1e4f8f}
+.mlPlay{display:block;width:100%;text-align:right;background:transparent;border:0;color:var(--text);font:inherit;padding:11px 13px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mlPlay.on{background:#08243f}
+.mlPlay b{display:block;font-size:15px;font-weight:900;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.mlPlay u{display:block;text-decoration:none;font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}
+.mlOld{font-style:normal;font-size:9.5px;font-weight:800;color:var(--amb);border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:middle}
+.mlLk{display:flex;align-items:center;gap:8px;padding:0 10px 10px}
+.mlLk code{flex:1 1 auto;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#050f20;border:1px solid #0b2a52;border-radius:7px;padding:5px 7px}
+.mlCopy{flex:0 0 auto;border:1px solid var(--bd);background:#0b1e3a;color:#cfe0f7;border-radius:8px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.mlCopy.done{border-color:#34d399;color:#34d399}
+.mlMore{width:100%;margin-top:8px;background:transparent;border:1px dashed var(--bd);color:var(--muted);border-radius:10px;padding:9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .mlMore:hover{color:var(--text);border-color:var(--team)}
-.mlCn{display:block;width:100%;text-align:right;background:var(--in);border:1px solid var(--bd2);border-radius:10px;color:var(--text);padding:7px 10px;font:inherit;cursor:pointer;transition:none;-webkit-tap-highlight-color:transparent}
-.mlCn:hover{border-color:var(--team)}
-.mlCn.on{border-color:var(--team);box-shadow:inset 0 0 0 1px var(--team)}
-.mlCn b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlCn u{display:block;text-decoration:none;font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlCn em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--amb);border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:middle}
 .mlErr{border:1px solid #ef4444;background:rgba(239,68,68,.14);color:var(--text);border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.7}
 .mlErr b{display:block;font-size:13.5px;font-weight:900;color:#f87171;margin-bottom:4px}
 .mlErr code{display:block;font-size:11px;color:var(--muted);margin-top:6px;word-break:break-all;direction:ltr;text-align:left}
 .mlErr button{margin-top:10px;border:1px solid #ef4444;background:transparent;color:#f87171;border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer}
+
 @media(max-width:860px){
-  #mlPlay{margin-top:10px}
-  .mlT.open{width:min(320px,90vw)}
-  .mlT.open .mlTc{max-height:min(54vh,420px)}
   .mlTile{width:96px;min-height:96px;padding:12px 6px 10px;border-radius:16px;gap:6px}
   .mlTile svg{width:24px;height:24px}
+  .mlvBar{padding:8px 10px}
+  .mlvTitle b{font-size:14px}
+  .mlvBody{padding:8px 10px 32px}
+  #mlvClose{padding:7px 11px;font-size:12.5px}
+  .mlPlay{padding:11px 12px 9px}
+  .mlPlay b{font-size:14.5px}
+  .mlLk{padding:0 9px 9px}
+  .mlLk code{font-size:10px}
 }
 </style>
     <div class="box" id="mlBox">
       <h2>📚 المكتبة الحديثة</h2>
-      <p class="note" style="margin-top:0">أيقونات صفحة اللينكات زي ما هي: دراما لايف، تيل 24، tvchannel، caspian، CDN. اضغط على أي أيقونة تنزل قنواتها تحتها على طول، واضغطها تاني تختفي. اضغط على أي قناة تشتغل هنا. القنوات والروابط بتتقرا من صفحة اللينكات نفسها وقت ما تفتح، فأي تحديث هناك بيبان هنا على طول. مكتبة الروابط القديمة زي ما هي.</p>
+      <p class="note" style="margin-top:0">أيقونات صفحة اللينكات زي ما هي: دراما لايف، تيل 24، tvchannel، caspian، CDN. اضغط على أي أيقونة تفتح شاشة كاملة بقنواتها الرياضية. تحت كل قناة آخر تحديث و«قديم» لو بقالها أكتر من 10 ساعات، وجنبها لينك القناة وزرار نسخ.</p>
       <div id="mlBar"><span id="mlState">بيقرأ…</span><button type="button" id="mlRe">↻ اقرأ تاني</button></div>
-      <div id="mlMain">
-        <div id="mlStrip"></div>
-        <div id="mlPlay">
-          <div id="mlName">اختار قناة وهتلعب هنا</div>
-          <div id="mlP" class="np"><div class="mlPh">اختار مجموعة، وبعدها اضغط على قناة تشتغل هنا.</div></div>
-          <div id="mlNote"></div>
+      <div id="mlStrip"></div>
+      <div id="mlView" aria-hidden="true">
+        <div class="mlvBar">
+          <div class="mlvTitle"><span class="mlvIc" id="mlvIc"></span><b id="mlvName"></b><u id="mlvCount"></u></div>
+          <button type="button" id="mlvClose">✕ إغلاق</button>
+        </div>
+        <div class="mlvBody">
+          <div id="mlPlay">
+            <div class="mlHint">اختار قناة من تحت وهتلعب هنا، واللينك اللي جنب كل قناة تقدر تنسخه.</div>
+            <div id="mlName"></div>
+            <div id="mlP" class="np"><div class="mlPh">اختار قناة من تحت وهتلعب هنا.</div></div>
+            <div id="mlNote"></div>
+          </div>
+          <div id="mlvList"></div>
         </div>
       </div>
     </div>
@@ -21747,7 +21777,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
 </script>
 
 <script id="mlJs">
-/* ===== المكتبة الحديثة: أيقونات صفحة اللينكات زي ما هي، وتحت كل أيقونة قنواتها الرياضية ===== */
+/* ===== المكتبة الحديثة: أيقونات صفحة اللينكات، وكل أيقونة بتفتح شاشة كاملة بقنواتها الرياضية ===== */
 (function(){
   "use strict";
   var box = document.getElementById("mlBox");
@@ -21760,27 +21790,26 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   /* الخمس أيقونات اللي في صفحة اللينكات، بنفس ترتيبها */
   var SOURCES = [
     { k: "drama", n: "دراما لايف", ic: "drama" },
-    { k: "t24",   n: "تيل 24",     ic: "t24",  cat: MH + "/t24cat",  play: function(id){ return MH + "/t24play/"  + encodeURIComponent(id); } },
-    { k: "tvc",   n: "tvchannel",  ic: "tvc",  cat: MH + "/tvccat",  play: function(id){ return MH + "/tvcplay/"  + encodeURIComponent(id); } },
-    { k: "casp",  n: "caspian",    ic: "casp", cat: MH + "/caspcat", play: function(id){ return MH + "/caspplay/" + encodeURIComponent(id); } },
+    { k: "t24",   n: "تيل 24",     ic: "t24",  cat: MH + "/t24cat",  path: "t24"  },
+    { k: "tvc",   n: "tvchannel",  ic: "tvc",  cat: MH + "/tvccat",  path: "tvc"  },
+    { k: "casp",  n: "caspian",    ic: "casp", cat: MH + "/caspcat", path: "casp" },
     { k: "cdn",   n: "CDN",        ic: "cdn" }
   ];
-  /* الرياضة بس: المجموعات دي هي اللي بتظهر جوه كل أيقونة، بنفس ترتيب صفحة اللينكات */
-  var SPORT = ["beIN","رياضة عربية","Alwan","STC","ثمانية","شاشة","CDN"];
-  var GROUPS = ["beIN","Alwan","STC","ثمانية","شاشة"];
-  var CAT_GROUPS = ["beIN","رياضة عربية","Alwan","STC","ثمانية","شاشة"];
+  /* الرياضة بس: رياضة عربية + beIN (الأجنبي الوحيد المسموح) + المجموعات اللي قال عليها */
+  var SPORT = ["beIN","رياضة عربية","ON","Alwan","STC","ثمانية","شاشة","CDN"];
+  var ORDER = ["beIN","رياضة عربية","ON","Alwan","STC","ثمانية","شاشة","CDN"];
   var SPORT_RE = /sport|رياض|كورة|\bssc\b|alkass|\bkass\b|espn|match/i;
+  var NEG_RE = /movies?\b|drama|series|gourmet|kids?|cartoon|music|clip|cinema|films?\b|comedy|documentar|fashion|food|travel|general|أفلام|دراما|مسلسل|أطفال|موسيقى|أغاني/i;
   var ARABIC_CC = ["QA","SA","AE","EG","KW","BH","OM","JO","LB","IQ","SY","MA","DZ","TN","LY","SD","YE","PS"];
   var PER = 12;
 
   var links = null, cats = {}, shown = {}, catBusy = {};
   var open = "", selBtn = null, kill = null, started = false, busy = false, waiters = [];
-  var tiles = {};
+  var tiles = {}, view = null;
 
   var $ = function(id){ return document.getElementById(id); };
   var elStrip = $("mlStrip"), elState = $("mlState"), elP = $("mlP"), elName = $("mlName"), elNote = $("mlNote");
 
-  /* نفس أيقونات صفحة اللينكات بالحرف */
   var ICO = {
     drama: '<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h-2z"/>',
     t24:   '<path d="M3 5h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-6v2h3v2H6v-2h3v-2H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v7h16V7H4zm3 1.5 5 2.5-5 2.5v-5z"/>',
@@ -21790,9 +21819,6 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   };
   function mlIcon(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICO[k] || ICO.tvc) + '</svg>'; }
 
-  /* فلتر الرياضة جوه كل أيقونة: بيشيل الأفلام والدراما والمسلسلات والأطفال والأغاني
-     حتى لو قاعدة جوه مجموعة رياضة على صفحة اللينكات */
-  var NEG_RE = /movies?\b|drama|series|gourmet|kids?|cartoon|music|clip|cinema|films?\b|comedy|documentar|fashion|food|travel|general|أفلام|دراما|مسلسل|أطفال|موسيقى|أغاني/i;
   function beINsport(n){
     if (/sports?/i.test(n)) return true;
     if (/^\s*beIN\s*\d+\s*$/i.test(n)) return true;
@@ -21802,13 +21828,13 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function keepSport(name, g, cat){
     if (NEG_RE.test(name)) return false;
     if (g === "beIN" || g === "CDN") return beINsport(name);
+    if (g === "ON") return /sport/i.test(name);
     if (g === "Alwan") return cat ? /^\s*alwan/i.test(name) : true;
     if (g === "STC") return cat ? /^\s*stc/i.test(name) : true;
     if (g === "ثمانية") return cat ? /^\s*ثمانية/.test(name) : true;
     if (g === "شاشة") return cat ? /^\s*(shasha|شاشا|شاشة)/i.test(name) : true;
     return SPORT_RE.test(name);
   }
-
   function sportGroupOf(r){
     if (r.g === "beIN") return "beIN";
     if (!SPORT_RE.test(r.n || "")) return null;
@@ -21816,9 +21842,8 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     return ar ? "رياضة عربية" : "رياضة أجنبية";
   }
 
-  /* روابط dramalive المصدر بيرفض يشغّلها من دومين تاني، فبتتفتح من مسار اللف على عامل صفحة اللينكات:
-     /play?u=<الرابط كامل ومشفّر>. المسار بيرجّع صفحة المشغّل بتاعتهم نفسها، فبتتفتح في إطار.
-     روابط CDN على نفس العامل بتفضل زي ما هي وبتتشغّل HLS بمشغّل الموقع. */
+  /* روابط dramalive المصدر بيرفض يشغّلها من دومين تاني، فبتتفتح من مسار اللف على عامل صفحة اللينكات.
+     الكتالوج (تيل 24 / tvchannel / caspian) بيتشغّل من مسار الـ HLS بتاع العامل نفسه زي ما مشغّل الموقع بيعمل. */
   function wrapUrl(u){
     if (!WRAP) return u;
     var h = "";
@@ -21826,13 +21851,20 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (h !== "li.highperformanceconnect.shop") return u;
     return WRAP + encodeURIComponent(u);
   }
+  /* روابط CDN في صفحة اللينكات بتيجي ملفوفة على /hls?u=… — بناخد الرابط الأصلي
+     عشان مشغّل الموقع يمرّره على البروكسي بتاعه ويشغّله HLS زي ما بيعمل مع أي رابط http */
+  function rawOf(u){
+    try {
+      var x = new URL(u);
+      if (/\/hls$/i.test(x.pathname) && x.searchParams.get("u")) return x.searchParams.get("u");
+    } catch (e) {}
+    return u;
+  }
   function hostOf(u){ try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return String(u || "").slice(0, 40); } }
   function fmtStamp(s){
     var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     return m ? (m[3] + "/" + m[2] + " · " + m[4] + ":" + m[5]) : "";
   }
-  /* آخر تحديث للقناة: التاريخ ظاهر (يوم/شهر · الساعة بتوقيت القاهرة)، والقناة بتتحول «قديم» بعد 10 ساعات
-     بنفس القاعدة اللي صفحة اللينكات بتستخدمها */
   function stampOf(iso){
     var d = new Date(iso);
     if (!d || isNaN(d.getTime())) return "";
@@ -21873,11 +21905,11 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
     var mk = function(kind){
       var qc = null;
-      if (chan && chan.quals.length > 1){
+      if (chan && chan.quals && chan.quals.length > 1){
         qc = {
           sel: qi,
           items: chan.quals.map(function(x, j){ return { n: qLabel(x, j), url: wrapUrl(x.url) }; }),
-          rebuild: function(j){ playChan(chan, j); }
+          rebuild: function(j){ playChan(chan, null, j); }
         };
       }
       return new SmartPlayer(elP, {
@@ -21897,10 +21929,11 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     return function(){ gone = true; try { inst.destroy(); } catch (e) {} };
   }
 
-  function playChan(chan, qi, btn){
+  function playChan(chan, btn, qi){
     if (!chan) return;
-    var x = chan.quals[qi];
-    if (!x) return;
+    qi = qi || 0;
+    var x = (chan.quals && chan.quals[qi]) || { url: chan.playUrl, resolution: "" };
+    if (!x || !x.url) return;
     if (btn){
       if (selBtn) selBtn.classList.remove("on");
       selBtn = btn; btn.classList.add("on");
@@ -21912,30 +21945,19 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       old.title = "آخر تحقق للرابط ده من أكتر من 10 ساعات";
       nm.appendChild(old);
     }
-    var meta = [chan.group, chan.sub].filter(Boolean).join(" · ");
+    var meta = [chan.group, chan.stamp ? ("آخر تحديث: " + chan.stamp) : ""].filter(Boolean).join(" · ");
     if (meta){ var it = document.createElement("i"); it.textContent = meta; elName.appendChild(it); }
     clearP("");
-    note("المصدر: " + hostOf(x.url) + (x.resolution ? " · " + x.resolution : ""));
+    var pl = $("mlPlay"); if (pl) pl.classList.add("has");
+    note("المصدر: " + hostOf(chan.copyUrl || x.url) + (x.resolution ? " · " + x.resolution : ""));
     var k = null;
     try { k = mountMl(wrapUrl(x.url), chan, qi); } catch (e) { k = null; }
     kill = k || null;
     if (!k) clearP('<div class="mlPh">الرابط ده مش من نوع المتصفح يقدر يشغّله.</div>');
-    jump();
-    /* على الموبايل المشغّل تحت الشريط، فبننزّل عليه بعد ما القناة تتشغّل */
-    if (window.innerWidth <= 860){
-      var pl = $("mlPlay");
-      if (pl) { try { pl.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} }
-    }
-  }
-
-  function jump(){
+    /* المشغّل فوق القايمة في الشاشة الكاملة، فبنرجّع الشاشة لفوق عشان الصورة تبان */
     try {
-      var tabs = document.getElementById("atabs");
-      var h = tabs ? tabs.getBoundingClientRect().height : 0;
-      var r = elP.getBoundingClientRect();
-      if (r.top < h + 6 || r.bottom > (window.innerHeight || 0) - 40){
-        window.scrollTo({ top: Math.max(0, r.top + window.scrollY - h - 12), behavior: "smooth" });
-      }
+      var body = view && view.querySelector(".mlvBody");
+      if (body) body.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {}
   }
 
@@ -21964,30 +21986,29 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       });
       if (!chans.length) throw new Error("الملف وصل بس مفيش فيه قنوات بروابط");
       links = chans;
-      var drama = chans.filter(function(c){ return c.group !== "CDN" && SPORT.indexOf(c.group) > -1; }).length;
+      var drama = chans.filter(function(c){ return c.group !== "CDN" && SPORT.indexOf(c.group) > -1 && keepSport(c.name, c.group, false); }).length;
       var cdn = chans.filter(function(c){ return c.group === "CDN"; }).length;
       setState("✓ دراما لايف " + drama + " قناة · CDN " + cdn + " قناة" +
         (d.generated_at ? " · آخر تحديث " + fmtStamp(d.generated_at) : ""), "ok");
       busy = false;
       buildTiles();
-      clearP('<div class="mlPh">اضغط على أي أيقونة تنزل قنواتها تحتها، واضغط على أي قناة تشتغل هنا.</div>');
       var w = waiters; waiters = [];
       w.forEach(function(fn){ try { fn(); } catch (e) {} });
     }).catch(function(e){
       busy = false;
       var why = String((e && e.message) || e || "خطأ غير معروف");
       setState("الصفحة مش راجعة", "bad");
-      elStrip.innerHTML = '<div class="mlErr"><b>مش قادر أقرأ صفحة اللينكات دلوقتي</b>القراءة فشلت، فمفيش قايمة قنوات أعرضها. دي مش مكتبة فاضية — ده الملف نفسه ما وصلش.<code>' +
+      elStrip.innerHTML = '<div class="mlErr"><b>مش قادر أقرأ صفحة اللينكات دلوقتي</b>القراءة فشلت، فمفيش قايمة قنوات أعرضها.<code>' +
         why.replace(/[<>&]/g, "") + '</code><button type="button" id="mlTry">جرّب تاني</button></div>';
       var b = $("mlTry");
       if (b) b.onclick = load;
-      clearP('<div class="mlPh">مفيش قنوات معروضة.</div>');
     });
   }
 
-  /* ---------- كتالوج تيل 24 / tvchannel / caspian، بيتقرا أول ما الأيقونة تتفتح ---------- */
-  function loadCat(k){
-    if (catBusy[k] || cats[k]) return;
+  /* ---------- كتالوج تيل 24 / tvchannel / caspian ---------- */
+  function loadCat(k, cb){
+    if (cats[k]){ if (cb) cb(); return; }
+    if (catBusy[k]) return;
     var src = null;
     SOURCES.forEach(function(s){ if (s.k === k) src = s; });
     if (!src || !src.cat) return;
@@ -21996,83 +22017,136 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function(j){
-      cats[k] = (j && Array.isArray(j.rows)) ? j.rows : [];
+      cats[k] = { rows: (j && Array.isArray(j.rows)) ? j.rows : [], gen: (j && j.generated_at) || "" };
     }).catch(function(){
-      cats[k] = [];
+      cats[k] = { rows: [], gen: "" };
     }).then(function(){
       catBusy[k] = false;
-      var t = tiles[k];
-      if (t && open === k && !t.built){ t.built = true; fillBody(k, t); }
-      else if (t && open === k && t.body && !t.body.childElementCount){ t.built = true; fillBody(k, t); }
+      if (open === k && cb) cb();
     });
   }
 
-  /* ---------- صف قناة ---------- */
-  function chanBtn(chan){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "mlCn";
-    var nb = document.createElement("b");
-    nb.textContent = chan.name;
+  /* ---------- شريط الأيقونات ---------- */
+  function buildTiles(){
+    var frag = document.createDocumentFragment();
+    SOURCES.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "mlTile";
+      b.setAttribute("aria-label", s.n);
+      var ic = document.createElement("span"); ic.className = "mlTic"; ic.innerHTML = mlIcon(s.ic);
+      var nm = document.createElement("b"); nm.textContent = s.n;
+      b.append(ic, nm);
+      b.onclick = function(){ openView(s.k); };
+      tiles[s.k] = { btn: b };
+      frag.appendChild(b);
+    });
+    elStrip.appendChild(frag);
+  }
+
+  /* ---------- الشاشة الكاملة للمجموعة ---------- */
+  function openView(k){
+    var s = null;
+    SOURCES.forEach(function(x){ if (x.k === k) s = x; });
+    if (!s || !view) return;
+    open = k;
+    view.querySelector("#mlvName").textContent = s.n;
+    view.querySelector("#mlvIc").innerHTML = mlIcon(s.ic);
+    view.querySelector("#mlvCount").textContent = "";
+    var list = view.querySelector("#mlvList");
+    list.innerHTML = '<div class="mlPh">بيحمّل قنوات ' + s.n + '…</div>';
+    elName.textContent = "";
+    note("");
+    var plh = $("mlPlay"); if (plh) plh.classList.remove("has");
+    clearP("");
+    view.classList.add("on");
+    view.setAttribute("aria-hidden", "false");
+    document.body.classList.add("mlLock");
+    try { view.querySelector(".mlvBody").scrollTop = 0; } catch (e) {}
+    if (s.cat && !cats[k]){
+      loadCat(k, function(){ if (open === k) fillList(k); });
+      return;
+    }
+    fillList(k);
+  }
+
+  function closeView(){
+    if (!view || !view.classList.contains("on")) return;
+    var k = open;
+    open = "";
+    view.classList.remove("on");
+    view.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("mlLock");
+    var pl0 = $("mlPlay"); if (pl0) pl0.classList.remove("has");
+    clearP('<div class="mlPh">اختار قناة من تحت وهتلعب هنا.</div>');
+    elName.textContent = "اختار قناة وهتلعب هنا";
+    note("");
+    if (selBtn){ selBtn.classList.remove("on"); selBtn = null; }
+    /* الأيقونة اللي اتفتحت بترجع لنص الشاشة في الشريط */
+    var t = tiles[k];
+    if (t && t.btn){ try { t.btn.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} }
+  }
+
+  function chanRow(chan){
+    var row = document.createElement("div");
+    row.className = "mlRow";
+
+    var play = document.createElement("button");
+    play.type = "button";
+    play.className = "mlPlay";
+    var nm = document.createElement("b");
+    nm.textContent = chan.name;
     if (chan.stale){
       var em = document.createElement("em");
       em.className = "mlOld";
       em.textContent = "قديم";
       em.title = "آخر تحقق للرابط ده من أكتر من 10 ساعات";
-      nb.appendChild(em);
+      nm.appendChild(em);
     }
-    var u = document.createElement("u");
-    u.textContent = chan.sub || "";
-    b.append(nb, u);
-    b.onclick = function(){ playChan(chan, 0, b); };
-    return b;
+    var st = document.createElement("u");
+    st.textContent = chan.stamp ? ("آخر تحديث: " + chan.stamp) : "آخر تحديث: مش معروف";
+    play.append(nm, st);
+    play.onclick = function(){ playChan(chan, play); };
+
+    var lk = document.createElement("div");
+    lk.className = "mlLk";
+    var code = document.createElement("code");
+    code.textContent = chan.copyUrl;
+    code.title = chan.copyUrl;
+    var cp = document.createElement("button");
+    cp.type = "button"; cp.className = "mlCopy"; cp.textContent = "نسخ";
+    cp.onclick = function(){ copyText(chan.copyUrl, cp); };
+    lk.append(code, cp);
+
+    row.append(play, lk);
+    return row;
   }
 
-  /* ---------- الشريط: بيتبني مرة واحدة، والفتح والقفل بيغيروا كلاس بس ---------- */
-  function buildTiles(){
-    var frag = document.createDocumentFragment();
-    SOURCES.forEach(function(s){
-      var wrap = document.createElement("div");
-      wrap.className = "mlT";
-      wrap.dataset.g = s.k;
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "mlTile";
-      b.setAttribute("aria-pressed", "false");
-      var ic = document.createElement("span"); ic.className = "mlTic"; ic.innerHTML = mlIcon(s.ic);
-      var nm = document.createElement("b"); nm.textContent = s.n;
-      b.append(ic, nm);
-      b.onclick = function(){ toggle(s.k); };
-      var body = document.createElement("div");
-      body.className = "mlTc";
-      wrap.append(b, body);
-      tiles[s.k] = { wrap: wrap, btn: b, body: body, built: false };
-      frag.appendChild(wrap);
-    });
-    elStrip.appendChild(frag);
+  function copyText(txt, btn){
+    var ok = function(){
+      var old = btn.textContent;
+      btn.textContent = "✓ تم النسخ";
+      btn.classList.add("done");
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove("done"); }, 1500);
+    };
+    var fb = function(){
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+        document.execCommand("copy"); document.body.removeChild(ta); ok();
+      } catch (e) { window.prompt("انسخ الرابط:", txt); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(ok, fb);
+    } else fb();
   }
 
-  function toggle(k){
-    if (open === k){ closeTile(k); return; }
-    if (open) closeTile(open);
-    open = k;
-    var t = tiles[k];
-    if (!t) return;
-    t.wrap.classList.add("open");
-    t.btn.setAttribute("aria-pressed", "true");
-    if (!t.built){ t.built = true; fillBody(k, t); }
-  }
-  function closeTile(k){
-    var t = tiles[k];
-    if (!t) return;
-    t.wrap.classList.remove("open");
-    t.btn.setAttribute("aria-pressed", "false");
-    open = "";
-  }
-
-  function fillBody(k, t){
+  function fillList(k){
     var s = null;
     SOURCES.forEach(function(x){ if (x.k === k) s = x; });
-    t.body.innerHTML = "";
+    var list = view.querySelector("#mlvList");
+    list.innerHTML = "";
     var frag = document.createDocumentFragment();
     var groups = {}, order = [];
 
@@ -22081,41 +22155,48 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       (links || []).forEach(function(c){
         if ((c.group === "CDN") !== wantCdn) return;
         if (SPORT.indexOf(c.group) < 0) return;
-        if (!keepSport(c.name, c.group)) return;
+        if (!keepSport(c.name, c.group, false)) return;
+        var q0 = c.quals[0].url, isCdn = (c.group === "CDN"), raw = rawOf(q0);
         var chan = {
           name: c.name, group: c.group,
-          sub: c.verified_at ? ("آخر تحديث: " + stampOf(c.verified_at)) : "آخر تحديث: مش معروف",
-          stale: isStale(c.verified_at), quals: c.quals
+          stamp: c.verified_at ? stampOf(c.verified_at) : "",
+          stale: isStale(c.verified_at),
+          quals: isCdn ? [{ url: raw, resolution: c.quals[0].resolution || "", label: c.quals[0].label || "" }] : c.quals,
+          copyUrl: isCdn ? raw : q0
         };
         if (!groups[chan.group]){ groups[chan.group] = []; order.push(chan.group); }
         groups[chan.group].push(chan);
       });
     } else if (cats[k]){
-      (cats[k] || []).forEach(function(r){
+      var gen = cats[k].gen;
+      (cats[k].rows || []).forEach(function(r){
         var g = sportGroupOf(r) || r.g || "قنوات تانية";
         if (SPORT.indexOf(g) < 0) return;
         if (!keepSport(r.n, g, true)) return;
+        var url = MH + "/" + s.path + "/" + String(r.i).replace(/ /g, "%20");
         var chan = {
           name: r.n, group: g,
-          sub: [r.q, r.c].filter(Boolean).join(" · "),
-          stale: false, quals: [{ url: s.play(r.i), resolution: r.q || "", label: "" }]
+          stamp: gen ? stampOf(gen) : "",
+          stale: isStale(gen),
+          quals: [{ url: url, resolution: r.q || "", label: "" }],
+          copyUrl: url
         };
         if (!groups[g]){ groups[g] = []; order.push(g); }
         groups[g].push(chan);
       });
     } else {
-      t.body.innerHTML = '<div class="mlPh">بيحمّل قنوات ' + s.n + '…</div>';
-      t.built = false;
-      loadCat(k);
+      list.innerHTML = '<div class="mlPh">مش قادر أقرا قنوات ' + s.n + ' دلوقتي.</div>';
       return;
     }
 
-    var pref = (k === "drama" || k === "cdn") ? GROUPS : CAT_GROUPS;
-    var ord = pref.filter(function(g){ return groups[g]; })
-                  .concat(order.filter(function(g){ return pref.indexOf(g) < 0; }));
+    var ord = ORDER.filter(function(g){ return groups[g]; })
+                   .concat(order.filter(function(g){ return ORDER.indexOf(g) < 0; }));
+    var total = 0;
+    ord.forEach(function(g){ total += groups[g].length; });
+    view.querySelector("#mlvCount").textContent = total + " قناة";
 
     if (!ord.length){
-      t.body.innerHTML = '<div class="mlPh">مفيش قنوات رياضية في ' + s.n + ' دلوقتي.</div>';
+      list.innerHTML = '<div class="mlPh">مفيش قنوات رياضية في ' + s.n + ' دلوقتي.</div>';
       return;
     }
 
@@ -22126,28 +22207,42 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       h.textContent = g + " (" + all.length + ")";
       frag.appendChild(h);
       var lim = (k === "drama" || k === "cdn") ? all.length : (shown[k + "|" + g] || PER);
-      var list = document.createElement("div");
-      list.className = "mlGl";
-      for (var i = 0; i < lim && i < all.length; i++) list.appendChild(chanBtn(all[i]));
-      frag.appendChild(list);
+      var wrapG = document.createElement("div");
+      wrapG.className = "mlGl";
+      for (var i = 0; i < lim && i < all.length; i++) wrapG.appendChild(chanRow(all[i]));
+      frag.appendChild(wrapG);
       if (all.length > lim){
         var more = document.createElement("button");
         more.type = "button"; more.className = "mlMore";
         more.textContent = "عرض المزيد (" + (all.length - lim) + ")";
         more.onclick = function(){
-          var from = list.childElementCount;
+          var from = wrapG.childElementCount;
           var to = Math.min(all.length, from + 30);
-          for (var j = from; j < to; j++) list.appendChild(chanBtn(all[j]));
+          var f2 = document.createDocumentFragment();
+          for (var j = from; j < to; j++) f2.appendChild(chanRow(all[j]));
+          wrapG.appendChild(f2);
           if (to >= all.length){ try { more.remove(); } catch (e) {} }
           else more.textContent = "عرض المزيد (" + (all.length - to) + ")";
         };
         frag.appendChild(more);
       }
     });
-    t.body.appendChild(frag);
+    list.appendChild(frag);
   }
 
   $("mlRe").onclick = load;
+
+  /* الشاشة الكاملة بتتعلق على body عشان تاخد الشاشة كلها مهما كان مكان البوكس */
+  view = $("mlView");
+  if (view && view.parentNode !== document.body) document.body.appendChild(view);
+  if (view){
+    var cb = view.querySelector("#mlvClose");
+    if (cb) cb.onclick = closeView;
+    view.addEventListener("click", function(e){ if (e.target === view) closeView(); });
+  }
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeView(); });
+  var atabs = document.getElementById("atabs");
+  if (atabs) atabs.addEventListener("click", function(){ closeView(); });
 
   /* ---------- للقراءة من بره (قايمة «القناة الناقلة») ---------- */
   function ensure(){
@@ -22158,7 +22253,8 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   window.mlEnsure = ensure;
   window.mlChanNames = function(){
     if (!links){ ensure(); return []; }
-    return links.filter(function(c){ return SPORT.indexOf(c.group) > -1; }).map(function(c){ return c.name; });
+    return links.filter(function(c){ return SPORT.indexOf(c.group) > -1 && keepSport(c.name, c.group, false); })
+                .map(function(c){ return c.name; });
   };
   window.mlOnReady = function(fn){
     if (typeof fn !== "function") return;
@@ -22167,7 +22263,6 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     ensure();
   };
 
-  /* ما نقراش الملف غير لما التبويب يبقى مفتوح، أو لما الأدمن يتفتح عشان القايمة تبقى جاهزة */
   if ("IntersectionObserver" in window){
     var io = new IntersectionObserver(function(es){
       for (var i = 0; i < es.length; i++){
