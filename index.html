@@ -21325,3 +21325,42 @@ var L=document.createElement("div");L.id="skxL";head.appendChild(L);
 </script>
 </body>
 </html>
+
+<script>
+/* ===== تشخيص مؤقت (يتشال بعد ما نخلص) — بيورينا مين اللي ركّب المشغل ومقاس الفيديو أول لحظة ===== */
+(function(){
+  var REC = [], seen = new WeakSet(), lastMnt = "-", peekLog = [];
+  function tag(n){ return function(){ lastMnt = n; try { return arguments.length && false; } catch(e){} }; }
+  try { if (typeof spPlay === "function"){ var _p = spPlay; spPlay = function(){ lastMnt = "spPlay"; return _p.apply(null, arguments); }; } } catch(e){}
+  try { if (typeof spRun === "function"){ var _r = spRun; spRun = function(){ lastMnt = "spRun"; return _r.apply(null, arguments); }; } } catch(e){}
+  try { if (typeof mountStream === "function"){ var _m = mountStream; mountStream = function(){ lastMnt = "mountStream"; return _m.apply(null, arguments); }; } } catch(e){}
+  try { if (typeof spPreview === "function"){ var _v = spPreview; spPreview = function(){ lastMnt = "spPreview"; return _v.apply(null, arguments); }; } } catch(e){}
+  try { if (typeof spHlsPeek === "function"){ var _k = spHlsPeek; spHlsPeek = function(u){ return _k.apply(null, arguments).then(function(v){ peekLog.push((v?"T":"F")+" "+String(u).split("/").slice(-2).join("/").slice(0,22)); return v; }); }; } } catch(e){}
+  var el = document.createElement("div");
+  el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483600;background:rgba(0,0,0,.9);color:#0f0;font:11px/1.45 monospace;padding:5px 7px;direction:ltr;text-align:left;white-space:pre-wrap;pointer-events:none";
+  el.textContent = "DIAG: waiting…";
+  function paint(){
+    var lines = ["MNT:" + lastMnt];
+    REC.slice(-3).forEach(function(r){ lines.push(r); });
+    if (peekLog.length) lines.push("peek:" + peekLog.slice(-2).join(" | "));
+    el.textContent = lines.join("\n");
+  }
+  function scan(){
+    var list = document.querySelectorAll("video,iframe");
+    for (var i=0;i<list.length;i++){
+      var m = list[i];
+      if (seen.has(m)) continue;
+      var r = m.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      seen.add(m);
+      var host = "-"; try { host = new URL(m.src || m.currentSrc || "", location.href).pathname.slice(0,26); } catch(e){}
+      REC.push((m.tagName === "VIDEO" ? "VID" : "IFR") + " " + Math.round(r.width) + "x" + Math.round(r.height) + " via " + lastMnt + " " + host);
+      paint();
+    }
+  }
+  document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(el); });
+  if (document.body) document.body.appendChild(el);
+  setInterval(scan, 120);
+  paint();
+})();
+</script>
