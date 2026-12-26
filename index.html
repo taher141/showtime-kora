@@ -7873,7 +7873,7 @@ function toEmbed(u){
    لو فاضي: روابط http بتتحوّل لـ https زي الأول (بتشتغل بس لو السيرفر بيدعم https) */
 const STREAM_PROXY = "https://kora-proxy.tbbarakat.workers.dev";
 /* إعدادات hls.js لبدء أسرع: يفترض سرعة نت عالية فيبدأ بأعلى جودة مناسبة بدل أصغر صورة، ويحمّل أول قطعة بدري */
-const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 3000000, capLevelToPlayerSize: true, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 3, maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 20, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 12000, fragLoadingMaxRetry: 4, fragLoadingRetryDelay: 600, manifestLoadingMaxRetry: 3, manifestLoadingRetryDelay: 700, levelLoadingMaxRetry: 4, levelLoadingRetryDelay: 700};
+const HLS_CFG = {enableWorker: true, lowLatencyMode: false, abrEwmaDefaultEstimate: 500000, startLevel: 0, capLevelToPlayerSize: true, testBandwidth: false, startFragPrefetch: true, liveSyncDurationCount: 3, maxBufferLength: 16, maxMaxBufferLength: 40, backBufferLength: 12, maxStarvationDelay: 4, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 10000, fragLoadingTimeOut: 12000, fragLoadingMaxRetry: 4, fragLoadingRetryDelay: 600, manifestLoadingMaxRetry: 3, manifestLoadingRetryDelay: 700, levelLoadingMaxRetry: 4, levelLoadingRetryDelay: 700};
 /* مدة إخفاء الصفحة المدمجة (بالمللي ثانية) من أول ما تتفتح: 5 ثواني */
 const SP_FRAME_HOLD = 5000;
 let SP_WAIT_TICK = false;   /* v68: الرابط اللي بيتفتح عليه علامة ⏳ */
@@ -21790,9 +21790,9 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   /* الخمس أيقونات اللي في صفحة اللينكات، بنفس ترتيبها */
   var SOURCES = [
     { k: "drama", n: "دراما لايف", ic: "drama" },
-    { k: "t24",   n: "تيل 24",     ic: "t24",  cat: MH + "/t24cat",  path: "t24"  },
-    { k: "tvc",   n: "tvchannel",  ic: "tvc",  cat: MH + "/tvccat",  path: "tvc"  },
-    { k: "casp",  n: "caspian",    ic: "casp", cat: MH + "/caspcat", path: "casp" },
+    { k: "t24",   n: "تيل 24",     ic: "t24",  cat: MH + "/t24cat",  path: "t24",  page: "t24play"  },
+    { k: "tvc",   n: "tvchannel",  ic: "tvc",  cat: MH + "/tvccat",  path: "tvc",  page: "tvcplay"  },
+    { k: "casp",  n: "caspian",    ic: "casp", cat: MH + "/caspcat", path: "casp", page: "caspplay" },
     { k: "cdn",   n: "CDN",        ic: "cdn" }
   ];
   /* الرياضة بس: رياضة عربية + beIN (الأجنبي الوحيد المسموح) + المجموعات اللي قال عليها */
@@ -21803,7 +21803,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   var ARABIC_CC = ["QA","SA","AE","EG","KW","BH","OM","JO","LB","IQ","SY","MA","DZ","TN","LY","SD","YE","PS"];
   var PER = 12;
 
-  var links = null, cats = {}, shown = {}, catBusy = {};
+  var links = null, linksGen = "", cats = {}, shown = {}, catBusy = {};
   var open = "", selBtn = null, kill = null, started = false, busy = false, waiters = [];
   var tiles = {}, view = null;
 
@@ -21898,8 +21898,9 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function mountMl(u, chan, qi){
     var url = normUrl(u);
     if (!url) return null;
-    var s;
-    if (url.indexOf(WRAP) === 0) s = { k: "iframe", u: url };
+    var s, forced = !!(chan && chan.page);
+    if (forced) s = { k: "iframe", u: url };
+    else if (url.indexOf(WRAP) === 0) s = { k: "iframe", u: url };
     else s = spKindFix(streamKind(url));
     if (!s) return null;
     if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
@@ -21919,7 +21920,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       });
     };
     var inst = mk(s.k), gone = false;
-    if (s.k === "iframe" && /^https?:/i.test(s.u)){
+    if (!forced && s.k === "iframe" && /^https?:/i.test(s.u)){
       spHlsPeek(s.u).then(function(ok){
         if (!ok || gone) return;
         try { inst.destroy(); } catch (e) {}
@@ -21986,6 +21987,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       });
       if (!chans.length) throw new Error("الملف وصل بس مفيش فيه قنوات بروابط");
       links = chans;
+      linksGen = (d && d.generated_at) || "";
       var drama = chans.filter(function(c){ return c.group !== "CDN" && SPORT.indexOf(c.group) > -1 && keepSport(c.name, c.group, false); }).length;
       var cdn = chans.filter(function(c){ return c.group === "CDN"; }).length;
       setState("✓ دراما لايف " + drama + " قناة · CDN " + cdn + " قناة" +
@@ -22159,10 +22161,11 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         var q0 = c.quals[0].url, isCdn = (c.group === "CDN"), raw = rawOf(q0);
         var chan = {
           name: c.name, group: c.group,
-          stamp: c.verified_at ? stampOf(c.verified_at) : "",
-          stale: isStale(c.verified_at),
-          quals: isCdn ? [{ url: raw, resolution: c.quals[0].resolution || "", label: c.quals[0].label || "" }] : c.quals,
-          copyUrl: isCdn ? raw : q0
+          stamp: c.verified_at ? stampOf(c.verified_at) : (linksGen ? stampOf(linksGen) : ""),
+          stale: isStale(c.verified_at || linksGen),
+          quals: isCdn ? [{ url: q0, resolution: c.quals[0].resolution || "", label: c.quals[0].label || "" }] : c.quals,
+          copyUrl: isCdn ? raw : wrapUrl(q0),
+          page: isCdn
         };
         if (!groups[chan.group]){ groups[chan.group] = []; order.push(chan.group); }
         groups[chan.group].push(chan);
@@ -22173,13 +22176,16 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         var g = sportGroupOf(r) || r.g || "قنوات تانية";
         if (SPORT.indexOf(g) < 0) return;
         if (!keepSport(r.n, g, true)) return;
-        var url = MH + "/" + s.path + "/" + String(r.i).replace(/ /g, "%20");
+        var id = String(r.i).replace(/ /g, "%20");
+        var hlsUrl = MH + "/" + s.path + "/" + id;
+        var pageUrl = MH + "/" + s.page + "/" + id;
         var chan = {
           name: r.n, group: g,
           stamp: gen ? stampOf(gen) : "",
           stale: isStale(gen),
-          quals: [{ url: url, resolution: r.q || "", label: "" }],
-          copyUrl: url
+          quals: [{ url: pageUrl, resolution: r.q || "", label: "" }],
+          copyUrl: hlsUrl,
+          page: true
         };
         if (!groups[g]){ groups[g] = []; order.push(g); }
         groups[g].push(chan);
