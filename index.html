@@ -10966,7 +10966,7 @@ function spSkipDead(qi){
   toast("السيرفر ده واقع — بنجرب السيرفر اللي بعده", 3200);
   srvAuto(mq.k);
 }
-function spPlay(m, k, p, qi){
+function spPlay(m, k, p, qi, forceHls){
   spTok++;
   stop();
   clearInterval(mq.T);
@@ -10979,7 +10979,8 @@ function spPlay(m, k, p, qi){
   if (qi < 0 || !qs[qi] || !qs[qi].url){ mq.sel = -1; mqRender(); curKill = mountStream("", p); return; }
   const q = qs[qi], url = normUrl(q.url);
   SP_WAIT_TICK = /#wait\s*$/i.test(q.url || "");
-  const s = streamKind(url);
+  let s = streamKind(url);
+  if (forceHls && s && s.k === "iframe") s = { k: "hls", u: s.u };
   const qOk = !!s && (s.k === "hls" || s.k === "video" || s.k === "iframe");
   mq.chip = qOk && qs.filter(x => x.url).length >= 2;
   mqRender();
@@ -11087,6 +11088,15 @@ function spPlay(m, k, p, qi){
   });
   curKill = () => inst.destroy();
   mqWatch();
+  /* روابط من غير امتداد .m3u8 (زي matchora-…/ch/993336): لو السيرفر بيرجّع بلاي‌ليست HLS بنعيد التركيب
+     كمشغل فيديو بدل ما البراوزر يعرضها بمشغل صغير في النص. غير كده بتفضل صفحة زي الأول. */
+  if (s.k === "iframe" && !forceHls && !SP_WAIT_TICK && /^https?:/i.test(s.u)){
+    const tok0 = spTok;
+    spHlsPeek(s.u).then(ok => {
+      if (!ok || spTok !== tok0 || mq.m !== m || mq.k !== k || mq.sel !== qi) return;
+      spPlay(m, k, p, qi, 1);
+    });
+  }
   /* الأدمن اللي دخل قبل كده: استعادة جلسته تلقائيًا (بدون فتح لوحة الأدمن) ثم إعادة التشغيل بالأدوات */
   if (fbOn && !fbUser && spHasSession()){
     const tok = ++spTok, mine = curKill;
