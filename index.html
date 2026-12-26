@@ -3362,7 +3362,7 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
       <div class="bar"><button class="p" id="alogBtn">دخول</button></div>
     </div>
     <div id="apanel" style="display:grid;gap:14px">
-    <div class="atabs" id="atabs"><button type="button" id="aexit" aria-label="رجوع للموقع" title="رجوع للموقع"><span class="ic">🏠</span><span>الموقع</span></button><button type="button" class="on" data-at="addm"><span class="ic">➕</span><span>إضافة مباراة</span></button><button type="button" data-at="list"><span class="ic">📋</span><span>المباريات</span></button><button type="button" data-at="lib"><span class="ic">🔗</span><span>مكتبة الروابط</span></button><button type="button" data-at="fxu"><span class="ic">🔄</span><span>تحديث المباريات</span></button><button type="button" data-at="imp"><span class="ic">⬇️</span><span>استيراد</span></button><button type="button" data-at="bc"><span class="ic">📡</span><span>البث الرئيسي</span></button><button type="button" data-at="st"><span class="ic">📊</span><span>الترتيب</span></button><button type="button" data-at="set"><span class="ic">⚙️</span><span>الإعدادات</span></button><button type="button" data-at="ch"><span class="ic">📺</span><span>القنوات</span></button><button type="button" data-at="radio"><span class="ic">📻</span><span>الراديو</span></button><button type="button" data-at="nba"><span class="ic">🏀</span><span>NBA</span></button><button type="button" data-at="news"><span class="ic">📰</span><span>الأخبار</span></button><button type="button" data-at="pub"><span class="ic">🚀</span><span>النشر</span></button></div>
+    <div class="atabs" id="atabs"><button type="button" id="aexit" aria-label="رجوع للموقع" title="رجوع للموقع"><span class="ic">🏠</span><span>الموقع</span></button><button type="button" class="on" data-at="addm"><span class="ic">➕</span><span>إضافة مباراة</span></button><button type="button" data-at="list"><span class="ic">📋</span><span>المباريات</span></button><button type="button" data-at="lib"><span class="ic">🔗</span><span>مكتبة الروابط</span></button><button type="button" data-at="mllib"><span class="ic">📚</span><span>المكتبة الحديثة</span></button><button type="button" data-at="fxu"><span class="ic">🔄</span><span>تحديث المباريات</span></button><button type="button" data-at="imp"><span class="ic">⬇️</span><span>استيراد</span></button><button type="button" data-at="bc"><span class="ic">📡</span><span>البث الرئيسي</span></button><button type="button" data-at="st"><span class="ic">📊</span><span>الترتيب</span></button><button type="button" data-at="set"><span class="ic">⚙️</span><span>الإعدادات</span></button><button type="button" data-at="ch"><span class="ic">📺</span><span>القنوات</span></button><button type="button" data-at="radio"><span class="ic">📻</span><span>الراديو</span></button><button type="button" data-at="nba"><span class="ic">🏀</span><span>NBA</span></button><button type="button" data-at="news"><span class="ic">📰</span><span>الأخبار</span></button><button type="button" data-at="pub"><span class="ic">🚀</span><span>النشر</span></button></div>
     <div class="box">
       <h2 id="aft">إضافة مباراة</h2>
       <div class="g2">
@@ -3499,56 +3499,54 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
     <datalist id="chNames"></datalist>
     <datalist id="libNames"></datalist>
     <style id="mlCss">
-/* ===== المكتبة الحديثة: أيقونات مجموعات صفحة اللينكات + قنواتها + مشغّل الموقع ===== */
-#mlBox .league-strip{padding:2px 2px 8px}
-#mlStrip::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* ===== المكتبة الحديثة: أيقونة لكل مجموعة وقنواتها تنزل تحتها، والمشغّل مشغّل الموقع نفسه ===== */
 #mlBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 #mlState{font-size:11.5px;font-weight:800;color:var(--muted);background:var(--in);border:1px solid var(--k-bd,var(--bd));border-radius:999px;padding:3px 9px}
 #mlState.ok{color:#34d399}
 #mlState.bad{color:#f87171}
 #mlBar button{border:1px solid var(--k-bd,var(--bd));background:var(--card);color:var(--text);border-radius:9px;padding:6px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 #mlBar button:hover{filter:brightness(1.15)}
-#mlBody{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}
-#mlList{min-width:0}
-#mlQ{width:100%;background:var(--in);border:1px solid var(--k-bd,var(--bd));color:var(--text);border-radius:9px;padding:9px 11px;font:inherit;font-size:13px;margin:0 0 8px}
-#mlQ::placeholder{color:var(--muted)}
-#mlChs{display:flex;flex-direction:column;gap:6px;max-height:min(62vh,560px);overflow-y:auto;padding:1px;scrollbar-width:thin}
-.mlCh{display:flex;align-items:center;gap:9px;width:100%;text-align:right;background:var(--card);border:1px solid var(--k-bd,var(--bd));color:var(--text);border-radius:11px;padding:7px 9px;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
-.mlCh:hover{border-color:var(--k-a,var(--team))}
-.mlCh.on{border-color:var(--k-a,var(--team));box-shadow:inset 0 0 0 1px var(--k-a,var(--team))}
-.mlCh img{width:34px;height:24px;border-radius:5px;flex:none;object-fit:cover;display:block;background:var(--in)}
-.mlCh .tx{min-width:0;flex:1}
-.mlCh b{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlCh i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlCh s{flex:none;text-decoration:none;font-size:10.5px;font-weight:800;color:var(--k-a,var(--team));border:1px solid currentColor;border-radius:7px;padding:2px 6px;white-space:nowrap}
+#mlMain{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
 #mlPlay{min-width:0}
 #mlName{font-size:14px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px}
 #mlName i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
 .mlPh{font-size:13px;padding:0 10px;line-height:1.6}
 #mlNote{font-size:11.5px;color:var(--muted);margin-top:8px;min-height:17px;line-height:1.6}
+/* شريط المجموعات: أيقونات بترجع لسطر جديد، والمجموعة المفتوحة بتاخد السطر كله وقنواتها تحتها */
+#mlStrip{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;min-width:0}
+.mlT{flex:0 0 auto;min-width:0}
+.mlT.open{flex:1 1 100%;background:var(--card);border:1px solid var(--k-a,var(--team));border-radius:14px;padding:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--k-a,var(--team)) 25%,transparent)}
+.mlT.open .league-chip{flex-direction:row;width:auto;flex:0 0 auto;gap:9px;align-items:center;text-align:start}
+.mlT.open .league-chip img{width:56px;height:40px;border-radius:9px}
+.mlT.open .league-chip span{font-size:13px;font-weight:900;max-width:none}
+.mlT.open .league-chip .lc{font-size:11.5px;font-weight:800;color:var(--muted)}
+.mlTc{margin-top:9px;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:6px}
+.mlCn{display:block;width:100%;text-align:right;background:var(--in);border:1px solid var(--bd2);border-radius:10px;color:var(--text);padding:7px 10px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mlCn:hover{border-color:var(--k-a,var(--team))}
+.mlCn.on{border-color:var(--k-a,var(--team));box-shadow:inset 0 0 0 1px var(--k-a,var(--team))}
+.mlCn b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlCn u{display:block;text-decoration:none;font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlCn em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--amb);border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:middle}
 .mlErr{border:1px solid #ef4444;background:rgba(239,68,68,.14);color:var(--text);border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.7}
 .mlErr b{display:block;font-size:13.5px;font-weight:900;color:#f87171;margin-bottom:4px}
 .mlErr code{display:block;font-size:11px;color:var(--muted);margin-top:6px;word-break:break-all;direction:ltr;text-align:left}
 .mlErr button{margin-top:10px;border:1px solid #ef4444;background:transparent;color:#f87171;border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer}
 @media(max-width:860px){
-  #mlBody{grid-template-columns:minmax(0,1fr);gap:10px}
+  #mlMain{grid-template-columns:minmax(0,1fr);gap:10px}
   #mlPlay{order:-1}
-  #mlChs{max-height:none}
+  .mlTc{grid-template-columns:minmax(0,1fr)}
+  .mlT.open .league-chip img{width:46px;height:33px}
 }
 </style>
     <div class="box" id="mlBox">
       <h2>📚 المكتبة الحديثة</h2>
-      <p class="note" style="margin-top:0">قنوات صفحة اللينكات مقسّمة مجموعات: اضغط على أيقونة المجموعة تفتح قنواتها، واضغط على القناة تشتغل هنا. الصفحة بتقرا اللينكات من صفحة اللينكات نفسها وقت ما تفتح، فأي تحديث هناك بيبان هنا على طول. ومكتبة الروابط تحت زي ما هي.</p>
-      <div class="league-strip" id="mlStrip" role="list"></div>
+      <p class="note" style="margin-top:0">القنوات الرياضية من صفحة اللينكات، مجموعة مجموعة: اضغط على أيقونة المجموعة تنزل قنواتها تحتها على طول، واضغطها تاني تختفي. اضغط على أي قناة تشتغل هنا. الصفحة بتقرا اللينكات من صفحة اللينكات نفسها وقت ما تفتح، فأي تحديث هناك بيبان هنا على طول. الرياضة بس — قنوات الأفلام والدراما والمسلسلات مش بتظهر هنا، ومكتبة الروابط القديمة زي ما هي.</p>
       <div id="mlBar"><span id="mlState">بيقرأ…</span><button type="button" id="mlRe">↻ اقرأ تاني</button></div>
-      <div id="mlBody" class="hide">
-        <div id="mlList">
-          <input id="mlQ" type="search" placeholder="بحث باسم القناة…" autocomplete="off" spellcheck="false">
-          <div id="mlChs" role="list"></div>
-        </div>
+      <div id="mlMain">
+        <div id="mlStrip"></div>
         <div id="mlPlay">
-          <div id="mlName">اختار قناة من القايمة</div>
-          <div id="mlP" class="np"><div class="mlPh">اختار قناة من القايمة وهتلعب هنا.</div></div>
+          <div id="mlName">اختار قناة وهتلعب هنا</div>
+          <div id="mlP" class="np"><div class="mlPh">اختار مجموعة، وبعدها اضغط على قناة تشتغل هنا.</div></div>
           <div id="mlNote"></div>
         </div>
       </div>
@@ -15368,7 +15366,7 @@ let adminTab = function(){};
   kids.forEach(k => {
     let t = "set";
     if (has(k, "#libRows")) t = "lib";
-    else if (has(k, "#mlStrip")) t = "lib";
+    else if (has(k, "#mlStrip")) t = "mllib";
     else if (has(k, "#aft")) t = "addm";
     else if (has(k, "#stPaste")) t = "st";
     else if (has(k, "#bcQRows")) t = "bc";
@@ -21734,7 +21732,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
 </script>
 
 <script id="mlJs">
-/* ===== المكتبة الحديثة: مجموعات وقنوات صفحة اللينكات، والمشغّل هو مشغّل الموقع نفسه (SmartPlayer) ===== */
+/* ===== المكتبة الحديثة: قنوات صفحة اللينكات (رياضة)، أيقونة لكل مجموعة وقنواتها تنزل تحتها ===== */
 (function(){
   "use strict";
   var box = document.getElementById("mlBox");
@@ -21743,15 +21741,21 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   var SRC  = "https://dramalive-links.tbbarakat.workers.dev/links.json";
   var WRAP = "https://dramalive-links.tbbarakat.workers.dev/play?u=";
 
-  var data = null, grp = "", sel = -1, q = "", kill = null, started = false, busy = false, waiters = [];
+  var data = null, open = "", sel = -1, kill = null, started = false, busy = false, waiters = [];
+
+  /* رياضة بس: المجموعات دي كلها رياضة، وكمان أي قناة اسمها فيه «sport» أو «رياض»
+     (عشان MBC Shahid Sports اللي جوه مجموعة MBC). الأفلام والدراما والمسلسلات والقنوات العامة بتتشال. */
+  var SPORT_G = ["beIN", "CDN", "ON", "Abu Dhabi", "Alwan", "ثمانية", "STC", "شاشة"];
+  function isSport(c){
+    if (SPORT_G.indexOf(c.group) >= 0) return true;
+    return /sport|رياض/i.test(c.name);
+  }
 
   var $ = function(id){ return document.getElementById(id); };
-  var elStrip = $("mlStrip"), elState = $("mlState"), elBody = $("mlBody"), elChs = $("mlChs"),
-      elQ = $("mlQ"), elP = $("mlP"), elName = $("mlName"), elNote = $("mlNote");
+  var elStrip = $("mlStrip"), elState = $("mlState"), elP = $("mlP"), elName = $("mlName"), elNote = $("mlNote");
 
   /* أيقونات المجموعات: نفس شكل أيقونات مكتبة الروابط (مربع ملوّن باختصار المجموعة) */
   var MLG = {
-    "__all": ["TV", "#334155"],
     "beIN": ["beIN", "#5b2a86"],
     "CDN": ["CDN", "#0f766e"],
     "ON": ["ON", "#c9342a"],
@@ -21790,6 +21794,24 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function fmtStamp(s){
     var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     return m ? (m[3] + "/" + m[2] + " · " + m[4] + ":" + m[5]) : "";
+  }
+  /* آخر تحديث للقناة: التاريخ ظاهر (يوم/شهر · الساعة بتوقيت القاهرة)، والقناة بتتحول «قديم» بعد 10 ساعات
+     بنفس القاعدة اللي صفحة اللينكات بتستخدمها */
+  function stampOf(iso){
+    var d = new Date(iso);
+    if (!d || isNaN(d.getTime())) return "";
+    var p2 = function(n){ return (n < 10 ? "0" : "") + n; };
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d), g = {};
+      parts.forEach(function(x){ g[x.type] = x.value; });
+      if (g.day && g.month && g.hour && g.minute) return g.day + "/" + g.month + " · " + (g.hour === "24" ? "00" : g.hour) + ":" + g.minute;
+    } catch (e) {}
+    return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + " · " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  function isStale(iso){
+    var d = new Date(iso);
+    if (!d || isNaN(d.getTime())) return false;
+    return (Date.now() - d.getTime()) > 36e5 * 10;
   }
   function qLabel(x, i){
     var a = String(x.label || "").trim() || ("جودة " + (i + 1));
@@ -21855,11 +21877,12 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
 
   function jump(){
     try {
-      if (window.innerWidth > 860) return;
       var tabs = document.getElementById("atabs");
       var h = tabs ? tabs.getBoundingClientRect().height : 0;
-      var r = elBody.getBoundingClientRect();
-      window.scrollTo({ top: Math.max(0, r.top + window.scrollY - h - 10), behavior: "smooth" });
+      var r = elP.getBoundingClientRect();
+      if (r.top < h + 6 || r.bottom > (window.innerHeight || 0) - 40){
+        window.scrollTo({ top: Math.max(0, r.top + window.scrollY - h - 12), behavior: "smooth" });
+      }
     } catch (e) {}
   }
 
@@ -21868,10 +21891,9 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (busy) return;
     busy = true;
     clearP('<div class="mlPh">بيقرأ صفحة اللينكات…</div>');
-    data = null; grp = ""; sel = -1; q = "";
-    elStrip.innerHTML = ""; elChs.innerHTML = ""; elQ.value = "";
-    elName.textContent = "اختار قناة من القايمة";
-    elBody.classList.add("hide");
+    data = null; open = ""; sel = -1;
+    elStrip.innerHTML = "";
+    elName.textContent = "اختار قناة وهتلعب هنا";
     note("");
     setState("بيقرأ…");
     fetch(SRC, { cache: "no-store", credentials: "omit" }).then(function(r){
@@ -21886,27 +21908,26 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         if (!qs.length) return;
         chans.push({ group: String(c.group || "").trim(), name: String(c.name).trim(), note: String(c.note || ""), verified_at: c.verified_at || "", qualities: qs });
       });
-      if (!chans.length) throw new Error("الملف وصل بس مفيش فيه قنوات بروابط");
+      var allCount = chans.length;
+      chans = chans.filter(isSport);
+      if (!chans.length) throw new Error("الملف وصل بس مفيش فيه قنوات رياضية بروابط");
       var groups = [];
       chans.forEach(function(c){ if (c.group && groups.indexOf(c.group) < 0) groups.push(c.group); });
       data = { generated_at: d.generated_at || "", total: list.length, groups: groups, channels: chans };
-      var noLink = list.length - chans.length;
-      setState("✓ " + chans.length + " قناة · " + groups.length + " مجموعة" +
+      var noLink = list.length - allCount;
+      setState("✓ " + chans.length + " قناة رياضية · " + groups.length + " مجموعة" +
         (data.generated_at ? " · آخر تحديث " + fmtStamp(data.generated_at) : "") +
         (noLink > 0 ? " · " + noLink + " من غير لينك" : ""), "ok");
       busy = false;
-      drawTiles();
-      drawList();
-      elBody.classList.remove("hide");
-      clearP('<div class="mlPh">اختار قناة من القايمة وهتلعب هنا.</div>');
+      drawStrip();
+      clearP('<div class="mlPh">اختار مجموعة، وبعدها اضغط على قناة تشتغل هنا.</div>');
       var w = waiters; waiters = [];
       w.forEach(function(fn){ try { fn(); } catch (e) {} });
     }).catch(function(e){
       busy = false;
       var why = String((e && e.message) || e || "خطأ غير معروف");
       setState("الصفحة مش راجعة", "bad");
-      elBody.classList.remove("hide");
-      elChs.innerHTML = '<div class="mlErr"><b>مش قادر أقرأ صفحة اللينكات دلوقتي</b>القراءة فشلت، فمفيش قايمة قنوات أعرضها. دي مش مكتبة فاضية — ده الملف نفسه ما وصلش.<code>' +
+      elStrip.innerHTML = '<div class="mlErr"><b>مش قادر أقرأ صفحة اللينكات دلوقتي</b>القراءة فشلت، فمفيش قايمة قنوات أعرضها. دي مش مكتبة فاضية — ده الملف نفسه ما وصلش.<code>' +
         why.replace(/[<>&]/g, "") + '</code><button type="button" id="mlTry">جرّب تاني</button></div>';
       var b = $("mlTry");
       if (b) b.onclick = load;
@@ -21914,96 +21935,89 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     });
   }
 
-  /* ---------- أيقونات المجموعات ---------- */
-  function tile(key, label, n){
+  /* ---------- المجموعات: أيقونة، وتحت الأيقونة قنواتها لما تتفتح ---------- */
+  function chanBtn(c, i){
     var b = document.createElement("button");
-    b.type = "button"; b.className = "league-chip"; b.dataset.g = key;
-    b.setAttribute("aria-pressed", "false");
-    var im = document.createElement("img"); im.alt = label; im.draggable = false; im.src = mlBadge(key);
-    var s = document.createElement("span"); s.textContent = label;
-    var c = document.createElement("span"); c.className = "lc"; c.textContent = n;
-    b.append(im, s, c);
-    b.onclick = function(){
-      grp = (key === "__all") ? "" : key;
-      sel = -1; q = ""; elQ.value = "";
-      clearP('<div class="mlPh">اختار قناة من القايمة وهتلعب هنا.</div>');
-      elName.textContent = (key === "__all") ? "كل القنوات" : label;
-      note("");
-      drawTiles();
-      drawList();
-    };
+    b.type = "button";
+    b.className = "mlCn" + (i === sel ? " on" : "");
+    b.dataset.i = i;
+    var nb = document.createElement("b");
+    nb.textContent = c.name;
+    if (isStale(c.verified_at)){
+      var em = document.createElement("em");
+      em.className = "mlOld";
+      em.textContent = "قديم";
+      em.title = "آخر تحقق للرابط ده من أكتر من 10 ساعات";
+      nb.appendChild(em);
+    }
+    var u = document.createElement("u");
+    var st = stampOf(c.verified_at);
+    u.textContent = st ? ("آخر تحديث: " + st) : "آخر تحديث: مش معروف";
+    b.append(nb, u);
+    b.onclick = function(){ pick(i); };
     return b;
   }
-  function drawTiles(){
+  function drawStrip(){
     if (!data) return;
     elStrip.innerHTML = "";
-    var all = tile("__all", "كل القنوات", data.channels.length);
-    all.classList.toggle("active", grp === "");
-    all.setAttribute("aria-pressed", grp === "" ? "true" : "false");
-    elStrip.appendChild(all);
     data.groups.forEach(function(g){
-      var n = data.channels.filter(function(c){ return c.group === g; }).length;
-      var b = tile(g, g, n);
-      b.classList.toggle("active", grp === g);
-      b.setAttribute("aria-pressed", grp === g ? "true" : "false");
-      elStrip.appendChild(b);
-    });
-  }
-
-  /* ---------- قايمة القنوات ---------- */
-  function visible(){
-    var s = q.trim().toLowerCase();
-    return data.channels.filter(function(c){
-      if (grp && c.group !== grp) return false;
-      if (s && c.name.toLowerCase().indexOf(s) < 0) return false;
-      return true;
-    });
-  }
-  function drawList(){
-    if (!data) return;
-    elChs.innerHTML = "";
-    var list = visible();
-    if (!list.length){
-      elChs.innerHTML = '<div class="mlErr">مفيش قناة بالاسم ده في المجموعة اللي مختارة.</div>';
-      return;
-    }
-    list.forEach(function(c){
-      var i = data.channels.indexOf(c);
+      var list = data.channels.filter(function(c){ return c.group === g; });
+      if (!list.length) return;
+      var wrap = document.createElement("div");
+      wrap.className = "mlT" + (open === g ? " open" : "");
+      wrap.dataset.g = g;
       var b = document.createElement("button");
-      b.type = "button";
-      b.className = "mlCh" + (i === sel ? " on" : "");
-      b.innerHTML = '<img alt="" src="' + mlBadge(c.group) + '"><span class="tx"><b></b><i></i></span><s></s>';
-      b.querySelector("b").textContent = c.name;
-      b.querySelector("i").textContent = [c.group, c.note].filter(Boolean).join(" · ");
-      b.querySelector("s").textContent = c.qualities.length === 1 ? "جودة واحدة" : c.qualities.length + " جودات";
-      b.onclick = function(){ pick(i); };
-      elChs.appendChild(b);
+      b.type = "button"; b.className = "league-chip";
+      b.setAttribute("aria-pressed", open === g ? "true" : "false");
+      var im = document.createElement("img"); im.alt = g; im.draggable = false; im.src = mlBadge(g);
+      var nm = document.createElement("span"); nm.textContent = g;
+      var ct = document.createElement("span"); ct.className = "lc"; ct.textContent = list.length;
+      b.append(im, nm, ct);
+      b.onclick = function(){
+        open = (open === g) ? "" : g;
+        sel = -1;
+        drawStrip();
+        if (open){
+          var el = elStrip.querySelector('.mlT[data-g="' + open.replace(/"/g, '\\"') + '"]');
+          if (el) { try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
+        }
+      };
+      wrap.appendChild(b);
+      if (open === g){
+        var body = document.createElement("div");
+        body.className = "mlTc";
+        list.forEach(function(c){ body.appendChild(chanBtn(c, data.channels.indexOf(c))); });
+        wrap.appendChild(body);
+      }
+      elStrip.appendChild(wrap);
     });
+  }
+  function markSel(){
+    var all = elStrip.querySelectorAll(".mlCn");
+    for (var i = 0; i < all.length; i++){
+      all[i].classList.toggle("on", String(sel) === all[i].dataset.i);
+    }
   }
   function pick(i){
     var c = data && data.channels[i];
     if (!c) return;
     sel = i;
-    drawList();
+    markSel();
     elName.innerHTML = "";
     var b = document.createElement("span"); b.textContent = c.name; elName.appendChild(b);
-    var meta = [c.group, c.note, c.verified_at ? "آخر تحقق " + fmtStamp(c.verified_at) : ""].filter(Boolean).join(" · ");
+    if (isStale(c.verified_at)){
+      var old = document.createElement("em"); old.className = "mlOld"; old.textContent = "قديم";
+      old.title = "آخر تحقق للرابط ده من أكتر من 10 ساعات";
+      b.appendChild(old);
+    }
+    var st = stampOf(c.verified_at);
+    var meta = [c.group, c.note, st ? "آخر تحديث " + st : ""].filter(Boolean).join(" · ");
     if (meta){ var it = document.createElement("i"); it.textContent = meta; elName.appendChild(it); }
     play(i, 0);
     jump();
   }
 
-  elQ.addEventListener("input", function(){ q = elQ.value || ""; drawList(); });
   $("mlRe").onclick = load;
-
-  /* سحب الشريط بالماوس زي شريط مكتبة الروابط */
-  (function(){
-    var st = elStrip, x0 = 0, sl = 0, down = false, moved = false;
-    st.addEventListener("pointerdown", function(e){ if (e.pointerType === "touch") return; down = true; moved = false; x0 = e.clientX; sl = st.scrollLeft; });
-    window.addEventListener("pointermove", function(e){ if (!down) return; var dx = e.clientX - x0; if (Math.abs(dx) > 5) moved = true; if (moved) st.scrollLeft = sl - dx; });
-    window.addEventListener("pointerup", function(){ down = false; });
-    st.addEventListener("click", function(e){ if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-  })();
 
   /* ---------- للقراءة من بره (قايمة «القناة الناقلة») ---------- */
   function ensure(){
@@ -22023,7 +22037,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     ensure();
   };
 
-  /* ما نقراش الملف غير لما القسم يبقى ظاهر (تبويب المكتبة)، أو لما الأدمن يتفتح عشان القايمة تبقى جاهزة */
+  /* ما نقراش الملف غير لما التبويب يبقى مفتوح، أو لما الأدمن يتفتح عشان القايمة تبقى جاهزة */
   if ("IntersectionObserver" in window){
     var io = new IntersectionObserver(function(es){
       for (var i = 0; i < es.length; i++){
