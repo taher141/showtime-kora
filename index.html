@@ -22573,6 +22573,126 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       try { if (typeof persistSettings === "function") persistSettings(); else if (typeof toast === "function") toast("تم الحفظ"); } catch (e) {}
     }, 400);
   }
+  /* ---- المكتبة الحديثة: القناة اللي تختار من مجموعتها روابطها تيجي منها، مش من مكتبة الروابط ---- */
+  var ML_LINKS = "https://dramalive-links.tbbarakat.workers.dev/links.json";
+  var ML_WRAP = "https://dramalive-links.tbbarakat.workers.dev/play?u=";
+  var mlMap = null, mlBusy = false, mlWait = [];
+  function mlWrap(u){ try { var h = new URL(u).hostname.toLowerCase(); if (h !== "li.highperformanceconnect.shop") return u; return ML_WRAP + encodeURIComponent(u); } catch (e) { return u; } }
+  function mlRaw(u){ try { var x = new URL(u); if (/\/hls$/i.test(x.pathname) && x.searchParams.get("u")) return x.searchParams.get("u"); } catch (e) {} return u; }
+  function mlCopy(u){ return /\/hls\?u=/i.test(String(u)) ? mlRaw(u) : mlWrap(u); }
+  function mlLoad(){
+    if (mlMap || mlBusy) return;
+    mlBusy = true;
+    fetch(ML_LINKS, { cache: "no-store", credentials: "omit" }).then(function(r){ return r.json(); }).then(function(d){
+      var map = {};
+      ((d && d.channels) || []).forEach(function(c){
+        if (!c || !c.name) return;
+        var qs = (Array.isArray(c.qualities) ? c.qualities : []).filter(function(x){ return x && x.url; });
+        if (!qs.length) return;
+        var k = low(c.name);
+        (map[k] = map[k] || []).push({ name: nm(c.name), group: nm(c.group), quals: qs });
+      });
+      mlMap = map;
+    }).catch(function(){ mlMap = {}; }).then(function(){
+      mlBusy = false;
+      var w = mlWait; mlWait = [];
+      w.forEach(function(f){ try { f(); } catch (e) {} });
+    });
+  }
+  function mlFill(m){
+    if (!mlMap) return 0;
+    var rows = mlMap[low(m.channel)];
+    if (!rows || !rows.length) return 0;
+    var out = [];
+    rows.forEach(function(c){
+      var qs = c.quals.map(function(q){ return { n: nm(q.resolution || q.label), url: mlCopy(q.url) }; });
+      if (!qs.length) return;
+      out.push({ name: "المكتبة الحديثة" + (c.group ? " · " + c.group : ""), url: qs[0].url, qs: qs });
+    });
+    if (!out.length) return 0;
+    m.sources = out;
+    return out.length;
+  }
+  /* ---- «القناة الناقلة» في إضافة مباراة: القناة الحديثة تتعبى من المكتبة الحديثة، والقديمة زي ما هي ---- */
+  function mlSources(n){
+    if (!mlMap) return [];
+    var rows = mlMap[low(n)];
+    if (!rows || !rows.length) return [];
+    var out = [];
+    rows.forEach(function(c){
+      c.quals.forEach(function(q, i){
+        var url = mlCopy(q.url);
+        if (!url) return;
+        out.push({ name: nm(q.resolution || q.label) || ("جودة " + (i + 1)), url: url });
+      });
+    });
+    return out;
+  }
+  function mlOldNames(){
+    try {
+      if (typeof libCollect === "function") return libCollect().map(function(c){ return low(c.name); });
+    } catch (e) {}
+    return [];
+  }
+  function mlSrcOf(n){
+    var picked = window.__mlPickName, when = window.__mlPickTime || 0;
+    if (picked && low(picked) === low(n) && (Date.now() - when) < 60000 && window.__mlPickSrc) return window.__mlPickSrc;
+    if (mlOldNames().indexOf(low(n)) > -1) return "old";
+    if (mlMap && mlMap[low(n)]) return "new";
+    return "old";
+  }
+  function mlPatchAuto(){
+    if (typeof window.libAuto !== "function" || window.libAuto.__mlWrap) return;
+    var orig = window.libAuto;
+    var w = function(){
+      try {
+        var box = document.getElementById("aLibAuto");
+        if (box && !box.checked) return;
+        var inp = document.getElementById("achan");
+        var n = inp ? nm(inp.value) : "";
+        if (n && mlSrcOf(n) === "new") {
+          var srcs = mlSources(n);
+          if (srcs.length) {
+            var key = low(n);
+            try {
+              if (window.libAutoFrom && window.libAutoFrom !== key) {
+                Array.prototype.forEach.call(document.querySelectorAll("#arows .srvc[data-lib]"), function(x){ x.remove(); });
+              }
+            } catch (e) {}
+            try { window.libAutoFrom = key; } catch (e) {}
+            var k = (typeof libFillMatch === "function") ? libFillMatch({ name: n, sources: srcs }, true) : 0;
+            if (k) toast("اتعرّفت على «" + n + "» من المكتبة الحديثة واتضاف " + k + " رابط تلقائي (اضغط حفظ المباراة)", 4000);
+            return;
+          }
+        }
+      } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+    w.__mlWrap = 1;
+    window.libAuto = w;
+  }
+
+  function mlPatch(){
+    if (typeof window.impLibFill !== "function" || window.impLibFill.__mlWrap) return;
+    var orig = window.impLibFill;
+    var w = function(m){
+      try {
+        if (window.__mlPickSrc === "new" && m && nm(m.channel)) {
+          if (Array.isArray(m.sources) && m.sources.some(function(s){ return s && (s.url || (s.qs && s.qs.length)); })) return 0;
+          if (mlMap) return mlFill(m);
+          mlWait.push(function(){
+            try { if (mlFill(m)) { if (typeof aSave === "function") aSave(); if (typeof aList === "function") aList(); } } catch (e) {}
+          });
+          mlLoad();
+          return 0;
+        }
+      } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+    w.__mlWrap = 1;
+    window.impLibFill = w;
+  }
+
   var SEL = [];
   function snapshot(sel){
     var out = [];
@@ -22662,7 +22782,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         names.forEach(function(x){
           var r = document.createElement("div"); r.className = "mlListRow";
           var b = document.createElement("button"); b.type = "button"; b.className = "mlListName"; b.textContent = x;
-          b.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); pick(x); };
+          b.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); pick(x, g.g); };
           var d = document.createElement("button"); d.type = "button"; d.className = "mlListDel"; d.textContent = "حذف";
           d.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); hide(x); };
           r.appendChild(b); r.appendChild(d); body.appendChild(r); n++;
@@ -22670,11 +22790,13 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       });
       hidSection(body);
     };
-    function pick(x){
+    function pick(x, grp){
       closeList();
+      window.__mlPickSrc = /المكتبة\s*الحديثة/.test(String(grp || "")) ? "new" : "old";
       sel.value = x;
       try { sel.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
       try { sel.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {}
+      setTimeout(function(){ window.__mlPickSrc = ""; }, 0);
     }
     document.body.appendChild(p);
     repaint();
@@ -22753,6 +22875,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function decorate(sel){
     if (!sel || sel.__mlSel) return;
     sel.__mlSel = true;
+    mlPatch(); mlLoad();
     SEL.push({ sel: sel, snap: snapshot(sel) });
     var st = stOf(sel);
     render(sel, st.snap);
@@ -22772,9 +22895,22 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var list = comboList(inp);
     if (!list) return;
     inp.__mlCombo = true;
+    mlPatch(); mlPatchAuto(); mlLoad();
     fixCombo(list);
     new MutationObserver(function(){ fixCombo(list); }).observe(list, { childList: true, subtree: true });
   }
+  document.addEventListener("click", function(e){
+    try {
+      var b = e.target && e.target.closest ? e.target.closest(".cbl button") : null;
+      if (!b) return;
+      var p = b, g = "";
+      while (p && p.previousElementSibling) { p = p.previousElementSibling; if (p.classList && p.classList.contains("gh")) { g = p.textContent; break; } }
+      if (!g) return;
+      window.__mlPickName = nm(b.textContent);
+      window.__mlPickTime = Date.now();
+      window.__mlPickSrc = /المكتبة\s*الحديثة/.test(g) ? "new" : "old";
+    } catch (err) {}
+  }, true);
   function scan(){
     decorateCombo(document.getElementById("achan"));
     Array.prototype.forEach.call(document.querySelectorAll('select[aria-label="قناة المباراة"]'), decorate);
