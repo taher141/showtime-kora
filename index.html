@@ -3565,24 +3565,6 @@ body.mlLock{overflow:hidden}
 .mlAp.done{border-color:#34d399;color:#34d399}
 .mlApTop{position:absolute;top:7px;left:8px;z-index:3;padding:4px 11px;font-size:11px}
 .mlTst{border-color:#2f6fb0;background:#0d2c4e;color:#cfe6ff}
-/* قايمة اختيار القناة في الماتشات: زرار + پانل فيه حذف ورجّع */
-.mlSel{position:relative;display:inline-block;min-width:170px}
-.mlSelBtn{border:1px solid var(--bd);background:var(--card);color:var(--text);border-radius:9px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlSelPan{position:fixed;z-index:99995;overflow-y:auto;background:#07182e;border:1px solid var(--bd2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:4px 0;-webkit-overflow-scrolling:touch}
-.mlSelPan.hide{display:none}
-.mlSelPan .gh{position:sticky;top:0;background:#07182e;font-size:11px;font-weight:900;color:var(--muted);padding:6px 10px 4px}
-.mlSelRow{display:flex;align-items:center;gap:6px;padding:1px 6px}
-.mlSelPick{flex:1 1 auto;text-align:right;background:transparent;border:0;color:var(--text);font:inherit;font-size:12.5px;padding:7px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlSelPick:hover{background:#0d2c4e}
-.mlSelPick.off{color:var(--muted);cursor:default}
-.mlSelDel{flex:0 0 auto;border:1px solid #3a2a2a;background:#1a0f12;color:#f87171;border-radius:7px;padding:5px 9px;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
-.mlSelDel.back{border-color:#1f4d38;background:#0c2318;color:#34d399}
-.mlSelEmpty{font-size:11px;color:var(--muted);padding:4px 12px 8px}
-.mlHidSec{border-top:1px solid var(--bd2);margin-top:4px}
-/* صفوف قايمة «القناة الناقلة»: الاسم في خانته والحذف جنبه */
-.cbl .mlSelRow{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;padding:0 6px}
-.cbl .mlSelRow > button:first-child{width:100%;min-width:0;text-align:right}
-.cbl .mlSelRow .mlSelDel{width:100%;padding:5px 4px;font-size:10px}
 .mlMore{width:100%;margin-top:8px;background:transparent;border:1px dashed var(--bd);color:var(--muted);border-radius:10px;padding:9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .mlMore:hover{color:var(--text);border-color:var(--team)}
 .mlErr{border:1px solid #ef4444;background:rgba(239,68,68,.14);color:var(--text);border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.7}
@@ -13092,7 +13074,6 @@ function chPickBar(m){
   const o0 = document.createElement("option");
   o0.value = ""; o0.textContent = String(m.channel || "").trim() ? "— غيّر القناة —" : "— اختر القناة —";
   sel.appendChild(o0);
-  try { if (typeof mlPickSelect === "function") mlPickSelect(sel); } catch (e) {}
   /* القوايم بتتبني أول ما تدوس على السيلكتور بس، عشان القايمة فيها مئات المباريات ومش هنحط آلاف الاختيارات مرة واحدة */
   let built = false;
   const build = () => {
@@ -22451,41 +22432,6 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     ensure();
   };
 
-  /* ---------- إخفاء قنوات من قوايم الاختيار بس (الأدمن) ----------
-     القناة تفضل في المكتبة زي ما هي، بتختفي من قايمة «اختار القناة» و«القناة الناقلة» بس،
-     وبترجع من قسم «المحذوفة». الحفظ بنفس مسار حفظ الإعدادات بتاع الأدمن */
-  function mlHidden(){
-    try { if (typeof SETTINGS !== "undefined" && Array.isArray(SETTINGS.mlHidden)) return SETTINGS.mlHidden.slice(); } catch (e) {}
-    try { var v = JSON.parse(localStorage.getItem("sk_mlhid") || "[]"); if (Array.isArray(v)) return v.slice(); } catch (e) {}
-    return [];
-  }
-  function mlHidKey(n){ return String(n || "").trim().toLowerCase(); }
-  function mlIsHidden(n){
-    var k = mlHidKey(n);
-    if (!k) return false;
-    return mlHidden().some(function(x){ return mlHidKey(x) === k; });
-  }
-  var mlHidT = null;
-  function mlSetHidden(list){
-    var out = [], seen = {};
-    (list || []).forEach(function(n){
-      var k = mlHidKey(n);
-      if (!k || seen[k]) return;
-      seen[k] = 1; out.push(String(n).trim());
-    });
-    try { if (typeof SETTINGS !== "undefined") SETTINGS.mlHidden = out; } catch (e) {}
-    try { localStorage.setItem("sk_mlhid", JSON.stringify(out)); } catch (e) {}
-    clearTimeout(mlHidT);
-    mlHidT = setTimeout(function(){
-      try { if (typeof persistSettings === "function") persistSettings(); } catch (e) {}
-    }, 400);
-  }
-  function mlHide(n){ if (!n) return; var l = mlHidden(); l.push(n); mlSetHidden(l); }
-  function mlShow(n){
-    var k = mlHidKey(n);
-    mlSetHidden(mlHidden().filter(function(x){ return mlHidKey(x) !== k; }));
-  }
-
   /* ---------- قوايم اختيار القناة في الأدمن: مكتبة الروابط الأول، فاصل، وبعدها المكتبة الحديثة ----------
      مفيش دمج بين المجموعتين: القناة اللي في القديمة تفضل في القديمة زي ما كانت بالحرف،
      والحديثة بتعرض قنواتها كلها حتى لو نفس الاسم موجود فوق */
@@ -22496,7 +22442,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     links.forEach(function(c){
       if (SPORT.indexOf(c.group) < 0 || !keepSport(c.name, c.group, false)) return;
       var n = String(c.name || "").trim();
-      if (n && !mlIsHidden(n)) out.push(n);
+      if (n) out.push(n);
     });
     return out;
   }
@@ -22505,14 +22451,14 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var out = [];
     (Array.isArray(extra) ? extra : []).forEach(function(n){ out.push(n); });
     try { CHANNELS.forEach(function(g){ (g[1] || []).forEach(function(n){ out.push(n); }); }); } catch (e) {}
-    return out.filter(function(n){ return !mlIsHidden(n); });
+    return out;
   }
   /* نفس اللي كان في قايمة «القناة الناقلة»: قنوات المكتبة اللي ليها روابط، وبعدها مجموعات القنوات */
   function pickOldCombo(){
     var out = [];
     try { libCollect().filter(function(c){ return c && c.name && c.sources && c.sources.length; }).forEach(function(c){ out.push(c.name); }); } catch (e) {}
     try { chanList(false).forEach(function(g){ (g[1] || []).forEach(function(n){ out.push(n); }); }); } catch (e) {}
-    return out.filter(function(n){ return !mlIsHidden(n); });
+    return out;
   }
   function pickSepOption(){
     var o = document.createElement("option");
@@ -22546,172 +22492,6 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (ml.length) out.push(["المكتبة الحديثة", ml]);
     return out;
   };
-  /* قسم «المحذوفة» + زرار «حذف» جنب كل قناة، في أي قايمة */
-  function pickHiddenSection(onChange){
-    var hid = mlHidden();
-    var sec = document.createElement("div");
-    sec.className = "mlHidSec";
-    var h = document.createElement("div");
-    h.className = "gh";
-    h.textContent = "المحذوفة (" + hid.length + ")";
-    sec.appendChild(h);
-    if (!hid.length){
-      var e0 = document.createElement("div");
-      e0.className = "mlSelEmpty";
-      e0.textContent = "مفيش قنوات محذوفة";
-      sec.appendChild(e0);
-      return sec;
-    }
-    hid.forEach(function(nm){
-      var row = document.createElement("div");
-      row.className = "mlSelRow";
-      var s = document.createElement("span");
-      s.className = "mlSelPick off";
-      s.textContent = nm;
-      var r = document.createElement("button");
-      r.type = "button"; r.className = "mlSelDel back"; r.textContent = "رجّع";
-      r.onclick = function(e){
-        e.stopPropagation();
-        mlShow(nm);
-        try { if (typeof toast === "function") toast("رجعت «" + nm + "» للقوايم ✓"); } catch (x) {}
-        try { if (typeof onChange === "function") onChange(); } catch (x) {}
-      };
-      row.append(s, r);
-      sec.appendChild(row);
-    });
-    return sec;
-  }
-
-  /* قايمة «القناة الناقلة»: زرار حذف جنب كل قناة + قسم المحذوفة تحت */
-  function decorateCombo(){
-    var inp = document.getElementById("achan");
-    if (!inp || !inp.parentNode) return;
-    var list = inp.parentNode.querySelector(".cbl");
-    if (!list) return;
-    var run = function(){
-      var old = list.querySelector(".mlHidSec");
-      if (old) old.remove();
-      [].slice.call(list.querySelectorAll("button")).forEach(function(b){
-        if (b.classList.contains("mlSelDel")) return;
-        var par = b.parentNode;
-        if (par && par.classList && par.classList.contains("mlSelRow")) return;
-        var row = document.createElement("div");
-        row.className = "mlSelRow";
-        par.insertBefore(row, b);
-        row.appendChild(b);
-        var d = document.createElement("button");
-        d.type = "button"; d.className = "mlSelDel"; d.textContent = "حذف";
-        d.title = "اخفاء القناة من قوايم الاختيار (تفضل في المكتبة)";
-        d.onclick = function(e){
-          e.stopPropagation();
-          mlHide(b.textContent);
-          try { if (typeof toast === "function") toast("اتشالت «" + b.textContent + "» من القايمة ✓"); } catch (x) {}
-          try { row.remove(); } catch (x) {}
-          run();
-        };
-        row.appendChild(d);
-      });
-      list.appendChild(pickHiddenSection(run));
-    };
-    if (!list._mldec){
-      list._mldec = 1;
-      var trig = inp.parentNode.querySelector(".cbt");
-      if (trig) trig.addEventListener("click", function(){ setTimeout(run, 0); });
-      inp.addEventListener("input", function(){ setTimeout(run, 0); });
-    }
-    run();
-  }
-
-  /* قايمة «اختار القناة» في الماتشات: سيلكتور مخفي وتحته قايمة بنفس الشكل فيها حذف ورجّع */
-  window.mlPickSelect = function(sel){
-    if (!sel || sel._mlui) return;
-    /* السيلكتور بيتعمل قبل ما يتحط في الصفحة، فبنستنى لحد ما يبقى له أب */
-    if (!sel.parentNode){
-      sel._mltry = (sel._mltry || 0) + 1;
-      if (sel._mltry > 60) return;
-      setTimeout(function(){ try { window.mlPickSelect(sel); } catch (e) {} }, 60);
-      return;
-    }
-    sel._mlui = 1;
-    try { sel.style.display = "none"; } catch (e) {}
-    var wrap = document.createElement("div");
-    wrap.className = "mlSel";
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "mlSelBtn";
-    var pan = document.createElement("div");
-    pan.className = "mlSelPan hide";
-    wrap.appendChild(btn);
-    sel.parentNode.insertBefore(wrap, sel.nextSibling);
-
-    var label = function(){ btn.textContent = (String(sel.value || "").trim() || "— اختر القناة —") + " ▾"; };
-    var close = function(){ pan.classList.add("hide"); };
-    var pick = function(nm){
-      try { sel.dispatchEvent(new Event("focus")); } catch (e) {}
-      sel.value = nm;
-      try { sel.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {}
-      label(); close();
-    };
-    var draw = function(){
-      pan.innerHTML = "";
-      var groups = (typeof window.mlPickList === "function") ? window.mlPickList() : [];
-      groups.forEach(function(g){
-        var h = document.createElement("div");
-        h.className = "gh"; h.textContent = g[0];
-        pan.appendChild(h);
-        (g[1] || []).forEach(function(nm){
-          var row = document.createElement("div");
-          row.className = "mlSelRow";
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "mlSelPick"; b.textContent = nm;
-          b.onclick = function(){ pick(nm); };
-          var d = document.createElement("button");
-          d.type = "button"; d.className = "mlSelDel"; d.textContent = "حذف";
-          d.title = "اخفاء القناة من قوايم الاختيار (تفضل في المكتبة)";
-          d.onclick = function(e){
-            e.stopPropagation();
-            mlHide(nm);
-            try { if (typeof toast === "function") toast("اتشالت «" + nm + "» من القايمة ✓"); } catch (x) {}
-            draw();
-          };
-          row.append(b, d);
-          pan.appendChild(row);
-        });
-      });
-      pan.appendChild(pickHiddenSection(draw));
-    };
-    var place = function(){
-      var r = btn.getBoundingClientRect();
-      var w = Math.min(300, window.innerWidth - 24);
-      pan.style.width = w + "px";
-      var left = Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8);
-      pan.style.left = Math.round(left) + "px";
-      pan.style.right = "auto";
-      var below = window.innerHeight - r.bottom - 16, above = r.top - 16;
-      if (below >= 200 || below >= above){
-        pan.style.top = Math.round(r.bottom + 6) + "px";
-        pan.style.maxHeight = Math.max(150, Math.min(360, below)) + "px";
-      } else {
-        var h = Math.max(150, Math.min(360, above));
-        pan.style.top = Math.round(Math.max(8, r.top - h - 6)) + "px";
-        pan.style.maxHeight = h + "px";
-      }
-    };
-    btn.onclick = function(e){
-      e.stopPropagation();
-      if (pan.classList.contains("hide")){
-        if (!pan.parentNode) document.body.appendChild(pan);
-        draw();
-        pan.classList.remove("hide");
-        place();
-      } else close();
-    };
-    pan.addEventListener("click", function(e){ e.stopPropagation(); });
-    document.addEventListener("click", function(){ close(); });
-    window.addEventListener("scroll", function(){ close(); }, { passive: true });
-    window.addEventListener("resize", function(){ close(); });
-    label();
-  };
-
   /* فاصل بين المجموعتين في قايمة «القناة الناقلة» */
   function sepCombo(){
     var inp = document.getElementById("achan");
@@ -22732,13 +22512,11 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     try { new MutationObserver(fix).observe(list, { childList: true }); } catch (e) {}
     fix();
   }
-  function setupPickers(){ try { sepCombo(); } catch (e) {} try { decorateCombo(); } catch (e) {} }
-  setTimeout(setupPickers, 400);
-  setTimeout(setupPickers, 2000);
-  setTimeout(setupPickers, 5000);
+  setTimeout(sepCombo, 400);
+  setTimeout(sepCombo, 2000);
   if (typeof window.openAdmin === "function"){
     var _oa2 = window.openAdmin;
-    window.openAdmin = function(){ var r = _oa2.apply(this, arguments); try { setupPickers(); } catch (e) {} return r; };
+    window.openAdmin = function(){ var r = _oa2.apply(this, arguments); try { sepCombo(); } catch (e) {} return r; };
   }
 
   if ("IntersectionObserver" in window){
@@ -22754,6 +22532,266 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var _oa = window.openAdmin;
     window.openAdmin = function(){ try { ensure(); } catch (e) {} return _oa.apply(this, arguments); };
   }
+})();
+</script>
+<style id="mlhidcss">
+.mlList{position:fixed;z-index:9999;background:var(--card,#0d1b2a);color:var(--text,#dbe7f5);border:1px solid var(--bd,#24384f);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;direction:rtl}
+.mlListBody{overflow:auto;min-height:0;flex:1 1 auto;padding:2px 0}
+.mlListGH{position:sticky;top:0;z-index:2;background:var(--card2,#12263b);color:var(--muted,#8fa6bd);font-size:12px;font-weight:700;padding:6px 12px}
+.mlListRow{display:flex;align-items:center;gap:8px;padding-inline:6px}
+.mlListRow:hover{background:var(--card2,#12263b)}
+.mlListName{flex:1 1 auto;display:block;background:none;border:0;border-radius:0;text-align:start;padding:10px 6px;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlListName.off{opacity:.8;cursor:default}
+.mlListDel{flex:0 0 auto;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.38);color:#ff8a8a;border-radius:6px;padding:4px 9px;font:inherit;font-size:11px;cursor:pointer}
+.mlListBack{flex:0 0 auto;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#5ee08a;border-radius:6px;padding:4px 9px;font:inherit;font-size:11px;cursor:pointer}
+.mlListEmpty{padding:7px 12px;font-size:11.5px;color:var(--muted,#8fa6bd)}
+.mlCbRow{padding-inline:6px}
+#admin .cbl .mlCbRow .mlListName{width:auto;padding:10px 6px}
+.mlCbHid{border-top:1px solid var(--bd,#24384f);margin-top:2px}
+</style>
+<script id="mlhidjs">
+/* ===== قايمة اختيار القناة: نفس شكل القايمة القديمة + «حذف» جمب كل قناة ===== */
+(function(){
+  "use strict";
+  var KEY = "sk_mlhid";
+  function nm(x){ return String(x == null ? "" : x).trim(); }
+  function low(x){ return nm(x).toLowerCase(); }
+  var HID = (function(){
+    var out = [], seen = {};
+    function add(a){ if (!Array.isArray(a)) return; a.forEach(function(x){ x = nm(x); if (x && !seen[low(x)]) { seen[low(x)] = 1; out.push(x); } }); }
+    try { add(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+    try { if (typeof SETTINGS !== "undefined" && SETTINGS) add(SETTINGS.mlHidden); } catch (e) {}
+    return out;
+  })();
+  function isHid(x){ var k = low(x); if (!k) return false; for (var i = 0; i < HID.length; i++) { if (low(HID[i]) === k) return true; } return false; }
+  var saveT = 0;
+  function save(){
+    try { if (typeof SETTINGS !== "undefined" && SETTINGS) SETTINGS.mlHidden = HID.slice(); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(HID)); } catch (e) {}
+    clearTimeout(saveT);
+    saveT = setTimeout(function(){
+      try { if (typeof persistSettings === "function") persistSettings(); else if (typeof toast === "function") toast("تم الحفظ"); } catch (e) {}
+    }, 400);
+  }
+  var SEL = [];
+  function snapshot(sel){
+    var out = [];
+    Array.prototype.forEach.call(sel.children, function(ch){
+      if (ch.tagName === "OPTGROUP") {
+        var opts = Array.prototype.filter.call(ch.children, function(o){ return o.tagName === "OPTION"; }).map(function(o){ return { v: o.value, t: o.textContent }; });
+        out.push({ g: ch.label, opts: opts });
+      } else if (ch.tagName === "OPTION") {
+        out.push({ g: null, opts: [{ v: ch.value, t: ch.textContent }] });
+      }
+    });
+    return out;
+  }
+  function esc(x){ return String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function render(sel, snap){
+    if (!snap) return;
+    var keep = sel.value, parts = [];
+    snap.forEach(function(g){
+      var opts = g.opts.filter(function(o){ return !isHid(o.v) && !isHid(o.t); });
+      if (!opts.length) return;
+      var inner = opts.map(function(o){ return '<option value="' + esc(o.v) + '">' + esc(o.t) + '</option>'; }).join("");
+      if (g.g === null) parts.push(inner);
+      else parts.push('<optgroup label="' + esc(g.g) + '">' + inner + '</optgroup>');
+    });
+    var html = parts.join("");
+    if (sel.innerHTML === html) return;
+    sel.innerHTML = html;
+    sel.__mlSig = html;
+    var ok = false;
+    Array.prototype.forEach.call(sel.options, function(o){ if (o.value === keep) ok = true; });
+    if (keep && ok) sel.value = keep; else sel.selectedIndex = 0;
+  }
+  function syncSnap(st){
+    if (!st || !st.sel) return;
+    if (!st.sel.__mlSig || st.sel.innerHTML !== st.sel.__mlSig) st.snap = snapshot(st.sel);
+    render(st.sel, st.snap);
+  }
+  function stOf(sel){ for (var i = 0; i < SEL.length; i++) { if (SEL[i].sel === sel) return SEL[i]; } return null; }
+  function hide(x){ x = nm(x); if (!x || isHid(x)) return; HID.push(x); save(); refresh(); }
+  function show(x){ HID = HID.filter(function(h){ return low(h) !== low(x); }); save(); refresh(); }
+  var LIST = null;
+  function closeList(){
+    if (LIST && LIST.parentNode) LIST.parentNode.removeChild(LIST);
+    if (LIST && LIST.__timer) clearInterval(LIST.__timer);
+    LIST = null;
+    document.removeEventListener("pointerdown", outside, true);
+    document.removeEventListener("keydown", onEsc, true);
+    window.removeEventListener("scroll", onScroll, true);
+  }
+  function onScroll(){ if (LIST && LIST.__place) { if (window.requestAnimationFrame) requestAnimationFrame(LIST.__place); else LIST.__place(); } }
+  function outside(e){ if (LIST && !LIST.contains(e.target) && !(LIST.__anchor && LIST.__anchor.contains(e.target))) closeList(); }
+  function onEsc(e){ if (e.key === "Escape") closeList(); }
+  function hidSection(body){
+    var hh = document.createElement("div"); hh.className = "mlListGH mlListHidH"; hh.textContent = "المحذوفة (" + HID.length + ")";
+    body.appendChild(hh);
+    if (!HID.length) { var e = document.createElement("div"); e.className = "mlListEmpty"; e.textContent = "مفيش قنوات متشالة"; body.appendChild(e); return; }
+    HID.slice().forEach(function(x){
+      var r = document.createElement("div"); r.className = "mlListRow mlListHidRow";
+      var s = document.createElement("span"); s.className = "mlListName off"; s.textContent = x;
+      var b = document.createElement("button"); b.type = "button"; b.className = "mlListBack"; b.textContent = "استرجاع";
+      b.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); show(x); repaint(); };
+      r.appendChild(s); r.appendChild(b); body.appendChild(r);
+    });
+  }
+  var repaint = function(){};
+  function openList(sel){
+    closeList();
+    var p = document.createElement("div");
+    p.className = "mlList"; p.__anchor = sel;
+    var body = document.createElement("div");
+    body.className = "mlListBody";
+    p.appendChild(body);
+    var cs = getComputedStyle(sel);
+    p.style.fontSize = cs.fontSize;
+    p.style.fontFamily = cs.fontFamily;
+    repaint = function(){
+      body.innerHTML = "";
+      var st = stOf(sel);
+      syncSnap(st);
+      var gs = (st && st.snap) || snapshot(sel);
+      var n = 0;
+      gs.forEach(function(g){
+        if (g.g === null) return;
+        var names = g.opts.map(function(o){ return nm(o.t || o.v); }).filter(function(x){ return nm(x) && !isHid(x); });
+        if (!names.length) return;
+        var h = document.createElement("div"); h.className = "mlListGH"; h.textContent = g.g; body.appendChild(h);
+        names.forEach(function(x){
+          var r = document.createElement("div"); r.className = "mlListRow";
+          var b = document.createElement("button"); b.type = "button"; b.className = "mlListName"; b.textContent = x;
+          b.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); pick(x); };
+          var d = document.createElement("button"); d.type = "button"; d.className = "mlListDel"; d.textContent = "حذف";
+          d.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); hide(x); };
+          r.appendChild(b); r.appendChild(d); body.appendChild(r); n++;
+        });
+      });
+      hidSection(body);
+    };
+    function pick(x){
+      closeList();
+      sel.value = x;
+      try { sel.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+      try { sel.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {}
+    }
+    document.body.appendChild(p);
+    repaint();
+    function place(){
+      var rc = sel.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var below = vh - rc.bottom - 8, above = rc.top - 8;
+      var goBelow = below >= 160 || below >= above;
+      var avail = Math.max(120, goBelow ? below : above);
+      var cap = Math.round(vh * 0.6);
+      p.style.maxHeight = Math.min(cap, avail) + "px";
+      var h = p.getBoundingClientRect().height;
+      var top = goBelow ? (rc.bottom + 2) : (rc.top - h - 2);
+      p.style.position = "fixed";
+      p.style.width = Math.round(rc.width) + "px";
+      p.style.left = Math.round(rc.left) + "px";
+      p.style.top = Math.round(Math.max(8, top)) + "px";
+    }
+    p.style.position = "fixed";
+    p.style.top = "0px";
+    p.__place = place;
+    place();
+    p.__timer = setInterval(place, 250);
+    if (window.requestAnimationFrame) requestAnimationFrame(place);
+    LIST = p;
+    setTimeout(function(){
+      document.addEventListener("pointerdown", outside, true);
+      document.addEventListener("keydown", onEsc, true);
+      window.addEventListener("scroll", onScroll, true);
+    }, 0);
+  }
+  function comboList(inp){ var w = inp.closest ? inp.closest(".cb") : null; return w ? w.querySelector(".cbl") : null; }
+  function fixCombo(list){
+    if (!list) return;
+    var kids = Array.prototype.slice.call(list.children);
+    kids.forEach(function(ch){
+      if (ch.tagName !== "BUTTON" || ch.__mlW) return;
+      var name = nm(ch.textContent);
+      if (isHid(name)) { ch.remove(); return; }
+      ch.__mlW = 1;
+      var r = document.createElement("div");
+      r.className = "mlListRow mlCbRow";
+      list.insertBefore(r, ch);
+      r.appendChild(ch);
+      ch.classList.add("mlListName");
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "mlListDel"; d.textContent = "حذف";
+      d.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); hide(name); };
+      r.appendChild(d);
+    });
+    var sig = HID.join("|") + "#" + list.querySelectorAll(".mlCbRow").length;
+    var old = list.querySelector(".mlCbHid");
+    if (old && old.__sig === sig) return;
+    if (old) old.remove();
+    var sec = document.createElement("div");
+    sec.className = "mlCbHid"; sec.__sig = sig;
+    var savedRepaint = repaint;
+    repaint = function(){ fixCombo(list); };
+    hidSection(sec);
+    repaint = savedRepaint;
+    list.appendChild(sec);
+  }
+  function refresh(){
+    SEL.forEach(function(st){ if (st.sel && st.sel.isConnected) syncSnap(st); });
+    Array.prototype.forEach.call(document.querySelectorAll(".cb .cbl"), fixCombo);
+    if (LIST && LIST.parentNode) repaint();
+  }
+  function onTap(sel, e){
+    e.preventDefault();
+    var now = Date.now();
+    if (sel.__mlTap && now - sel.__mlTap < 400) return;
+    sel.__mlTap = now;
+    if (LIST && LIST.__anchor === sel) { closeList(); return; }
+    setTimeout(function(){ openList(sel); }, 0);
+  }
+  function decorate(sel){
+    if (!sel || sel.__mlSel) return;
+    sel.__mlSel = true;
+    SEL.push({ sel: sel, snap: snapshot(sel) });
+    var st = stOf(sel);
+    render(sel, st.snap);
+    var mo = new MutationObserver(function(){
+      mo.disconnect();
+      if (sel.innerHTML !== sel.__mlSig) { st.snap = snapshot(sel); render(sel, st.snap); }
+      mo.observe(sel, { childList: true });
+      if (LIST && LIST.__anchor === sel) repaint();
+    });
+    mo.observe(sel, { childList: true });
+    var block = function(e){ onTap(sel, e); };
+    sel.addEventListener("pointerdown", block, true);
+    sel.addEventListener("mousedown", block, true);
+  }
+  function decorateCombo(inp){
+    if (!inp || inp.__mlCombo) return;
+    var list = comboList(inp);
+    if (!list) return;
+    inp.__mlCombo = true;
+    fixCombo(list);
+    new MutationObserver(function(){ fixCombo(list); }).observe(list, { childList: true, subtree: true });
+  }
+  function scan(){
+    decorateCombo(document.getElementById("achan"));
+    Array.prototype.forEach.call(document.querySelectorAll('select[aria-label="قناة المباراة"]'), decorate);
+  }
+  var pend = 0;
+  function boot(){
+    scan();
+    document.addEventListener("focusin", function(e){
+      var t = e.target;
+      if (!t) return;
+      if (t.tagName === "SELECT" && t.getAttribute("aria-label") === "قناة المباراة") decorate(t);
+      if (t.id === "achan") decorateCombo(t);
+    }, true);
+    new MutationObserver(function(){ clearTimeout(pend); pend = setTimeout(scan, 250); }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 </script>
 </body>
