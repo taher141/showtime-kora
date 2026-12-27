@@ -3565,6 +3565,24 @@ body.mlLock{overflow:hidden}
 .mlAp.done{border-color:#34d399;color:#34d399}
 .mlApTop{position:absolute;top:7px;left:8px;z-index:3;padding:4px 11px;font-size:11px}
 .mlTst{border-color:#2f6fb0;background:#0d2c4e;color:#cfe6ff}
+/* قايمة اختيار القناة في الماتشات: زرار + پانل فيه حذف ورجّع */
+.mlSel{position:relative;display:inline-block;min-width:170px}
+.mlSelBtn{border:1px solid var(--bd);background:var(--card);color:var(--text);border-radius:9px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlSelPan{position:fixed;z-index:99995;overflow-y:auto;background:#07182e;border:1px solid var(--bd2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:4px 0;-webkit-overflow-scrolling:touch}
+.mlSelPan.hide{display:none}
+.mlSelPan .gh{position:sticky;top:0;background:#07182e;font-size:11px;font-weight:900;color:var(--muted);padding:6px 10px 4px}
+.mlSelRow{display:flex;align-items:center;gap:6px;padding:1px 6px}
+.mlSelPick{flex:1 1 auto;text-align:right;background:transparent;border:0;color:var(--text);font:inherit;font-size:12.5px;padding:7px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlSelPick:hover{background:#0d2c4e}
+.mlSelPick.off{color:var(--muted);cursor:default}
+.mlSelDel{flex:0 0 auto;border:1px solid #3a2a2a;background:#1a0f12;color:#f87171;border-radius:7px;padding:5px 9px;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.mlSelDel.back{border-color:#1f4d38;background:#0c2318;color:#34d399}
+.mlSelEmpty{font-size:11px;color:var(--muted);padding:4px 12px 8px}
+.mlHidSec{border-top:1px solid var(--bd2);margin-top:4px}
+/* صفوف قايمة «القناة الناقلة»: الاسم في خانته والحذف جنبه */
+.cbl .mlSelRow{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;padding:0 6px}
+.cbl .mlSelRow > button:first-child{width:100%;min-width:0;text-align:right}
+.cbl .mlSelRow .mlSelDel{width:100%;padding:5px 4px;font-size:10px}
 .mlMore{width:100%;margin-top:8px;background:transparent;border:1px dashed var(--bd);color:var(--muted);border-radius:10px;padding:9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .mlMore:hover{color:var(--text);border-color:var(--team)}
 .mlErr{border:1px solid #ef4444;background:rgba(239,68,68,.14);color:var(--text);border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.7}
@@ -13074,6 +13092,7 @@ function chPickBar(m){
   const o0 = document.createElement("option");
   o0.value = ""; o0.textContent = String(m.channel || "").trim() ? "— غيّر القناة —" : "— اختر القناة —";
   sel.appendChild(o0);
+  try { if (typeof mlPickSelect === "function") mlPickSelect(sel); } catch (e) {}
   /* القوايم بتتبني أول ما تدوس على السيلكتور بس، عشان القايمة فيها مئات المباريات ومش هنحط آلاف الاختيارات مرة واحدة */
   let built = false;
   const build = () => {
@@ -22218,9 +22237,14 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   /* أسماء القناة اللي ممكن تكون مكتوبة في الماتش */
   function chanKeys(name){
     var n = String(name || "").trim(), out = [n];
-    if (/الرياضي/.test(n)) out.push("beIN 4");
+    /* القناة الرابعة بتيجي من المصدر باسم «الرياضية» أو «beIN 4» — الاتنين بيوصلوا لنفس الماتش */
+    if (/الرياضي/.test(n)) out.push("beIN 4", "beIN Sports 4");
     var m = n.match(/beIN\s*(\d+)/i);
-    if (m) out.push("beIN Sports " + m[1], "beIN " + m[1]);
+    if (m){
+      var k = String(+m[1]);
+      out.push("beIN Sports " + k, "beIN " + k);
+      if (k === "4") out.push("الرياضية");
+    }
     return out;
   }
   function matchOfChan(m, name){
@@ -22427,6 +22451,41 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     ensure();
   };
 
+  /* ---------- إخفاء قنوات من قوايم الاختيار بس (الأدمن) ----------
+     القناة تفضل في المكتبة زي ما هي، بتختفي من قايمة «اختار القناة» و«القناة الناقلة» بس،
+     وبترجع من قسم «المحذوفة». الحفظ بنفس مسار حفظ الإعدادات بتاع الأدمن */
+  function mlHidden(){
+    try { if (typeof SETTINGS !== "undefined" && Array.isArray(SETTINGS.mlHidden)) return SETTINGS.mlHidden.slice(); } catch (e) {}
+    try { var v = JSON.parse(localStorage.getItem("sk_mlhid") || "[]"); if (Array.isArray(v)) return v.slice(); } catch (e) {}
+    return [];
+  }
+  function mlHidKey(n){ return String(n || "").trim().toLowerCase(); }
+  function mlIsHidden(n){
+    var k = mlHidKey(n);
+    if (!k) return false;
+    return mlHidden().some(function(x){ return mlHidKey(x) === k; });
+  }
+  var mlHidT = null;
+  function mlSetHidden(list){
+    var out = [], seen = {};
+    (list || []).forEach(function(n){
+      var k = mlHidKey(n);
+      if (!k || seen[k]) return;
+      seen[k] = 1; out.push(String(n).trim());
+    });
+    try { if (typeof SETTINGS !== "undefined") SETTINGS.mlHidden = out; } catch (e) {}
+    try { localStorage.setItem("sk_mlhid", JSON.stringify(out)); } catch (e) {}
+    clearTimeout(mlHidT);
+    mlHidT = setTimeout(function(){
+      try { if (typeof persistSettings === "function") persistSettings(); } catch (e) {}
+    }, 400);
+  }
+  function mlHide(n){ if (!n) return; var l = mlHidden(); l.push(n); mlSetHidden(l); }
+  function mlShow(n){
+    var k = mlHidKey(n);
+    mlSetHidden(mlHidden().filter(function(x){ return mlHidKey(x) !== k; }));
+  }
+
   /* ---------- قوايم اختيار القناة في الأدمن: مكتبة الروابط الأول، فاصل، وبعدها المكتبة الحديثة ----------
      مفيش دمج بين المجموعتين: القناة اللي في القديمة تفضل في القديمة زي ما كانت بالحرف،
      والحديثة بتعرض قنواتها كلها حتى لو نفس الاسم موجود فوق */
@@ -22437,7 +22496,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     links.forEach(function(c){
       if (SPORT.indexOf(c.group) < 0 || !keepSport(c.name, c.group, false)) return;
       var n = String(c.name || "").trim();
-      if (n) out.push(n);
+      if (n && !mlIsHidden(n)) out.push(n);
     });
     return out;
   }
@@ -22446,14 +22505,14 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var out = [];
     (Array.isArray(extra) ? extra : []).forEach(function(n){ out.push(n); });
     try { CHANNELS.forEach(function(g){ (g[1] || []).forEach(function(n){ out.push(n); }); }); } catch (e) {}
-    return out;
+    return out.filter(function(n){ return !mlIsHidden(n); });
   }
   /* نفس اللي كان في قايمة «القناة الناقلة»: قنوات المكتبة اللي ليها روابط، وبعدها مجموعات القنوات */
   function pickOldCombo(){
     var out = [];
     try { libCollect().filter(function(c){ return c && c.name && c.sources && c.sources.length; }).forEach(function(c){ out.push(c.name); }); } catch (e) {}
     try { chanList(false).forEach(function(g){ (g[1] || []).forEach(function(n){ out.push(n); }); }); } catch (e) {}
-    return out;
+    return out.filter(function(n){ return !mlIsHidden(n); });
   }
   function pickSepOption(){
     var o = document.createElement("option");
@@ -22487,6 +22546,172 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (ml.length) out.push(["المكتبة الحديثة", ml]);
     return out;
   };
+  /* قسم «المحذوفة» + زرار «حذف» جنب كل قناة، في أي قايمة */
+  function pickHiddenSection(onChange){
+    var hid = mlHidden();
+    var sec = document.createElement("div");
+    sec.className = "mlHidSec";
+    var h = document.createElement("div");
+    h.className = "gh";
+    h.textContent = "المحذوفة (" + hid.length + ")";
+    sec.appendChild(h);
+    if (!hid.length){
+      var e0 = document.createElement("div");
+      e0.className = "mlSelEmpty";
+      e0.textContent = "مفيش قنوات محذوفة";
+      sec.appendChild(e0);
+      return sec;
+    }
+    hid.forEach(function(nm){
+      var row = document.createElement("div");
+      row.className = "mlSelRow";
+      var s = document.createElement("span");
+      s.className = "mlSelPick off";
+      s.textContent = nm;
+      var r = document.createElement("button");
+      r.type = "button"; r.className = "mlSelDel back"; r.textContent = "رجّع";
+      r.onclick = function(e){
+        e.stopPropagation();
+        mlShow(nm);
+        try { if (typeof toast === "function") toast("رجعت «" + nm + "» للقوايم ✓"); } catch (x) {}
+        try { if (typeof onChange === "function") onChange(); } catch (x) {}
+      };
+      row.append(s, r);
+      sec.appendChild(row);
+    });
+    return sec;
+  }
+
+  /* قايمة «القناة الناقلة»: زرار حذف جنب كل قناة + قسم المحذوفة تحت */
+  function decorateCombo(){
+    var inp = document.getElementById("achan");
+    if (!inp || !inp.parentNode) return;
+    var list = inp.parentNode.querySelector(".cbl");
+    if (!list) return;
+    var run = function(){
+      var old = list.querySelector(".mlHidSec");
+      if (old) old.remove();
+      [].slice.call(list.querySelectorAll("button")).forEach(function(b){
+        if (b.classList.contains("mlSelDel")) return;
+        var par = b.parentNode;
+        if (par && par.classList && par.classList.contains("mlSelRow")) return;
+        var row = document.createElement("div");
+        row.className = "mlSelRow";
+        par.insertBefore(row, b);
+        row.appendChild(b);
+        var d = document.createElement("button");
+        d.type = "button"; d.className = "mlSelDel"; d.textContent = "حذف";
+        d.title = "اخفاء القناة من قوايم الاختيار (تفضل في المكتبة)";
+        d.onclick = function(e){
+          e.stopPropagation();
+          mlHide(b.textContent);
+          try { if (typeof toast === "function") toast("اتشالت «" + b.textContent + "» من القايمة ✓"); } catch (x) {}
+          try { row.remove(); } catch (x) {}
+          run();
+        };
+        row.appendChild(d);
+      });
+      list.appendChild(pickHiddenSection(run));
+    };
+    if (!list._mldec){
+      list._mldec = 1;
+      var trig = inp.parentNode.querySelector(".cbt");
+      if (trig) trig.addEventListener("click", function(){ setTimeout(run, 0); });
+      inp.addEventListener("input", function(){ setTimeout(run, 0); });
+    }
+    run();
+  }
+
+  /* قايمة «اختار القناة» في الماتشات: سيلكتور مخفي وتحته قايمة بنفس الشكل فيها حذف ورجّع */
+  window.mlPickSelect = function(sel){
+    if (!sel || sel._mlui) return;
+    /* السيلكتور بيتعمل قبل ما يتحط في الصفحة، فبنستنى لحد ما يبقى له أب */
+    if (!sel.parentNode){
+      sel._mltry = (sel._mltry || 0) + 1;
+      if (sel._mltry > 60) return;
+      setTimeout(function(){ try { window.mlPickSelect(sel); } catch (e) {} }, 60);
+      return;
+    }
+    sel._mlui = 1;
+    try { sel.style.display = "none"; } catch (e) {}
+    var wrap = document.createElement("div");
+    wrap.className = "mlSel";
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "mlSelBtn";
+    var pan = document.createElement("div");
+    pan.className = "mlSelPan hide";
+    wrap.appendChild(btn);
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+    var label = function(){ btn.textContent = (String(sel.value || "").trim() || "— اختر القناة —") + " ▾"; };
+    var close = function(){ pan.classList.add("hide"); };
+    var pick = function(nm){
+      try { sel.dispatchEvent(new Event("focus")); } catch (e) {}
+      sel.value = nm;
+      try { sel.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {}
+      label(); close();
+    };
+    var draw = function(){
+      pan.innerHTML = "";
+      var groups = (typeof window.mlPickList === "function") ? window.mlPickList() : [];
+      groups.forEach(function(g){
+        var h = document.createElement("div");
+        h.className = "gh"; h.textContent = g[0];
+        pan.appendChild(h);
+        (g[1] || []).forEach(function(nm){
+          var row = document.createElement("div");
+          row.className = "mlSelRow";
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "mlSelPick"; b.textContent = nm;
+          b.onclick = function(){ pick(nm); };
+          var d = document.createElement("button");
+          d.type = "button"; d.className = "mlSelDel"; d.textContent = "حذف";
+          d.title = "اخفاء القناة من قوايم الاختيار (تفضل في المكتبة)";
+          d.onclick = function(e){
+            e.stopPropagation();
+            mlHide(nm);
+            try { if (typeof toast === "function") toast("اتشالت «" + nm + "» من القايمة ✓"); } catch (x) {}
+            draw();
+          };
+          row.append(b, d);
+          pan.appendChild(row);
+        });
+      });
+      pan.appendChild(pickHiddenSection(draw));
+    };
+    var place = function(){
+      var r = btn.getBoundingClientRect();
+      var w = Math.min(300, window.innerWidth - 24);
+      pan.style.width = w + "px";
+      var left = Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8);
+      pan.style.left = Math.round(left) + "px";
+      pan.style.right = "auto";
+      var below = window.innerHeight - r.bottom - 16, above = r.top - 16;
+      if (below >= 200 || below >= above){
+        pan.style.top = Math.round(r.bottom + 6) + "px";
+        pan.style.maxHeight = Math.max(150, Math.min(360, below)) + "px";
+      } else {
+        var h = Math.max(150, Math.min(360, above));
+        pan.style.top = Math.round(Math.max(8, r.top - h - 6)) + "px";
+        pan.style.maxHeight = h + "px";
+      }
+    };
+    btn.onclick = function(e){
+      e.stopPropagation();
+      if (pan.classList.contains("hide")){
+        if (!pan.parentNode) document.body.appendChild(pan);
+        draw();
+        pan.classList.remove("hide");
+        place();
+      } else close();
+    };
+    pan.addEventListener("click", function(e){ e.stopPropagation(); });
+    document.addEventListener("click", function(){ close(); });
+    window.addEventListener("scroll", function(){ close(); }, { passive: true });
+    window.addEventListener("resize", function(){ close(); });
+    label();
+  };
+
   /* فاصل بين المجموعتين في قايمة «القناة الناقلة» */
   function sepCombo(){
     var inp = document.getElementById("achan");
@@ -22507,11 +22732,13 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     try { new MutationObserver(fix).observe(list, { childList: true }); } catch (e) {}
     fix();
   }
-  setTimeout(sepCombo, 400);
-  setTimeout(sepCombo, 2000);
+  function setupPickers(){ try { sepCombo(); } catch (e) {} try { decorateCombo(); } catch (e) {} }
+  setTimeout(setupPickers, 400);
+  setTimeout(setupPickers, 2000);
+  setTimeout(setupPickers, 5000);
   if (typeof window.openAdmin === "function"){
     var _oa2 = window.openAdmin;
-    window.openAdmin = function(){ var r = _oa2.apply(this, arguments); try { sepCombo(); } catch (e) {} return r; };
+    window.openAdmin = function(){ var r = _oa2.apply(this, arguments); try { setupPickers(); } catch (e) {} return r; };
   }
 
   if ("IntersectionObserver" in window){
