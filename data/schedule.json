@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T17:38:13.062Z",
+  "updated": "2026-12-27T17:59:15.263Z",
   "competitions": {
     "الدوري الإنجليزي": [
       {"home":"Manchester City","away":"Fulham","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/382.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/370.png","league":"الدوري الإنجليزي","time":"2026-11-21T14:30:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":1,"sources":[],"eid":"401879233","eslug":"eng.1","ended":true},
@@ -916,7 +916,7 @@
       {"home":"استقلال طهران","away":"نيفتشي فرغانة","homeLogo":"","awayLogo":"","league":"دوري أبطال آسيا النخبة","time":"2026-12-07T20:15:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":1,"sources":[],"eid":"401912590","eslug":"afc.champions","ended":true},
       {"home":"الغرافة","away":"النصر","homeLogo":"https://a.espncdn.com/guid/a0ee48aa-0d67-c802-ac49-7492db10d894/logos/default.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/817.png","league":"دوري أبطال آسيا النخبة","time":"2026-12-08T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":3,"sources":[],"eid":"401912567","eslug":"afc.champions","ended":true},
       {"home":"الأهلي السعودي","away":"شباب الأهلي","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8346.png","awayLogo":"","league":"دوري أبطال آسيا النخبة","time":"2026-12-08T20:15:00+02:00","channel":"","commentator":"","note":"","scoreHome":4,"scoreAway":0,"sources":[],"eid":"401912566","eslug":"afc.champions","ended":true},
-      {"home":"النصر","away":"الوصل","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/817.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8365.png","league":"دوري أبطال آسيا النخبة","time":"2026-12-27T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":null,"scoreAway":null,"sources":[],"eid":"401912622","eslug":"afc.champions"}
+      {"home":"النصر","away":"الوصل","homeLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/817.png","awayLogo":"https://a.espncdn.com/i/teamlogos/soccer/500/8365.png","league":"دوري أبطال آسيا النخبة","time":"2026-12-27T18:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":1,"scoreAway":2,"sources":[],"eid":"401912622","eslug":"afc.champions","ended":true}
     ],
     "دوري أبطال أفريقيا": [
       {"home":"يانغ أفريكانز","away":"مولودية الجزائر","homeLogo":"","awayLogo":"","league":"دوري أبطال أفريقيا","time":"2026-11-28T15:00:00+02:00","channel":"","commentator":"","note":"","scoreHome":0,"scoreAway":1,"sources":[],"eid":"401932181","eslug":"caf.champions","ended":true},
