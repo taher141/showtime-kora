@@ -10749,6 +10749,7 @@ function spPvMsg(p, on){
    من غير ما نسأل السيرفر: الفحص بالشبكة كان ممكن يفشل على جهاز/شبكة معينة فيرجع للصفحة الصغيرة. */
 function spOwnHls(u){
   try { const x = new URL(u || "", location.href);
+    if (/(?:^|\.)dramalive-links\.tbbarakat\.workers\.dev$/i.test(x.hostname) && /^\/ch(?:\/|$)/i.test(x.pathname)) return false;
     return (/(?:^|\.)tbbarakat\.workers\.dev$/i.test(x.hostname) && !/^\/play(?:\/|$)/i.test(x.pathname)) || /^\/(?:ch|t24|tvc|casp)(?:\/|$)/i.test(x.pathname);
   } catch(e){ return false; }
 }
@@ -10834,7 +10835,7 @@ function spPvMount(p, r, sel, saveBtn, url, s, pvTok){
 /* تشغيل عام بالمشغّل الذكي (للتلفزيون وNBA): يرجّع دالة الإيقاف، أو null لو النوع غير مدعوم */
 function spRun(p, raw, opt){
   const url = normUrl(raw); if (!url) return null;
-  const s = streamKind(url);
+  const s = spKindFix(streamKind(url));
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
   const mk = kind => {
     SP_WAIT_TICK = /#wait\s*$/i.test(raw || "");
@@ -11063,6 +11064,9 @@ function spProbe(url){
     /* روابط الموقع نفسه أو روابط محلية: بنفحصها مباشرة (العامل مش هيقدر يوصلها) */
     var same = false;
     try { same = new URL(url, location.href).origin === location.origin; } catch (e) {}
+    var own = false;
+    try { own = /(?:^|\.)tbbarakat\.workers\.dev$/i.test(new URL(url, location.href).hostname); } catch (e) {}
+    if (own && !same){ direct(); return; }
     if (same || /^file:/i.test(location.protocol) || /(^|\/\/)(localhost|127\.0\.0\.1)([:\/]|$)/i.test(url)){
       fetch(url, { cache: "no-store", signal: ac ? ac.signal : undefined })
         .then(function(r){ clearTimeout(to); fin(!!r.ok); })
