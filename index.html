@@ -5649,6 +5649,17 @@ var SP_SET_LIST = [];   /* مشغّلات صفحات الويب بتستنى و�
 function routeOpen(){ if (routeH === "#radio") openRadio(); else if (routeH === "#nba") openNba(); }
 var bcSig = "", bcKill = null, bcRetry = 0, bcRetryT = null, bcLast = "";
 var bcSel = -1, bcBad = [0, 0, 0], bcOk = false, bcStuckT = null;
+/* ===== (جديد) ذاكرة السيرفر: الريفريش يرجّع الزائر على نفس السيرفر اللي كان سايبه =====
+   مفتاح لوحده لكل قناة/ماتش، فقناتين مختلفتين بيمسكوا سيرفرين مختلفين.
+   المفتاح بيتبني من روابط القناة نفسها، فلو الأدمن غيّر الروابط الاختيار القديم مايتلخبطش.
+   مفيش مؤقت هنا: بيتحفظ لما الزائر يختار، أو لما المشغل يتحوّل لوحده وقت السقوط بس. */
+var SK_PICK_KEY = "sk_srvpick";
+var SK_PICK = null;
+function skPickAll(){ if (SK_PICK) return SK_PICK; try { SK_PICK = JSON.parse(localStorage.getItem(SK_PICK_KEY) || "{}") || {}; } catch (e) { SK_PICK = {}; } if (!SK_PICK || typeof SK_PICK !== "object") SK_PICK = {}; return SK_PICK; }
+function skPickId(v){ v = String(v || ""); let h = 5381; for (let i = 0; i < v.length; i++) h = (((h * 33) ^ v.charCodeAt(i)) >>> 0); return h.toString(36) + "-" + v.length.toString(36); }
+function skPickChan(prefix, urls){ return prefix + ":" + skPickId((urls || []).map(u => String(u || "")).join("|")); }
+function skPickGet(key, n){ try { const v = skPickAll()[key]; const i = (v == null) ? -1 : (v | 0); if (i < 0) return -1; if (n >= 0 && i >= n) return -1; return i; } catch (e) { return -1; } }
+function skPickSet(key, i){ try { i = i | 0; if (i < 0) return; const o = skPickAll(); o[key] = i; const ks = Object.keys(o); if (ks.length > 120) delete o[ks[0]]; localStorage.setItem(SK_PICK_KEY, JSON.stringify(o)); } catch (e) {} }
 function bcFail(){ if (bcRetry >= 3) return; bcRetry++; clearTimeout(bcRetryT); bcRetryT = setTimeout(() => { bcSig = ""; try { bcSync(); } catch (e) {} }, 3000 * bcRetry); }
 /* جودات البث الرئيسي (حتى 3): بيانات قديمة (رابط واحد) بتتحول لأول جودة */
 function qsOf(c){
@@ -5670,9 +5681,11 @@ var BCR = {
   ROT: 150000, HOLD: 90000, SRV_WAIT: 12000, EMB_WAIT: 9000, DEAD: 300000, WARM_LEAD: 15000, WARM_ON: false, warm: null, liveEl: null
 };
 function bcrMode(){ try { const v = String((SETTINGS && SETTINGS.bcMode) || "fx"); if (v === "bc") return "fx"; return (v === "sl" || v === "fx" || v === "slg" || v === "auto") ? v : "fx"; } catch (e) { return "fx"; } }
-function bcrLoadSrv(){ /* الزائر يبدأ دايمًا من مشغل 1: مابنسترجعش آخر سيرفر محفوظ (التحويل التلقائي وقت السقوط شغال زي ما هو) */ BCR.srv = {}; try { localStorage.removeItem("sk_bcsrv"); } catch (e) {} }
+function bcrLoadSrv(){ /* (تعديل) الزائر يرجع على نفس السيرفر اللي كان سايبه لكل ماتش — الريفريش مبيرجّعوش لمشغل 1 */ try { const o = JSON.parse(localStorage.getItem("sk_bcsrv") || "{}"); BCR.srv = (o && typeof o === "object") ? o : {}; } catch (e) { BCR.srv = {}; } }
 function bcrSaveSrv(){ try { localStorage.setItem("sk_bcsrv", JSON.stringify(BCR.srv)); } catch (e) {} }
+function bcrSaveQ(){ try { localStorage.setItem("sk_bcqq", JSON.stringify(BCR.qUrl || {})); } catch (e) {} }
 bcrLoadSrv();
+try { BCR.qUrl = JSON.parse(localStorage.getItem("sk_bcqq") || "{}") || {}; } catch (e) { BCR.qUrl = {}; }
 /* حالة اللفة بتتحفظ عشان الريفريش يكمل من نفس الماتش ومن نفس وقت نافذة الهدف */
 var BCR_S = "";
 function bcrSaveState(){
@@ -5940,9 +5953,7 @@ function bcrMount(){
   if (nmEl){ if (m) bcrSetName(bcrTitle(m)); else { nmEl.textContent = ""; nmEl.classList.add("hide"); } }
   if (!m){ const d = document.createElement("div"); d.className = "bcempty"; d.textContent = "مفيش ماتش مباشر دلوقتي"; p.appendChild(d); return; }
   const list = bcrSrvs(m), key = bcrKeyOf(m);
-  /* أول مرة الماتش يتفتح في الزيارة دي: نبدأ من المشغل الأول مهما كان محفوظ من قبل */
-  BCR.seen = BCR.seen || {};
-  if (!BCR.seen[key]){ BCR.seen[key] = 1; BCR.srv[key] = 0; }
+  /* (تعديل) منمسحش السيرفر المحفوظ: الماتش بيرجع على نفس السيرفر اللي الزائر كان سايبه عليه */
   let i = +BCR.srv[key]; if (!(i >= 0 && i < list.length)) i = 0;
   BCR.idx = i;
   /* الجودة المختارة للمصدر ده (بتتحفظ في BCR.qUrl) */
@@ -5963,7 +5974,8 @@ function bcrMount(){
       const curQ = (() => { try { const v = BCR.qUrl && BCR.qUrl[cur.url]; return (v == null) ? 0 : (v | 0); } catch (e) { return 0; } })();
       return { sel: qi, items: alts.map((q2, qi2) => ({ n: String(q2.n || ("جودة " + (qi2 + 1))), url: q2.url })),
         /* تبديل الجودة جوه البث الرئيسي: نفس الماتش، مش القناة الثابتة */
-        rebuild: j => { try { BCR.qUrl = BCR.qUrl || {}; BCR.qUrl[cur.url] = (j | 0); bcrWarmCancel(); BCR.mountKey = ""; bcrMount(); } catch (e) {} } };
+        rebuild: j => { try { BCR.qUrl = BCR.qUrl || {}; BCR.qUrl[cur.url] = (j | 0); bcrSaveQ(); bcrWarmCancel(); BCR.mountKey = ""; bcrMount(); } catch (e) {} },
+        onPick: (j, ok) => { try { if (ok){ BCR.qUrl = BCR.qUrl || {}; BCR.qUrl[cur.url] = (j | 0); bcrSaveQ(); } } catch (e) {} } };
     } catch (e) { return null; }
   })();
   const scB = (() => {
@@ -6237,7 +6249,9 @@ function bcPlay(i, qi){
   const alts = [], amap = [];
   qs.forEach((x, xi) => { if (x && x.url){ alts.push({ n: bcLbl(x, xi), url: x.url }); amap.push(xi); } });
   let kq = (qi != null && qi >= 0 && qi < alts.length) ? (qi | 0) : amap.indexOf(i);
-  if (kq >= 0){ try { BCR.qUrl = BCR.qUrl || {}; BCR.qUrl[q.url] = kq; } catch (e) {} }
+  if (kq >= 0){ try { BCR.qUrl = BCR.qUrl || {}; BCR.qUrl[q.url] = kq; } catch (e) {} try { bcrSaveQ(); } catch (e) {} }
+  /* (تعديل) بنحفظ الصف اللي بيتشغّل فعلًا (مش الصف اللي قبله) عشان الريفريش يرجّعه عليه */
+  try { skPickSet(skPickChan("bc", qs.map(x => x.url)), (kq >= 0 && amap[kq] != null) ? amap[kq] : i); } catch (e) {}
   bcSel = i; bcOk = false;
   if (bcKill){ try { bcKill(); } catch (e) {} bcKill = null; }
   p.innerHTML = ""; p.className = ""; bcSndSync();
@@ -6251,7 +6265,10 @@ function bcPlay(i, qi){
       if (alts.length < 2) return null;
       const curQ = (kq >= 0) ? kq : 0;
       return { sel: curQ, items: alts.map(a2 => ({ n: String(a2.n || ""), url: a2.url })),
-        rebuild: j => { try { bcPlay(i, j | 0); } catch (e) {} } };
+        rebuild: j => { try { bcPlay(i, j | 0); } catch (e) {} },
+        /* (تعديل) الجودة اللي الزائر بيختارها من جوه المشغل بتتحفظ كمان، والريفريش بيرجّعه عليها.
+           لو التبديل فشل (ok=false) البث الحالي بيكمل زي ما هو ومفيش حفظ. */
+        onPick: (j, ok) => { try { if (ok) skPickSet(skPickChan("bc", qs.map(x => x.url)), (amap[j] != null) ? amap[j] : i); } catch (e) {} } };
     })(),
     onSave: crop => {
       const n = Object.assign({}, SETTINGS.bc);
@@ -6292,6 +6309,8 @@ function bcSync(){
   if (sig.indexOf("bcr|") === 0){ bcQRender(); bcrMount(); return; }
   const qs = bcQs();
   let i = (bcSel >= 0 && qs[bcSel].url) ? bcSel : -1;
+  /* (تعديل) قبل ما نبدأ من أول جودة: لو الزائر سايب القناة دي على جودة معيّنة، نرجّعه عليها */
+  if (i < 0){ const sv = skPickGet(skPickChan("bc", qs.map(q => q.url)), qs.length); if (sv >= 0 && qs[sv].url) i = sv; }
   if (i < 0) i = qs.findIndex(q => q.url);   /* أول جودة دايمًا */
   bcPlay(i);
 }
@@ -7742,15 +7761,31 @@ function openMatch(i){
   mq.m = null; mq.sel = -1; { const q0 = $("#mq"); if (q0){ q0.innerHTML = ""; q0.classList.add("hide"); } }
   preStop();
   const go = () => {
-    (m.sources || []).forEach((s, k) => {
+    const mk = mKey(m), srcs = m.sources || [];
+    const playAt = (k, qi) => {
+      const s = srcs[k] || {};
+      try { if (s && (s.url || (s.qs && s.qs.length))) skcPlay(m); } catch (e) {}
+      if (!srvAutoFlag) delete srvBad[mk];
+      srv.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+      const bb = srv.querySelector('button[data-k="' + k + '"]'); if (bb) bb.classList.add("on");
+      /* (تعديل) بنحفظ السيرفر اللي الزائر وقف عليه لكل ماتش، والريفريش بيرجّعه عليه */
+      try { skPickSet("m:" + mk, k); } catch (e) {}
+      spPlay(m, k, $("#player"), qi);
+    };
+    srcs.forEach((s, k) => {
       const b = document.createElement("button");
       b.dataset.k = k; b.textContent = srvLabel(s.name, m.channel, k);
-      b.onclick = () => { try { if (s && (s.url || (s.qs && s.qs.length))) skcPlay(m); } catch (e) {} if (!srvAutoFlag) delete srvBad[mKey(m)]; srv.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); spPlay(m, k, $("#player")); };
+      b.onclick = () => playAt(k);
       srv.appendChild(b);
     });
-    /* الزائر يبدأ دايمًا من سيرفر 1 — التحويل التلقائي عند السقوط شغال زي ما هو */
-    let first = srv.querySelector("button");
-    if (first) first.click(); else playUrl("");
+    /* (تعديل) مش دايمًا سيرفر 1: لو الزائر سايب الماتش ده على سيرفر معيّن نرجّعه عليه.
+       أول زيارة (مفيش محفوظ) بتبدأ من سيرفر 1 زي ما هو، والتحويل التلقائي وقت السقوط شغال زي ما هو. */
+    const saved = skPickGet("m:" + mk, srcs.length);
+    const sv2 = (saved >= 0) ? srcs[saved] : null;
+    const svOk = !!sv2 && !!(sv2.url || (sv2.qs && sv2.qs.some(q => q && q.url)));
+    let pick = (svOk) ? srv.querySelector('button[data-k="' + saved + '"]') : null;
+    if (!pick) pick = srv.querySelector("button");
+    if (pick) pick.click(); else playUrl("");
   };
   let preDrawn = false;
   const kickMs = new Date(m.time).getTime();
