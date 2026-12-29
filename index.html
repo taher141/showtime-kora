@@ -9013,7 +9013,7 @@ function SmartPlayer(root, o){
     return v;
   }
   async function playHls(){
-    if (SP_WAIT_TICK){ SP_WAIT_TICK = false; spWaitOn = true; cntStart("wait"); setTimeout(() => { try { cntComplete(); } catch (e) {} }, (typeof SP_FRAME_HOLD !== "undefined" ? SP_FRAME_HOLD : 5000)); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
+    if (SP_WAIT_TICK){ SP_WAIT_TICK = false; spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
     const v = makeVideo();
     const native = v.canPlayType("application/vnd.apple.mpegurl");
     let ok = true;
@@ -9080,7 +9080,7 @@ function SmartPlayer(root, o){
     startPlay(v);
   }
   function playVideo(){
-    if (SP_WAIT_TICK){ SP_WAIT_TICK = false; spWaitOn = true; cntStart("wait"); setTimeout(() => { try { cntComplete(); } catch (e) {} }, (typeof SP_FRAME_HOLD !== "undefined" ? SP_FRAME_HOLD : 5000)); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
+    if (SP_WAIT_TICK){ SP_WAIT_TICK = false; spWaitOn = true; spWaitHold(); } else if (!o.ctlToggle && !o.noCnt1) cntStart("media");   /* معاينة الأدمن: العدّاد عند تبديل الجودة بس، مش أول تشغيل */
     const v = makeVideo();
     v.src = o.url;
     startPlay(v);
@@ -10792,7 +10792,7 @@ function spPreview(r, sel, saveBtn, forceKind){
   spPvMount(p, r, sel, saveBtn, url, s, pvTok);
 }
 function spPvMount(p, r, sel, saveBtn, url, s, pvTok){
-  SP_WAIT_TICK = /#wait\s*$/i.test(url || "");
+  SP_WAIT_TICK = false;
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
@@ -10837,7 +10837,7 @@ function spRun(p, raw, opt){
   const s = spKindFix(streamKind(url));
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
   const mk = kind => {
-    SP_WAIT_TICK = /#wait\s*$/i.test(raw || "");
+    SP_WAIT_TICK = false;
     return new SmartPlayer(p, {
       kind: kind === "iframe" ? "page" : kind,
       url: kind === "iframe" ? toEmbed(s.u) : s.u,
