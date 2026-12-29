@@ -6177,10 +6177,10 @@ function bcrWatch(){
   try {
     const p = $("#bcp"); if (!p || !BCR.cur) return;
     const lroot = BCR.liveEl || p;
-    const v = lroot.querySelector("video"); if (!v || v.paused || v.ended){ BCR.stuck = 0; return; }
-    if (Math.abs(v.currentTime - BCR.lastT) < 0.05) BCR.stuck++; else BCR.stuck = 0;
-    BCR.lastT = v.currentTime;
-    if (BCR.stuck >= 20){ BCR.stuck = 0; const m = bcrFind(BCR.cur); if (m) bcrFail(m); }
+    const v = lroot.querySelector("video");
+    /* (تعديل) نفس حارس التعليق: مفيش عدّ والسكوت شغال، ومايتحسبش موت غير بفشل حقيقي */
+    const st = bcrWatch.st = bcrWatch.st || wdTrack(wdNew());
+    if (wdDead(st, v, {grace: 8000, hardMs: 12000, noDataMs: 30000, bufferMs: 60000})){ wdReset(st); const m = bcrFind(BCR.cur); if (m) bcrFail(m); }
   } catch (e) {}
 }
 /* اللفة: كل ثانية نتأكد مين المفروض يظهر، وأي تغيير بيعيد تركيب البث/السلايدر */
@@ -6232,15 +6232,45 @@ function bcQFail(i, stall){
   if (!stall) bcFail();
 }
 /* مراقبة: لو الفيديو واقف حوالي 26 ثانية يتحول للجودة اللي بعدها */
+/* ===== (تعديل) حارس التعليق: ممنوع يعدّ والزائر مش شايف الصفحة =====
+   المشكلة اللي كان فيها: لما الزائر يسيب التاب، كروم بيوقّف الفيديو ويبطّأ المؤقتات.
+   أول نبضة بعد ما يرجع كانت بتقارن بخط أساس قديم (آخر currentTime قبل ما يسيب)،
+   فتحسب إن السيرفر واقف وتنقل منه وهو شغال طول الوقت.
+   القواعد دلوقتي: مفيش عدّ والسكوت شغال، وتصفير خط الأساس لحظة الرجوع + مهلة سماح،
+   والتعليق مايتحسبش موت غير لو فيه فشل حقيقي (خطأ من المتصفح، أو مفيش داتا خالص،
+   أو واقف بيففّر من غير أي تقدم لمدة طويلة) — مش مجرد تعليق 26 ثانية. */
+var WD_ST = [];
+function wdNew(){ return {last: -1, hardSince: 0, frozenSince: 0, backAt: 0}; }
+function wdTrack(st){ WD_ST.push(st); return st; }
+function wdReset(st){ if (!st) return; st.last = -1; st.hardSince = 0; st.frozenSince = 0; st.backAt = Date.now(); }
+function wdDead(st, v, opt){
+  opt = opt || {};
+  const now = Date.now();
+  /* مش شايفين الشاشة أو الفيديو مش بيحاول يشغّل: مفيش عدّ ومفيش حكم */
+  if (!v || document.hidden || v.ended || v.paused){ st.last = -1; st.hardSince = 0; st.frozenSince = 0; return false; }
+  /* لسه راجع من تاب تاني: بنسيب المشغل يلحق نفسه قبل أي حكم */
+  if (st.backAt && (now - st.backAt) < (opt.grace || 8000)){ st.last = v.currentTime; st.hardSince = 0; st.frozenSince = 0; return false; }
+  /* فشل حقيقي معلن من المتصفح: ده الموت المؤكد */
+  const hard = !!v.error || v.networkState === 3;   /* 3 = NETWORK_NO_SOURCE */
+  st.hardSince = hard ? (st.hardSince || now) : 0;
+  if (st.hardSince && (now - st.hardSince) >= (opt.hardMs || 12000)) return true;
+  const t = v.currentTime;
+  const frozen = (t === st.last);
+  st.last = t;
+  /* التعليق لوحده مش موت: لازم يكون معاه إن مفيش داتا كفاية (readyState < 3) */
+  const bad = frozen && v.readyState < 3;
+  st.frozenSince = bad ? (st.frozenSince || now) : 0;
+  if (!bad) return false;
+  if (v.readyState === 0 && (now - st.frozenSince) >= (opt.noDataMs || 30000)) return true;   /* مفيش أي داتا من الأول */
+  return (now - st.frozenSince) >= (opt.bufferMs || 60000);                                    /* واقف بيففّر من غير تقدم */
+}
+try { document.addEventListener("visibilitychange", () => { if (!document.hidden) WD_ST.forEach(wdReset); }); } catch (e) {}
 function bcWatch(){
   clearInterval(bcStuckT);
-  let last = -1, n = 0;
+  const st = bcWatch.st = bcWatch.st || wdTrack(wdNew());
   bcStuckT = setInterval(() => {
     const v = document.querySelector("#bcp video");
-    if (!v || document.hidden || v.ended){ n = 0; return; }
-    const t = v.currentTime, stuck = t === last && (v.readyState < 3 || !v.paused);
-    n = stuck ? n + 2 : 0; last = t;
-    if (n >= (bcOk ? 26 : 20)){ n = 0; bcQFail(bcSel, true); }
+    if (wdDead(st, v, {grace: 8000, hardMs: 12000, noDataMs: 30000, bufferMs: 60000})){ wdReset(st); bcQFail(bcSel, true); }
   }, 2000);
 }
 function bcPlay(i, qi){
@@ -11035,20 +11065,19 @@ function wlOff(){ try { if (wlk){ wlk.release(); wlk = null; } } catch (e) {} }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && mq.ok) wlOn(); });
 function mqWatch(){
   clearInterval(mq.T);
-  let last = -1, n = 0;
+  const st = mqWatch.st = mqWatch.st || wdTrack(wdNew());
   mq.T = setInterval(() => {
     const v = document.querySelector("#player video");
     if (!v){
       const f = document.querySelector("#player iframe");
       if (f && !mq.ok){ f._t = f._t || Date.now(); if (Date.now() - f._t > 4000){ mq.ok = true; mqRender(); lsSet(mKey(mq.m), mq.k); wlOn(); } }
-      n = 0; return;
+      wdReset(st); return;
     }
-    if (document.hidden || v.ended){ n = 0; return; }
-    const t = v.currentTime;
-    if (!mq.ok && !v.paused && v.readyState >= 3 && t > last && last >= 0){ mq.ok = true; mqRender(); lsSet(mKey(mq.m), mq.k); wlOn(); }
-    const stuck = t === last && (v.readyState < 3 || !v.paused);
-    n = stuck ? n + 1 : 0; last = t;
-    if (n >= (mq.ok ? 26 : 22)){ n = 0; mqFail(mq.sel); }
+    if (document.hidden || v.ended){ wdReset(st); return; }
+    const prev = st.last;
+    if (!mq.ok && !v.paused && v.readyState >= 3 && prev >= 0 && v.currentTime > prev){ mq.ok = true; mqRender(); lsSet(mKey(mq.m), mq.k); wlOn(); }
+    /* (تعديل) نفس حارس التعليق: مفيش عدّ والسكوت شغال، ومايتحسبش موت غير بفشل حقيقي */
+    if (wdDead(st, v, {grace: 8000, hardMs: 12000, noDataMs: 30000, bufferMs: 60000})){ wdReset(st); mqFail(mq.sel); }
   }, 1000);
 }
 /* يشغّل سيرفر مباراة بالمشغّل الذكي (أو بالقديم لو النوع غير مدعوم). qi = رقم الجودة (فاضي = الجودة المحفوظة أو أول جودة) */
