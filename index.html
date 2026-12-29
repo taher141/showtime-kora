@@ -8411,7 +8411,7 @@ function spWaitRing(p, ms){
   try { const old = p.querySelector(".spwait"); if (old) old.remove(); } catch (e) {}
   const el = document.createElement("div");
   el.className = "spwait";
-  el.innerHTML = "<i></i><span class=\"spwtx\">جاري تجهيز السيرفر</span>";
+  el.innerHTML = "<i></i><span class=\"spwtx\">جاري تجهيز البث</span>";
   p.appendChild(el);
   if (ms) setTimeout(() => { try { el.remove(); } catch (e) {} }, ms);
   return el;
@@ -10792,7 +10792,7 @@ function spPreview(r, sel, saveBtn, forceKind){
   spPvMount(p, r, sel, saveBtn, url, s, pvTok);
 }
 function spPvMount(p, r, sel, saveBtn, url, s, pvTok){
-  SP_WAIT_TICK = false;
+  SP_WAIT_TICK = /#wait\s*$/i.test(url || "");
   const inst = new SmartPlayer(p, {
     kind: s.k === "iframe" ? "page" : s.k,
     url: s.k === "iframe" ? toEmbed(s.u) : s.u,
@@ -10834,10 +10834,10 @@ function spPvMount(p, r, sel, saveBtn, url, s, pvTok){
 /* تشغيل عام بالمشغّل الذكي (للتلفزيون وNBA): يرجّع دالة الإيقاف، أو null لو النوع غير مدعوم */
 function spRun(p, raw, opt){
   const url = normUrl(raw); if (!url) return null;
-  const s = spKindFix(streamKind(url));
+  const s = streamKind(url);
   if (s.k !== "hls" && s.k !== "video" && s.k !== "iframe") return null;
   const mk = kind => {
-    SP_WAIT_TICK = false;
+    SP_WAIT_TICK = /#wait\s*$/i.test(raw || "");
     return new SmartPlayer(p, {
       kind: kind === "iframe" ? "page" : kind,
       url: kind === "iframe" ? toEmbed(s.u) : s.u,
