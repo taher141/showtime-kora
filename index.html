@@ -22998,5 +22998,81 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   else boot();
 })();
 </script>
+<!-- ===== (إضافة من إنستنكت) سيرفرات «البث الرئيسي» جوه بث الموقع =====
+     التعديل بيشتغل بس على روابط قنوات تبويب «البث الرئيسي» اللي جاية من صفحة الروابط:
+     المشغل بيفتح صفحة القناة اللي فيها السيرفرات فوق البث. مفيش أي تغيير في أي رابط أو سيرفر أو مشغل تاني. -->
+<script id="dlServersJs">
+(function(){
+  var BASE = "https://dramalive-links.tbbarakat.workers.dev";
+  var CKEY = "dlServersMapV1";
+  var MAP = null;
+
+  function abs(u){ try { return new URL(String(u || ""), location.href).href; } catch(e){ return String(u || ""); } }
+  function clean(u){ return String(u || "").replace(/#(?:wait|ref=[^\s#]*)\s*$/i, "").trim(); }
+  function innerU(u){ try { return new URL(u).searchParams.get("u") || ""; } catch(e){ return ""; } }
+
+  function build(d){
+    var m = {}, list = (d && d.channels) || [], i, j, k;
+    for (i = 0; i < list.length; i++){
+      var c = list[i] || {};
+      if (String(c.group || "") !== "البث الرئيسي") continue;
+      var qslug = String(c.qslug || c.slug || "").toLowerCase();
+      if (!qslug) continue;
+      var q0 = c.qualities || [], qs = [];
+      for (j = 0; j < q0.length; j++){ if (q0[j] && q0[j].url) qs.push(q0[j]); }
+      if (qs.length < 2) continue;
+      var page = BASE + "/q/" + qslug, keys = [];
+      for (j = 0; j < qs.length; j++){
+        keys.push(abs(qs[j].url));
+        var iu = innerU(qs[j].url); if (iu) keys.push(abs(iu));
+        if (qs[j].path_src) keys.push(abs(qs[j].path_src));
+      }
+      if (c.url) keys.push(abs(c.url));
+      if (c.path_src) keys.push(abs(c.path_src));
+      for (k = 0; k < keys.length; k++){ if (keys[k] && !m[keys[k]]) m[keys[k]] = page; }
+    }
+    return m;
+  }
+
+  function pageOf(u){
+    if (!MAP || !u) return "";
+    var uu = clean(u), hit = MAP[abs(uu)];
+    if (hit) return hit;
+    var iu = innerU(uu);
+    return iu ? (MAP[abs(iu)] || "") : "";
+  }
+
+  var _own = window.spOwnHls;
+  if (typeof _own === "function"){
+    window.spOwnHls = function(u){
+      try {
+        var x = new URL(String(u || ""), location.href);
+        if (/(?:^|\.)dramalive-links\.tbbarakat\.workers\.dev$/i.test(x.hostname) && /^\/q(?:\/|$)/i.test(x.pathname)) return false;
+      } catch(e){}
+      return _own.apply(this, arguments);
+    };
+  }
+
+  var _run = window.spRun;
+  if (typeof _run === "function"){
+    window.spRun = function(p, raw, opt){
+      try { if (p && (p.id === "bcp" || (p.closest && p.closest("#bc")))){ var q = pageOf(raw); if (q) raw = q; } } catch(e){}
+      return _run.call(this, p, raw, opt);
+    };
+  }
+
+  try { var c0 = localStorage.getItem(CKEY); if (c0) MAP = JSON.parse(c0); } catch(e){}
+  try {
+    fetch(BASE + "/links.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var m = build(d); if (!m || !Object.keys(m).length) return;
+        MAP = m;
+        try { localStorage.setItem(CKEY, JSON.stringify(m)); } catch(e){}
+      })
+      .catch(function(){});
+  } catch(e){}
+})();
+</script>
 </body>
 </html>
