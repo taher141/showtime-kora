@@ -22998,9 +22998,10 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   else boot();
 })();
 </script>
-<!-- ===== (إضافة من إنستنكت) سيرفرات «البث الرئيسي» جوه بث الموقع =====
-     التعديل بيشتغل بس على روابط قنوات تبويب «البث الرئيسي» اللي جاية من صفحة الروابط:
-     المشغل بيفتح صفحة القناة اللي فيها السيرفرات فوق البث. مفيش أي تغيير في أي رابط أو سيرفر أو مشغل تاني. -->
+<!-- ===== (إضافة من إنستنكت) سيرفرات «البث الرئيسي» جوه البث =====
+     بيشتغل بس على روابط قنوات تبويب «البث الرئيسي» اللي جاية من صفحة الروابط (قناة بسيرفرين أو أكتر):
+     البث الرئيسي، ومعاينة الأدمن («تجربة الرابط»)، ومشغل الماتش. بيحوّل الرابط لصفحة القناة اللي فيها السيرفرات.
+     مفيش أي تغيير في أي رابط أو سيرفر أو مشغل تاني. -->
 <script id="dlServersJs">
 (function(){
   var BASE = "https://dramalive-links.tbbarakat.workers.dev";
@@ -23058,6 +23059,49 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     window.spRun = function(p, raw, opt){
       try { if (p && (p.id === "bcp" || (p.closest && p.closest("#bc")))){ var q = pageOf(raw); if (q) raw = q; } } catch(e){}
       return _run.call(this, p, raw, opt);
+    };
+  }
+
+  /* معاينة الأدمن («تجربة الرابط» في #atp): نفس الرابط بيتعرض كصفحة القناة بالسيرفرات */
+  var _prev = window.spPreview;
+  if (typeof _prev === "function"){
+    window.spPreview = function(r, sel, saveBtn, forceKind){
+      var put = [], els = null, i;
+      try {
+        els = r ? r.querySelectorAll(sel || ".u") : null;
+        for (i = 0; els && i < els.length; i++){
+          var q = pageOf(els[i].value);
+          if (q){ put.push([els[i], els[i].value]); els[i].value = q; }
+        }
+      } catch(e){}
+      try { return _prev.apply(this, arguments); }
+      finally { for (i = 0; i < put.length; i++){ put[i][0].value = put[i][1]; } }
+    };
+  }
+
+  /* مشغل الماتش (كارت المباراة → openMatch → spPlay → SmartPlayer في #player):
+     بنبدّل رابط الجودة اللي هتتشغل بصفحة القناة، وبعد التركيب بنرجّع الرابط الأصلي زي ما كان */
+  var _play = window.spPlay;
+  if (typeof _play === "function"){
+    window.spPlay = function(m, k, p, qi, forceHls){
+      var undo = null, i;
+      try {
+        var src = m && m.sources && m.sources[k];
+        if (src){
+          var rows = Array.isArray(src.qs) ? src.qs : null, idx = qi;
+          if (idx == null){
+            if (rows){ idx = -1; for (i = 0; i < rows.length; i++){ if (rows[i] && rows[i].url){ idx = i; break; } } }
+            else idx = 0;
+          }
+          var tgt = rows ? rows[idx] : src;
+          if (tgt && tgt.url){
+            var q = pageOf(tgt.url);
+            if (q){ undo = [tgt, tgt.url]; tgt.url = q; }
+          }
+        }
+      } catch(e){}
+      try { return _play.apply(this, arguments); }
+      finally { if (undo) undo[0].url = undo[1]; }
     };
   }
 
