@@ -3577,13 +3577,17 @@ body.mlLock{overflow:hidden}
 #mlPick.on{display:flex}
 .mlPickBar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#05152c;border-bottom:1px solid #12263b;flex-wrap:wrap}
 .mlPickBar b{font-size:15px;font-weight:900;color:#dbe6f6}
+.mlPickTeams{flex:1 1 100%;order:3;font-size:13px;font-weight:800;color:#9fb4d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.mlPickTeams:empty{display:none}
 .mlPickBar input{flex:1 1 150px;min-width:0;background:#07182e;border:1px solid #1b2c48;color:#dbe6f6;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
 .mlPickBar input::placeholder{color:#7f93ad}
 .mlPickBar button{flex:0 0 auto;border:1px solid #1b2c48;background:#0b1e3a;color:#dbe6f6;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
 .mlPickBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 8px 40px;-webkit-overflow-scrolling:touch}
 .mlPickGH{position:sticky;top:0;z-index:2;background:#0b1e3a;color:#cfe0f7;font-size:14px;font-weight:900;padding:10px 12px;border-radius:9px;margin:12px 4px 6px}
 .mlPickSH{font-size:12px;font-weight:900;color:#8fa6bd;padding:10px 12px 4px}
-.mlPickRow{display:block;width:calc(100% - 8px);text-align:start;background:#07182e;border:1px solid #12263b;color:#dbe6f6;border-radius:10px;padding:14px 14px;font:inherit;font-size:15.5px;font-weight:800;margin:6px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mlPickWrap{position:relative;margin:6px 4px}
+.mlPickRow{display:block;width:100%;text-align:start;background:#07182e;border:1px solid #12263b;color:#dbe6f6;border-radius:10px;padding:14px 14px;padding-inline-start:72px;font:inherit;font-size:15.5px;font-weight:800;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mlPickDel{position:absolute;inset-inline-start:7px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.38);color:#ff8a8a;border-radius:8px;padding:7px 11px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 .mlPickRow:active,.mlPickRow:hover{border-color:#1e4f8f;background:#08243f}
 .mlPickRow i{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#8fa6bd;margin-top:3px}
 .mlPickEmpty{padding:18px 14px;font-size:13px;color:#8fa6bd}
@@ -21901,7 +21905,8 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   var MH    = "https://matchora-f42moq99.tbbarakat.workers.dev";
 
   /* أيقونات المكتبة = أيقونات صفحة اللينكات بالظبط: مصدر لكل أيقونة، بنفس ترتيب الصفحة */
-  var SOURCES = [
+  /* الاحتياطي لو sources.json مش موجود: الأيقونات السبعة الحالية */
+  var FALLBACK = [
     { k: "main",    n: "البث الرئيسي",      ic: "main" },
     { k: "drama",   n: "دراما لايف",        ic: "drama" },
     { k: "dltest",  n: "دراما لايف تجريبي", ic: "drama" },
@@ -21910,6 +21915,62 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     { k: "iraqmax", n: "عراق ماكس",         ic: "iraqmax" },
     { k: "syria",   n: "سوريا",             ic: "syria" }
   ];
+  var SOURCES = FALLBACK.slice();
+  var FILTERS = {}, KNOWN = { main:1, drama:1, dltest:1, amazon:1, test:1, iraqmax:1, syria:1 };
+  var SRCJSON = "https://dramalive-links.tbbarakat.workers.dev/sources.json";
+  function iconFor(k){
+    var m = { main:"main", drama:"drama", dltest:"drama", amazon:"amazon", test:"test", iraqmax:"iraqmax", syria:"syria" };
+    return m[String(k || "").toLowerCase()] || "main";
+  }
+  /* قايمة مصادر الصفحة: أي تبويب يتضاف أو يتشال بيظهر هنا لوحده من غير ملف جديد */
+  function buildSources(list){
+    if (!list || !list.length) return false;
+    var out = [], fil = {}, claimed = [], loose = [];
+    for (var i = 0; i < list.length; i++){
+      var e = list[i] || {};
+      var k = String(e.key || e.k || e.id || e.slug || "").trim();
+      var n = String(e.label || e.name || e.title || "").trim();
+      if (!k || !n) continue;
+      out.push({ k: k, n: n, ic: iconFor(k), order: (typeof e.order === "number" ? e.order : i) });
+      var g0 = (typeof e.group === "string" && e.group.trim()) ? e.group.trim() : (e.group === null ? null : undefined);
+      if (!e.filter && !e.only && !e.groups && g0){ fil[k] = (function(x){ return function(g){ return g === x || g.indexOf(x) === 0; }; })(g0); claimed.push(g0); continue; }
+      if (!e.filter && !e.only && !e.groups && g0 === null){ loose.push(k); continue; }
+      var f = e.filter || e.only || e.groups || null;
+      if (f && typeof f === "object" && !Array.isArray(f)){
+        if (Array.isArray(f.exclude)) fil[k] = (function(x){ return function(g){ return x.indexOf(g) < 0; }; })(f.exclude.slice());
+        else if (Array.isArray(f.groups)) fil[k] = (function(x){ return function(g){ return x.indexOf(g) > -1; }; })(f.groups.slice());
+        else if (f.prefix) fil[k] = (function(x){ return function(g){ return g.indexOf(x) === 0; }; })(String(f.prefix));
+        else if (f.group) fil[k] = (function(x){ return function(g){ return g === x; }; })(String(f.group));
+      } else if (typeof f === "string" && f){
+        fil[k] = (function(x){ return function(g){ return g === x || g.indexOf(x) === 0; }; })(f);
+      }
+    }
+    /* group فاضي = التبويب اللي بياخد كل اللي محدش خده (زي دراما لايف) */
+    loose.forEach(function(k){
+      fil[k] = function(g){
+        for (var z = 0; z < claimed.length; z++){ if (g === claimed[z] || g.indexOf(claimed[z]) === 0) return false; }
+        return g !== "CDN" && g !== "احتياطي" && g !== "أنيس" && g !== "الفجر";
+      };
+    });
+    if (!out.length) return false;
+    out.sort(function(a, b){ return (a.order || 0) - (b.order || 0); });
+    SOURCES = out; FILTERS = fil;
+    return true;
+  }
+  function loadSources(cb){
+    var done = false;
+    function fin(){ if (done) return; done = true; try { cb(); } catch (e) {} }
+    var to = setTimeout(fin, 6000);
+    try {
+      fetch(SRCJSON + "?ts=" + Date.now(), { cache: "no-store", credentials: "omit" }).then(function(r){
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function(d){
+        var list = Array.isArray(d) ? d : (d && (d.sources || d.tabs || d.items || d.list));
+        buildSources(list);
+      }).catch(function(){}).then(function(){ clearTimeout(to); fin(); });
+    } catch (e) { clearTimeout(to); fin(); }
+  }
   /* ترتيب المجموعات جوّه كل مصدر — نفس ترتيب صفحة اللينكات بالحرف */
   var ORDER = ["beIN","Alwan","ON","MBC","STC","ثمانية","شاشة","Abu Dhabi","Dubai"];
   var SPORT_RE = /sport|رياض|كورة|\bssc\b|alkass|\bkass\b|espn|match/i;
@@ -21936,6 +21997,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   /* المصدر ده بيعرض المجموعة دي؟ — نفس تقسيم صفحة اللينكات بالحرف */
   function inSource(k, g){
     g = String(g || "");
+    if (FILTERS[k]) return FILTERS[k](g);
     if (k === "main") return g === "البث الرئيسي";
     if (k === "dltest") return g === "DLT";
     if (k === "amazon") return g === "أمازون";
@@ -21950,6 +22012,8 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   /* الرياضة بس: نفس فلتر الصفحة بعد ما بنشيل اللي مش رياضة */
   function sportOf(k, g, n){
     n = String(n || "");
+    /* مصدر جديد من الصفحة: الرياضة بس زي العادة */
+    if (!KNOWN[k]) return SPORT_RE.test(n) || /bein|ssc|alkass|alwan|on\s*sport/i.test(n);
     if (k === "main" || k === "amazon" || k === "test") return true;
     if (k === "dltest") return !/^\s*stc\b/i.test(n);
     if (k === "iraqmax") return /bein|\bssc\b/i.test(n);
@@ -22136,6 +22200,11 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function load(){
     if (busy) return;
     busy = true;
+    setState("بيقرأ…");
+    /* الأول قايمة المصادر (عشان الأيقونات تتبني من الصفحة)، وبعدها اللينكات */
+    loadSources(function(){ loadLinks(); });
+  }
+  function loadLinks(){
     clearP('<div class="mlPh">بيقرأ صفحة اللينكات…</div>');
     links = null; shown = {}; open = ""; selBtn = null;
     tiles = {};
@@ -22521,19 +22590,21 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   }
 
   /* ---------- اختيار القناة: شاشة كاملة، بحث، ومصنّفة بالمكتبة وبالأيقونة ---------- */
-  var PICK = null, pickCb = null, pickOpen = 0;
+  var PICK = null, pickCb = null, pickOpen = 0, tapRow = null, scrollTick = 0;
   function pickData(){
     var out = [], old = [];
     try { if (typeof libList === "function") old = libList().map(function(c){ return c && c.name; }).filter(Boolean); } catch (e) {}
     if (!old.length){ try { if (typeof libCollect === "function") old = libCollect().map(function(c){ return c && c.name; }).filter(Boolean); } catch (e) {} }
     var seen = {}, oldItems = [];
-    old.forEach(function(n){ var k = String(n).trim(); if (!k || seen[k]) return; seen[k] = 1; oldItems.push({ name: k, src: "" }); });
+    var hidF = (typeof window.mlIsHid === "function") ? window.mlIsHid : function(){ return false; };
+    old.forEach(function(n){ var k = String(n).trim(); if (!k || seen[k] || hidF(k)) return; seen[k] = 1; oldItems.push({ name: k, src: "" }); });
     if (oldItems.length) out.push({ group: "مكتبة الروابط", sub: "", items: oldItems });
     var rows = (typeof window.mlRows === "function") ? window.mlRows() : null;
     var bySrc = {};
     (rows || []).forEach(function(r){
       var k = String(r.src || "");
       var arr = bySrc[k] = bySrc[k] || [];
+      if (hidF(r.name)) return;
       if (!arr.some(function(x){ return x.name === r.name; })) arr.push({ name: r.name, src: k });
     });
     SOURCES.forEach(function(s){
@@ -22557,15 +22628,27 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       if (sec.group !== lastG){ var h = document.createElement("div"); h.className = "mlPickGH"; h.textContent = sec.group; frag.appendChild(h); lastG = sec.group; lastS = ""; }
       if (sec.sub && sec.sub !== lastS){ var sh = document.createElement("div"); sh.className = "mlPickSH"; sh.textContent = sec.sub; frag.appendChild(sh); lastS = sec.sub; }
       items.forEach(function(it){
+        var wrap = document.createElement("div");
+        wrap.className = "mlPickWrap";
         var b = document.createElement("button");
         b.type = "button"; b.className = "mlPickRow"; b.textContent = it.name;
+        b.setAttribute("data-n", it.name);
+        b.setAttribute("data-g", sec.group);
+        b.setAttribute("data-s", it.src || "");
         if (it.src){ var i2 = document.createElement("i"); i2.textContent = it.src; b.appendChild(i2); }
-        b.onclick = function(ev){
+        /* مفيش onclick خالص: الاختيار بيحصل بس من دوسة كاملة على نفس الصف */
+        b.addEventListener("click", function(ev){ ev.preventDefault(); ev.stopPropagation(); }, true);
+        /* «حذف» زي الأول: بيشيل القناة من القوايم، ومش بيعمل اختيار */
+        var del = document.createElement("button");
+        del.type = "button"; del.className = "mlPickDel"; del.textContent = "حذف";
+        del.onclick = function(ev){
           ev.preventDefault(); ev.stopPropagation();
-          pickClose();
-          if (pickCb) pickCb(it.name, sec.group, it.src);
+          try { if (typeof window.mlHide === "function") window.mlHide(it.name); } catch (e) {}
+          var qq = PICK && PICK.querySelector("#mlPickQ");
+          pickRender(qq ? qq.value : "");
         };
-        frag.appendChild(b); n++;
+        wrap.appendChild(b); wrap.appendChild(del);
+        frag.appendChild(wrap); n++;
       });
     });
     if (!n){ var e = document.createElement("div"); e.className = "mlPickEmpty"; e.textContent = "مفيش قناة بالاسم ده"; frag.appendChild(e); }
@@ -22576,16 +22659,49 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (PICK) return PICK;
     PICK = document.createElement("div");
     PICK.id = "mlPick";
-    PICK.innerHTML = '<div class="mlPickBar"><b>اختار القناة</b><input id="mlPickQ" type="search" placeholder="بحث بالاسم…" autocomplete="off"><button type="button" id="mlPickX">✕ إغلاق</button></div><div class="mlPickBody" id="mlPickBody"></div>';
+    PICK.innerHTML = '<div class="mlPickBar"><b>اختار القناة</b><span class="mlPickTeams" id="mlPickTeams"></span><input id="mlPickQ" type="search" placeholder="بحث بالاسم…" autocomplete="off"><button type="button" id="mlPickX">✕ إغلاق</button></div><div class="mlPickBody" id="mlPickBody"></div>';
     document.body.appendChild(PICK);
     PICK.querySelector("#mlPickX").onclick = function(){ pickClose(); };
     PICK.querySelector("#mlPickQ").addEventListener("input", function(){ pickRender(this.value); });
+    var body = PICK.querySelector("#mlPickBody");
+    body.addEventListener("scroll", function(){ scrollTick++; }, true);
+    function yOf(e){
+      if (e.changedTouches && e.changedTouches[0]) return e.changedTouches[0].clientY;
+      if (e.touches && e.touches[0]) return e.touches[0].clientY;
+      return typeof e.clientY === "number" ? e.clientY : 0;
+    }
+    function rowOf(t){ return (t && t.closest) ? t.closest(".mlPickRow") : null; }
+    function down(e){
+      var b = rowOf(e.target);
+      tapRow = b ? { el: b, y: yOf(e), t: Date.now(), sc: scrollTick } : null;
+    }
+    function up(e){
+      var t0 = tapRow; tapRow = null;
+      if (!t0) return;
+      var b = rowOf(e.target);
+      if (!b || b !== t0.el) return;
+      if (Math.abs(yOf(e) - t0.y) > 10) return;          /* سحب أو سكرول */
+      if (Date.now() - t0.t > 900) return;                /* دوسة طويلة */
+      if (scrollTick !== t0.sc) return;                   /* القايمة اتحركت في النص */
+      if (Date.now() - pickOpen < 350) return;            /* لسه فاتحة: مش اختيار */
+      var cb = pickCb; pickCb = null;
+      pickClose();
+      if (cb) cb(b.getAttribute("data-n"), b.getAttribute("data-g"), b.getAttribute("data-s") || "");
+    }
+    body.addEventListener("pointerdown", down, true);
+    body.addEventListener("pointerup", up, true);
+    body.addEventListener("pointercancel", function(){ tapRow = null; }, true);
+    body.addEventListener("touchstart", down, true);
+    body.addEventListener("touchend", up, true);
+    body.addEventListener("touchcancel", function(){ tapRow = null; }, true);
     return PICK;
   }
-  function pickOpenNow(cb){
+  function pickOpenNow(cb, teams){
     pickBuild();
     pickCb = cb;
     pickOpen = Date.now();
+    tapRow = null;
+    try { var tt = PICK.querySelector("#mlPickTeams"); if (tt) tt.textContent = teams || ""; } catch (e) {}
     pickRender("");
     PICK.classList.add("on");
     try { document.body.classList.add("mlLock"); } catch (e) {}
@@ -22594,6 +22710,24 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (!PICK) return;
     PICK.classList.remove("on");
     try { document.body.classList.remove("mlLock"); } catch (e) {}
+  }
+  /* اسم الفريقين يفضل مثبت فوق وانت بتختار */
+  function teamsOf(t){
+    try {
+      if (t.kind === "input"){
+        var h = document.getElementById("ahome"), a = document.getElementById("aaway");
+        var v = [h ? h.value.trim() : "", a ? a.value.trim() : ""].filter(Boolean);
+        return v.length ? v.join(" × ") : "";
+      }
+      var row = t.el.closest(".mcard") || t.el.closest(".mrow") || t.el.parentNode;
+      var nodes = row ? [].slice.call(row.querySelectorAll("[data-team], .mc-tm, .tm")) : [];
+      var ts = [];
+      nodes.forEach(function(x){
+        var v = String(x.getAttribute("data-team") || x.textContent || "").replace(/\s+/g, " ").trim();
+        if (v && ts.indexOf(v) < 0) ts.push(v);
+      });
+      return ts.length >= 2 ? (ts[0] + " × " + ts[1]) : (ts[0] || "");
+    } catch (e) { return ""; }
   }
   function pickTarget(el){
     if (!el || !el.closest) return null;
@@ -22608,10 +22742,21 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     window.__mlPickTime = Date.now();
     window.__mlPickSrc = /المكتبة\s*الحديثة/.test(String(group || "")) ? "new" : "old";
     window.__mlPickGroup = src || "";
+    window.__mlPrevCh = "";
     if (t.kind === "input"){
       var l = t.el.parentNode && t.el.parentNode.querySelector(".cbl"); if (l) l.classList.add("hide");
+      var prevIn = String(t.el.value || "").trim();
+      var hasCards = document.querySelectorAll("#arows .srvc .qrow .u").length > 0;
+      if (prevIn && hasCards) window.__mlPrevCh = prevIn;
       t.el.value = name;
+      if (window.__mlPrevCh){
+        /* القناة الناقلة تفضل هي الأولى، والسيرفرات الجديدة تنزل تحتها */
+        setTimeout(function(){ try { t.el.value = window.__mlPrevCh; } catch (e) {} }, 0);
+      }
     } else {
+      var prevCh = String(t.el.value || "").trim();
+      var hasServers = (function(){ try { var mm = null; return !!(prevCh && document.querySelector("#arows .srvc .qrow .u")); } catch (e) { return false; } })();
+      if (prevCh) window.__mlPrevCh = prevCh;
       try { t.el.dispatchEvent(new Event("focus")); } catch (e) {}
       var ok = false;
       for (var i = 0; i < t.el.options.length; i++){ if (t.el.options[i].value === name){ ok = true; break; } }
@@ -22631,7 +22776,8 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         var l = t.el.parentNode && t.el.parentNode.querySelector(".cbl"); if (l) l.classList.add("hide");
         try { t.el.blur(); } catch (x) {}
       }
-      pickOpenNow(function(name, group, src){ pickApply(t, name, group, src); });
+      var lbl = teamsOf(t);
+      pickOpenNow(function(name, group, src){ pickApply(t, name, group, src); }, lbl);
     };
     document.addEventListener("pointerdown", bind, true);
     document.addEventListener("mousedown", bind, true);
@@ -22917,7 +23063,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     });
     return out;
   }
-  /* بتضيف سيرفرات القناة للمباراة، من غير ما تلمس سيرفر موجود (نفس فكرة «طبق») */
+  /* اختيار قناة من المكتبة الحديثة: سيرفراتها بس، وبتتضاف تحت اللي موجود */
   function mlFill(m){
     var out = mlServers(m && m.channel, window.__mlPickGroup);
     if (!out.length) return 0;
@@ -22983,13 +23129,32 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var orig = window.impLibFill;
     var w = function(m){
       try {
-        if (window.__mlPickSrc === "new" && m && nm(m.channel)) {
-          if (mlMap) return mlFill(m);
+        var fresh = m && nm(m.channel) && window.__mlPickName && low(window.__mlPickName) === low(m.channel) && (Date.now() - (window.__mlPickTime || 0)) < 60000;
+        if (fresh && window.__mlPickSrc === "new") {
+          var mv = mlMap ? mlFill(m) : 0;
+          if (window.__mlPrevCh) m.channel = window.__mlPrevCh;   /* اللوجو يفضل لأول قناة */
+          if (mlMap) return mv;
           mlWait.push(function(){
             try { if (mlFill(m)) { if (typeof aSave === "function") aSave(); if (typeof aList === "function") aList(); } } catch (e) {}
           });
           mlLoad();
           return 0;
+        }
+        /* اختيار من مكتبة الروابط: سيرفراتها بس، وبتتضاف تحت اللي موجود */
+        if (fresh && window.__mlPickSrc === "old"){
+          var keep = Array.isArray(m.sources) ? m.sources.slice() : [];
+          var have2 = {};
+          keep.forEach(function(sv){
+            if (!sv) return;
+            if (sv.url) have2[sv.url] = 1;
+            (sv.qs || []).forEach(function(q){ if (q && q.url) have2[q.url] = 1; });
+          });
+          m.sources = [];
+          var res = orig.apply(this, arguments);
+          var added = Array.isArray(m.sources) ? m.sources : [];
+          m.sources = keep.concat(added.filter(function(sv){ return sv && sv.url && !have2[sv.url]; }));
+          if (window.__mlPrevCh) m.channel = window.__mlPrevCh;
+          return res;
         }
       } catch (e) {}
       return orig.apply(this, arguments);
@@ -23037,6 +23202,8 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   }
   function stOf(sel){ for (var i = 0; i < SEL.length; i++) { if (SEL[i].sel === sel) return SEL[i]; } return null; }
   function hide(x){ x = nm(x); if (!x || isHid(x)) return; HID.push(x); save(); refresh(); }
+  /* نفس الحذف متاح لشاشة اختيار القناة الكبيرة */
+  try { window.mlHide = function(x){ hide(x); }; window.mlIsHid = isHid; } catch (e) {}
   function show(x){ HID = HID.filter(function(h){ return low(h) !== low(x); }); save(); refresh(); }
   var LIST = null;
   function closeList(){
