@@ -15278,6 +15278,10 @@ async function dfFresh(){
     if (busy) return; busy = true;
     try {
       const rev = revMap(), miss = new Set(); let rows = [], src = "TheSportsDB", ok = false, failed = null, apiErr = "";
+      /* كؤوس مش في قايمة البطولات: بنجيبها الأول ونعرضها فوراً، عشان ماتستناش الجلب الطويل */
+      let cup = [];
+      try { cup = await cupRows(rev, miss); } catch (e) {}
+      if (cup.length){ try { window.fxApplyRows(merge(cup, rev).rows); } catch (e) {} }
       const k = (document.getElementById("fxKey") || {}).value;
       if (k && k.trim()){
         const r = await apiRows(rev, miss); apiErr = r.err;
@@ -15306,10 +15310,7 @@ async function dfFresh(){
         if (fail) src += " (" + fail + " بطولات ما اتجابتش)";
       }
       /* كأس مصر وأي كأس في CUP_STAGES: تتضاف على اللي اتجاب، من غير ما تلمس أي بطولة موجودة */
-      try {
-        const cup = await cupRows(rev, miss);
-        if (cup.length){ rows = rows.concat(cup); src += " + LiveScore (كؤوس)"; }
-      } catch (e) {}
+      if (cup.length){ rows = rows.concat(cup); src += " + LiveScore (كؤوس)"; }
       const m = merge(rows, rev);
       tlSave();
       window.fxApplyRows(m.rows);
