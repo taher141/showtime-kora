@@ -15161,6 +15161,37 @@ async function dfFresh(){
     });
     return out;
   }
+  /* كؤوس مش موجودة في قايمة البطولات (زي كأس مصر): بتتجاب من نفس فيد LiveScore اللي «مباريات أخرى» بيستخدمه،
+     بالاسم الإنجليزي للبطولة، فمش محتاجة رقم بطولة من API-Football. القايمة دي بتتوسّع بسطر واحد لأي كأس جديد. */
+  const CUP_STAGES = [/^egypt\s*-\s*cup$/i];
+  const LS_TEAM_IMG = "https://storage.lsmedia1.com/images/team/medium/";
+  function lsBadge(t){
+    try { const p = String(((t || [])[0] || {}).Img || "").replace(/^\/+/, ""); return p ? LS_TEAM_IMG + p : ""; } catch (e) { return ""; }
+  }
+  async function cupRows(rev, miss){
+    const out = [], seen = new Set(), days = [];
+    for (let i = 0; i <= 2; i++) days.push(fxCairo(Date.now() + i * 864e5).slice(0, 10).replace(/-/g, ""));
+    for (const d of days){
+      let j = null;
+      try { j = await lvLsGetDate(d); } catch (e) { continue; }
+      ((j && j.Stages) || []).forEach(stg => {
+        const label = String(stg.Cnm || "") + " - " + String(stg.Snm || "");
+        if (!CUP_STAGES.some(re => re.test(label))) return;
+        (stg.Events || []).forEach(e => {
+          const esd = String(e.Esd || ""); if (!/^\d{14}$/.test(esd)) return;
+          const ms = Date.UTC(+esd.slice(0, 4), +esd.slice(4, 6) - 1, +esd.slice(6, 8), +esd.slice(8, 10), +esd.slice(10, 12), +esd.slice(12, 14));
+          const hn = ((e.T1 || [])[0] || {}).Nm || "", an = ((e.T2 || [])[0] || {}).Nm || "";
+          if (!hn || !an) return;
+          const h = lvLsAr(hn) || hn, a = lvLsAr(an) || an;
+          const key = nm(h) + "|" + nm(a) + "|" + fxCairo(ms).slice(0, 10);
+          if (seen.has(key)) return; seen.add(key);
+          const r = mkRow(rev, miss, "كأس مصر", ms, h, a, false, lsBadge(e.T1), lsBadge(e.T2));
+          if (r) out.push(r);
+        });
+      });
+    }
+    return out;
+  }
   /* ESPN: TheSportsDB (المفتاح المجاني) بيرجّع مباراة واحدة بس لكل بطولة، فالبطولات الجديدة بتتجاب من ESPN يوم بيوم (أمس لحد DAYS يوم قدام) */
   async function espnRows(rev, miss, lg){
     const out = [], seen = new Set(), t0 = Date.now(), days = []; let okc = 0;
@@ -15274,6 +15305,11 @@ async function dfFresh(){
         if (egUsed) src += " + LiveScore (الدوري المصري)";
         if (fail) src += " (" + fail + " بطولات ما اتجابتش)";
       }
+      /* كأس مصر وأي كأس في CUP_STAGES: تتضاف على اللي اتجاب، من غير ما تلمس أي بطولة موجودة */
+      try {
+        const cup = await cupRows(rev, miss);
+        if (cup.length){ rows = rows.concat(cup); src += " + LiveScore (كؤوس)"; }
+      } catch (e) {}
       const m = merge(rows, rev);
       tlSave();
       window.fxApplyRows(m.rows);
