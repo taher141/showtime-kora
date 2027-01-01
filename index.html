@@ -22222,7 +22222,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         if (!c || !c.name) return;
         var qs = (Array.isArray(c.qualities) ? c.qualities : []).filter(function(x){ return x && x.url; });
         if (!qs.length) return;
-        chans.push({ group: String(c.group || "").trim() || "قنوات تانية", name: String(c.name).trim(), ord: Number(c.ord) || 0, verified_at: c.verified_at || "", quals: qs });
+        chans.push({ group: String(c.group || "").trim() || "قنوات تانية", name: String(c.name).trim(), ord: Number(c.ord) || 0, qslug: String(c.qslug || c.slug || "").trim(), verified_at: c.verified_at || "", quals: qs });
       });
       if (!chans.length) throw new Error("الملف وصل بس مفيش فيه قنوات بروابط");
       links = chans;
@@ -22796,7 +22796,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var out = [];
     forEachChan(function(s, c){
       out.push({
-        name: c.name, group: c.group, src: s.n, ord: c.ord || 0,
+        name: c.name, group: c.group, src: s.n, ord: c.ord || 0, qslug: c.qslug || "",
         quals: c.quals.map(function(x){ return { url: x.url, label: x.label || "", resolution: x.resolution || "", copy: copyUrlOf(x.url) }; })
       });
     });
@@ -23019,7 +23019,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       var qs = (c.quals || []).filter(function(x){ return x && x.url; });
       if (!qs.length) return;
       var k = low(c.name);
-      (map[k] = map[k] || []).push({ name: nm(c.name), group: nm(c.group), src: nm(c.src), ord: c.ord || 0, quals: qs });
+      (map[k] = map[k] || []).push({ name: nm(c.name), group: nm(c.group), src: nm(c.src), ord: c.ord || 0, qslug: nm(c.qslug), quals: qs });
     });
     mlMap = map;
     mlBusy = false;
@@ -23051,6 +23051,12 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (src){
       var one = rows.filter(function(c){ return nm(c.src) === nm(src); });
       if (one.length) rows = one;
+    }
+    /* القناة اللي ليها رابط مجمع (صفحة /q اللي السيرفرات جواها): الرابط المجمع بس، مش سيرفراته كمان */
+    var comb = "";
+    for (var z = 0; z < rows.length; z++){ if (rows[z].qslug){ comb = rows[z].qslug; break; } }
+    if (comb){
+      return [{ name: "المصدر المجمّع", url: "https://dramalive-links.tbbarakat.workers.dev/q/" + comb + "?e=1" }];
     }
     var out = [], seen = {};
     rows.forEach(function(c){
