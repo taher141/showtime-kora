@@ -3582,7 +3582,7 @@ body.mlLock{overflow:hidden}
 .mlPickBar input{flex:1 1 150px;min-width:0;background:#07182e;border:1px solid #1b2c48;color:#dbe6f6;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
 .mlPickBar input::placeholder{color:#7f93ad}
 .mlPickBar button{flex:0 0 auto;border:1px solid #1b2c48;background:#0b1e3a;color:#dbe6f6;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
-.mlPickBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 8px 40px;-webkit-overflow-scrolling:touch}
+.mlPickBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 8px 40px;-webkit-overflow-scrolling:touch;overflow-anchor:none}
 .mlPickGH{position:sticky;top:0;z-index:2;background:#0b1e3a;color:#cfe0f7;font-size:14px;font-weight:900;padding:10px 12px;border-radius:9px;margin:12px 4px 6px}
 .mlPickSH{font-size:12px;font-weight:900;color:#8fa6bd;padding:10px 12px 4px}
 .mlPickWrap{position:relative;margin:6px 4px}
@@ -3593,6 +3593,12 @@ body.mlLock{overflow:hidden}
 @media (hover:hover){ .mlPickRow:hover{border-color:#1e4f8f;background:#08243f} }
 .mlPickRow i{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#8fa6bd;margin-top:3px}
 .mlPickEmpty{padding:18px 14px;font-size:13px;color:#8fa6bd}
+.mlPickRest{margin:14px 4px 0;border-top:1px solid #12263b;padding-top:8px}
+.mlPickHint{display:block;width:100%;margin:2px 0 10px;background:rgba(47,111,176,.16);border:1px solid #2f6fb0;color:#a9cdf0;border-radius:10px;padding:11px 12px;font:inherit;font-size:12.5px;font-weight:800;text-align:center;cursor:pointer}
+.mlPickRestAll{display:block;width:100%;margin:6px 0 4px;background:#0d2c4e;border:1px solid #2f6fb0;color:#cfe6ff;border-radius:10px;padding:12px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.mlPickRestRow{display:flex;align-items:center;gap:8px;background:#07182e;border:1px solid #12263b;border-radius:10px;padding:10px 12px;margin:6px 0}
+.mlPickRestRow span{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;color:#b9c8dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlPickRestBtn{flex:0 0 auto;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#5ee08a;border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
 
 @media(max-width:860px){
   .mlTile{width:96px;min-height:96px;padding:12px 6px 10px;border-radius:16px;gap:6px}
@@ -22606,7 +22612,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     (rows || []).forEach(function(r){
       var k = String(r.src || "");
       var arr = bySrc[k] = bySrc[k] || [];
-      if (hidF(r.name)) return;
+      if (mIsHid(r.src, r.name)) return;
       if (!arr.some(function(x){ return x.name === r.name; })) arr.push({ name: r.name, src: k });
     });
     SOURCES.forEach(function(s){
@@ -22615,12 +22621,72 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     });
     return out;
   }
+  /* حذف المكتبة الحديثة منفصل تمامًا عن مكتبة الروابط: مفتاحه الأيقونة + الاسم */
+  var MHID_KEY = "sk_mlhid_modern";
+  var MHID = (function(){ try { var a = JSON.parse(localStorage.getItem(MHID_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+  function mKey(src, name){ return String(src || "") + "|" + String(name || ""); }
+  function mSaveHid(){ try { localStorage.setItem(MHID_KEY, JSON.stringify(MHID)); } catch (e) {} }
+  function mIsHid(src, name){ return MHID.indexOf(mKey(src, name)) > -1; }
+  function mHide(src, name){ var k = mKey(src, name); if (MHID.indexOf(k) < 0) MHID.push(k); mSaveHid(); }
+  function mUnhide(src, name){ var k = mKey(src, name); MHID = MHID.filter(function(x){ return x !== k; }); mSaveHid(); }
+  function pickRestore(){
+    var box = PICK && PICK.querySelector("#mlPickRest");
+    if (!box) return;
+    var old = [];
+    try { if (typeof window.mlHidList === "function") old = window.mlHidList(); } catch (e) {}
+    var all = [];
+    old.forEach(function(n){ all.push({ lib: "مكتبة الروابط", src: "", name: n }); });
+    MHID.forEach(function(k){ var i = k.indexOf("|"); all.push({ lib: "المكتبة الحديثة", src: k.slice(0, i), name: k.slice(i + 1) }); });
+    box.innerHTML = "";
+    if (!all.length) return;
+    var h = document.createElement("div");
+    h.className = "mlPickSH";
+    h.textContent = "المحذوفة (" + all.length + ")";
+    box.appendChild(h);
+    var allBtn = document.createElement("button");
+    allBtn.type = "button"; allBtn.className = "mlPickRestAll"; allBtn.textContent = "استرجاع الكل";
+    allBtn.onclick = function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      try { if (typeof window.mlRestore === "function") old.forEach(function(n){ window.mlRestore(n); }); } catch (e) {}
+      MHID = []; mSaveHid();
+      pickRender(PICK.querySelector("#mlPickQ") ? PICK.querySelector("#mlPickQ").value : "");
+      var b = PICK.querySelector("#mlPickBody"); if (b) b.scrollTop = bodyScroll;
+    };
+    box.appendChild(allBtn);
+    all.forEach(function(it){
+      var r = document.createElement("div");
+      r.className = "mlPickRestRow";
+      var t = document.createElement("span");
+      t.textContent = it.name + (it.src ? " · المكتبة الحديثة · " + it.src : " · مكتبة الروابط");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "mlPickRestBtn"; b.textContent = "استرجاع";
+      b.onclick = function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        if (it.src){ mUnhide(it.src, it.name); }
+        else { try { if (typeof window.mlRestore === "function") window.mlRestore(it.name); } catch (e) {} }
+        pickRender(PICK.querySelector("#mlPickQ") ? PICK.querySelector("#mlPickQ").value : "");
+        var bb = PICK.querySelector("#mlPickBody"); if (bb) bb.scrollTop = bodyScroll;
+      };
+      r.appendChild(t); r.appendChild(b);
+      box.appendChild(r);
+    });
+  }
+  var bodyScroll = 0;
   function pickRender(q){
     var body = PICK && PICK.querySelector("#mlPickBody");
     if (!body) return;
     var ql = String(q || "").trim().toLowerCase();
     body.innerHTML = "";
     var frag = document.createDocumentFragment(), n = 0, lastG = "", lastS = "";
+    var hidN = 0;
+    try { hidN = (typeof window.mlHidList === "function" ? window.mlHidList().length : 0) + MHID.length; } catch (e) { hidN = MHID.length; }
+    if (hidN > 0){
+      var hint = document.createElement("button");
+      hint.type = "button"; hint.className = "mlPickHint";
+      hint.textContent = "فيه " + hidN + " قناة محذوفة — الاسترجاع تحت آخر القايمة ↓";
+      hint.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); var bd = PICK && PICK.querySelector("#mlPickBody"); if (bd) bd.scrollTop = bd.scrollHeight; };
+      frag.appendChild(hint);
+    }
     pickData().forEach(function(sec){
       var items = sec.items.filter(function(it){
         if (!ql) return true;
@@ -22640,22 +22706,46 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         if (it.src){ var i2 = document.createElement("i"); i2.textContent = it.src; b.appendChild(i2); }
         /* مفيش onclick خالص: الاختيار بيحصل بس من دوسة كاملة على نفس الصف */
         b.addEventListener("click", function(ev){ ev.preventDefault(); ev.stopPropagation(); }, true);
-        /* «حذف» زي الأول: بيشيل القناة من القوايم، ومش بيعمل اختيار */
+        /* «حذف» بيخص مكتبة الصف نفسه بس، وبيشيله من مكانه من غير ما القايمة تتحرك */
         var del = document.createElement("button");
         del.type = "button"; del.className = "mlPickDel"; del.textContent = "حذف";
         del.onclick = function(ev){
           ev.preventDefault(); ev.stopPropagation();
-          try { if (typeof window.mlHide === "function") window.mlHide(it.name); } catch (e) {}
-          var qq = PICK && PICK.querySelector("#mlPickQ");
-          pickRender(qq ? qq.value : "");
+          if (it.src){ mHide(it.src, it.name); }
+          else { try { if (typeof window.mlHide === "function") window.mlHide(it.name); } catch (e) {} }
+          var bd = PICK && PICK.querySelector("#mlPickBody");
+          /* بنشيل الصف من مكانه. لو الصف اللي اتشال فوق الشاشة خالص، بنحرك السكرول بنفس
+             المسافة عشان اللي بيتفرج عليه يفضل مكانه بالظبط. لو الصف ظاهر أو تحت،
+             السكرول مبيتحركش خالص: الصف بيختفي وبس. */
+          var sc0 = bd ? bd.scrollTop : 0, anchor = null, a0 = 0;
+          if (bd){
+            var br0 = bd.getBoundingClientRect();
+            var relTop = wrap.getBoundingClientRect().top - br0.top + sc0;
+            if (relTop < sc0 - 0.5){
+              var ws = bd.querySelectorAll(".mlPickWrap");
+              for (var wi = 0; wi < ws.length; wi++){
+                if (ws[wi] !== wrap && ws[wi].getBoundingClientRect().top >= br0.top - 1){ anchor = ws[wi]; a0 = anchor.getBoundingClientRect().top; break; }
+              }
+            }
+          }
+          if (wrap.parentNode){ wrap.parentNode.removeChild(wrap); }
+          if (bd){
+            bd.scrollTop = anchor ? Math.max(0, sc0 + (anchor.getBoundingClientRect().top - a0)) : sc0;
+            bodyScroll = bd.scrollTop;
+          }
+          pickRestore();
         };
         wrap.appendChild(b); wrap.appendChild(del);
         frag.appendChild(wrap); n++;
       });
     });
     if (!n){ var e = document.createElement("div"); e.className = "mlPickEmpty"; e.textContent = "مفيش قناة بالاسم ده"; frag.appendChild(e); }
+    var rest = document.createElement("div");
+    rest.id = "mlPickRest"; rest.className = "mlPickRest";
+    frag.appendChild(rest);
     body.appendChild(frag);
-    body.scrollTop = 0;
+    body.scrollTop = bodyScroll;
+    pickRestore();
   }
   function pickBuild(){
     if (PICK) return PICK;
@@ -22703,6 +22793,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     pickCb = cb;
     pickOpen = Date.now();
     tapRow = null;
+    bodyScroll = 0;
     try { if (PICK.querySelector(".mlPickRow.on")) { var on = PICK.querySelectorAll(".mlPickRow.on"); for (var oi = 0; oi < on.length; oi++) on[oi].classList.remove("on"); } } catch (e) {}
     try { var tt = PICK.querySelector("#mlPickTeams"); if (tt) tt.textContent = teams || ""; } catch (e) {}
     pickRender("");
@@ -23231,7 +23322,16 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function stOf(sel){ for (var i = 0; i < SEL.length; i++) { if (SEL[i].sel === sel) return SEL[i]; } return null; }
   function hide(x){ x = nm(x); if (!x || isHid(x)) return; HID.push(x); save(); refresh(); }
   /* نفس الحذف متاح لشاشة اختيار القناة الكبيرة */
-  try { window.mlHide = function(x){ hide(x); }; window.mlIsHid = isHid; } catch (e) {}
+  try {
+    window.mlHide = function(x){ hide(x); };
+    window.mlIsHid = isHid;
+    window.mlHidList = function(){ return HID.slice(); };
+    window.mlRestore = function(x){
+      var k = low(x), out = [];
+      for (var i = 0; i < HID.length; i++){ if (low(HID[i]) !== k) out.push(HID[i]); }
+      HID = out; save(); refresh();
+    };
+  } catch (e) {}
   function show(x){ HID = HID.filter(function(h){ return low(h) !== low(x); }); save(); refresh(); }
   var LIST = null;
   function closeList(){
