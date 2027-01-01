@@ -3514,7 +3514,7 @@ html[data-style="classic"] #menu button.on:not(#themeRow button):not(.skSty):not
 .mlTile:focus-visible{outline:2px solid var(--team);outline-offset:2px}
 .mlTile .mlTic{display:block;line-height:0;color:#93a7c6}
 .mlTile svg{width:26px;height:26px;display:block;fill:currentColor}
-.mlTile b{font-size:12.5px;font-weight:800;color:#dbe6f6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlTile b{font-size:12.5px;font-weight:800;color:#dbe6f6;max-width:100%;text-align:center;line-height:1.2;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
 /* الشاشة الكاملة */
 body.mlLock{overflow:hidden}
@@ -3590,7 +3590,7 @@ body.mlLock{overflow:hidden}
 </style>
     <div class="box" id="mlBox">
       <h2>📚 المكتبة الحديثة</h2>
-      <p class="note" style="margin-top:0">أيقونات صفحة اللينكات زي ما هي: دراما لايف، تيل 24، tvchannel، caspian، CDN. اضغط على أي أيقونة تفتح شاشة كاملة بقنواتها الرياضية. تحت كل قناة آخر تحديث و«قديم» لو بقالها أكتر من 10 ساعات، وجنبها لينك القناة وزرار نسخ.</p>
+      <p class="note" style="margin-top:0">أيقونات صفحة اللينكات زي ما هي وبنفس ترتيبها: البث الرئيسي، دراما لايف، دراما لايف تجريبي، أمازون، yshootx، عراق ماكس، سوريا — رياضة بس، وكل قناة بنفس اسمها وعدد سيرفراتها وترتيبها اللي في الصفحة. اضغط على أي أيقونة تفتح شاشة كاملة بقنواتها. تحت كل قناة آخر تحديث و«قديم» لو بقالها أكتر من 10 ساعات، وجنبها لينك القناة وزرار نسخ.</p>
       <div id="mlBar"><span id="mlState">بيقرأ…</span><button type="button" id="mlRe">↻ اقرأ تاني</button></div>
       <div id="mlStrip"></div>
       <div id="mlView" aria-hidden="true">
@@ -14026,6 +14026,8 @@ function chLogo(c){
   if (/abudhabi|abudabi|ابوظبي/.test(n)) return LOGO_AD;
   if (/starz|ستارز/.test(n)) return LOGO_STARZ;
   if (/tha?manya?h?|ثمانيه/.test(n)) return LOGO_THM;
+  /* قنوات المكتبة الحديثة بأسمائها الجديدة: الشعار من قايمة «القنوات» بتاعة الموقع */
+  try { if (typeof window.mlLogoFor === "function"){ const mll = window.mlLogoFor(c.name); if (mll) return mll; } } catch (e) {}
   return "";
 }
 const DEFAULT_CHANNELS = [{name:"ON Sport", url:""}, {name:"ON Sport Max", url:""}];
@@ -21882,23 +21884,23 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   var WRAP  = "https://dramalive-links.tbbarakat.workers.dev/play?u=";
   var MH    = "https://matchora-f42moq99.tbbarakat.workers.dev";
 
-  /* الخمس أيقونات اللي في صفحة اللينكات، بنفس ترتيبها */
+  /* أيقونات المكتبة = أيقونات صفحة اللينكات بالظبط: مصدر لكل أيقونة، بنفس ترتيب الصفحة */
   var SOURCES = [
-    { k: "drama", n: "دراما لايف", ic: "drama" },
-    { k: "t24",   n: "تيل 24",     ic: "t24",  cat: MH + "/t24cat",  path: "t24",  page: "t24play"  },
-    { k: "tvc",   n: "tvchannel",  ic: "tvc",  cat: MH + "/tvccat",  path: "tvc",  page: "tvcplay"  },
-    { k: "casp",  n: "caspian",    ic: "casp", cat: MH + "/caspcat", path: "casp", page: "caspplay" },
-    { k: "cdn",   n: "CDN",        ic: "cdn" }
+    { k: "main",    n: "البث الرئيسي",      ic: "main" },
+    { k: "drama",   n: "دراما لايف",        ic: "drama" },
+    { k: "dltest",  n: "دراما لايف تجريبي", ic: "drama" },
+    { k: "amazon",  n: "أمازون",            ic: "amazon" },
+    { k: "test",    n: "yshootx",           ic: "test" },
+    { k: "iraqmax", n: "عراق ماكس",         ic: "iraqmax" },
+    { k: "syria",   n: "سوريا",             ic: "syria" }
   ];
-  /* الرياضة بس: رياضة عربية + beIN (الأجنبي الوحيد المسموح) + المجموعات اللي قال عليها */
-  var SPORT = ["beIN","رياضة عربية","ON","Alwan","STC","ثمانية","شاشة","CDN"];
-  var ORDER = ["beIN","رياضة عربية","ON","Alwan","STC","ثمانية","شاشة","CDN"];
+  /* ترتيب المجموعات جوّه كل مصدر — نفس ترتيب صفحة اللينكات بالحرف */
+  var ORDER = ["beIN","Alwan","ON","MBC","STC","ثمانية","شاشة","Abu Dhabi","Dubai"];
   var SPORT_RE = /sport|رياض|كورة|\bssc\b|alkass|\bkass\b|espn|match/i;
-  var NEG_RE = /movies?\b|drama|series|gourmet|kids?|cartoon|music|clip|cinema|films?\b|comedy|documentar|fashion|food|travel|general|أفلام|دراما|مسلسل|أطفال|موسيقى|أغاني/i;
-  var ARABIC_CC = ["QA","SA","AE","EG","KW","BH","OM","JO","LB","IQ","SY","MA","DZ","TN","LY","SD","YE","PS"];
-  var PER = 12;
+  /* سوريا: المجموعات اللي اسمها بيقول رياضة. الباقي أسماء مبهمة (fhd/time/شاهد/باقي) فمش بنخمّن */
+  var SYRIA_SPORT = ["سوريا — beIN","سوريا — علوان","سوريا — SSC","سوريا — الكاس","سوريا — AD"];
 
-  var links = null, linksGen = "", cats = {}, shown = {}, catBusy = {};
+  var links = null, linksGen = "", shown = {};
   var open = "", selBtn = null, kill = null, started = false, busy = false, waiters = [];
   var tiles = {}, view = null;
 
@@ -21906,35 +21908,60 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   var elStrip = $("mlStrip"), elState = $("mlState"), elP = $("mlP"), elName = $("mlName"), elNote = $("mlNote");
 
   var ICO = {
-    drama: '<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h-2z"/>',
-    t24:   '<path d="M3 5h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-6v2h3v2H6v-2h3v-2H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v7h16V7H4zm3 1.5 5 2.5-5 2.5v-5z"/>',
-    tvc:   '<path d="M21 6v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1zm-2 1H5v10h14V7zm-3 12h2v2H6v-2h2v2h8v-2z"/>',
-    casp:  '<path d="M21 6v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1zm-2 1H5v10h14V7zm-3 12h2v2H6v-2h2v2h8v-2z"/>',
-    cdn:   '<path d="M6 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 17.2 8.6 4.7 4.7 0 0 1 18 18H6zm1.5-2h10.4a2.7 2.7 0 0 0 .3-5.4l-1.2-.1-.3-1.1a4 4 0 0 0-7.5-.3l-.5 1.2-1.3.1a2 2 0 0 0 .1 5.6z"/>'
+    drama:   '<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h-2z"/>',
+    main:    '<path d="M3 5h18v12H3V5zm2 2v8h14V7H5zm5 12h4v2h-4v-2z"/>',
+    amazon:  '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 0 1 7.5 5.2H4.5A8 8 0 0 1 12 4zm-8 7.2h16v1.6H4v-1.6zm.5 3.6h15A8 8 0 0 1 12 20a8 8 0 0 1-7.5-5.2z"/>',
+    test:    '<path d="M9 3h6v2h-1v5.2l4.6 7.9A2 2 0 0 1 16.9 21H7.1a2 2 0 0 1-1.7-2.9L10 10.2V5H9V3zm3 8.4L8.6 17h6.8L12 11.4z"/>',
+    iraqmax: '<path d="M4 6h16v12H4V6zm2 2v8h12V8H6zm2 2h3v4H8v-4zm5 0h3v4h-3v-4z"/>',
+    syria:   '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.7 0 3.3.6 4.6 1.6L4.6 15.6A8 8 0 0 1 12 4zm0 16c-1.7 0-3.3-.6-4.6-1.6L19.4 8.4A8 8 0 0 1 12 20z"/>'
   };
-  function mlIcon(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICO[k] || ICO.tvc) + '</svg>'; }
+  function mlIcon(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICO[k] || ICO.drama) + '</svg>'; }
 
-  function beINsport(n){
-    if (/sports?/i.test(n)) return true;
-    if (/^\s*beIN\s*\d+\s*$/i.test(n)) return true;
-    if (/الرياضية|رياض/.test(n)) return true;
-    return false;
+  /* المصدر ده بيعرض المجموعة دي؟ — نفس تقسيم صفحة اللينكات بالحرف */
+  function inSource(k, g){
+    g = String(g || "");
+    if (k === "main") return g === "البث الرئيسي";
+    if (k === "dltest") return g === "DLT";
+    if (k === "amazon") return g === "أمازون";
+    if (k === "test") return g === "تجريبي";
+    if (k === "iraqmax") return g === "عراق ماكس";
+    if (k === "syria") return g.indexOf("سوريا") === 0;
+    /* دراما لايف = كل المجموعات ما عدا اللي ليها أيقونة لوحدها */
+    return g !== "CDN" && g.indexOf("سوريا") !== 0 && g !== "البث الرئيسي" && g !== "DLT" &&
+           g !== "تجريبي" && g !== "احتياطي" && g !== "أنيس" && g !== "الفجر" &&
+           g !== "أمازون" && g !== "عراق ماكس";
   }
-  function keepSport(name, g, cat){
-    if (NEG_RE.test(name)) return false;
-    if (g === "beIN" || g === "CDN") return beINsport(name);
-    if (g === "ON") return /sport/i.test(name);
-    if (g === "Alwan") return cat ? /^\s*alwan/i.test(name) : true;
-    if (g === "STC") return cat ? /^\s*stc/i.test(name) : true;
-    if (g === "ثمانية") return cat ? /^\s*ثمانية/.test(name) : true;
-    if (g === "شاشة") return cat ? /^\s*(shasha|شاشا|شاشة)/i.test(name) : true;
-    return SPORT_RE.test(name);
+  /* الرياضة بس: نفس فلتر الصفحة بعد ما بنشيل اللي مش رياضة */
+  function sportOf(k, g, n){
+    n = String(n || "");
+    if (k === "main" || k === "amazon" || k === "test") return true;
+    if (k === "dltest") return !/^\s*stc\b/i.test(n);
+    if (k === "iraqmax") return /bein|\bssc\b/i.test(n);
+    if (k === "syria") return SYRIA_SPORT.indexOf(String(g || "")) > -1;
+    if (g === "beIN" || g === "Alwan" || g === "ON" || g === "ثمانية" || g === "شاشة") return true;
+    if (g === "MBC") return /shahid\s*sports/i.test(n);
+    if (g === "Abu Dhabi") return /ad\s*sport/i.test(n);
+    if (g === "STC") return false;
+    return SPORT_RE.test(n);
   }
-  function sportGroupOf(r){
-    if (r.g === "beIN") return "beIN";
-    if (!SPORT_RE.test(r.n || "")) return null;
-    var ar = ARABIC_CC.indexOf(r.c) > -1 || /[\u0600-\u06FF]/.test(r.n || "");
-    return ar ? "رياضة عربية" : "رياضة أجنبية";
+  /* كل قناة رياضية في المكتبة، بترتيب المصادر زي الصفحة */
+  function forEachChan(fn){
+    SOURCES.forEach(function(s){
+      (links || []).forEach(function(c){
+        if (!inSource(s.k, c.group)) return;
+        if (!sportOf(s.k, c.group, c.name)) return;
+        fn(s, c);
+      });
+    });
+  }
+  function modernNames(){
+    var out = [], seen = {};
+    forEachChan(function(s, c){
+      var n = String(c.name || "").trim();
+      if (!n || seen[n]) return;
+      seen[n] = 1; out.push(n);
+    });
+    return out;
   }
 
   /* روابط dramalive المصدر بيرفض يشغّلها من دومين تاني، فبتتفتح من مسار اللف على عامل صفحة اللينكات.
@@ -21960,8 +21987,21 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   /* رابط النسخ لكل جودة/سيرفر: توكن دراما بيتلف على /play، ورابط CDN بيتاخد خام
      عشان مشغّل الموقع يمرّره على البروكسي بتاعه ويشغّله زي ما بيعمل مع أي http */
   function copyUrlOf(u){
-    if (/\/hls\?u=/i.test(String(u))) return rawOf(u);
+    u = String(u || "");
+    if (/\/hls\?u=/i.test(u)) return rawOf(u);
+    /* أمازون: العامل بيبعت صفحة، وصفحة اللينكات بتنسخ المانيفست اللي جواها — نفس الشيء هنا */
+    var s3 = u.match(/\/s3c\?ch=(bein[1-9])\b/i);
+    if (s3) return "https://19iptv.s3.us-east-1.amazonaws.com/" + s3[1].toLowerCase() + "/720p/manifest.m3u8";
     return wrapUrl(u);
+  }
+  /* الرابط ده صفحة HTML (يتشغّل بإطار) ولا ملف بث؟ */
+  function isPageSrc(u){
+    u = String(u || "");
+    if (/\/hls\?u=/i.test(u)) return true;
+    if (/\.m3u8(?![a-z0-9])/i.test(u)) return false;
+    if (/\/play\?u=/i.test(u)) return false;
+    if (/\.(mp4|m4v|webm|mov|mpd|ts)(?![a-z0-9])/i.test(u)) return false;
+    return true;
   }
 
   /* الساعة 12 بالانجليزي: 16:41 تبقى 4:41 PM، و00:15 تبقى 12:15 AM */
@@ -22081,7 +22121,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (busy) return;
     busy = true;
     clearP('<div class="mlPh">بيقرأ صفحة اللينكات…</div>');
-    links = null; cats = {}; shown = {}; open = ""; selBtn = null;
+    links = null; shown = {}; open = ""; selBtn = null;
     tiles = {};
     elStrip.innerHTML = "";
     elName.textContent = "اختار قناة وهتلعب هنا";
@@ -22097,14 +22137,13 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         if (!c || !c.name) return;
         var qs = (Array.isArray(c.qualities) ? c.qualities : []).filter(function(x){ return x && x.url; });
         if (!qs.length) return;
-        chans.push({ group: String(c.group || "").trim() || "قنوات تانية", name: String(c.name).trim(), verified_at: c.verified_at || "", quals: qs });
+        chans.push({ group: String(c.group || "").trim() || "قنوات تانية", name: String(c.name).trim(), ord: Number(c.ord) || 0, verified_at: c.verified_at || "", quals: qs });
       });
       if (!chans.length) throw new Error("الملف وصل بس مفيش فيه قنوات بروابط");
       links = chans;
       linksGen = (d && d.generated_at) || "";
-      var drama = chans.filter(function(c){ return c.group !== "CDN" && SPORT.indexOf(c.group) > -1 && keepSport(c.name, c.group, false); }).length;
-      var cdn = chans.filter(function(c){ return c.group === "CDN"; }).length;
-      setState("✓ دراما لايف " + drama + " قناة · CDN " + cdn + " قناة" +
+      var tot = 0; forEachChan(function(){ tot++; });
+      setState("✓ " + tot + " قناة رياضية · " + SOURCES.length + " مصادر" +
         (d.generated_at ? " · آخر تحديث " + fmtStamp(d.generated_at) : ""), "ok");
       busy = false;
       buildTiles();
@@ -22118,27 +22157,6 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
         why.replace(/[<>&]/g, "") + '</code><button type="button" id="mlTry">جرّب تاني</button></div>';
       var b = $("mlTry");
       if (b) b.onclick = load;
-    });
-  }
-
-  /* ---------- كتالوج تيل 24 / tvchannel / caspian ---------- */
-  function loadCat(k, cb){
-    if (cats[k]){ if (cb) cb(); return; }
-    if (catBusy[k]) return;
-    var src = null;
-    SOURCES.forEach(function(s){ if (s.k === k) src = s; });
-    if (!src || !src.cat) return;
-    catBusy[k] = true;
-    fetch(src.cat + "?v=" + Date.now(), { cache: "no-store", credentials: "omit" }).then(function(r){
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then(function(j){
-      cats[k] = { rows: (j && Array.isArray(j.rows)) ? j.rows : [], gen: (j && j.generated_at) || "" };
-    }).catch(function(){
-      cats[k] = { rows: [], gen: "" };
-    }).then(function(){
-      catBusy[k] = false;
-      if (open === k && cb) cb();
     });
   }
 
@@ -22178,10 +22196,6 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     view.setAttribute("aria-hidden", "false");
     document.body.classList.add("mlLock");
     try { view.querySelector(".mlvBody").scrollTop = 0; } catch (e) {}
-    if (s.cat && !cats[k]){
-      loadCat(k, function(){ if (open === k) fillList(k); });
-      return;
-    }
     fillList(k);
   }
 
@@ -22391,52 +22405,31 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     var frag = document.createDocumentFragment();
     var groups = {}, order = [];
 
-    if (k === "drama" || k === "cdn"){
-      var wantCdn = (k === "cdn");
-      (links || []).forEach(function(c){
-        if ((c.group === "CDN") !== wantCdn) return;
-        if (SPORT.indexOf(c.group) < 0) return;
-        if (!keepSport(c.name, c.group, false)) return;
-        var isCdn = (c.group === "CDN");
-        var qs = c.quals.map(function(x){
-          return { url: x.url, label: x.label || "", resolution: x.resolution || "", copy: copyUrlOf(x.url), pg: /\/hls\?u=/i.test(x.url) };
-        });
-        var chan = {
-          name: c.name, group: c.group, qi: 0,
-          stamp: c.verified_at ? stampOf(c.verified_at) : (linksGen ? stampOf(linksGen) : ""),
-          stale: isStale(c.verified_at || linksGen),
-          quals: qs,
-          copyUrl: qs[0].copy,
-          page: isCdn
-        };
-        if (!groups[chan.group]){ groups[chan.group] = []; order.push(chan.group); }
-        groups[chan.group].push(chan);
+    (links || []).forEach(function(c){
+      if (!inSource(k, c.group)) return;
+      if (!sportOf(k, c.group, c.name)) return;
+      var qs = c.quals.map(function(x){
+        return { url: x.url, label: x.label || "", resolution: x.resolution || "", copy: copyUrlOf(x.url), pg: isPageSrc(x.url) };
       });
-    } else if (cats[k]){
-      var gen = cats[k].gen;
-      (cats[k].rows || []).forEach(function(r){
-        var g = sportGroupOf(r) || r.g || "قنوات تانية";
-        if (SPORT.indexOf(g) < 0) return;
-        if (!keepSport(r.n, g, true)) return;
-        var id = String(r.i).replace(/ /g, "%20");
-        var hlsUrl = MH + "/" + s.path + "/" + id;
-        var pageUrl = MH + "/" + s.page + "/" + id;
-        var chan = {
-          name: r.n, group: g,
-          stamp: gen ? stampOf(gen) : "",
-          stale: isStale(gen),
-          qi: 0,
-          quals: [{ url: pageUrl, resolution: r.q || "", label: "", copy: hlsUrl }],
-          copyUrl: hlsUrl,
-          page: true
-        };
-        if (!groups[g]){ groups[g] = []; order.push(g); }
-        groups[g].push(chan);
+      var chan = {
+        name: c.name, group: c.group, qi: 0, ord: c.ord || 0,
+        stamp: c.verified_at ? stampOf(c.verified_at) : (linksGen ? stampOf(linksGen) : ""),
+        stale: isStale(c.verified_at || linksGen),
+        quals: qs,
+        copyUrl: qs[0].copy
+      };
+      if (!groups[chan.group]){ groups[chan.group] = []; order.push(chan.group); }
+      groups[chan.group].push(chan);
+    });
+
+    /* نفس ترتيب الصفحة: المجموعة بترتيب الصفحة، وجوّه المجموعة بالـ ord وبعدها الأكتر سيرفرات */
+    Object.keys(groups).forEach(function(g){
+      groups[g].sort(function(a, b){
+        var d = (a.ord || 0) - (b.ord || 0);
+        if (d) return d;
+        return b.quals.length - a.quals.length;
       });
-    } else {
-      list.innerHTML = '<div class="mlPh">مش قادر أقرا قنوات ' + s.n + ' دلوقتي.</div>';
-      return;
-    }
+    });
 
     var ord = ORDER.filter(function(g){ return groups[g]; })
                    .concat(order.filter(function(g){ return ORDER.indexOf(g) < 0; }));
@@ -22455,7 +22448,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       h.className = "mlGh";
       h.textContent = g + " (" + all.length + ")";
       frag.appendChild(h);
-      var lim = (k === "drama" || k === "cdn") ? all.length : (shown[k + "|" + g] || PER);
+      var lim = all.length;
       var wrapG = document.createElement("div");
       wrapG.className = "mlGl";
       for (var i = 0; i < lim && i < all.length; i++) wrapG.appendChild(chanRow(all[i]));
@@ -22493,17 +22486,94 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   var atabs = document.getElementById("atabs");
   if (atabs) atabs.addEventListener("click", function(){ closeView(); });
 
+  /* «مكتبة الروابط» بقت تعرف قنوات المكتبة الحديثة كمان، عشان رسايل «مش في المكتبة» متطلعش غلط */
+  if (typeof window.libMatch === "function" && !window.libMatch.__mlWrap){
+    var _mlLm = window.libMatch;
+    window.libMatch = function(name){
+      var r = _mlLm.apply(this, arguments);
+      try {
+        if ((!r || (!r.c && !(r.amb && r.amb.length))) && links){
+          var k = String(name || "").trim().toLowerCase();
+          if (k && modernNames().some(function(n){ return n.toLowerCase() === k; })){
+            return { c: { name: String(name).trim(), sources: [] }, amb: [], ml: 1 };
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+    window.libMatch.__mlWrap = 1;
+  }
+
   /* ---------- للقراءة من بره (قايمة «القناة الناقلة») ---------- */
   function ensure(){
     if (started) return;
     started = true;
     load();
   }
+  /* كل قنوات المكتبة الحديثة بأسماء مصادرها — قوايم اختيار القناة في الأدمن بتقرأ من هنا */
+  window.mlRows = function(){
+    if (!links){ ensure(); return null; }
+    var out = [];
+    forEachChan(function(s, c){
+      out.push({
+        name: c.name, group: c.group, src: s.n, ord: c.ord || 0,
+        quals: c.quals.map(function(x){ return { url: x.url, label: x.label || "", resolution: x.resolution || "", copy: copyUrlOf(x.url) }; })
+      });
+    });
+    return out;
+  };
+  /* شعار القناة على كروت المباريات: اسم المكتبة الحديثة يوصل لشعار القناة في قايمة «القنوات» بتاعة الموقع */
+  var LOGOIX = null, LOGOIXN = -1;
+  function normTxt(s){
+    return String(s || "").toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/\s+/g, " ").trim();
+  }
+  function famOf(name){
+    var n = normTxt(name);
+    if (n.indexOf("|") > -1) n = n.split("|")[0];
+    var fam = "";
+    if (/alwan|الوان/.test(n)) fam = "alwan";
+    else if (/alkass|الكاس/.test(n)) fam = "alkass";
+    else if (/abu ?dhabi|ابو ?ظبي|ad ?sport/.test(n)) fam = "ad";
+    else if (/shasha|شاشا/.test(n)) fam = "shasha";
+    else if (/\bssc\b/.test(n)) fam = "ssc";
+    else if (/bein/.test(n)) fam = "bein";
+    else if (/on ?sport|اون ?سبورت/.test(n)) fam = "on";
+    else if (/thmanyah|ثمانيه/.test(n)) fam = "thm";
+    else if (/stc/.test(n)) fam = "stc";
+    if (!fam) return "";
+    var num = (n.match(/(\d+)/) || [])[1] || "";
+    var sub = "";
+    if (/premium|بريميوم/.test(n)) sub = "premium";
+    else if (/extra|اكسترا|\bex\b/.test(n)) sub = "extra";
+    else if (/max|ماكس/.test(n)) sub = "max";
+    else if (/plus|بلس/.test(n)) sub = "plus";
+    return fam + "|" + sub + "|" + num;
+  }
+  window.mlLogoFor = function(name){
+    var k = famOf(name);
+    if (!k) return "";
+    try {
+      var list = (typeof allCh === "function") ? allCh() : null;
+      if (!list || !list.length) return "";
+      if (!LOGOIX || LOGOIXN !== list.length){
+        LOGOIX = {}; LOGOIXN = list.length;
+        list.forEach(function(ch){
+          var lg = String((ch && ch.logo) || "").trim();
+          if (!lg) return;
+          var kk = famOf(ch.name);
+          if (kk && !LOGOIX[kk]) LOGOIX[kk] = lg;
+        });
+      }
+      return LOGOIX[k] || "";
+    } catch (e) { return ""; }
+  };
   window.mlEnsure = ensure;
   window.mlChanNames = function(){
     if (!links){ ensure(); return []; }
-    return links.filter(function(c){ return SPORT.indexOf(c.group) > -1 && keepSport(c.name, c.group, false); })
-                .map(function(c){ return c.name; });
+    return modernNames();
   };
   window.mlOnReady = function(fn){
     if (typeof fn !== "function") return;
@@ -22518,13 +22588,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function pickModern(){
     try { ensure(); } catch (e) {}
     if (!links) return [];
-    var out = [];
-    links.forEach(function(c){
-      if (SPORT.indexOf(c.group) < 0 || !keepSport(c.name, c.group, false)) return;
-      var n = String(c.name || "").trim();
-      if (n) out.push(n);
-    });
-    return out;
+    return modernNames();
   }
   /* نفس اللي كان في البيلد اللي قبله بالظبط: أسماء مكتبة الروابط، وبعدها قايمة القنوات */
   function pickOldPick(extra){
@@ -22552,17 +22616,24 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     if (typeof addGroup !== "function") return;
     var old = pickOldPick(oldNames);
     if (old.length) addGroup("مكتبة الروابط", old);
-    var ml = pickModern();
-    if (!ml.length || !sel) return;
-    try { sel.appendChild(pickSepOption()); } catch (e) {}
-    var g = document.createElement("optgroup");
-    g.label = "المكتبة الحديثة";
-    ml.forEach(function(n){
-      var o = document.createElement("option");
-      o.value = n; o.textContent = n;
-      g.appendChild(o);
-    });
-    sel.appendChild(g);
+    function putModern(){
+      if (!sel || sel.__mlModernDone) return;
+      var ml = pickModern();
+      if (!ml.length) return;
+      sel.__mlModernDone = 1;
+      try { sel.appendChild(pickSepOption()); } catch (e) {}
+      var g = document.createElement("optgroup");
+      g.label = "المكتبة الحديثة";
+      ml.forEach(function(n){
+        var o = document.createElement("option");
+        o.value = n; o.textContent = n;
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    }
+    putModern();
+    /* لو المكتبة لسه بتقرأ، القنوات بتتضاف أول ما توصل */
+    if (!links) mlOnReady(putModern);
   };
   window.mlPickList = function(){
     var out = [];
@@ -22618,15 +22689,16 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
 .mlList{position:fixed;z-index:9999;background:var(--card,#0d1b2a);color:var(--text,#dbe7f5);border:1px solid var(--bd,#24384f);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;direction:rtl}
 .mlListBody{overflow:auto;min-height:0;flex:1 1 auto;padding:2px 0}
 .mlListGH{position:sticky;top:0;z-index:2;background:var(--card2,#12263b);color:var(--muted,#8fa6bd);font-size:12px;font-weight:700;padding:6px 12px}
-.mlListRow{display:flex;align-items:center;gap:8px;padding-inline:6px}
+.mlListRow{display:block;position:relative;padding-inline:6px}
 .mlListRow:hover{background:var(--card2,#12263b)}
-.mlListName{flex:1 1 auto;display:block;background:none;border:0;border-radius:0;text-align:start;padding:10px 6px;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlListName{display:block;width:100%;background:none;border:0;border-radius:0;text-align:start;padding:10px 6px;padding-inline-end:64px;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.mlListRow .mlListDel{position:absolute;inset-inline-start:6px;top:50%;transform:translateY(-50%);width:auto}
 .mlListName.off{opacity:.8;cursor:default}
 .mlListDel{flex:0 0 auto;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.38);color:#ff8a8a;border-radius:6px;padding:4px 9px;font:inherit;font-size:11px;cursor:pointer}
 .mlListBack{flex:0 0 auto;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#5ee08a;border-radius:6px;padding:4px 9px;font:inherit;font-size:11px;cursor:pointer}
 .mlListEmpty{padding:7px 12px;font-size:11.5px;color:var(--muted,#8fa6bd)}
 .mlCbRow{padding-inline:6px}
-#admin .cbl .mlCbRow .mlListName{width:auto;padding:10px 6px}
+#admin .cbl .mlCbRow .mlListName{width:100%;padding:10px 6px;padding-inline-end:64px}
 .mlCbHid{border-top:1px solid var(--bd,#24384f);margin-top:2px}
 </style>
 <script id="mlhidjs">
@@ -22660,54 +22732,60 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
   function mlWrap(u){ try { var h = new URL(u).hostname.toLowerCase(); if (h !== "li.highperformanceconnect.shop") return u; return ML_WRAP + encodeURIComponent(u); } catch (e) { return u; } }
   function mlRaw(u){ try { var x = new URL(u); if (/\/hls$/i.test(x.pathname) && x.searchParams.get("u")) return x.searchParams.get("u"); } catch (e) {} return u; }
   function mlCopy(u){ return /\/hls\?u=/i.test(String(u)) ? mlRaw(u) : mlWrap(u); }
+  function mlReady(rows){
+    var map = {};
+    (rows || []).forEach(function(c){
+      if (!c || !c.name) return;
+      var qs = (c.quals || []).filter(function(x){ return x && x.url; });
+      if (!qs.length) return;
+      var k = low(c.name);
+      (map[k] = map[k] || []).push({ name: nm(c.name), group: nm(c.group), src: nm(c.src), ord: c.ord || 0, quals: qs });
+    });
+    mlMap = map;
+    mlBusy = false;
+    var w = mlWait; mlWait = [];
+    w.forEach(function(f){ try { f(); } catch (e) {} });
+  }
   function mlLoad(){
     if (mlMap || mlBusy) return;
     mlBusy = true;
+    /* المكتبة الحديثة نفسها هي المصدر: نفس القنوات ونفس السيرفرات اللي شايفها في الأيقونات */
+    if (typeof window.mlRows === "function"){
+      var rows = window.mlRows();
+      if (rows){ mlReady(rows); return; }
+      if (typeof window.mlOnReady === "function"){ window.mlOnReady(function(){ mlReady(window.mlRows() || []); }); return; }
+    }
     fetch(ML_LINKS, { cache: "no-store", credentials: "omit" }).then(function(r){ return r.json(); }).then(function(d){
-      var map = {};
-      ((d && d.channels) || []).forEach(function(c){
-        if (!c || !c.name) return;
-        var qs = (Array.isArray(c.qualities) ? c.qualities : []).filter(function(x){ return x && x.url; });
-        if (!qs.length) return;
-        var k = low(c.name);
-        (map[k] = map[k] || []).push({ name: nm(c.name), group: nm(c.group), quals: qs });
-      });
-      mlMap = map;
-    }).catch(function(){ mlMap = {}; }).then(function(){
-      mlBusy = false;
-      var w = mlWait; mlWait = [];
-      w.forEach(function(f){ try { f(); } catch (e) {} });
-    });
+      mlReady(((d && d.channels) || []).map(function(c){
+        return { name: c && c.name, group: c && c.group, src: "", ord: (c && c.ord) || 0,
+                 quals: ((c && c.qualities) || []).filter(function(x){ return x && x.url; }).map(function(x){ return { url: x.url, label: x.label || "", resolution: x.resolution || "", copy: mlCopy(x.url) }; }) };
+      }));
+    }).catch(function(){ mlMap = {}; mlBusy = false; });
   }
-  function mlFill(m){
-    if (!mlMap) return 0;
-    var rows = mlMap[low(m.channel)];
-    if (!rows || !rows.length) return 0;
-    var out = [];
-    rows.forEach(function(c){
-      var qs = c.quals.map(function(q){ return { n: nm(q.resolution || q.label), url: mlCopy(q.url) }; });
-      if (!qs.length) return;
-      out.push({ name: "المكتبة الحديثة" + (c.group ? " · " + c.group : ""), url: qs[0].url, qs: qs });
-    });
-    if (!out.length) return 0;
-    m.sources = out;
-    return out.length;
-  }
-  /* ---- «القناة الناقلة» في إضافة مباراة: القناة الحديثة تتعبى من المكتبة الحديثة، والقديمة زي ما هي ---- */
-  function mlSources(n){
+  /* كل سيرفرات القناة في المكتبة الحديثة، من غير تكرار، بترتيب الأيقونات */
+  function mlServers(n){
     if (!mlMap) return [];
     var rows = mlMap[low(n)];
     if (!rows || !rows.length) return [];
-    var out = [];
+    var out = [], seen = {};
     rows.forEach(function(c){
-      c.quals.forEach(function(q, i){
-        var url = mlCopy(q.url);
-        if (!url) return;
+      (c.quals || []).forEach(function(q, i){
+        var url = q.copy || mlCopy(q.url);
+        if (!url || seen[url]) return;
+        seen[url] = 1;
         out.push({ name: nm(q.resolution || q.label) || ("جودة " + (i + 1)), url: url });
       });
     });
     return out;
   }
+  function mlFill(m){
+    var out = mlServers(m && m.channel);
+    if (!out.length) return 0;
+    m.sources = out;
+    return out.length;
+  }
+  /* ---- «القناة الناقلة» في إضافة مباراة: القناة الحديثة تتعبى من المكتبة الحديثة، والقديمة زي ما هي ---- */
+  function mlSources(n){ return mlServers(n); }
   function mlOldNames(){
     try {
       if (typeof libCollect === "function") return libCollect().map(function(c){ return low(c.name); });
@@ -22919,11 +22997,15 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       ch.__mlW = 1;
       var r = document.createElement("div");
       r.className = "mlListRow mlCbRow";
+      r.style.display = "block"; r.style.position = "relative";
       list.insertBefore(r, ch);
       r.appendChild(ch);
       ch.classList.add("mlListName");
+      ch.style.width = "100%"; ch.style.paddingInlineEnd = "64px"; ch.style.unicodeBidi = "plaintext";
       var d = document.createElement("button");
       d.type = "button"; d.className = "mlListDel"; d.textContent = "حذف";
+      d.style.width = "auto"; d.style.position = "absolute"; d.style.insetInlineStart = "6px";
+      d.style.top = "50%"; d.style.transform = "translateY(-50%)";
       d.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); hide(name); };
       r.appendChild(d);
     });
@@ -22983,7 +23065,9 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
     try {
       var b = e.target && e.target.closest ? e.target.closest(".cbl button") : null;
       if (!b) return;
-      var p = b, g = "";
+      if (b.classList && b.classList.contains("mlListDel")) return;
+      /* أزرار القايمة بقت جوه صفوف (.mlCbRow)، فالمجموعة بتتقرا من الصف مش من الزرار */
+      var p = (b.closest && b.closest(".mlCbRow")) || b, g = "";
       while (p && p.previousElementSibling) { p = p.previousElementSibling; if (p.classList && p.classList.contains("gh")) { g = p.textContent; break; } }
       if (!g) return;
       window.__mlPickName = nm(b.textContent);
@@ -23034,7 +23118,7 @@ html.ltp-on,html.ltp-on body{overflow:hidden!important}
       var q0 = c.qualities || [], qs = [];
       for (j = 0; j < q0.length; j++){ if (q0[j] && q0[j].url) qs.push(q0[j]); }
       if (qs.length < 2) continue;
-      var page = BASE + "/q/" + qslug, keys = [];
+      var page = BASE + "/q/" + qslug + "?e=1", keys = [];
       for (j = 0; j < qs.length; j++){
         keys.push(abs(qs[j].url));
         var iu = innerU(qs[j].url); if (iu) keys.push(abs(iu));
