@@ -3897,6 +3897,8 @@ function lvSet(m, u){
   if (lvManual(m)) return false;
   /* LiveScore هو المصدر الأساسي: لو حدّث الماتش خلال آخر 25 ثانية، ESPN وTheSportsDB مايرجعوش النتيجة لورا */
   if (u && u.src && u.src !== "ls" && m._lvSrc === "ls" && Date.now() - (m._lvSrcAt || 0) < 25000) return false;
+  /* 365Scores هو المصدر الأول: حدّث الماتش دلوقتي، فمصدر تاني مايرجّعوش لورا في نفس اللفة */
+  if (u && u.src && u.src !== "365" && m._lvSrc === "365" && Date.now() - (m._lvSrcAt || 0) < 25000) return false;
   let ch = false;
   const tkPh = m.scoreHome, tkPa = m.scoreAway, tkWas = !!m.ended, wasBound = !!m._lv, wasLive = !!m._live;
   if (!m._lv){ m._lv = 1; m._lvb = {ended: m.ended}; }
@@ -4084,7 +4086,43 @@ async function lvTick(){
     const rev = window.fxRev ? window.fxRev() : null, nmf = window.fxNm || normN;
     const ar = en => { const a = (rev && rev.get(nmf(en))) || lvAl(en); return a || String(en); };
     let changed = false;
-    /* ===== LiveScore: المصدر الأساسي للنتيجة الحية في كل البطولات — طلب واحد بس كل لفة ===== */
+    /* ===== 365Scores: المصدر الأول لحالة الماتش — الدقيقة والنتيجة والشوط وانتهت (بما فيها الوقت الإضافي) ===== */
+    try {
+      const d365 = fxCairo(Date.now()).slice(0, 10).split("-");
+      const dm365 = d365[2] + "/" + d365[1] + "/" + d365[0];
+      const r365 = await fetch("https://webws.365scores.com/web/games/allscores/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=63&sports=1&startDate=" + dm365 + "&endDate=" + dm365, {cache: "no-store"});
+      if (r365.ok){
+        const j365 = await r365.json();
+        for (const g of ((j365 && j365.games) || [])){
+          try {
+            const sg = +g.statusGroup;
+            if (sg !== 3 && sg !== 4) continue;
+            const hN = (g.homeCompetitor || {}).name || "", aN = (g.awayCompetitor || {}).name || "";
+            if (!hN || !aN) continue;
+            const sh365 = (g.homeCompetitor || {}).score, sa365 = (g.awayCompetitor || {}).score;
+            const post365 = sg === 4;
+            if (!post365 && (sh365 === undefined || sh365 === null || sh365 < 0)) continue;
+            const t365 = Date.parse(g.startTime) || Date.now();
+            let min365 = "";
+            if (!post365){
+              const gt = +g.gameTime, stx = String(g.statusText || "");
+              if (/^\s*شوط\s*$/.test(stx)) min365 = "استراحة";
+              else if (gt > 0) min365 = (gt >= 90 ? 90 : gt) + "'";
+            }
+            const u365 = {
+              h: normN(hN), a: normN(aN), t: t365,
+              sh: (sh365 === undefined || sh365 === null || sh365 < 0) ? null : +sh365,
+              sa: (sa365 === undefined || sa365 === null || sa365 < 0) ? null : +sa365,
+              state: post365 ? "post" : "in", min: min365, at: Date.now(),
+              lg: String(g.competitionDisplayName || "").split(" - ")[0].trim(),
+              eid: "365-" + String(g.id || ""), src: "365", hn: hN, an: aN
+            };
+            if (lvIngest(u365)) changed = true;
+          } catch (x) {}
+        }
+      }
+    } catch (e) {}
+    /* ===== LiveScore: احتياطي للبطولات اللي 365 مابيغطيهاش — طلب واحد بس كل لفة ===== */
     let lsOk = false;
     try {
       const jL = await lvLsGet();
