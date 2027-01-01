@@ -8534,7 +8534,7 @@ function SmartPlayer(root, o){
   const inFS = () => !!(document.fullscreenElement === root || document.webkitFullscreenElement === root || root.classList.contains("sp-pfs"));
   const hasRegion = () => !!(S.L || S.T || S.R || S.B);
   const vmF = () => (S.vm === "stretch" || S.vm === "fit" || S.vm === "fill") ? S.vm : null;   /* وضع عرض مثبّت للدومين: بيغلب اختيار الزائر */
-  const prefMode = fs => vmF() || ((V === "fit" || V === "fill" || V === "stretch") ? V : ((mode === "page" || root.id === "bcp") ? "stretch" : "fill"));   /* عرض الصورة: أصلي / تكبير / ممتد — الافتراضي زي ما كان: تكبير للفيديو، تمديد للإطار والبث الرئيسي */
+  const prefMode = fs => vmF() || ((V === "fit" || V === "fill" || V === "stretch") ? V : "fit");   /* عرض الصورة: أصلي (يملّى بدون سواد وبدون قص — الافتراضي) / تكبير (يملّى بقص) / ممتد (نفس أصلي) */
 
   if (!baseCrop && admin && mode === "page"){
     const last = spLast(PK || HK);   /* لو القناة دي ليها "آخر قص" خاص بيها بيترجّع، وإلا من غير تخمين من قناة تانية */
@@ -8996,9 +8996,8 @@ function SmartPlayer(root, o){
         root.style.aspectRatio = tall ? (SP_VW / S.vh).toFixed(4) : ((live && !fs && !(vmF() ? vmF() !== "stretch" : (V && V !== "auto"))) ? (rw0 / rh0).toFixed(4) : "");
       } else { root.style.aspectRatio = ""; root.classList.remove("sp-tall"); }
 
-      /* شكل صندوق المشغّل حسب اختيار الزائر (بث كارت المباراة والشاشة التانية):
-         «أصلي» = الصندوق ياخد نسبة الصورة نفسها، فأكبر حجم ممكن بدون أي سواد جوه المشغّل،
-         «تكبير/ممتد» = الصندوق ياخد المساحة كلها (عرض المحتوى وطول الشاشة) والصورة تملّاه.
+      /* صندوق المشغّل (بث كارت المباراة والشاشة التانية): بياخد عرض المحتوى كله،
+         وطوله على نسبة الصورة بحد أقصى طول الشاشة — وكل الأوضاع بتملّاه.
          البث الرئيسي #bcp واللِبري #atp مقاسهم محدد من شبكة الصفحة، فمش بنلمسهم هنا. */
       const boxCtl = (root.id === "player" || root.id === "player2") && !root.classList.contains("sp-tall") && !selecting && !fs;
       if (boxCtl){
@@ -9008,7 +9007,7 @@ function SmartPlayer(root, o){
         const AW = (root.parentElement && root.parentElement.clientWidth) || root.clientWidth;
         const AH = window.innerHeight;
         const bh = Math.max(120, Math.min(AH, AW / arV));
-        const bw = (prefMode(fs) === "fit") ? bh * arV : AW;
+        const bw = AW;   /* كل الأوضاع تملّى العرض كله */
         const put = (k, v) => { if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v); };
         put("width", Math.round(bw) + "px"); put("height", Math.round(bh) + "px");
         put("max-height", Math.round(AH) + "px"); put("margin-inline", "auto");
@@ -9028,17 +9027,17 @@ function SmartPlayer(root, o){
         if (live){ m = prefMode(fs); if (m === "auto") m = (1 - fitS / covS) <= SP_AUTO ? "fill" : "fit"; }
         else if (vmF()) m = vmF();
         else if (V && V !== "auto") m = V;
-        else m = "fill";   /* إطار من غير قص: يملأ الصندوق بدل ما يقعد جواه بأشرطة */
+        else m = "stretch";   /* الافتراضي للإطار: يملّى الصندوق بالظبط — مفيش سواد ومفيش قص */
       }
       let sx = (m === "fill" ? covS : fitS) * z, sy = sx;
-      if (m === "stretch"){ sx = W / rw * z; sy = H / rh * z; }
+      if (m === "stretch" || m === "fit"){ sx = W / rw * z; sy = H / rh * z; }   /* أصلي = يملّى الصندوق بالظبط زي ممتد: مفيش سواد ومفيش قص */
       if (!isPage){
         let f = prefMode(fs);
         if (f === "auto"){
           const ar = el.videoWidth && el.videoHeight ? el.videoWidth / el.videoHeight : 0, sc = W / H;
           f = ar && (1 - Math.min(ar, sc) / Math.max(ar, sc)) <= SP_AUTO ? "fill" : "fit";
         }
-        el.style.objectFit = f === "fit" ? "contain" : f === "fill" ? "cover" : "fill";
+        el.style.objectFit = (f === "fill") ? "cover" : "fill";   /* أصلي وممتد يملّوا الصندوق بدون سواد وبدون قص، وتكبير بس هو اللي بيقص */
       }
       const tx = (W - rw * sx) / 2 - Vw * L / 100 * sx + ox / 100 * W;
       const ty = (H - rh * sy) / 2 - Vh * Tp / 100 * sy + oy / 100 * H - po * sy;   /* إزاحة بداية الصفحة: ترفع الصفحة لفوق (أو تنزّلها لو بالسالب) */
